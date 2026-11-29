@@ -29,7 +29,7 @@ import {
   SlidersHorizontal,
   Clock,
 } from 'lucide-react';
-import { useVillage } from '../../contexts/VillageContext';
+import { useLocation } from '../../contexts/LocationContext';
 import { useCart } from '../../contexts/CartContext';
 import { useOrders } from '../../contexts/OrderContext';
 import { useUdhari } from '../../contexts/UdhariContext';
@@ -65,7 +65,8 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
   onSwitchToSeller,
   onSwitchToAdmin,
 }) => {
-  const { activeVillage, selectedLandmark } = useVillage();
+  const { location } = useLocation();
+  const locationLabel = location ? [location.addressLine, location.city, location.pincode].filter(Boolean).join(', ') : 'Add delivery location';
   const { items: cartItems } = useCart();
   const { orders, activeOrders, pastOrders } = useOrders();
   const { getCustomerLedgersGrouped } = useUdhari();
@@ -223,13 +224,13 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
           </button>
         </div>
 
-        {/* Current Active Village Ribbon */}
+        {/* Current delivery location */}
         <div className="px-4 py-2.5 bg-[#F8FAFC] border-b border-[#E5E7EB] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2 overflow-hidden">
             <MapPin className="w-4 h-4 text-[#218838] shrink-0" />
             <div className="truncate">
-              <p className="text-xs font-bold text-[#1F2937] truncate">{activeVillage.name}</p>
-              <p className="text-[10px] text-[#6B7280] truncate">{selectedLandmark}</p>
+              <p className="text-xs font-bold text-[#1F2937] truncate">{locationLabel}</p>
+              <p className="text-[10px] text-[#6B7280] truncate">{location ? `Pincode ${location.pincode}` : 'Choose a pincode'}</p>
             </div>
           </div>
           <button

@@ -1,217 +1,107 @@
-import React, { useState } from 'react';
-import { useVillage } from '../../../contexts/VillageContext';
+import React, { useEffect, useState } from 'react';
+import { useLocation, LocationContextValue } from '../../../contexts/LocationContext';
+import { useCart } from '../../../contexts/CartContext';
+import { useAuth } from '../../../contexts/AuthContext';
 import { Modal } from '../../../components/ui/Modal';
 import { Button } from '../../../components/ui/Button';
-import { Badge } from '../../../components/ui/Badge';
-import { MapPin, Check, Store, Navigation, Search, Loader2 } from 'lucide-react';
+import { MapPin, Navigation, Loader2 } from 'lucide-react';
 
-export interface VillageSelectorModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
+export interface VillageSelectorModalProps { isOpen: boolean; onClose: () => void }
 
-export const VillageSelectorModal: React.FC<VillageSelectorModalProps> = ({
-  isOpen,
-  onClose,
-}) => {
-  const {
-    activeVillage,
-    villages,
-    selectedLandmark,
-    selectVillage,
-    setLandmark,
-    detectCurrentLocation,
-  } = useVillage();
+export const VillageSelectorModal: React.FC<VillageSelectorModalProps> = ({ isOpen, onClose }) => {
+  const { location, savedAddresses, addressesLoading, addressError, refreshAddresses, selectLocation, saveAddress, checkCoverage, getCurrentCoordinates } = useLocation();
+  const { items, seller, clearCart } = useCart();
+  const { authUser } = useAuth();
+  const [pincode, setPincode] = useState(location?.pincode || '');
+  const [addressLine, setAddressLine] = useState(location?.addressLine || '');
+  const [landmark, setLandmark] = useState('');
+  const [city, setCity] = useState(location?.city || '');
+  const [state, setState] = useState(location?.state || '');
+  const [recipientName, setRecipientName] = useState(authUser?.displayName || '');
+  const [recipientPhone, setRecipientPhone] = useState(authUser?.phoneNumber?.replace(/^\+91/, '') || '');
+  const [coordinates, setCoordinates] = useState<Pick<LocationContextValue, 'latitude' | 'longitude'>>({ latitude: location?.latitude, longitude: location?.longitude });
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const [tempVillageId, setTempVillageId] = useState(activeVillage.id);
-  const [tempLandmark, setTempLandmark] = useState(selectedLandmark);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [isLocating, setIsLocating] = useState(false);
+  useEffect(() => {
+    if (isOpen && authUser) void refreshAddresses();
+  }, [isOpen, authUser?.uid, refreshAddresses]);
 
-  const selectedVillageObj = villages.find((v) => v.id === tempVillageId) || villages[0];
+  useEffect(() => {
+    if (!isOpen) return;
+    setPincode(location?.pincode || '');
+    setAddressLine(location?.addressLine || '');
+    setCity(location?.city || '');
+    setState(location?.state || '');
+    setCoordinates({ latitude: location?.latitude, longitude: location?.longitude });
+    setRecipientName(authUser?.displayName || '');
+    setRecipientPhone(authUser?.phoneNumber?.replace(/^\+91/, '') || '');
+  }, [isOpen, location, authUser?.displayName, authUser?.phoneNumber]);
 
-  // Filter multiple villages by name, PIN, or district
-  const filteredVillages = villages.filter(
-    (v) =>
-      v.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      v.hindiName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      v.district.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      v.postalCodes.some((pin) => pin.includes(searchQuery))
-  );
-
-  const handleDetectLocation = async () => {
-    setIsLocating(true);
+  const applyLocation = async (next: LocationContextValue) => {
+    setBusy(true);
+    setMessage('Checking delivery coverage…');
     try {
-      const detectedName = await detectCurrentLocation();
-      const detected = villages.find((v) => v.name === detectedName);
-      if (detected) {
-        setTempVillageId(detected.id);
-        if (detected.popularLandmarks.length > 0) {
-          setTempLandmark(detected.popularLandmarks[0]);
-        }
+      const coverage = await checkCoverage(next);
+      if (items.length) {
+        const storeAvailable = coverage.sellers?.some((candidate) => candidate.id === seller?.id && candidate.delivery?.available);
+        const prompt = storeAvailable
+          ? 'Your cart store covers this location. Change location and recheck the cart?'
+          : 'Your cart store does not cover this location. Clear the cart to change location?';
+        if (!window.confirm(prompt)) return;
+        if (!storeAvailable) clearCart();
       }
+      selectLocation(next);
+      setMessage(coverage.serviceable ? 'Delivery coverage checked.' : coverage.reason || 'No delivery coverage found for this location.');
+      onClose();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Unable to check delivery coverage.');
     } finally {
-      setIsLocating(false);
+      setBusy(false);
     }
   };
 
-  const handleConfirm = () => {
-    selectVillage(tempVillageId);
-    setLandmark(tempLandmark);
-    onClose();
+  const handleSave = async () => {
+    if (!/^[1-9][0-9]{5}$/.test(pincode)) { setMessage('Enter a valid 6-digit pincode.'); return; }
+    if (!authUser) {
+      await applyLocation({ pincode, addressLine: addressLine.trim() || undefined, city: city.trim() || undefined, state: state.trim() || undefined, ...coordinates });
+      return;
+    }
+    if (!addressLine.trim() || !landmark.trim() || !city.trim() || !state.trim() || !recipientName.trim() || !/^[6-9][0-9]{9}$/.test(recipientPhone)) { setMessage('Enter your name, valid Indian phone, address, landmark, city and state.'); return; }
+    setBusy(true);
+    try {
+      const address = await saveAddress({
+        recipientName: recipientName.trim(),
+        recipientPhone,
+        addressLine: addressLine.trim(), landmark: landmark.trim(), city: city.trim(), state: state.trim(), pincode,
+        latitude: coordinates.latitude, longitude: coordinates.longitude, addressLabel: 'Home',
+      });
+      await applyLocation({ pincode: address.pincode, latitude: address.latitude ?? undefined, longitude: address.longitude ?? undefined, city: address.city, state: address.state, addressLine: address.addressLine, savedAddressId: address.id });
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Unable to save address.');
+    } finally { setBusy(false); }
   };
 
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Apna Gaon Ya Location Chuniye"
-      description="Aapke gaon ke anusar dhabe, kirana dukanein aur delivery charges dikhaye jayenge."
-      size="lg"
-      footer={
-        <>
-          <Button variant="secondary" size="md" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button variant="primary" size="md" onClick={handleConfirm}>
-            Confirm Location & View Stores
-          </Button>
-        </>
-      }
-    >
-      <div className="space-y-5 text-left text-xs">
-        {/* Detect Location Button */}
-        <div className="flex items-center justify-between p-3.5 bg-[#E8F5E9] border border-[#A7F3D0] rounded-xl">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-[#218838] text-white flex items-center justify-center">
-              <Navigation className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="font-bold text-sm text-[#176B2C]">Auto-Detect Village Location</p>
-              <p className="text-[11px] text-[#218838]">Use phone GPS to find closest village cluster</p>
-            </div>
-          </div>
+  const useGps = async () => {
+    setBusy(true); setMessage('Getting your current coordinates…');
+    try { setCoordinates(await getCurrentCoordinates()); setMessage('Coordinates added. Enter your 6-digit pincode to check coverage.'); }
+    catch (error) { setMessage(error instanceof Error ? error.message : 'Unable to get your location.'); }
+    finally { setBusy(false); }
+  };
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleDetectLocation}
-            disabled={isLocating}
-          >
-            {isLocating ? (
-              <span className="flex items-center gap-1.5">
-                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Detecting...
-              </span>
-            ) : (
-              'Locate Me'
-            )}
-          </Button>
-        </div>
-
-        {/* Search Input for Multiple Villages */}
-        <div className="relative">
-          <Search className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search village name, PIN code, or district (e.g. Rampur, 221005, Varanasi)..."
-            className="w-full h-11 pl-9 pr-3 text-xs bg-white border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838]"
-          />
-        </div>
-
-        {/* Scalable Multi-Village Cards Grid */}
-        <div>
-          <div className="flex items-center justify-between mb-2">
-            <label className="font-semibold uppercase tracking-wider text-[#1F2937] block">
-              Available Villages ({filteredVillages.length})
-            </label>
-            <span className="text-[#6B7280]">Select your village</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-60 overflow-y-auto p-1">
-            {filteredVillages.map((village) => {
-              const isSelected = village.id === tempVillageId;
-              return (
-                <div
-                  key={village.id}
-                  onClick={() => {
-                    setTempVillageId(village.id);
-                    if (village.popularLandmarks.length > 0) {
-                      setTempLandmark(village.popularLandmarks[0]);
-                    }
-                  }}
-                  className={`p-3.5 rounded-xl border-2 transition-all cursor-pointer flex flex-col justify-between ${
-                    isSelected
-                      ? 'border-[#218838] bg-[#E8F5E9] shadow-xs'
-                      : 'border-[#E5E7EB] bg-white hover:bg-[#F8FAFC]'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-1 mb-1">
-                    <div>
-                      <span className="font-bold text-sm text-[#1F2937] block">
-                        {village.name}
-                      </span>
-                      <span className="text-[11px] text-[#6B7280]">
-                        {village.hindiName} • {village.district}
-                      </span>
-                    </div>
-                    {isSelected ? (
-                      <span className="w-4 h-4 rounded-full bg-[#218838] text-white flex items-center justify-center shrink-0">
-                        <Check className="w-3 h-3" />
-                      </span>
-                    ) : (
-                      <span className="w-4 h-4 rounded-full border border-[#CBD5E1] shrink-0" />
-                    )}
-                  </div>
-
-                  <div className="mt-2 pt-2 border-t border-[#E5E7EB] flex items-center justify-between text-[11px] text-[#6B7280]">
-                    <span className="flex items-center gap-1 font-semibold text-[#176B2C]">
-                      <Store className="w-3 h-3" />
-                      {village.activeStoresCount} Stores
-                    </span>
-                    <span>PIN {village.postalCodes[0]}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Selected Village Landmarks */}
-        <div className="p-4 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl">
-          <label className="font-semibold uppercase tracking-wider text-[#1F2937] block mb-1.5">
-            Select Mohalla / Landmark in {selectedVillageObj.name}
-          </label>
-          <div className="flex flex-wrap gap-1.5 mb-3">
-            {selectedVillageObj.popularLandmarks.map((lm) => (
-              <button
-                key={lm}
-                type="button"
-                onClick={() => setTempLandmark(lm)}
-                className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-                  tempLandmark === lm
-                    ? 'bg-[#218838] text-white border-[#218838]'
-                    : 'bg-white text-[#475569] border-[#E5E7EB] hover:bg-[#F1F5F9]'
-                }`}
-              >
-                {lm}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-[#6B7280] shrink-0" />
-            <input
-              type="text"
-              value={tempLandmark}
-              onChange={(e) => setTempLandmark(e.target.value)}
-              placeholder="Or enter your specific tola, chowk, house or school..."
-              className="w-full h-9 px-3 text-xs text-[#1F2937] bg-white border border-[#E5E7EB] rounded-lg outline-none focus:border-[#218838]"
-            />
-          </div>
-        </div>
-      </div>
-    </Modal>
-  );
+  return <Modal isOpen={isOpen} onClose={onClose} title="Choose delivery location" description="Enter your pincode. GPS can add coordinates, but cannot identify your pincode." size="lg" footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={() => void handleSave()} disabled={busy}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Check and save location'}</Button></>}>
+    <div className="space-y-4 text-sm">
+      {authUser && <section><h3 className="font-semibold mb-2">Saved addresses</h3>{addressesLoading ? <p>Loading addresses…</p> : addressError ? <p className="text-red-700">{addressError}</p> : savedAddresses.length ? <div className="space-y-2">{savedAddresses.map((address) => <button key={address.id} type="button" onClick={() => void applyLocation({ pincode: address.pincode, latitude: address.latitude ?? undefined, longitude: address.longitude ?? undefined, city: address.city, state: address.state, addressLine: address.addressLine, savedAddressId: address.id })} className="w-full rounded-xl border p-3 text-left hover:border-green-700"><span className="font-semibold">{address.addressLabel}{address.isDefault ? ' · Default' : ''}</span><span className="block text-xs text-slate-600">{address.addressLine}, {address.city} {address.pincode}</span></button>)}</div> : <p className="text-slate-600">No saved addresses yet.</p>}</section>}
+      <section className="space-y-3">
+        {authUser && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"><label>Recipient name<input value={recipientName} onChange={(event) => setRecipientName(event.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2" /></label><label>10-digit Indian phone<input inputMode="numeric" maxLength={10} value={recipientPhone} onChange={(event) => setRecipientPhone(event.target.value.replace(/\D/g, ''))} className="mt-1 w-full rounded-lg border px-3 py-2" /></label></div>}
+        <label className="block">6-digit pincode<input inputMode="numeric" maxLength={6} value={pincode} onChange={(event) => setPincode(event.target.value.replace(/\D/g, ''))} className="mt-1 w-full rounded-lg border px-3 py-2" /></label>
+        <label className="block">Address line<input value={addressLine} onChange={(event) => setAddressLine(event.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2" placeholder="House, street or locality" /></label>
+        {authUser && <label className="block">Landmark<input value={landmark} onChange={(event) => setLandmark(event.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2" placeholder="Nearby landmark" /></label>}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"><label>City<input value={city} onChange={(event) => setCity(event.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2" /></label><label>State<input value={state} onChange={(event) => setState(event.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2" /></label></div>
+        <Button variant="outline" onClick={() => void useGps()} disabled={busy}><Navigation className="w-4 h-4" /> Use browser location</Button>
+        {coordinates.latitude !== undefined && coordinates.longitude !== undefined && <p className="text-xs text-slate-600"><MapPin className="inline w-3 h-3" /> GPS coordinates added</p>}
+      </section>
+      {message && <p role="status" className="text-sm text-slate-700">{message}</p>}
+    </div>
+  </Modal>;
 };

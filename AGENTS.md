@@ -41,7 +41,7 @@ town or village. This repo is the React app; the API lives in the separate `back
 
 ## Roadmap
 - [x] Better Auth login / sign-up / phone verification against the standalone backend
-- [ ] **Location**: replace `VillageContext` and the village endpoints with an address / pincode /
+- [x] **Location**: replace `VillageContext` and the village endpoints with an address / pincode /
       current-location picker (saved per user), used by the storefront, checkout and orders
 - [ ] **Quick commerce storefront UI**: home (store + ETA banner, departments, rails), category
       list, search, item page with pack sizes, a not-serviceable state, "Only N left" and the

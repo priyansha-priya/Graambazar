@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { Seller } from '../types/merchant';
-import { useVillage } from './VillageContext';
 
 export interface CartLineItem {
   id: string; // unique cart item id
@@ -38,8 +37,6 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const { getDeliveryRelationship } = useVillage();
-
   const [seller, setSeller] = useState<Seller | null>(() => {
     const saved = localStorage.getItem('grambazaar_cart_seller');
     return saved ? JSON.parse(saved) : null;
@@ -128,11 +125,9 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   // Financial calculations in integer paise
   const itemSubtotalPaise = items.reduce((acc, curr) => acc + curr.lineTotalPaise, 0);
 
-  const deliveryRelationship = seller ? getDeliveryRelationship(seller) : null;
-  const baseDeliveryFee = deliveryRelationship ? deliveryRelationship.deliveryFeePaise : 0;
-  const deliveryFeePaise = fulfilmentMode === 'PICKUP' ? 0 : baseDeliveryFee;
-
-  const packagingFeePaise = seller ? seller.packagingFeePaise : 0;
+  // Fees are server-calculated by the checkout quote; this legacy cart has no quote integration yet.
+  const deliveryFeePaise = 0;
+  const packagingFeePaise = 0;
   const platformFeePaise = 0; // ₹0 during pilot launch
 
   const totalPaise = itemSubtotalPaise + deliveryFeePaise + packagingFeePaise + platformFeePaise;

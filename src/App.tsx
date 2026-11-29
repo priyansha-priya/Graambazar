@@ -34,7 +34,7 @@ import {
 
 // Contexts & Constants
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { VillageProvider, useVillage } from './contexts/VillageContext';
+import { LocationProvider, useLocation, SellerDeliveryCoverage } from './contexts/LocationContext';
 import { CartProvider, useCart } from './contexts/CartContext';
 import { OrderProvider, useOrders } from './contexts/OrderContext';
 import { SellerProvider, useSeller } from './contexts/SellerContext';
@@ -161,7 +161,7 @@ type CustomerView = 'MARKETPLACE' | 'CART' | 'CHECKOUT' | 'ORDER_TRACKING' | 'OR
 
 function MainMarketplaceApp() {
   const { authUser, dbProfile, authLoading, needsPhoneVerification, signOutUser } = useAuth();
-  const { activeVillage, selectedLandmark, getDeliveryRelationship } = useVillage();
+  const { location, checkCoverage } = useLocation();
   const { items: cartItems, seller: cartSeller, addItem, forceAddItem, itemSubtotalPaise } = useCart();
   const {
     activeOrders,
@@ -296,8 +296,10 @@ function MainMarketplaceApp() {
   const [customerView, setCustomerView] = useState<CustomerView>('MARKETPLACE');
   const [activeTab, setActiveTab] = useState<'FOOD' | 'GROCERY'>('FOOD');
   const [shopViewMode, setShopViewMode] = useState<'list' | 'grid'>('list');
-  const [coverageFilter, setCoverageFilter] = useState<'ALL' | 'LOCAL' | 'NEARBY'>('ALL');
+  const [coverageFilter, setCoverageFilter] = useState<'ALL' | 'AVAILABLE' | 'UNAVAILABLE'>('ALL');
   const [isVillageModalOpen, setIsVillageModalOpen] = useState(false);
+  const [sellerCoverage, setSellerCoverage] = useState<Record<string, SellerDeliveryCoverage>>({});
+  const locationLabel = location ? [location.addressLine, location.city, location.pincode].filter(Boolean).join(', ') : 'Add delivery location';
   const [selectedSeller, setSelectedSeller] = useState<Seller | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('food_all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -326,6 +328,15 @@ function MainMarketplaceApp() {
 
   // Notification toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!location) { setSellerCoverage({}); return; }
+    let active = true;
+    void checkCoverage(location).then((result) => {
+      if (active) setSellerCoverage(Object.fromEntries((result.sellers || []).map((seller) => [seller.id, seller.delivery || { available: false, distanceKm: null }])));
+    }).catch(() => { if (active) setSellerCoverage({}); });
+    return () => { active = false; };
+  }, [location, checkCoverage]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -356,14 +367,6 @@ function MainMarketplaceApp() {
     setConflictModalData(null);
   };
 
-  // Evaluate location serviceability for shops in the active vertical (Food OR Grocery)
-  // Sorted: Local village -> Nearby serviceable -> Other villages
-  const coverageOrder: Record<string, number> = {
-    LOCAL: 0,
-    NEIGHBOR: 1,
-    OUTSIDE_RANGE: 2,
-  };
-
   const foodShopsTotal = MOCK_SELLERS.filter((s) => s.primaryVertical === 'FOOD').length;
   const groceryShopsTotal = MOCK_SELLERS.filter((s) => s.primaryVertical === 'GROCERY').length;
 
@@ -372,27 +375,19 @@ function MainMarketplaceApp() {
   )
     .map((seller) => ({
       seller,
-      coverage: getDeliveryRelationship(seller),
+      coverage: sellerCoverage[seller.id] || { available: false, distanceKm: null, reason: location ? 'Coverage not returned by the API' : 'Choose a pincode to check delivery' },
     }))
-    .sort(
-      (a, b) =>
-        (coverageOrder[a.coverage.coverageType] ?? 3) -
-        (coverageOrder[b.coverage.coverageType] ?? 3)
-    );
+    .sort((a, b) => Number(b.coverage.available) - Number(a.coverage.available));
 
   // Split counts for quick coverage pills
-  const localVillageStores = verticalFilteredShops.filter(
-    ({ coverage }) => coverage.coverageType === 'LOCAL'
-  );
+  const localVillageStores = verticalFilteredShops.filter(({ coverage }) => coverage.available);
 
-  const neighboringVillageStores = verticalFilteredShops.filter(
-    ({ coverage }) => coverage.coverageType === 'NEIGHBOR'
-  );
+  const neighboringVillageStores = verticalFilteredShops.filter(({ coverage }) => !coverage.available);
 
   const coverageFilteredShops =
-    coverageFilter === 'LOCAL'
+    coverageFilter === 'AVAILABLE'
       ? localVillageStores
-      : coverageFilter === 'NEARBY'
+      : coverageFilter === 'UNAVAILABLE'
       ? neighboringVillageStores
       : verticalFilteredShops;
 
@@ -486,7 +481,7 @@ function MainMarketplaceApp() {
           name: activeSeller.publicName,
           identifier: activeSeller.contactPhone,
           roleLabel: 'Seller Partner',
-          locationLabel: activeSeller.villageName || activeVillage.name,
+          locationLabel: activeSeller.villageName || locationLabel,
           initials: getInitials(activeSeller.publicName),
           portal: 'SELLER',
         }
@@ -497,7 +492,7 @@ function MainMarketplaceApp() {
             (dbProfile?.phone ? `+91 ${dbProfile.phone}` : authUser?.phoneNumber) ||
             '+91 98765 43210',
           roleLabel: 'Customer',
-          locationLabel: activeVillage.name,
+          locationLabel,
           initials: getInitials(
             dbProfile?.displayName || authUser?.displayName || 'Ramesh Kumar'
           ),
@@ -651,7 +646,7 @@ function MainMarketplaceApp() {
                   className="hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#E5E7EB] rounded-full text-xs font-semibold text-[#1F2937] transition-all cursor-pointer select-none"
                 >
                   <MapPin className="w-3.5 h-3.5 text-[#218838]" />
-                  <span className="font-bold truncate max-w-[90px]">{activeVillage.name}</span>
+                  <span className="font-bold truncate max-w-[120px]">{locationLabel}</span>
                   <ChevronDown className="w-3 h-3 text-[#6B7280]" />
                 </button>
 
@@ -1175,7 +1170,7 @@ function MainMarketplaceApp() {
                           Delivering To
                         </p>
                         <p className="text-xs font-bold text-[#1F2937] truncate mt-0.5">
-                          {activeVillage.name} • {selectedLandmark}
+                          {locationLabel}
                         </p>
                       </div>
                     </div>
@@ -1234,7 +1229,7 @@ function MainMarketplaceApp() {
                         )}
                       </span>
                       <span className="text-[11px] text-white/85 font-medium">
-                        {activeVillage.name} & Nearby Villages
+                        {location?.pincode ? `Delivery near ${location.pincode}` : 'Choose a delivery pincode'}
                       </span>
                     </div>
 
@@ -1328,24 +1323,24 @@ function MainMarketplaceApp() {
                           All ({verticalFilteredShops.length})
                         </button>
                         <button
-                          onClick={() => setCoverageFilter('LOCAL')}
+                          onClick={() => setCoverageFilter('AVAILABLE')}
                           className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
-                            coverageFilter === 'LOCAL'
+                            coverageFilter === 'AVAILABLE'
                               ? 'bg-white text-[#218838] shadow-2xs'
                               : 'text-[#6B7280] hover:text-[#1F2937]'
                           }`}
                         >
-                          In {activeVillage.name} ({localVillageStores.length})
+                          Deliverable ({localVillageStores.length})
                         </button>
                         <button
-                          onClick={() => setCoverageFilter('NEARBY')}
+                          onClick={() => setCoverageFilter('UNAVAILABLE')}
                           className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
-                            coverageFilter === 'NEARBY'
+                            coverageFilter === 'UNAVAILABLE'
                               ? 'bg-white text-[#2563EB] shadow-2xs'
                               : 'text-[#6B7280] hover:text-[#1F2937]'
                           }`}
                         >
-                          Nearby ({neighboringVillageStores.length})
+                          Not deliverable ({neighboringVillageStores.length})
                         </button>
                       </div>
 
@@ -1687,7 +1682,7 @@ function MainMarketplaceApp() {
 export default function App() {
   return (
     <AuthProvider>
-      <VillageProvider>
+      <LocationProvider>
         <SellerProvider>
           <SafetyProvider>
             <UdhariProvider>
@@ -1701,7 +1696,7 @@ export default function App() {
             </UdhariProvider>
           </SafetyProvider>
         </SellerProvider>
-      </VillageProvider>
+      </LocationProvider>
     </AuthProvider>
   );
 }

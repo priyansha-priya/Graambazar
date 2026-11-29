@@ -65,7 +65,7 @@ import { useCart } from '../../contexts/CartContext';
 import { useOrders } from '../../contexts/OrderContext';
 import { useSeller } from '../../contexts/SellerContext';
 import { useUdhari } from '../../contexts/UdhariContext';
-import { useVillage } from '../../contexts/VillageContext';
+import { useLocation } from '../../contexts/LocationContext';
 import { MOCK_SELLERS } from '../../constants/mockData';
 import { formatINR } from '../../utils/currency';
 
@@ -139,7 +139,8 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
   const [activeFilter, setActiveFilter] = useState<SectionFilterTab>('ALL');
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const { activeVillage } = useVillage();
+  const { location } = useLocation();
+  const locationLabel = location ? [location.city, location.pincode].filter(Boolean).join(', ') : 'No delivery location selected';
   const { items: cartItems } = useCart();
   const { orders, activeOrders } = useOrders();
   const { activeSeller } = useSeller();
@@ -318,11 +319,11 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
           },
           {
             id: 'cust_village',
-            label: 'Delivery Village & Landmark',
-            description: `Currently delivering to ${activeVillage.name}`,
+            label: 'Delivery Location',
+            description: `Current location: ${locationLabel}`,
             keywords: 'village location area address landmark change village',
             icon: <MapPin className="w-4 h-4 text-[#218838]" />,
-            metaText: activeVillage.name,
+            metaText: locationLabel,
             isActive: false,
             onSelect: () => runAndClose(() => onOpenVillageModal()),
           },
@@ -732,7 +733,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
     orders.length,
     activeOrders.length,
     totalCustomerUdharOwed,
-    activeVillage.name,
+    locationLabel,
     activeSeller.publicName,
     sellerPendingCount,
     pendingProductsCount,

@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useCart } from '../../contexts/CartContext';
-import { useVillage } from '../../contexts/VillageContext';
+import { useLocation } from '../../contexts/LocationContext';
+import { useAuth } from '../../contexts/AuthContext';
 import { useOrders } from '../../contexts/OrderContext';
 import { useUdhari } from '../../contexts/UdhariContext';
-import { CustomerAddress } from '../../types/village';
 import { PaymentMethod } from '../../types/order';
 import { formatINR } from '../../utils/currency';
 import { Button } from '../../components/ui/Button';
@@ -43,41 +43,13 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
     clearCart,
   } = useCart();
 
-  const { activeVillage, selectedLandmark } = useVillage();
+  const { location, savedAddresses, saveAddress } = useLocation();
+  const { authUser } = useAuth();
   const { createOrder } = useOrders();
   const { isShopCreditEnabled, getCustomerProfile, postCreditSale } = useUdhari();
 
-  // Saved Addresses for customer
-  const [addresses, setAddresses] = useState<CustomerAddress[]>([
-    {
-      id: 'addr_1',
-      userId: 'user_cust_1',
-      recipientName: 'Ramesh Patel',
-      recipientPhone: '9876543210',
-      villageId: activeVillage.id,
-      villageName: activeVillage.name,
-      addressLine1: 'House No. 18, Purani Basti',
-      landmark: selectedLandmark || 'Near Kali Mandir Chowk',
-      addressLabel: 'Home',
-      isDefault: true,
-      createdAt: '2026-08-01T00:00:00Z',
-    },
-    {
-      id: 'addr_2',
-      userId: 'user_cust_1',
-      recipientName: 'Ramesh Patel (Dukaan)',
-      recipientPhone: '9876543210',
-      villageId: activeVillage.id,
-      villageName: activeVillage.name,
-      addressLine1: 'Main Market, Shop 4',
-      landmark: 'Opposite Panchayat Bhavan',
-      addressLabel: 'Work',
-      isDefault: false,
-      createdAt: '2026-08-15T00:00:00Z',
-    },
-  ]);
-
-  const [selectedAddressId, setSelectedAddressId] = useState<string>(addresses[0].id);
+  const addresses = savedAddresses;
+  const [selectedAddressId, setSelectedAddressId] = useState('');
   const [deliveryNote, setDeliveryNote] = useState<string>('Ghar ke paas aake call karein');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('COD');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -89,13 +61,20 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
   const [newAddressLine1, setNewAddressLine1] = useState('');
   const [newLandmark, setNewLandmark] = useState('');
   const [newAddressLabel, setNewAddressLabel] = useState<'Home' | 'Work' | 'Other'>('Home');
+  const [newCity, setNewCity] = useState(location?.city || '');
+  const [newState, setNewState] = useState(location?.state || '');
+  const [newPincode, setNewPincode] = useState(location?.pincode || '');
+
+  useEffect(() => {
+    if (!selectedAddressId) setSelectedAddressId(addresses.find((address) => address.isDefault)?.id || addresses[0]?.id || '');
+  }, [addresses, selectedAddressId]);
 
   if (!seller || items.length === 0) {
     onBackToCart();
     return null;
   }
 
-  const selectedAddress = addresses.find((a) => a.id === selectedAddressId) || addresses[0];
+  const selectedAddress = addresses.find((a) => a.id === selectedAddressId);
 
   // Dynamic Udhari credit check for this customer at this specific seller
   const creditProfile = getCustomerProfile('user_cust_1', seller.id);
@@ -105,48 +84,46 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
     creditProfile.status === 'ACTIVE' &&
     creditProfile.availableCreditPaise >= totalPaise;
 
-  const handleAddNewAddress = () => {
-    if (!newAddressLine1.trim() || !newLandmark.trim()) {
-      alert('Kripya ghar ka pata aur landmark dono bharein.');
+  const handleAddNewAddress = async () => {
+    if (!authUser) { alert('Sign in to save a delivery address.'); return; }
+    if (!newAddressLine1.trim() || !newLandmark.trim() || !newCity.trim() || !newState.trim() || !/^[1-9][0-9]{5}$/.test(newPincode) || !/^[6-9][0-9]{9}$/.test(newRecipientPhone)) {
+      alert('Enter a valid recipient phone, address, landmark, city, state and 6-digit pincode.');
       return;
     }
-
-    const created: CustomerAddress = {
-      id: `addr_${Date.now()}`,
-      userId: 'user_cust_1',
-      recipientName: newRecipientName.trim(),
-      recipientPhone: newRecipientPhone.trim(),
-      villageId: activeVillage.id,
-      villageName: activeVillage.name,
-      addressLine1: newAddressLine1.trim(),
-      landmark: newLandmark.trim(),
-      addressLabel: newAddressLabel,
-      isDefault: false,
-      createdAt: new Date().toISOString(),
-    };
-
-    setAddresses((prev) => [...prev, created]);
-    setSelectedAddressId(created.id);
-    setIsAddressModalOpen(false);
-    setNewAddressLine1('');
-    setNewLandmark('');
+    try {
+      const address = await saveAddress({ recipientName: newRecipientName.trim(), recipientPhone: newRecipientPhone, addressLine: newAddressLine1.trim(), landmark: newLandmark.trim(), city: newCity.trim(), state: newState.trim(), pincode: newPincode, addressLabel: newAddressLabel, latitude: location?.latitude, longitude: location?.longitude });
+      setSelectedAddressId(address.id);
+      setIsAddressModalOpen(false);
+      setNewAddressLine1(''); setNewLandmark('');
+    } catch (error) { alert(error instanceof Error ? error.message : 'Unable to save address.'); }
   };
 
   const handleConfirmOrder = () => {
+    if (fulfilmentMode === 'DELIVERY' && !selectedAddress) {
+      alert('Select a saved delivery address before continuing.');
+      return;
+    }
     setIsSubmitting(true);
 
     setTimeout(() => {
       // 1. Create order
       const order = createOrder({
         customerId: 'user_cust_1',
-        customerName: selectedAddress.recipientName,
-        customerPhone: selectedAddress.recipientPhone,
+        customerName: selectedAddress?.recipientName || 'Customer',
+        customerPhone: selectedAddress?.recipientPhone || '',
         sellerId: seller.id,
         sellerName: seller.publicName,
         sellerPhone: seller.contactPhone,
-        villageId: activeVillage.id,
+        villageId: selectedAddress?.pincode || location?.pincode || '',
         fulfilmentMode,
-        deliveryAddress: fulfilmentMode === 'DELIVERY' ? selectedAddress : undefined,
+        deliveryAddress: fulfilmentMode === 'DELIVERY' && selectedAddress ? {
+          id: selectedAddress.id, userId: 'user_cust_1', recipientName: selectedAddress.recipientName,
+          recipientPhone: selectedAddress.recipientPhone, villageId: selectedAddress.pincode,
+          villageName: selectedAddress.city || selectedAddress.state || selectedAddress.pincode,
+          addressLine1: selectedAddress.addressLine || '', landmark: selectedAddress.landmark,
+          addressLabel: selectedAddress.addressLabel, isDefault: selectedAddress.isDefault,
+          createdAt: selectedAddress.createdAt,
+        } : undefined,
         deliveryNote: deliveryNote.trim() || undefined,
         items: items.map((i) => ({
           id: i.id,
@@ -232,6 +209,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
 
             {fulfilmentMode === 'DELIVERY' ? (
               <div className="space-y-3">
+                {!addresses.length && <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">No saved addresses are available. Add an address to your account before delivery.</p>}
                 {addresses.map((addr) => {
                   const isSelected = addr.id === selectedAddressId;
                   return (
@@ -258,13 +236,13 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                         )}
                       </div>
 
-                      <p className="text-xs text-[#475569]">{addr.addressLine1}</p>
+                      <p className="text-xs text-[#475569]">{addr.addressLine}</p>
                       <div className="flex items-center gap-1.5 mt-2 text-xs font-semibold text-[#176B2C] bg-white/60 p-2 rounded-lg border border-[#A7F3D0]">
                         <MapPin className="w-3.5 h-3.5 text-[#218838] shrink-0" />
                         <span>Landmark: {addr.landmark}</span>
                       </div>
                       <p className="text-[11px] text-[#6B7280] mt-1.5">
-                        Phone: +91 {addr.recipientPhone} • Village: {addr.villageName}
+                        Phone: +91 {addr.recipientPhone} • {addr.city}, {addr.state} {addr.pincode}
                       </p>
                     </div>
                   );
@@ -500,8 +478,8 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
       <Modal
         isOpen={isAddressModalOpen}
         onClose={() => setIsAddressModalOpen(false)}
-        title="Add Village Delivery Address"
-        description={`In ${activeVillage.name} (${activeVillage.district})`}
+        title="Add delivery address"
+        description="Saved to your account and used for delivery coverage."
         footer={
           <>
             <Button variant="secondary" size="md" onClick={() => setIsAddressModalOpen(false)}>
@@ -546,6 +524,9 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
             onChange={(e) => setNewLandmark(e.target.value)}
             helperText="Delivery runner uses this to reach you without needing GPS"
           />
+          <Input label="City" required value={newCity} onChange={(e) => setNewCity(e.target.value)} />
+          <Input label="State" required value={newState} onChange={(e) => setNewState(e.target.value)} />
+          <Input label="6-digit pincode" required value={newPincode} maxLength={6} onChange={(e) => setNewPincode(e.target.value.replace(/\D/g, ''))} />
         </div>
       </Modal>
     </div>

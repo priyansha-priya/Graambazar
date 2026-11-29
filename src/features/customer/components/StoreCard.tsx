@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Seller } from '../../../types/merchant';
-import { DeliveryRelationship } from '../../../contexts/VillageContext';
+import { SellerDeliveryCoverage } from '../../../contexts/LocationContext';
 import { useSafety } from '../../../contexts/SafetyContext';
 import { formatINR } from '../../../utils/currency';
 import {
@@ -17,7 +17,7 @@ import {
 
 export interface StoreCardProps {
   seller: Seller;
-  deliveryRelationship: DeliveryRelationship;
+  deliveryRelationship: SellerDeliveryCoverage;
   onClick: () => void;
   variant?: 'list' | 'grid';
 }
@@ -33,19 +33,10 @@ export const StoreCard: React.FC<StoreCardProps> = ({
   const safetyMetrics = getSellerMetrics(seller.id);
 
   const isFood = seller.primaryVertical === 'FOOD';
-  const isLocal = deliveryRelationship.coverageType === 'LOCAL';
-  const isNeighbor = deliveryRelationship.coverageType === 'NEIGHBOR';
-  const isServiceable = deliveryRelationship.isServiceable;
-
-  const etaLabel = isLocal
-    ? isFood
-      ? '20–30 min'
-      : '30–45 min'
-    : isNeighbor
-    ? isFood
-      ? '35–45 min'
-      : '45–60 min'
-    : 'Pickup / Other Village';
+  const isServiceable = deliveryRelationship.available;
+  const isLocal = isServiceable;
+  const isNeighbor = false;
+  const etaLabel = 'ETA shown at checkout';
 
   const coverageBadgeClasses = isLocal
     ? 'bg-[#E8F5E9] text-[#176B2C]'
@@ -53,11 +44,7 @@ export const StoreCard: React.FC<StoreCardProps> = ({
     ? 'bg-[#DBEAFE] text-[#1E40AF]'
     : 'bg-[#F1F5F9] text-[#475569]';
 
-  const coverageText = isLocal
-    ? deliveryRelationship.badgeLabel || `In ${seller.villageName}`
-    : isNeighbor
-    ? deliveryRelationship.badgeLabel || `From ${seller.villageName}`
-    : `${seller.villageName} Village`;
+  const coverageText = isServiceable ? 'Delivers to your pincode' : deliveryRelationship.reason || 'Delivery unavailable';
 
   const renderShopImage = (sizeClass: string) => (
     <div
@@ -172,7 +159,7 @@ export const StoreCard: React.FC<StoreCardProps> = ({
             {isServiceable ? (
               <span className="inline-flex items-center gap-1 font-semibold text-[#218838]">
                 <Truck className="w-3 h-3" />
-                {formatINR(deliveryRelationship.deliveryFeePaise)}
+                Delivery available
               </span>
             ) : (
               <span className="text-[11px] font-medium text-[#D97706]">
@@ -284,7 +271,7 @@ export const StoreCard: React.FC<StoreCardProps> = ({
         {isServiceable ? (
           <span className="flex items-center gap-1 font-bold text-[#218838]">
             <Truck className="w-3 h-3" />
-            {formatINR(deliveryRelationship.deliveryFeePaise)}
+            Delivery available
           </span>
         ) : (
           <span className="font-semibold text-[#D97706]">Pickup Only</span>
