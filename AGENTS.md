@@ -50,8 +50,9 @@ town or village. This repo is the React app; the API lives in the separate `back
 - [ ] **Home section tabs** (built on `feat/vertical-tabs`, awaiting owner review): vertical tabs
       from the API, Quick tab = quick storefront, other tabs = real shop lists for the location
 - [ ] **Per-vertical shop menus, carts and checkout** (Food, Apparel, …; one cart per vertical).
-      Backend gap: no customer-safe shop menu endpoint yet (`/api/catalog/inventory/:sellerCode`
-      and `/api/catalog/products` include unapproved / inactive products and private stock fields)
+      Use `GET /api/catalog/sellers/:sellerCode/menu` (customer-safe; `items[]` with `productId`,
+      `variants`, `optionGroups`, `quantityRules`, `inStock`, `onlyLeft`). Never build customer
+      menus from `/api/catalog/inventory/:sellerCode` or `/api/catalog/products`
 - [ ] **Quick commerce storefront UI**: home (store + ETA banner, departments, rails), category
       list, search, item page with pack sizes, a not-serviceable state, "Only N left" and the
       max-per-order limit
