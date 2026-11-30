@@ -56,11 +56,11 @@ town or village. This repo is the React app; the API lives in the separate `back
 - [x] Better Auth login / sign-up / phone verification against the standalone backend
 - [x] **Location**: replace `VillageContext` and the village endpoints with an address / pincode /
       current-location picker (saved per user), used by the storefront, checkout and orders
-- [ ] **Home section tabs** (built on `feat/vertical-tabs`, awaiting owner review): vertical tabs
-      from the API, Quick tab = quick storefront, other tabs = real shop lists for the location
-- [ ] **Per-vertical shop menus, carts and checkout** (built on `feat/food-cart`, awaiting owner
-      review): shop menu with size / add-on picker, one cart per vertical (Quick included) priced by
-      the server quotes, COD checkout. Never build customer menus from
+- [x] **Home section tabs**: vertical tabs from the API, Quick tab = quick storefront, other tabs =
+      real shop lists for the location
+- [x] **Per-vertical shop menus, carts and checkout**: shop menu with size / add-on picker, one cart
+      per vertical (Quick included) priced by the server quotes, COD checkout (online payment
+      "coming soon"). Never build customer menus from
       `/api/catalog/inventory/:sellerCode` or `/api/catalog/products`
 - [ ] **Quick commerce storefront UI**: home (store + ETA banner, departments, rails), category
       list, search, item page with pack sizes, a not-serviceable state, "Only N left" and the
