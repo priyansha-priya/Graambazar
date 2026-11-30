@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Loader2, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
+import { PageSkeleton } from '../../components/feedback/Skeletons';
 import { useLocation } from '../../contexts/LocationContext';
 import type { PublicVertical } from '../../types/verticals';
 import { Button } from '../../components/ui/Button';
@@ -50,21 +51,17 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
   }, [fallbackId, knownId, onSelectVertical]);
 
   if (!verticals) {
-    return (
-      <div className="mx-auto max-w-6xl px-4 py-8 text-center text-sm text-[#6B7280]">
-        {error ? (
-          <div role="alert" className="rounded-2xl bg-red-50 p-4 text-red-800">
-            {error}
-            <button type="button" className="ml-2 font-semibold underline cursor-pointer" onClick={retry}>
-              Retry
-            </button>
-          </div>
-        ) : (
-          <p className="flex items-center justify-center gap-2">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading sections…
-          </p>
-        )}
+    return error ? (
+      <div className="mx-auto max-w-6xl px-4 py-8 text-center text-sm">
+        <div role="alert" className="rounded-2xl bg-red-50 p-4 text-red-800">
+          {error}
+          <button type="button" className="ml-2 font-semibold underline cursor-pointer" onClick={retry}>
+            Retry
+          </button>
+        </div>
       </div>
+    ) : (
+      <PageSkeleton />
     );
   }
 

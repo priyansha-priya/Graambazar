@@ -5,7 +5,9 @@ import { QuickItem, QuickStore } from '../../types/quick';
 import { QuickItemCard } from './components/QuickItemCard';
 import type { CartVertical } from '../cart/cartTypes';
 import { Button } from '../../components/ui/Button';
-import { Search, ShoppingCart, MapPin, Clock, Loader2, X } from 'lucide-react';
+import { Search, ShoppingCart, MapPin, Clock, X } from 'lucide-react';
+import { Skeleton } from '../../components/feedback/Loader';
+import { LoadingRegion, ProductGridSkeleton, QuickHomeSkeleton } from '../../components/feedback/Skeletons';
 
 interface QuickHomeResponse {
   serviceable: boolean;
@@ -24,6 +26,8 @@ export const QuickCommerceView: React.FC<{ vertical: CartVertical; onChooseLocat
   const [search, setSearch] = useState('');
   const [detail, setDetail] = useState<{ item: QuickItem; packSizes: QuickItem[]; description?: string } | null>(null);
   const [loading, setLoading] = useState(false);
+  /** Name of the item whose details are loading (shows a shimmer sheet). */
+  const [openingItem, setOpeningItem] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -80,14 +84,14 @@ export const QuickCommerceView: React.FC<{ vertical: CartVertical; onChooseLocat
   }, [search, query]);
 
   const openItem = async (item: QuickItem) => {
-    setLoading(true); setError('');
+    setOpeningItem(item.name); setError('');
     try {
       const response = await fetch(`/api/quick/items/${item.id}?${query}`);
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Item details are unavailable.');
       setDetail({ item: data.item, packSizes: data.packSizes || [], description: data.item.description });
     } catch (err) { setError(err instanceof Error ? err.message : 'Item details are unavailable.'); }
-    finally { setLoading(false); }
+    finally { setOpeningItem(null); }
   };
 
   const add = (item: QuickItem) => {
@@ -127,7 +131,7 @@ export const QuickCommerceView: React.FC<{ vertical: CartVertical; onChooseLocat
       <button type="button" onClick={onOpenCart} className="rounded-xl bg-green-700 px-4 py-2 text-sm font-bold text-white"><ShoppingCart className="mr-2 inline h-4 w-4"/>Cart ({itemCount(vertical.id)})</button>
     </header>
     <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2"><Search className="h-4 w-4 text-slate-500"/><input aria-label="Search products" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search products" className="min-w-0 flex-1 bg-transparent text-sm outline-none"/>{search && <button aria-label="Clear search" onClick={() => setSearch('')}><X className="h-4 w-4"/></button>}</label>
-    {loading && <p className="flex items-center gap-2 text-sm text-slate-600"><Loader2 className="h-4 w-4 animate-spin"/>Loading store…</p>}
+    {loading && !home && <QuickHomeSkeleton />}
     {error && <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error} <button className="ml-2 underline" onClick={() => void loadHome()}>Retry</button></div>}
     {home?.serviceable === false && <div className="rounded-2xl bg-amber-50 p-6 text-center"><h2 className="font-bold">Delivery isn’t available here yet</h2><p className="mt-1 text-sm">{home.reason || 'Try another pincode.'}</p><Button variant="outline" className="mt-3" onClick={onChooseLocation}>Change location</Button></div>}
     {home?.serviceable && home.store && <>
@@ -136,9 +140,10 @@ export const QuickCommerceView: React.FC<{ vertical: CartVertical; onChooseLocat
         {(home.departments || []).map((department) => <section key={department.id}><h2 className="mb-2 text-lg font-bold">{department.name}</h2><div className="flex gap-2 overflow-x-auto pb-2">{department.categories.map((category) => <button key={category.id} onClick={() => void loadCategory(category.id)} className="shrink-0 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium">{category.name} <span className="text-slate-500">{category.itemCount}</span></button>)}</div></section>)}
         {(home.collections || []).map((collection) => <section key={collection.id}><h2 className="text-lg font-bold">{collection.title}</h2>{collection.subtitle && <p className="text-sm text-slate-500">{collection.subtitle}</p>}<div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{collection.items.map((item) => <QuickItemCard key={item.productId} item={item} onOpen={() => void openItem(item)} onAdd={() => add(item)}/>)}</div></section>)}
       </>}
-      {showingList && <section><div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">{search ? 'Search results' : selectedCategory}</h2><button onClick={() => void loadHome()} className="text-sm text-green-800 underline">Back to home</button></div>{items.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{items.map((item) => <QuickItemCard key={item.productId} item={item} onOpen={() => void openItem(item)} onAdd={() => add(item)}/>)}</div> : !loading && <p className="rounded-xl bg-white p-5 text-sm text-slate-600">No products found.</p>}</section>}
+      {showingList && <section><div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">{search ? 'Search results' : selectedCategory}</h2><button onClick={() => void loadHome()} className="text-sm text-green-800 underline">Back to home</button></div>{loading ? <ProductGridSkeleton count={10} label={search ? 'Searching…' : 'Loading products…'} /> : items.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{items.map((item) => <QuickItemCard key={item.productId} item={item} onOpen={() => void openItem(item)} onAdd={() => add(item)}/>)}</div> : <p className="rounded-xl bg-white p-5 text-sm text-slate-600">No products found.</p>}</section>}
     </>}
     {notice && <p role="status" className="fixed bottom-4 left-4 right-4 z-40 mx-auto max-w-lg rounded-xl bg-slate-900 p-3 text-sm text-white">{notice}</p>}
+    {openingItem && !detail && <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" role="presentation" onClick={() => setOpeningItem(null)}><section role="dialog" aria-modal="true" aria-label={openingItem} onClick={(event) => event.stopPropagation()} className="w-full max-w-lg rounded-t-2xl bg-white p-5 sm:rounded-2xl"><h2 className="text-lg font-bold">{openingItem}</h2><LoadingRegion label="Loading pack sizes…" className="mt-3 space-y-2"><Skeleton className="h-3.5 w-11/12 rounded-md"/><Skeleton className="h-3.5 w-3/4 rounded-md"/><Skeleton className="mt-3 h-3 w-28 rounded-md"/>{[0, 1].map((i) => <Skeleton key={i} className="h-[72px] w-full"/>)}</LoadingRegion></section></div>}
     {detail && <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" role="presentation" onClick={() => setDetail(null)}><section role="dialog" aria-modal="true" aria-label={detail.item.name} onClick={(event) => event.stopPropagation()} className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 sm:rounded-2xl"><div className="flex justify-between"><h2 className="text-lg font-bold">{detail.item.name}</h2><button aria-label="Close details" onClick={() => setDetail(null)}><X/></button></div>{detail.description && <p className="mt-2 text-sm text-slate-600">{detail.description}</p>}<p className="mt-3 text-xs font-semibold uppercase text-slate-500">Choose pack size</p><div className="mt-2 space-y-2">{detail.packSizes.map((pack) => <div key={pack.productId} className="flex items-center justify-between rounded-xl border p-3"><div><p className="font-medium">{pack.packSize}</p><p className="text-sm">₹{(pack.pricePaise / 100).toFixed(2)}</p>{pack.maxQtyPerOrder && <p className="text-xs text-slate-500">Max {pack.maxQtyPerOrder}</p>}</div><button disabled={!pack.inStock} onClick={() => add(pack)} className="rounded-lg border border-green-700 px-3 py-2 text-sm font-bold text-green-800 disabled:opacity-40">{pack.inStock ? 'Add' : 'Out of stock'}</button></div>)}</div></section></div>}
   </main>;
 };

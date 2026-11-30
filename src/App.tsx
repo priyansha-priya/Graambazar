@@ -44,6 +44,7 @@ import { AllSectionsMenuModal } from './components/layout/AllSectionsMenuModal';
 // Customer Feature Views
 import { VillageSelectorModal } from './features/customer/components/VillageSelectorModal';
 import { CustomerHome } from './features/verticals/CustomerHome';
+import { PageSkeleton } from './components/feedback/Skeletons';
 const CartView = lazy(() => import('./features/cart/CartView').then((module) => ({ default: module.CartView })));
 const CheckoutView = lazy(() => import('./features/checkout/CheckoutView').then((module) => ({ default: module.CheckoutView })));
 const OrderTrackingView = lazy(() => import('./features/orders/OrderTrackingView').then((module) => ({ default: module.OrderTrackingView })));
@@ -1097,7 +1098,7 @@ function MainMarketplaceApp() {
 
 export default function App() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-sm text-slate-600">Loading…</div>}>
+    <Suspense fallback={<PageSkeleton />}>
       <AuthProvider>
         <LocationProvider>
           <SellerProvider>

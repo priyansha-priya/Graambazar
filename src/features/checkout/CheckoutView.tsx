@@ -5,6 +5,7 @@ import { useLocation } from '../../contexts/LocationContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { formatINR } from '../../utils/currency';
+import { AddressSkeleton, InlineSkeleton } from '../../components/feedback/Skeletons';
 import { placeCartOrder } from '../cart/cartApi';
 import { useCartQuote } from '../cart/useCartQuote';
 import { QuoteSummary } from '../cart/CartView';
@@ -136,7 +137,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
               </Button>
             </div>
             {addressesLoading ? (
-              <p className="mt-3 text-sm text-[#6B7280]">Loading saved addresses…</p>
+              <AddressSkeleton />
             ) : addressError ? (
               <p role="alert" className="mt-3 text-sm text-red-700">
                 {addressError}
@@ -209,7 +210,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                   ))}
                 </span>
                 <span className="shrink-0 tabular-nums">
-                  {priced?.lineTotalPaise !== undefined ? formatINR(priced.lineTotalPaise) : '—'}
+                  {priced?.lineTotalPaise !== undefined ? formatINR(priced.lineTotalPaise) : loading ? <InlineSkeleton /> : '—'}
                 </span>
               </li>
             );

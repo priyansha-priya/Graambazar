@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowLeft, Bike, Loader2, MapPin, Minus, Plus, ShoppingBag, Store, Trash2 } from 'lucide-react';
+import { ArrowLeft, Bike, MapPin, Minus, Plus, ShoppingBag, Store, Trash2 } from 'lucide-react';
+import { BillSkeleton, InlineSkeleton } from '../../components/feedback/Skeletons';
 import { useCart } from '../../contexts/CartContext';
 import { useLocation } from '../../contexts/LocationContext';
 import { formatINR } from '../../utils/currency';
@@ -84,7 +85,7 @@ export const CartView: React.FC<CartViewProps> = ({
                     <p className="font-semibold text-[#1F2937]">{line.name}</p>
                     {line.detail && <p className="text-xs text-[#6B7280]">{line.detail}</p>}
                     <p className="mt-0.5 text-sm text-[#374151]">
-                      {priced?.lineTotalPaise !== undefined ? formatINR(priced.lineTotalPaise) : loading ? '…' : ''}
+                      {priced?.lineTotalPaise !== undefined ? formatINR(priced.lineTotalPaise) : loading ? <InlineSkeleton /> : ''}
                     </p>
                     {priced?.problems.map((problem) => (
                       <p key={problem} className="mt-1 text-xs font-medium text-red-700">
@@ -225,13 +226,7 @@ export const QuoteSummary: React.FC<{
       </p>
     );
   }
-  if (!quote) {
-    return (
-      <p className="mt-3 flex items-center gap-2 text-sm text-[#6B7280]">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Checking prices, stock and fees…
-      </p>
-    );
-  }
+  if (!quote) return <BillSkeleton />;
   return (
     <div className={loading ? 'opacity-60 transition-opacity' : ''} aria-busy={loading}>
       {quote.cartProblems.map((problem) => (

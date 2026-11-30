@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Bike, Clock, Loader2, MapPin, Search, Star, Store, X } from 'lucide-react';
+import { Bike, Clock, MapPin, Search, Star, Store, X } from 'lucide-react';
+import { ShopListSkeleton } from '../../components/feedback/Skeletons';
 import type { LocationContextValue } from '../../contexts/LocationContext';
 import type { PublicShop, PublicVertical } from '../../types/verticals';
 import { Button } from '../../components/ui/Button';
@@ -125,16 +126,7 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, lo
         </label>
       )}
 
-      {loading && (
-        <div className="space-y-3" aria-busy="true">
-          <p className="flex items-center gap-2 text-sm text-[#6B7280]">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Finding shops near you…
-          </p>
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-[92px] animate-pulse rounded-2xl border border-[#E5E7EB] bg-white" />
-          ))}
-        </div>
-      )}
+      {loading && <ShopListSkeleton />}
 
       {!loading && error && (
         <div role="alert" className="rounded-2xl bg-red-50 p-4 text-sm text-red-800">

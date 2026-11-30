@@ -1,0 +1,189 @@
+import React from 'react';
+import { Skeleton } from './Loader';
+
+/**
+ * Shimmer loaders for the customer screens. Each one copies the size, padding and grid of the
+ * content it stands in for, so nothing jumps when the real content arrives. Screen readers
+ * hear the label once instead of every grey block.
+ */
+export const LoadingRegion: React.FC<{
+  label: string;
+  className?: string;
+  /** False when nested inside another loading region (announce once). */
+  announce?: boolean;
+  children: React.ReactNode;
+}> = ({ label, className = '', announce = true, children }) =>
+  announce ? (
+    <div role="status" aria-live="polite" aria-busy="true" className={className}>
+      <span className="sr-only">{label}</span>
+      {children}
+    </div>
+  ) : (
+    <div className={className} aria-hidden="true">
+      {children}
+    </div>
+  );
+
+const repeat = (count: number) => Array.from({ length: count }, (_, i) => i);
+
+/** Home section tabs (VerticalTabs). */
+export const TabsSkeleton: React.FC<{ announce?: boolean }> = ({ announce }) => (
+  <LoadingRegion label="Loading sections…" announce={announce} className="-mx-4 flex gap-2 overflow-hidden px-4 pb-1">
+    {repeat(3).map((i) => (
+      <div key={i} className="flex min-h-[56px] w-[160px] shrink-0 items-center gap-2.5 rounded-2xl border border-[#E5E7EB] bg-white px-3 py-2">
+        <Skeleton className="h-9 w-9 shrink-0" />
+        <div className="flex-1 space-y-1.5">
+          <Skeleton className="h-3.5 w-20 rounded-md" />
+          <Skeleton className="h-2.5 w-24 rounded-md" />
+        </div>
+      </div>
+    ))}
+  </LoadingRegion>
+);
+
+/** One shop card (VerticalShopList ShopCard). */
+const ShopCardSkeleton: React.FC = () => (
+  <div className="flex items-start gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-3.5">
+    <Skeleton className="h-14 w-14 shrink-0" />
+    {/* Same line heights as the card: name 24px, business line 16px, tags that wrap like the real ones. */}
+    <div className="min-w-0 flex-1">
+      <Skeleton className="my-1 h-4 w-3/5 rounded-md" />
+      <Skeleton className="mt-1 mb-0.5 h-3 w-2/5 rounded-md" />
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <Skeleton className="h-5 w-24 rounded-full" />
+        <Skeleton className="h-5 w-16 rounded-full" />
+        <Skeleton className="h-5 w-32 rounded-full" />
+      </div>
+    </div>
+  </div>
+);
+
+/** Shops of a section (count line + cards). */
+export const ShopListSkeleton: React.FC<{ count?: number }> = ({ count = 4 }) => (
+  <LoadingRegion label="Finding shops near you…" className="space-y-3">
+    <Skeleton className="h-4 w-44 rounded-md" />
+    <div className="grid gap-3 md:grid-cols-2">
+      {repeat(count).map((i) => (
+        <ShopCardSkeleton key={i} />
+      ))}
+    </div>
+  </LoadingRegion>
+);
+
+/** A shop menu: search bar, category chips and item rows (ShopMenuView). */
+export const MenuSkeleton: React.FC = () => (
+  <LoadingRegion label="Loading menu…" className="space-y-4">
+    <Skeleton className="h-11 w-full" />
+    <div className="flex gap-2 overflow-hidden">
+      {repeat(3).map((i) => (
+        <Skeleton key={i} className="h-8 w-28 shrink-0 rounded-full" />
+      ))}
+    </div>
+    {repeat(2).map((section) => (
+      <div key={section} className="space-y-2">
+        <Skeleton className="h-5 w-40 rounded-md" />
+        <div className="divide-y divide-[#F1F5F9] rounded-2xl border border-[#E5E7EB] bg-white">
+          {repeat(3).map((i) => (
+            <div key={i} className="flex items-start justify-between gap-3 p-3.5">
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-4 w-3/5 rounded-md" />
+                <Skeleton className="h-3 w-2/5 rounded-md" />
+                <Skeleton className="h-4 w-20 rounded-md" />
+                <Skeleton className="h-3 w-4/5 rounded-md" />
+              </div>
+              <Skeleton className="h-10 w-16 shrink-0 rounded-lg" />
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </LoadingRegion>
+);
+
+/** Quick commerce product cards (QuickItemCard grid). */
+export const ProductGridSkeleton: React.FC<{ count?: number; label?: string; announce?: boolean }> = ({
+  count = 10,
+  label = 'Loading products…',
+  announce,
+}) => (
+  <LoadingRegion label={label} announce={announce} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    {repeat(count).map((i) => (
+      <div key={i} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="mt-2 h-3.5 w-11/12 rounded-md" />
+        <Skeleton className="mt-1.5 h-3 w-1/2 rounded-md" />
+        <Skeleton className="mt-2 h-4 w-16 rounded-md" />
+        <Skeleton className="mt-3 h-9 w-full rounded-lg" />
+      </div>
+    ))}
+  </LoadingRegion>
+);
+
+/** Quick store home: store banner, department chips and a product rail. */
+export const QuickHomeSkeleton: React.FC = () => (
+  <LoadingRegion label="Loading store…" className="space-y-5">
+    <div className="flex items-center justify-between rounded-2xl bg-[#E8F5E9] p-5">
+      <div className="space-y-2">
+        <Skeleton className="h-3 w-28 rounded-md" />
+        <Skeleton className="h-6 w-48 rounded-md" />
+        <Skeleton className="h-3.5 w-20 rounded-md" />
+      </div>
+      <Skeleton className="h-10 w-20" />
+    </div>
+    {repeat(2).map((i) => (
+      <div key={i} className="space-y-2">
+        <Skeleton className="h-5 w-36 rounded-md" />
+        <div className="flex gap-2 overflow-hidden">
+          {repeat(4).map((j) => (
+            <Skeleton key={j} className="h-9 w-32 shrink-0 rounded-full" />
+          ))}
+        </div>
+      </div>
+    ))}
+    <Skeleton className="h-5 w-40 rounded-md" />
+    <ProductGridSkeleton count={5} announce={false} />
+  </LoadingRegion>
+);
+
+/** Bill: items, a couple of fees and the total (QuoteSummary). */
+export const BillSkeleton: React.FC = () => (
+  <LoadingRegion label="Checking prices, stock and fees…" className="mt-3 space-y-2.5">
+    {['w-12', 'w-16', 'w-20'].map((width) => (
+      <div key={width} className="flex justify-between">
+        <Skeleton className={`h-4 ${width} rounded-md`} />
+        <Skeleton className="h-4 w-16 rounded-md" />
+      </div>
+    ))}
+    <div className="flex justify-between border-t border-[#E5E7EB] pt-2.5">
+      <Skeleton className="h-5 w-16 rounded-md" />
+      <Skeleton className="h-5 w-20 rounded-md" />
+    </div>
+  </LoadingRegion>
+);
+
+/** A small inline placeholder, e.g. a line price that is still being worked out. */
+export const InlineSkeleton: React.FC<{ className?: string }> = ({ className = 'h-4 w-14' }) => (
+  <Skeleton className={`inline-block align-middle rounded-md ${className}`} />
+);
+
+/** Saved delivery address card (CheckoutView). */
+export const AddressSkeleton: React.FC = () => (
+  <LoadingRegion label="Loading saved addresses…" className="mt-3 space-y-2 rounded-xl border border-[#E5E7EB] p-3">
+    <Skeleton className="h-4 w-40 rounded-md" />
+    <Skeleton className="h-3.5 w-11/12 rounded-md" />
+    <Skeleton className="h-3 w-28 rounded-md" />
+  </LoadingRegion>
+);
+
+/** Whole page while a screen's code is loading (App Suspense fallback). */
+export const PageSkeleton: React.FC = () => (
+  <LoadingRegion label="Loading…" className="mx-auto max-w-6xl space-y-4 px-4 py-5">
+    <TabsSkeleton announce={false} />
+    <Skeleton className="h-24 w-full rounded-2xl" />
+    <div className="grid gap-3 md:grid-cols-2">
+      {repeat(4).map((i) => (
+        <ShopCardSkeleton key={i} />
+      ))}
+    </div>
+  </LoadingRegion>
+);

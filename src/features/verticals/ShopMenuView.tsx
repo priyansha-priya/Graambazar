@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Clock, Loader2, Minus, PauseCircle, Plus, Search, X } from 'lucide-react';
+import { ArrowLeft, Clock, Minus, PauseCircle, Plus, Search, X } from 'lucide-react';
+import { MenuSkeleton } from '../../components/feedback/Skeletons';
 import { useCart } from '../../contexts/CartContext';
 import type { MenuItem, PublicShop, PublicVertical, ShopMenu } from '../../types/verticals';
 import { formatINR } from '../../utils/currency';
@@ -145,11 +146,7 @@ export const ShopMenuView: React.FC<{
         )}
       </header>
 
-      {loading && (
-        <p className="flex items-center gap-2 text-sm text-[#6B7280]">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading menu…
-        </p>
-      )}
+      {loading && <MenuSkeleton />}
       {!loading && error && (
         <div role="alert" className="rounded-2xl bg-red-50 p-4 text-sm text-red-800">
           {error}

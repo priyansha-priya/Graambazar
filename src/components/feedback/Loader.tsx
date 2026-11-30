@@ -30,11 +30,8 @@ export interface SkeletonProps {
   className?: string;
 }
 
+/** A shimmering placeholder block; size and shape come from `className` (rounded-xl by default). */
 export const Skeleton: React.FC<SkeletonProps> = ({ className = '' }) => {
-  return (
-    <div
-      className={`animate-pulse bg-[#E2E8F0] rounded-xl ${className}`}
-      aria-hidden="true"
-    />
-  );
+  const rounded = /\brounded(-|\b)/.test(className) ? '' : 'rounded-xl';
+  return <div className={`skeleton-shimmer ${rounded} ${className}`} aria-hidden="true" />;
 };
