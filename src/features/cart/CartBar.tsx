@@ -13,10 +13,8 @@ export const CartBar: React.FC<{ verticalId: string; onOpenCart: () => void }> =
       <div className="flex min-w-0 items-center gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#218838] font-bold tabular-nums">{count}</div>
         <div className="min-w-0">
-          <p className="truncate text-xs font-semibold text-slate-300">
-            {cart.vertical.name} · {cart.shop.name}
-          </p>
-          <p className="text-sm font-bold">Bill is worked out in your cart</p>
+          <p className="truncate text-xs font-semibold text-slate-300">{cart.vertical.name} cart</p>
+          <p className="truncate text-sm font-bold">{cart.shop.name}</p>
         </div>
       </div>
       <button

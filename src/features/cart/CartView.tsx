@@ -56,7 +56,7 @@ export const CartView: React.FC<CartViewProps> = ({
         Continue shopping
       </Button>
       <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_340px]">
-        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-5" aria-label="Cart items">
+        <section className="min-w-0 rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-5" aria-label="Cart items">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-wide text-[#6B7280]">{cart.vertical.name} cart</p>
@@ -80,7 +80,7 @@ export const CartView: React.FC<CartViewProps> = ({
               const atMax = line.rules.max !== undefined && line.quantity >= line.rules.max - 1e-9;
               return (
                 <li key={line.key} className="flex items-start justify-between gap-3 py-3.5">
-                  <div className="min-w-0">
+                  <div className="min-w-0 break-words">
                     <p className="font-semibold text-[#1F2937]">{line.name}</p>
                     {line.detail && <p className="text-xs text-[#6B7280]">{line.detail}</p>}
                     <p className="mt-0.5 text-sm text-[#374151]">
@@ -130,7 +130,7 @@ export const CartView: React.FC<CartViewProps> = ({
           </ul>
         </section>
 
-        <aside className="h-fit rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-5" aria-label="Order summary">
+        <aside className="h-fit min-w-0 rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-5" aria-label="Order summary">
           {!isQuick && quote && (quote.offersDelivery || quote.offersPickup) && (
             <FulfilmentChooser cart={cart} offersDelivery={quote.offersDelivery} offersPickup={quote.offersPickup} onChange={(mode) => setFulfilmentMode(verticalId, mode)} />
           )}

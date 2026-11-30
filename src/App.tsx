@@ -210,6 +210,9 @@ function MainMarketplaceApp() {
       return null;
     }
   });
+  // On phones the customer header is too wide with every control, so the role switcher and the
+  // All Sections button live only in the customer drawer there (it offers both).
+  const phoneHiddenInCustomer = activePortalRole === 'CUSTOMER' ? 'hidden sm:flex' : 'flex';
   // The header cart shows the active tab's cart only; every vertical keeps its own cart.
   const activeCartCount = itemCount(activeVerticalId ?? QUICK_VERTICAL_ID);
   const [isVillageModalOpen, setIsVillageModalOpen] = useState(false);
@@ -398,7 +401,7 @@ function MainMarketplaceApp() {
             <button
               type="button"
               onClick={() => setIsAllSectionsOpen(true)}
-              className="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full bg-[#F8FAFC] hover:bg-[#E8F5E9] text-[#1F2937] hover:text-[#176B2C] border border-[#E5E7EB] hover:border-[#218838]/40 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className={`${phoneHiddenInCustomer} items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full bg-[#F8FAFC] hover:bg-[#E8F5E9] text-[#1F2937] hover:text-[#176B2C] border border-[#E5E7EB] hover:border-[#218838]/40 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0`}
               title="Open All Sections Menu"
             >
               <LayoutGrid className="w-3.5 h-3.5 text-[#218838] shrink-0" />
@@ -407,7 +410,9 @@ function MainMarketplaceApp() {
           </div>
 
           {/* MASTER ROLE SWITCHER PILL (Customer vs Seller Portal vs Super Admin) */}
-          <div className="inline-flex items-center p-1 bg-[#F1F5F9] rounded-full border border-[#CBD5E1] shadow-xs">
+          <div
+            className={`${activePortalRole === 'CUSTOMER' ? 'hidden sm:inline-flex' : 'inline-flex'} items-center p-1 bg-[#F1F5F9] rounded-full border border-[#CBD5E1] shadow-xs`}
+          >
             <button
               onClick={() => setActivePortalRole('CUSTOMER')}
               className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${

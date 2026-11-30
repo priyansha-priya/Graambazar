@@ -40,6 +40,15 @@ town or village. This repo is the React app; the API lives in the separate `back
   `/api/quick/items/:id`. All take `?pincode=&lat=&lng=` (+ optional `&state=&city=`). A reply of
   `serviceable: false` with a `reason` means no store serves the address: show that message, not an error.
 - Quick checkout: `POST /api/checkout/quote`. Order items use the `productId` from the item cards.
+- Shop menus and carts (Food, Apparel, …): `GET /api/catalog/sellers/:sellerCode/menu?vertical=<id>`,
+  `POST /api/checkout/shop-quote` (lines by `index`, `problems`, fees, `minOrderShortfallPaise`,
+  `addForFreeDeliveryPaise`, `canPlaceOrder`), then `POST /api/orders` with the same items.
+- **Carts:** one cart per vertical, all through one engine. `CartContext` (`carts[verticalId]`,
+  `addToCart` with a replace-cart prompt, `setQuantity`, `clearCart`, …), `features/cart/cartApi.ts`
+  (`requestCartQuote` picks the quick or shop quote and returns one `CartQuote` shape;
+  `placeCartOrder`), `useCartQuote`, and the shared `CartView` / `CheckoutView` / `CartBar`, all given
+  the active tab's `verticalId`. A new vertical needs no cart code. Payment is COD only; online is
+  shown as "coming soon".
 - Public catalog and orders: `src/routes/publicCatalogRoutes.ts` and `orderRoutes.ts` in the backend.
 - Village endpoints were removed from the backend. Locations are now address + pincode + optional lat/lng.
 
@@ -49,10 +58,10 @@ town or village. This repo is the React app; the API lives in the separate `back
       current-location picker (saved per user), used by the storefront, checkout and orders
 - [ ] **Home section tabs** (built on `feat/vertical-tabs`, awaiting owner review): vertical tabs
       from the API, Quick tab = quick storefront, other tabs = real shop lists for the location
-- [ ] **Per-vertical shop menus, carts and checkout** (Food, Apparel, …; one cart per vertical).
-      Use `GET /api/catalog/sellers/:sellerCode/menu` (customer-safe; `items[]` with `productId`,
-      `variants`, `optionGroups`, `quantityRules`, `inStock`, `onlyLeft`). Never build customer
-      menus from `/api/catalog/inventory/:sellerCode` or `/api/catalog/products`
+- [ ] **Per-vertical shop menus, carts and checkout** (built on `feat/food-cart`, awaiting owner
+      review): shop menu with size / add-on picker, one cart per vertical (Quick included) priced by
+      the server quotes, COD checkout. Never build customer menus from
+      `/api/catalog/inventory/:sellerCode` or `/api/catalog/products`
 - [ ] **Quick commerce storefront UI**: home (store + ETA banner, departments, rails), category
       list, search, item page with pack sizes, a not-serviceable state, "Only N left" and the
       max-per-order limit
