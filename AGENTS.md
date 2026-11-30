@@ -92,6 +92,20 @@ town or village. This repo is the React app; the API lives in the separate `back
 - `/api/seller/:sellerCode/orders` and `PATCH /api/seller/:sellerCode/orders/:orderNumber/status`: order `id` is now a UUID (replacing `ord_db_<n>`), `villageId` is removed, and records include `deliveryPincode`, `deliveryCity`, `deliveryState`, `deliveryDistanceKm`, `vertical`, `orderFlow`, `statusLabel`, `handlingFeePaise`, `smallCartFeePaise`, `taxPaise`, and `items[].id`/`selectedOptions`/`variantId`/`variantLabel`. Status transitions enforce vertical policies and `orders.seller_id = guarded store` (returning `{ order: { id, orderNumber, status, statusLabel, paymentStatus } }`). Consumers: `src/contexts/SellerContext.tsx`, `src/features/seller/SellerOrdersTerminal.tsx`.
 - `/api/seller/:sellerCode/products` (`POST`, `PATCH /:id`, `PATCH /:id/inventory`, `PATCH /:id/availability`): product `id`, `unitId`, and `brandId` are schema UUIDs, `sellerId` is the store slug, `categoryId` is a category slug, and `stockQuantity` is absent when untracked. Seller creates ignore `id`/`sellerId`/`moderationStatus` and start `PENDING_REVIEW`; seller edits cannot change `sellerId` or `moderationStatus`, and wrong-store/missing product IDs return `404`. Consumers: `src/contexts/SellerContext.tsx`, `src/features/seller/SellerCatalogView.tsx`.
 
+### Catalog lock-down (adopted in `AdminContext` / `SellerCatalogView`; keep in mind for new screens)
+
+- `GET /api/catalog/products` now returns only active, APPROVED products of active shops and drops
+  `sku`, `stockQuantity`, `lowStockThreshold`, `moderationStatus`, `moderationNotes`, `isActive`,
+  `searchKeywords` (and variant `sku` / `stockQuantity`); it adds `inStock` and `onlyLeft`.
+  `AdminContext` loads `/api/admin/products` first (session cookie) and fills safe defaults on the
+  public fallback (`withPublicDefaults`).
+- `GET /api/catalog/inventory/:sellerCode` needs the store owner or an admin (401 / 404 otherwise).
+- New `GET /api/seller/:sellerCode/products`: the store's own products in every moderation state;
+  `SellerCatalogView` loads it through `AdminContext.loadSellerProducts`.
+- Known gap: `getAuthHeaders()` never returns `Authorization`, so `AdminContext` calls that check
+  `hasAuth` / `sellerRequest` are skipped. Fix this in the admin / seller screen phases by calling the
+  guarded endpoints with the session cookie.
+
 When a backend shape change has been adopted in the frontend, remove it from these lists in the same commit.
 When a phase is finished and approved, tick it in the roadmap in the same commit.
 

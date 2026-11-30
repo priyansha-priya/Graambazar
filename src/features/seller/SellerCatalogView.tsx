@@ -111,7 +111,13 @@ export const SellerCatalogView: React.FC<SellerCatalogViewProps> = ({
     sellerUpdateProduct,
     sellerToggleProductAvailability,
     sellerUpdateProductInventory,
+    loadSellerProducts,
   } = useAdmin();
+
+  // The store's own products, including ones still waiting for approval (owner or admin only).
+  useEffect(() => {
+    void loadSellerProducts(activeSeller.id);
+  }, [activeSeller.id, loadSellerProducts]);
 
   const vertical = activeSeller.primaryVertical === 'FOOD' ? 'FOOD' : 'GROCERY';
   const isFood = vertical === 'FOOD';

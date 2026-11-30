@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from './AuthContext';
 import type { Order, OrderEvent, OrderItemSnapshot, OrderStatus, PaymentMethod, PaymentStatus } from '../types/order';
 import {
@@ -49,6 +49,20 @@ import {
   CancellationPolicyRuleRecord,
   DeliveryPartnerRecord,
 } from '../types/admin';
+
+/**
+ * `/api/catalog/products` (the fallback for non-admins) omits private fields. Every public item
+ * is approved and active, so those defaults are true; the SKU stays empty.
+ */
+function withPublicDefaults(p: UniversalProductRecord): UniversalProductRecord {
+  return {
+    ...p,
+    sku: p.sku ?? '',
+    moderationStatus: p.moderationStatus ?? 'APPROVED',
+    isActive: p.isActive ?? true,
+    variants: (p.variants ?? []).map((v) => ({ ...v, sku: v.sku ?? '' })),
+  };
+}
 
 interface AdminContextType {
   // Admin Users & RBAC
@@ -191,6 +205,8 @@ interface AdminContextType {
     productId: string,
     patch: Partial<UniversalProductRecord>
   ) => void;
+  /** Loads the store's own products (all moderation states) for its owner or an admin. */
+  loadSellerProducts: (sellerCode: string) => Promise<void>;
   sellerUpdateProductInventory: (
     sellerCode: string,
     productId: string,
@@ -607,6 +623,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [packagingMasters, setPackagingMasters] = useState<PackagingMasterRecord[]>([]);
   const [availabilityConfigs, setAvailabilityConfigs] = useState<AvailabilityStockConfigRecord[]>([]);
   const [products, setProducts] = useState<UniversalProductRecord[]>([]);
+  const [productsLoadedAt, setProductsLoadedAt] = useState(0);
+  const sellerProductsCodeRef = useRef<string | null>(null);
   const [serviceAreas, setServiceAreas] = useState<VillageServiceAreaRecord[]>([]);
   const [interVillageRoutes, setInterVillageRoutes] = useState<InterVillageRouteRecord[]>([]);
   const [feeRules, setFeeRules] = useState<FeeRuleRecord[]>([]);
@@ -799,7 +817,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       ] = await Promise.all([
         fetch('/api/catalog/masters'),
         fetch('/api/catalog/categories'),
-        fetch('/api/catalog/products'),
+        // Admins (session cookie) get every product; everyone else the public, approved list.
+        fetch('/api/admin/products').then((r) => (r.ok ? r : fetch('/api/catalog/products'))),
         hasAuth && authHeaders
           ? fetch('/api/admin/sellers', { headers: authHeaders }).then((r) =>
               r.ok ? r : fetch('/api/catalog/admin-sellers')
@@ -856,7 +875,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       if (prodRes.ok) {
         const data = (await prodRes.json()) as { products?: UniversalProductRecord[] };
-        if (Array.isArray(data.products)) setProducts(data.products);
+        if (Array.isArray(data.products)) {
+          setProducts(data.products.map(withPublicDefaults));
+          setProductsLoadedAt(Date.now());
+        }
       }
       if (sellerRes.ok) {
         const data = (await sellerRes.json()) as { sellers?: MasterSellerRecord[] };
@@ -2358,6 +2380,30 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     });
   };
 
+  const loadSellerProducts = useCallback(async (sellerCode: string) => {
+    sellerProductsCodeRef.current = sellerCode;
+    try {
+      const res = await fetch(`/api/seller/${encodeURIComponent(sellerCode)}/products`);
+      if (!res.ok) return; // not this store's owner or an admin: keep the public list
+      const data = (await res.json()) as { products?: UniversalProductRecord[] };
+      if (!Array.isArray(data.products)) return;
+      const own = new Map(data.products.map((p) => [p.id, p]));
+      setProducts((prev) => [
+        ...data.products!,
+        ...prev.filter((p) => !own.has(p.id) && p.sellerId !== sellerCode),
+      ]);
+    } catch {
+      // Network errors keep the public list.
+    }
+  }, []);
+
+  // A full reload replaces the list: merge the open store's own products back in.
+  useEffect(() => {
+    if (productsLoadedAt && sellerProductsCodeRef.current) {
+      void loadSellerProducts(sellerProductsCodeRef.current);
+    }
+  }, [productsLoadedAt, loadSellerProducts]);
+
   const sellerUpdateProductInventory = (
     sellerCode: string,
     productId: string,
@@ -3470,6 +3516,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         toggleProductAvailability,
         sellerCreateProduct,
         sellerUpdateProduct,
+        loadSellerProducts,
         sellerUpdateProductInventory,
         sellerToggleProductAvailability,
         serviceAreas,
