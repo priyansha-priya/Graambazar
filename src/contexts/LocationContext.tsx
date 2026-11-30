@@ -30,6 +30,7 @@ export interface SellerDeliveryCoverage { available: boolean; distanceKm: number
 interface LocationApi {
   serviceable: boolean;
   reason?: string;
+  quickStoreId?: string;
   sellers?: Array<{ id: string; name: string; delivery?: SellerDeliveryCoverage }>;
 }
 
@@ -136,6 +137,7 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return {
       serviceable: Boolean(quickData.serviceable) || (sellerData.sellers || []).length > 0,
       reason: quickData.reason,
+      quickStoreId: quickData.serviceable ? quickData.store?.id : undefined,
       sellers: sellerData.sellers || [],
     };
   }, [location]);

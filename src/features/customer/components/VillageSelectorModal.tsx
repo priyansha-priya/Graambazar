@@ -10,7 +10,7 @@ export interface VillageSelectorModalProps { isOpen: boolean; onClose: () => voi
 
 export const VillageSelectorModal: React.FC<VillageSelectorModalProps> = ({ isOpen, onClose }) => {
   const { location, savedAddresses, addressesLoading, addressError, refreshAddresses, selectLocation, saveAddress, checkCoverage, getCurrentCoordinates } = useLocation();
-  const { items, seller, clearCart } = useCart();
+  const { items, seller, quickItems, quickStore, clearCart } = useCart();
   const { authUser } = useAuth();
   const [pincode, setPincode] = useState(location?.pincode || '');
   const [addressLine, setAddressLine] = useState(location?.addressLine || '');
@@ -43,8 +43,11 @@ export const VillageSelectorModal: React.FC<VillageSelectorModalProps> = ({ isOp
     setMessage('Checking delivery coverage…');
     try {
       const coverage = await checkCoverage(next);
-      if (items.length) {
-        const storeAvailable = coverage.sellers?.some((candidate) => candidate.id === seller?.id && candidate.delivery?.available);
+      if (items.length || quickItems.length) {
+        const currentStoreId = quickStore?.id || seller?.id;
+        const storeAvailable = quickItems.length
+          ? coverage.quickStoreId === currentStoreId
+          : coverage.sellers?.some((candidate) => candidate.id === currentStoreId && candidate.delivery?.available);
         const prompt = storeAvailable
           ? 'Your cart store covers this location. Change location and recheck the cart?'
           : 'Your cart store does not cover this location. Clear the cart to change location?';

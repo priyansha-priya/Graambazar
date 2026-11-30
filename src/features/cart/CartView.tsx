@@ -1,319 +1,66 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useCart } from '../../contexts/CartContext';
+import { useLocation } from '../../contexts/LocationContext';
+import { QuickQuote } from '../../types/quick';
+import { requestQuickQuote } from '../checkout/quickCheckoutApi';
 import { formatINR } from '../../utils/currency';
 import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
-import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
-import { EmptyState } from '../../components/feedback/EmptyState';
-import {
-  ShoppingBag,
-  Trash2,
-  Plus,
-  Minus,
-  Truck,
-  Store,
-  ArrowRight,
-  ArrowLeft,
-  AlertCircle,
-  ShieldCheck,
-} from 'lucide-react';
+import { ArrowLeft, Loader2, Minus, Plus, Trash2 } from 'lucide-react';
 
 export interface CartViewProps {
   onBackToShopping: () => void;
   onProceedToCheckout: () => void;
+  onChooseLocation: () => void;
 }
 
-export const CartView: React.FC<CartViewProps> = ({
-  onBackToShopping,
-  onProceedToCheckout,
-}) => {
-  const {
-    seller,
-    items,
-    fulfilmentMode,
-    setFulfilmentMode,
-    updateQuantity,
-    removeItem,
-    clearCart,
-    itemSubtotalPaise,
-    deliveryFeePaise,
-    packagingFeePaise,
-    platformFeePaise,
-    totalPaise,
-    isMinimumOrderMet,
-    minOrderShortfallPaise,
-  } = useCart();
+export const CartView: React.FC<CartViewProps> = ({ onBackToShopping, onProceedToCheckout, onChooseLocation }) => {
+  const { quickItems: items, quickStore, updateQuickQuantity, removeQuickItem, clearCart } = useCart();
+  const { location } = useLocation();
+  const [quote, setQuote] = useState<QuickQuote | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  const [isClearModalOpen, setIsClearModalOpen] = useState(false);
+  useEffect(() => {
+    if (!location || !items.length) { setQuote(null); return; }
+    let active = true;
+    setLoading(true); setError('');
+    void requestQuickQuote(location, items).then((next) => { if (active) setQuote(next); })
+      .catch((err) => { if (active) setError(err instanceof Error ? err.message : 'Unable to quote your cart.'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [location, items, refreshKey]);
 
-  if (!seller || items.length === 0) {
-    return (
-      <div className="max-w-2xl mx-auto py-12 px-4 text-left">
-        <Button
-          variant="secondary"
-          size="sm"
-          leftIcon={<ArrowLeft className="w-3.5 h-3.5" />}
-          onClick={onBackToShopping}
-          className="mb-6"
-        >
-          Continue Shopping
-        </Button>
-        <EmptyState
-          icon={<ShoppingBag className="w-8 h-8" />}
-          title="Aapka Cart Khali Hai"
-          description="Aapne abhi tak koi food ya grocery item cart mein add nahi kiya hai. Apne gaon ke dhabe ya kirana se shuru karein."
-          actionText="Explore Village Stores"
-          onAction={onBackToShopping}
-        />
-      </div>
-    );
-  }
+  const storeChanged = Boolean(quote?.store && quickStore && quote.store.id !== quickStore.id);
+  const canCheckout = Boolean(quote?.serviceable && quote.canCheckout && !loading);
+  const changeQuantity = (productId: string, quantity: number) => updateQuickQuantity(productId, quantity);
 
-  return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 text-left animate-fade-in">
-      {/* Back Button */}
-      <div className="mb-4">
-        <Button
-          variant="secondary"
-          size="sm"
-          leftIcon={<ArrowLeft className="w-3.5 h-3.5" />}
-          onClick={onBackToShopping}
-        >
-          Back to Store
-        </Button>
-      </div>
+  if (!items.length) return <main className="mx-auto max-w-xl p-6 text-center"><h1 className="text-xl font-bold">Your cart is empty</h1><p className="mt-2 text-sm text-slate-600">Browse the Quick store to add items.</p><Button variant="primary" className="mt-4" onClick={onBackToShopping}>Continue shopping</Button></main>;
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* LEFT COLUMN: Items List & Fulfillment (8 cols) */}
-        <div className="lg:col-span-7 space-y-5">
-          {/* Seller Header Banner */}
-          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <span className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider block">
-                  Ordering from
-                </span>
-                <h2 className="text-xl font-bold text-[#1F2937] leading-tight">
-                  {seller.publicName}
-                </h2>
-                <p className="text-xs text-[#6B7280] mt-0.5">
-                  {seller.villageName} • {seller.addressLine.split(',')[0]}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setIsClearModalOpen(true)}
-                className="text-xs font-semibold text-[#DC2626] hover:text-[#B91C1C] flex items-center gap-1 cursor-pointer transition-colors p-1"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Clear Cart</span>
-              </button>
-            </div>
-
-            {/* Fulfilment Mode Switcher */}
-            <div className="mt-4 pt-4 border-t border-[#E5E7EB]">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#1F2937] block mb-2">
-                Choose Fulfilment Mode
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setFulfilmentMode('DELIVERY')}
-                  className={`p-3 rounded-xl border flex items-center justify-center gap-2 text-xs font-bold transition-all cursor-pointer ${
-                    fulfilmentMode === 'DELIVERY'
-                      ? 'border-[#218838] bg-[#E8F5E9] text-[#176B2C] shadow-xs ring-1 ring-[#218838]'
-                      : 'border-[#E5E7EB] bg-white text-[#475569] hover:bg-[#F8FAFC]'
-                  }`}
-                >
-                  <Truck className="w-4 h-4" />
-                  <span>Seller Delivery</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setFulfilmentMode('PICKUP')}
-                  className={`p-3 rounded-xl border flex items-center justify-center gap-2 text-xs font-bold transition-all cursor-pointer ${
-                    fulfilmentMode === 'PICKUP'
-                      ? 'border-[#218838] bg-[#E8F5E9] text-[#176B2C] shadow-xs ring-1 ring-[#218838]'
-                      : 'border-[#E5E7EB] bg-white text-[#475569] hover:bg-[#F8FAFC]'
-                  }`}
-                >
-                  <Store className="w-4 h-4" />
-                  <span>Self Pickup</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Cart Line Items */}
-          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[#1F2937] mb-4">
-              Items in Cart ({items.length})
-            </h3>
-
-            <div className="divide-y divide-[#E5E7EB]">
-              {items.map((item) => (
-                <div key={item.id} className="py-3.5 flex items-center justify-between gap-3">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-[#1F2937]">
-                        {item.productName}
-                      </span>
-                      <Badge variant={item.catalogueType === 'FOOD' ? 'warning' : 'primary'} size="sm">
-                        {item.catalogueType}
-                      </Badge>
-                    </div>
-
-                    <p className="text-xs text-[#6B7280] mt-0.5">
-                      Selected: <strong className="text-[#1F2937]">{item.unitLabel}</strong> •{' '}
-                      {formatINR(item.unitPricePaise)} each
-                    </p>
-
-                    {item.customerNote && (
-                      <p className="text-[11px] text-[#D97706] italic mt-1 bg-amber-50 px-2 py-0.5 rounded-md inline-block">
-                        Note: "{item.customerNote}"
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Quantity Stepper & Price */}
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center border border-[#E5E7EB] rounded-full bg-[#F8FAFC] overflow-hidden">
-                      <button
-                        type="button"
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        className="w-7 h-7 flex items-center justify-center hover:bg-[#E2E8F0] text-[#1F2937] cursor-pointer"
-                        aria-label="Decrease quantity"
-                      >
-                        <Minus className="w-3.5 h-3.5" />
-                      </button>
-                      <span className="px-2 font-bold text-xs text-[#1F2937]">
-                        {item.quantity}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                        className="w-7 h-7 flex items-center justify-center hover:bg-[#E2E8F0] text-[#1F2937] cursor-pointer"
-                        aria-label="Increase quantity"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-
-                    <span className="font-bold text-sm text-[#1F2937] min-w-[70px] text-right">
-                      {formatINR(item.lineTotalPaise)}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* RIGHT COLUMN: Bill Summary & Action CTA (5 cols) */}
-        <div className="lg:col-span-5 space-y-4">
-          {/* Minimum Order Check Card */}
-          {!isMinimumOrderMet && (
-            <div className="p-4 bg-[#FEF3C7] border border-[#FCD34D] rounded-2xl flex items-start gap-3 text-xs text-[#92400E]">
-              <AlertCircle className="w-5 h-5 shrink-0 text-[#D97706] mt-0.5" />
-              <div>
-                <p className="font-bold">Minimum Order Shortfall</p>
-                <p className="mt-0.5">
-                  Is dukaan ka minimum order{' '}
-                  <strong>{formatINR(seller.minimumOrderPaise)}</strong> hai. Order karne ke liye{' '}
-                  <strong>{formatINR(minOrderShortfallPaise)}</strong> ka aur saaman jodiye.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Itemized Bill Card */}
-          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs space-y-4">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[#1F2937]">
-              Bill Details
-            </h3>
-
-            <div className="space-y-2.5 text-xs text-[#475569] border-b border-[#E5E7EB] pb-4">
-              <div className="flex justify-between">
-                <span>Items Subtotal</span>
-                <span className="font-semibold text-[#1F2937]">{formatINR(itemSubtotalPaise)}</span>
-              </div>
-
-              <div className="flex justify-between items-center">
-                <span>
-                  Delivery Charges{' '}
-                  {fulfilmentMode === 'PICKUP' && (
-                    <span className="text-[10px] text-[#16A34A]">(Pickup Free)</span>
-                  )}
-                </span>
-                <span className="font-semibold text-[#1F2937]">
-                  {deliveryFeePaise === 0 ? (
-                    <span className="text-[#16A34A] font-bold">FREE</span>
-                  ) : (
-                    formatINR(deliveryFeePaise)
-                  )}
-                </span>
-              </div>
-
-              {packagingFeePaise > 0 && (
-                <div className="flex justify-between">
-                  <span>Restaurant Packaging Charge</span>
-                  <span className="font-semibold text-[#1F2937]">{formatINR(packagingFeePaise)}</span>
-                </div>
-              )}
-
-              <div className="flex justify-between items-center">
-                <span>Platform Fee</span>
-                <span className="text-[#16A34A] font-bold">FREE (Pilot)</span>
-              </div>
-            </div>
-
-            {/* Total Payable */}
-            <div className="flex items-center justify-between text-base font-bold text-[#1F2937]">
-              <span>To Pay</span>
-              <span className="text-xl font-extrabold text-[#218838]">
-                {formatINR(totalPaise)}
-              </span>
-            </div>
-
-            {/* Rural Trust Badge */}
-            <div className="p-2.5 bg-[#F8FAFC] rounded-xl flex items-center gap-2 text-[11px] text-[#6B7280]">
-              <ShieldCheck className="w-4 h-4 text-[#218838] shrink-0" />
-              <span>Transparent village billing. Cash on delivery accepted.</span>
-            </div>
-
-            {/* Checkout CTA */}
-            <Button
-              variant="primary"
-              size="lg"
-              fullWidth
-              rightIcon={<ArrowRight className="w-4 h-4" />}
-              disabled={!isMinimumOrderMet}
-              onClick={onProceedToCheckout}
-            >
-              {isMinimumOrderMet
-                ? `Proceed to Checkout • ${formatINR(totalPaise)}`
-                : `Add ${formatINR(minOrderShortfallPaise)} More to Order`}
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* Clear Cart Confirmation Dialog */}
-      <ConfirmDialog
-        isOpen={isClearModalOpen}
-        onClose={() => setIsClearModalOpen(false)}
-        onConfirm={() => {
-          clearCart();
-          setIsClearModalOpen(false);
-        }}
-        isDestructive
-        title="Cart Khali Karein?"
-        message="Kya aap sure hain ki aap cart ke sabhi items hatana chahte hain?"
-        confirmText="Yes, Clear Cart"
-        cancelText="Cancel"
-      />
+  return <main className="mx-auto max-w-4xl px-4 py-6 text-left">
+    <Button variant="secondary" size="sm" leftIcon={<ArrowLeft className="h-4 w-4"/>} onClick={onBackToShopping}>Continue shopping</Button>
+    <div className="mt-4 grid gap-5 lg:grid-cols-[1fr_340px]">
+      <section className="rounded-2xl border bg-white p-4 sm:p-5">
+        <div className="flex items-start justify-between gap-3"><div><p className="text-xs text-slate-500">Quick store</p><h1 className="text-xl font-bold">{quickStore?.name || quote?.store?.name || 'Your cart'}</h1></div><button onClick={clearCart} className="text-sm text-red-700"><Trash2 className="mr-1 inline h-4 w-4"/>Clear</button></div>
+        <div className="mt-4 divide-y">{items.map((item) => {
+          const line = quote?.items?.find((quoted) => quoted.productId === item.productId);
+          const step = item.quantityRules?.quantityStep || 1;
+          return <article key={item.productId} className="flex items-center justify-between gap-3 py-4">
+            <div className="min-w-0"><p className="font-semibold">{item.name}</p><p className="text-xs text-slate-500">{item.packSize}{line?.unitPricePaise != null ? ` · ${formatINR(line.unitPricePaise)}` : ''}</p>{line?.issues.map((issue) => <p key={issue} className="mt-1 text-xs text-red-700">{issue.replaceAll('_', ' ')}</p>)}</div>
+            <div className="flex shrink-0 items-center gap-2"><button aria-label={`Decrease ${item.name}`} onClick={() => changeQuantity(item.productId, item.quantity - step)} className="rounded border p-2"><Minus className="h-4 w-4"/></button><span className="min-w-8 text-center text-sm">{item.quantity}</span><button aria-label={`Increase ${item.name}`} onClick={() => changeQuantity(item.productId, item.quantity + step)} disabled={Boolean(item.maxQtyPerOrder && item.quantity >= item.maxQtyPerOrder)} className="rounded border p-2 disabled:opacity-40"><Plus className="h-4 w-4"/></button></div>
+          </article>;
+        })}</div>
+      </section>
+      <aside className="h-fit rounded-2xl border bg-white p-4 sm:p-5">
+        <h2 className="text-lg font-bold">Order summary</h2>
+        {!location ? <div className="mt-3"><p className="text-sm text-amber-800">Choose a delivery location to check availability and fees.</p><Button variant="outline" className="mt-3 w-full" onClick={onChooseLocation}>Choose location</Button></div> : loading ? <p className="mt-4 flex items-center gap-2 text-sm text-slate-600"><Loader2 className="h-4 w-4 animate-spin"/>Checking stock and fees…</p> : error ? <div role="alert" className="mt-3 text-sm text-red-700">{error}<button className="ml-2 underline" onClick={() => setRefreshKey((value) => value + 1)}>Retry</button></div> : quote?.serviceable === false ? <p className="mt-3 text-sm text-amber-800">{quote.reason}</p> : quote ? <>
+          {storeChanged && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">The quote uses {quote.store?.name}. Review and confirm the serving store at checkout.</p>}
+          <dl className="mt-4 space-y-2 text-sm"><div className="flex justify-between"><dt>Items</dt><dd>{formatINR(quote.itemSubtotalPaise || 0)}</dd></div><div className="flex justify-between"><dt>Delivery</dt><dd>{formatINR(quote.fees?.deliveryFeePaise || 0)}</dd></div><div className="flex justify-between"><dt>Handling</dt><dd>{formatINR(quote.fees?.handlingFeePaise || 0)}</dd></div><div className="flex justify-between"><dt>Small cart</dt><dd>{formatINR(quote.fees?.smallCartFeePaise || 0)}</dd></div><div className="flex justify-between"><dt>Packaging</dt><dd>{formatINR(quote.fees?.packagingFeePaise || 0)}</dd></div><div className="flex justify-between border-t pt-2 text-base font-bold"><dt>Total</dt><dd>{formatINR(quote.totalPaise || 0)}</dd></div></dl>
+          {quote.nudge && <p className="mt-3 text-sm text-green-800">{quote.nudge}</p>}
+          {!quote.canCheckout && <p className="mt-3 text-sm text-red-700">Fix the item availability or quantity issues to continue.</p>}
+          <Button variant="primary" className="mt-4 w-full" disabled={!canCheckout} onClick={onProceedToCheckout}>Continue to checkout</Button>
+        </> : <p className="mt-3 text-sm text-slate-600">Quote unavailable.</p>}
+      </aside>
     </div>
-  );
+  </main>;
 };

@@ -12,7 +12,7 @@ export default defineConfig(() => {
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {
@@ -31,6 +31,15 @@ export default defineConfig(() => {
     preview: {
       proxy: {
         '/api': { target: apiTarget, changeOrigin: false },
+      },
+    },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [{ name: 'initial', tags: ['$initial' as const], maxSize: 450 * 1024 }],
+          },
+        },
       },
     },
   };

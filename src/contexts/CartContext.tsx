@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { Seller } from '../types/merchant';
+import { QuickCartItem, QuickItem, QuickStore } from '../types/quick';
 
 export interface CartLineItem {
   id: string; // unique cart item id
@@ -18,6 +19,11 @@ export interface CartLineItem {
 interface CartContextType {
   seller: Seller | null;
   items: CartLineItem[];
+  quickItems: QuickCartItem[];
+  quickStore: QuickStore | null;
+  addQuickItem: (item: QuickItem, quantity: number, store: QuickStore) => { success: boolean; error?: string };
+  updateQuickQuantity: (productId: string, quantity: number) => void;
+  removeQuickItem: (productId: string) => void;
   fulfilmentMode: 'DELIVERY' | 'PICKUP';
   setFulfilmentMode: (mode: 'DELIVERY' | 'PICKUP') => void;
   addItem: (item: Omit<CartLineItem, 'id'>, seller: Seller) => { success: boolean; conflictSeller?: Seller };
@@ -46,6 +52,14 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const saved = localStorage.getItem('grambazaar_cart_items');
     return saved ? JSON.parse(saved) : [];
   });
+  const [quickItems, setQuickItems] = useState<QuickCartItem[]>(() => {
+    const saved = localStorage.getItem('grambazaar_quick_cart_items');
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [quickStore, setQuickStore] = useState<QuickStore | null>(() => {
+    const saved = localStorage.getItem('grambazaar_quick_cart_store');
+    return saved ? JSON.parse(saved) : null;
+  });
 
   const [fulfilmentMode, setFulfilmentMode] = useState<'DELIVERY' | 'PICKUP'>('DELIVERY');
 
@@ -63,6 +77,44 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setSeller(null);
     }
   }, [items]);
+
+  useEffect(() => {
+    localStorage.setItem('grambazaar_quick_cart_items', JSON.stringify(quickItems));
+    if (quickItems.length === 0) setQuickStore(null);
+  }, [quickItems]);
+
+  useEffect(() => {
+    if (quickStore) localStorage.setItem('grambazaar_quick_cart_store', JSON.stringify(quickStore));
+    else localStorage.removeItem('grambazaar_quick_cart_store');
+  }, [quickStore]);
+
+  const addQuickItem = (item: QuickItem, quantity: number, store: QuickStore) => {
+    if (!item.inStock || quantity <= 0 || (item.maxQtyPerOrder && quantity > item.maxQtyPerOrder)) {
+      return { success: false, error: 'This quantity is not currently available.' };
+    }
+    if (quickStore && quickStore.id !== store.id && quickItems.length) {
+      return { success: false, error: `Your cart contains items from ${quickStore.name}. Clear it before switching stores.` };
+    }
+    const existing = quickItems.find((line) => line.productId === item.productId);
+    const nextQuantity = (existing?.quantity || 0) + quantity;
+    if (item.maxQtyPerOrder && nextQuantity > item.maxQtyPerOrder) {
+      return { success: false, error: `Maximum ${item.maxQtyPerOrder} allowed for this item.` };
+    }
+    setQuickStore(store);
+    setQuickItems((current) => existing
+      ? current.map((line) => line.productId === item.productId ? { ...line, quantity: nextQuantity } : line)
+      : [...current, { catalogItemId: item.id, productId: item.productId, name: item.name, packSize: item.packSize, quantity, quantityRules: item.quantityRules, maxQtyPerOrder: item.maxQtyPerOrder }]);
+    return { success: true };
+  };
+
+  const updateQuickQuantity = (productId: string, quantity: number) => {
+    if (quantity <= 0) { setQuickItems((current) => current.filter((line) => line.productId !== productId)); return; }
+    setQuickItems((current) => current.map((line) => line.productId === productId
+      ? { ...line, quantity: line.maxQtyPerOrder ? Math.min(quantity, line.maxQtyPerOrder) : quantity }
+      : line));
+  };
+
+  const removeQuickItem = (productId: string) => setQuickItems((current) => current.filter((line) => line.productId !== productId));
 
   // Single-seller cart guard
   const addItem = (item: Omit<CartLineItem, 'id'>, itemSeller: Seller) => {
@@ -120,6 +172,8 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const clearCart = () => {
     setItems([]);
     setSeller(null);
+    setQuickItems([]);
+    setQuickStore(null);
   };
 
   // Financial calculations in integer paise
@@ -141,6 +195,11 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       value={{
         seller,
         items,
+        quickItems,
+        quickStore,
+        addQuickItem,
+        updateQuickQuantity,
+        removeQuickItem,
         fulfilmentMode,
         setFulfilmentMode,
         addItem,

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   Utensils,
   ShoppingBag,
@@ -60,62 +60,63 @@ import { AllSectionsMenuModal } from './components/layout/AllSectionsMenuModal';
 
 // Customer Feature Views
 import { StoreCard } from './features/customer/components/StoreCard';
-import { StorefrontView } from './features/customer/components/StorefrontView';
 import { VillageSelectorModal } from './features/customer/components/VillageSelectorModal';
-import { CartView } from './features/cart/CartView';
-import { CheckoutView } from './features/checkout/CheckoutView';
-import { OrderTrackingView } from './features/orders/OrderTrackingView';
-import { OrderHistoryView } from './features/orders/OrderHistoryView';
-import { CustomerUdharView } from './features/udhari/CustomerUdharView';
+import { QuickCommerceView } from './features/quick/QuickCommerceView';
+const StorefrontView = lazy(() => import('./features/customer/components/StorefrontView').then((module) => ({ default: module.StorefrontView })));
+const CartView = lazy(() => import('./features/cart/CartView').then((module) => ({ default: module.CartView })));
+const CheckoutView = lazy(() => import('./features/checkout/CheckoutView').then((module) => ({ default: module.CheckoutView })));
+const OrderTrackingView = lazy(() => import('./features/orders/OrderTrackingView').then((module) => ({ default: module.OrderTrackingView })));
+const OrderHistoryView = lazy(() => import('./features/orders/OrderHistoryView').then((module) => ({ default: module.OrderHistoryView })));
+const CustomerUdharView = lazy(() => import('./features/udhari/CustomerUdharView').then((module) => ({ default: module.CustomerUdharView })));
 
 // Seller Feature Views
-import { SellerDashboardView } from './features/seller/SellerDashboardView';
-import { SellerOrdersTerminal } from './features/seller/SellerOrdersTerminal';
-import { SellerDispatchView } from './features/seller/SellerDispatchView';
-import { SellerUdhariView } from './features/udhari/SellerUdhariView';
-import { SellerCatalogView } from './features/seller/SellerCatalogView';
-import { SellerSettingsView } from './features/seller/SellerSettingsView';
-import { SellerAnalyticsView } from './features/seller/SellerAnalyticsView';
-import { SellerSafetyQualityView } from './features/seller/SellerSafetyQualityView';
+const SellerDashboardView = lazy(() => import('./features/seller/SellerDashboardView').then((module) => ({ default: module.SellerDashboardView })));
+const SellerOrdersTerminal = lazy(() => import('./features/seller/SellerOrdersTerminal').then((module) => ({ default: module.SellerOrdersTerminal })));
+const SellerDispatchView = lazy(() => import('./features/seller/SellerDispatchView').then((module) => ({ default: module.SellerDispatchView })));
+const SellerUdhariView = lazy(() => import('./features/udhari/SellerUdhariView').then((module) => ({ default: module.SellerUdhariView })));
+const SellerCatalogView = lazy(() => import('./features/seller/SellerCatalogView').then((module) => ({ default: module.SellerCatalogView })));
+const SellerSettingsView = lazy(() => import('./features/seller/SellerSettingsView').then((module) => ({ default: module.SellerSettingsView })));
+const SellerAnalyticsView = lazy(() => import('./features/seller/SellerAnalyticsView').then((module) => ({ default: module.SellerAnalyticsView })));
+const SellerSafetyQualityView = lazy(() => import('./features/seller/SellerSafetyQualityView').then((module) => ({ default: module.SellerSafetyQualityView })));
 
 // Admin Feature Views
-import { AdminDashboardView } from './features/admin/AdminDashboardView';
-import { AdminSellerApplicationsView } from './features/admin/AdminSellerApplicationsView';
-import { AdminSellerDirectoryView } from './features/admin/AdminSellerDirectoryView';
-import { AdminServiceAreasView } from './features/admin/AdminServiceAreasView';
-import { AdminFeeRulesView } from './features/admin/AdminFeeRulesView';
-import { AdminOrdersView } from './features/admin/AdminOrdersView';
-import { AdminSupportView } from './features/admin/AdminSupportView';
-import { AdminAuditLogsView } from './features/admin/AdminAuditLogsView';
-import { AdminVerticalsView } from './features/admin/AdminVerticalsView';
-import { AdminProductsView } from './features/admin/AdminProductsView';
-import { AdminOffersView } from './features/admin/AdminOffersView';
-import { AdminUdhariView } from './features/admin/AdminUdhariView';
-import { AdminRolesView } from './features/admin/AdminRolesView';
-import { AdminSettingsView } from './features/admin/AdminSettingsView';
-import { AdminCustomersView } from './features/admin/AdminCustomersView';
-import { AdminPayoutsView } from './features/admin/AdminPayoutsView';
-import { AdminAnalyticsView } from './features/admin/AdminAnalyticsView';
-import { AdminCmsBannersView } from './features/admin/AdminCmsBannersView';
-import { AdminReviewsView } from './features/admin/AdminReviewsView';
-import { AdminBroadcastsView } from './features/admin/AdminBroadcastsView';
-import { AdminTaxPoliciesView } from './features/admin/AdminTaxPoliciesView';
-import { AdminDeliveryFleetView } from './features/admin/AdminDeliveryFleetView';
-import { AdminSafetyQualityView } from './features/admin/AdminSafetyQualityView';
-import { AdminHeaderTools } from './features/admin/components/AdminHeaderTools';
+const AdminDashboardView = lazy(() => import('./features/admin/AdminDashboardView').then((module) => ({ default: module.AdminDashboardView })));
+const AdminSellerApplicationsView = lazy(() => import('./features/admin/AdminSellerApplicationsView').then((module) => ({ default: module.AdminSellerApplicationsView })));
+const AdminSellerDirectoryView = lazy(() => import('./features/admin/AdminSellerDirectoryView').then((module) => ({ default: module.AdminSellerDirectoryView })));
+const AdminServiceAreasView = lazy(() => import('./features/admin/AdminServiceAreasView').then((module) => ({ default: module.AdminServiceAreasView })));
+const AdminFeeRulesView = lazy(() => import('./features/admin/AdminFeeRulesView').then((module) => ({ default: module.AdminFeeRulesView })));
+const AdminOrdersView = lazy(() => import('./features/admin/AdminOrdersView').then((module) => ({ default: module.AdminOrdersView })));
+const AdminSupportView = lazy(() => import('./features/admin/AdminSupportView').then((module) => ({ default: module.AdminSupportView })));
+const AdminAuditLogsView = lazy(() => import('./features/admin/AdminAuditLogsView').then((module) => ({ default: module.AdminAuditLogsView })));
+const AdminVerticalsView = lazy(() => import('./features/admin/AdminVerticalsView').then((module) => ({ default: module.AdminVerticalsView })));
+const AdminProductsView = lazy(() => import('./features/admin/AdminProductsView').then((module) => ({ default: module.AdminProductsView })));
+const AdminOffersView = lazy(() => import('./features/admin/AdminOffersView').then((module) => ({ default: module.AdminOffersView })));
+const AdminUdhariView = lazy(() => import('./features/admin/AdminUdhariView').then((module) => ({ default: module.AdminUdhariView })));
+const AdminRolesView = lazy(() => import('./features/admin/AdminRolesView').then((module) => ({ default: module.AdminRolesView })));
+const AdminSettingsView = lazy(() => import('./features/admin/AdminSettingsView').then((module) => ({ default: module.AdminSettingsView })));
+const AdminCustomersView = lazy(() => import('./features/admin/AdminCustomersView').then((module) => ({ default: module.AdminCustomersView })));
+const AdminPayoutsView = lazy(() => import('./features/admin/AdminPayoutsView').then((module) => ({ default: module.AdminPayoutsView })));
+const AdminAnalyticsView = lazy(() => import('./features/admin/AdminAnalyticsView').then((module) => ({ default: module.AdminAnalyticsView })));
+const AdminCmsBannersView = lazy(() => import('./features/admin/AdminCmsBannersView').then((module) => ({ default: module.AdminCmsBannersView })));
+const AdminReviewsView = lazy(() => import('./features/admin/AdminReviewsView').then((module) => ({ default: module.AdminReviewsView })));
+const AdminBroadcastsView = lazy(() => import('./features/admin/AdminBroadcastsView').then((module) => ({ default: module.AdminBroadcastsView })));
+const AdminTaxPoliciesView = lazy(() => import('./features/admin/AdminTaxPoliciesView').then((module) => ({ default: module.AdminTaxPoliciesView })));
+const AdminDeliveryFleetView = lazy(() => import('./features/admin/AdminDeliveryFleetView').then((module) => ({ default: module.AdminDeliveryFleetView })));
+const AdminSafetyQualityView = lazy(() => import('./features/admin/AdminSafetyQualityView').then((module) => ({ default: module.AdminSafetyQualityView })));
+const AdminHeaderTools = lazy(() => import('./features/admin/components/AdminHeaderTools').then((module) => ({ default: module.AdminHeaderTools })));
 
 // Centralized Masters Views
-import { CategorySubcategoryMasterView } from './features/admin/masters/CategorySubcategoryMasterView';
-import { BrandMasterView } from './features/admin/masters/BrandMasterView';
-import { UnitMeasurementMasterView } from './features/admin/masters/UnitMeasurementMasterView';
-import { ProductAttributeMasterView } from './features/admin/masters/ProductAttributeMasterView';
-import { ProductVariantSizeMasterView } from './features/admin/masters/ProductVariantSizeMasterView';
-import { AddonsCustomizationMasterView } from './features/admin/masters/AddonsCustomizationMasterView';
-import { PackagingMasterView } from './features/admin/masters/PackagingMasterView';
-import { AvailabilityStockConfigMasterView } from './features/admin/masters/AvailabilityStockConfigMasterView';
+const CategorySubcategoryMasterView = lazy(() => import('./features/admin/masters/CategorySubcategoryMasterView').then((module) => ({ default: module.CategorySubcategoryMasterView })));
+const BrandMasterView = lazy(() => import('./features/admin/masters/BrandMasterView').then((module) => ({ default: module.BrandMasterView })));
+const UnitMeasurementMasterView = lazy(() => import('./features/admin/masters/UnitMeasurementMasterView').then((module) => ({ default: module.UnitMeasurementMasterView })));
+const ProductAttributeMasterView = lazy(() => import('./features/admin/masters/ProductAttributeMasterView').then((module) => ({ default: module.ProductAttributeMasterView })));
+const ProductVariantSizeMasterView = lazy(() => import('./features/admin/masters/ProductVariantSizeMasterView').then((module) => ({ default: module.ProductVariantSizeMasterView })));
+const AddonsCustomizationMasterView = lazy(() => import('./features/admin/masters/AddonsCustomizationMasterView').then((module) => ({ default: module.AddonsCustomizationMasterView })));
+const PackagingMasterView = lazy(() => import('./features/admin/masters/PackagingMasterView').then((module) => ({ default: module.PackagingMasterView })));
+const AvailabilityStockConfigMasterView = lazy(() => import('./features/admin/masters/AvailabilityStockConfigMasterView').then((module) => ({ default: module.AvailabilityStockConfigMasterView })));
 
 // Authentication UI Suite (Design / UI Layer)
-import { AuthExperience } from './features/auth/AuthExperience';
+const AuthExperience = lazy(() => import('./features/auth/AuthExperience').then((module) => ({ default: module.AuthExperience })));
 import { AccountDropdown } from './features/auth/components/AccountDropdown';
 import { LogoutConfirmModal } from './features/auth/components/LogoutConfirmModal';
 import { AuthAccountSummary, AuthScreenType } from './features/auth/types';
@@ -162,7 +163,7 @@ type CustomerView = 'MARKETPLACE' | 'CART' | 'CHECKOUT' | 'ORDER_TRACKING' | 'OR
 function MainMarketplaceApp() {
   const { authUser, dbProfile, authLoading, needsPhoneVerification, signOutUser } = useAuth();
   const { location, checkCoverage } = useLocation();
-  const { items: cartItems, seller: cartSeller, addItem, forceAddItem, itemSubtotalPaise } = useCart();
+  const { items: cartItems, quickItems, addItem, forceAddItem, itemSubtotalPaise } = useCart();
   const {
     activeOrders,
     orders,
@@ -1041,14 +1042,16 @@ function MainMarketplaceApp() {
               <CartView
                 onBackToShopping={() => setCustomerView('MARKETPLACE')}
                 onProceedToCheckout={() => setCustomerView('CHECKOUT')}
+                onChooseLocation={() => setIsVillageModalOpen(true)}
               />
             ) : customerView === 'CHECKOUT' ? (
               <CheckoutView
                 onBackToCart={() => setCustomerView('CART')}
-                onOrderSuccess={(orderId) => {
-                  setActiveTrackingOrderId(orderId);
-                  setCustomerView('ORDER_TRACKING');
-                  showToast('Order confirmed successfully!');
+                onChooseLocation={() => setIsVillageModalOpen(true)}
+                onRequireAuth={(verifyPhone) => setAuthScreen(verifyPhone ? 'VERIFY_PHONE' : 'LOGIN')}
+                onOrderSuccess={(orderNumber) => {
+                  setCustomerView('MARKETPLACE');
+                  showToast(`Order ${orderNumber} placed successfully.`);
                 }}
               />
             ) : customerView === 'ORDER_TRACKING' && activeTrackingOrderId ? (
@@ -1079,6 +1082,8 @@ function MainMarketplaceApp() {
                   setSelectedSeller(null);
                 }}
               />
+            ) : customerView === 'MARKETPLACE' ? (
+              <QuickCommerceView onChooseLocation={() => setIsVillageModalOpen(true)} onOpenCart={() => setCustomerView('CART')} />
             ) : selectedSeller ? (
               <StorefrontView
                 seller={selectedSeller}
@@ -1504,23 +1509,20 @@ function MainMarketplaceApp() {
       />
 
       {/* Floating Bottom Cart Bar */}
-      {cartItems.length > 0 &&
+      {quickItems.length > 0 &&
         activePortalRole === 'CUSTOMER' &&
         customerView === 'MARKETPLACE' && (
           <div className="fixed bottom-4 inset-x-4 max-w-2xl mx-auto z-40 bg-[#1F2937] text-white p-3.5 sm:p-4 rounded-2xl shadow-2xl flex items-center justify-between border border-slate-700 animate-slide-up">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-[#218838] flex items-center justify-center font-bold tabular-nums">
-                {cartItems.reduce((sum, item) => sum + item.quantity, 0)}
+                {quickItems.reduce((sum, item) => sum + item.quantity, 0)}
               </div>
               <div>
                 <p className="text-xs font-semibold text-slate-300">
-                  Order from {cartSeller?.publicName || 'Local Shop'}
+                  Order from your nearby Quick store
                 </p>
                 <p className="text-sm font-bold text-white">
-                  {formatINR(itemSubtotalPaise)}{' '}
-                  <span className="text-[11px] font-normal text-slate-400">
-                    plus delivery
-                  </span>
+                  Get the latest total at checkout
                 </p>
               </div>
             </div>
@@ -1681,22 +1683,24 @@ function MainMarketplaceApp() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <LocationProvider>
-        <SellerProvider>
-          <SafetyProvider>
-            <UdhariProvider>
-              <CartProvider>
-                <OrderProvider>
-                  <AdminProvider>
-                    <MainMarketplaceApp />
-                  </AdminProvider>
-                </OrderProvider>
-              </CartProvider>
-            </UdhariProvider>
-          </SafetyProvider>
-        </SellerProvider>
-      </LocationProvider>
-    </AuthProvider>
+    <Suspense fallback={<div className="p-8 text-center text-sm text-slate-600">Loading…</div>}>
+      <AuthProvider>
+        <LocationProvider>
+          <SellerProvider>
+            <SafetyProvider>
+              <UdhariProvider>
+                <CartProvider>
+                  <OrderProvider>
+                    <AdminProvider>
+                      <MainMarketplaceApp />
+                    </AdminProvider>
+                  </OrderProvider>
+                </CartProvider>
+              </UdhariProvider>
+            </SafetyProvider>
+          </SellerProvider>
+        </LocationProvider>
+      </AuthProvider>
+    </Suspense>
   );
 }
