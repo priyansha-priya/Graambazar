@@ -3,6 +3,7 @@ import { useLocation } from '../../contexts/LocationContext';
 import { useCart } from '../../contexts/CartContext';
 import { QuickItem, QuickStore } from '../../types/quick';
 import { QuickItemCard } from './components/QuickItemCard';
+import type { CartVertical } from '../cart/cartTypes';
 import { Button } from '../../components/ui/Button';
 import { Search, ShoppingCart, MapPin, Clock, Loader2, X } from 'lucide-react';
 
@@ -14,9 +15,9 @@ interface QuickHomeResponse {
   collections?: Array<{ id: string; title: string; subtitle?: string; items: QuickItem[] }>;
 }
 
-export const QuickCommerceView: React.FC<{ onChooseLocation: () => void; onOpenCart: () => void }> = ({ onChooseLocation, onOpenCart }) => {
+export const QuickCommerceView: React.FC<{ vertical: CartVertical; onChooseLocation: () => void; onOpenCart: () => void }> = ({ vertical, onChooseLocation, onOpenCart }) => {
   const { location } = useLocation();
-  const { quickItems, quickStore, addQuickItem } = useCart();
+  const { addToCart, getCart, itemCount } = useCart();
   const [home, setHome] = useState<QuickHomeResponse | null>(null);
   const [items, setItems] = useState<QuickItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -90,12 +91,31 @@ export const QuickCommerceView: React.FC<{ onChooseLocation: () => void; onOpenC
   };
 
   const add = (item: QuickItem) => {
-    if (!home?.store) return;
-    const quantity = item.quantityRules?.minQuantity ?? 1;
-    const result = addQuickItem(item, quantity, home.store);
-    setNotice(result.success ? `${item.name} added to cart.` : result.error || 'Unable to add this item.');
+    if (!home?.store || !item.inStock) return;
+    const rules = {
+      min: item.quantityRules?.minQuantity ?? 1,
+      step: item.quantityRules?.quantityStep ?? 1,
+      precision: item.quantityRules?.quantityPrecision ?? 0,
+      max: item.maxQtyPerOrder,
+    };
+    const existing = getCart(vertical.id)?.lines.find((line) => line.productId === item.productId && line.optionItemIds.length === 0);
+    if (existing && rules.max !== undefined && existing.quantity >= rules.max) {
+      setNotice(`Maximum ${rules.max} allowed for ${item.name}.`);
+    } else {
+      const result = addToCart(vertical, { id: home.store.id, name: home.store.name }, {
+        productId: item.productId,
+        optionItemIds: [],
+        quantity: rules.min,
+        name: item.name,
+        detail: item.packSize,
+        rules,
+      });
+      if (result === 'added') {
+        setNotice(`${item.name} added to cart.`);
+        setDetail(null);
+      }
+    }
     window.setTimeout(() => setNotice(''), 3500);
-    if (result.success) setDetail(null);
   };
 
   if (!location) return <div className="mx-auto max-w-xl p-6 text-center"><MapPin className="mx-auto h-8 w-8 text-green-700"/><h1 className="mt-3 text-xl font-bold">Choose your delivery location</h1><p className="mt-2 text-sm text-slate-600">Enter a pincode to see items available for delivery.</p><Button variant="primary" className="mt-4" onClick={onChooseLocation}>Choose location</Button></div>;
@@ -104,7 +124,7 @@ export const QuickCommerceView: React.FC<{ onChooseLocation: () => void; onOpenC
   return <main className="mx-auto max-w-6xl space-y-5 px-4 py-5 pb-28 text-left">
     <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm border border-slate-200">
       <div><p className="text-xs uppercase tracking-wide text-slate-500">Delivering to</p><button type="button" onClick={onChooseLocation} className="mt-1 flex items-center gap-1 text-sm font-semibold text-slate-900"><MapPin className="h-4 w-4 text-green-700"/>{location.addressLine || location.city || location.pincode}, {location.pincode}</button></div>
-      <button type="button" onClick={onOpenCart} className="rounded-xl bg-green-700 px-4 py-2 text-sm font-bold text-white"><ShoppingCart className="mr-2 inline h-4 w-4"/>Cart ({quickItems.reduce((sum, item) => sum + item.quantity, 0)})</button>
+      <button type="button" onClick={onOpenCart} className="rounded-xl bg-green-700 px-4 py-2 text-sm font-bold text-white"><ShoppingCart className="mr-2 inline h-4 w-4"/>Cart ({itemCount(vertical.id)})</button>
     </header>
     <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2"><Search className="h-4 w-4 text-slate-500"/><input aria-label="Search products" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search products" className="min-w-0 flex-1 bg-transparent text-sm outline-none"/>{search && <button aria-label="Clear search" onClick={() => setSearch('')}><X className="h-4 w-4"/></button>}</label>
     {loading && <p className="flex items-center gap-2 text-sm text-slate-600"><Loader2 className="h-4 w-4 animate-spin"/>Loading store…</p>}

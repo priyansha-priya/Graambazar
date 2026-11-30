@@ -10,7 +10,7 @@ export interface VillageSelectorModalProps { isOpen: boolean; onClose: () => voi
 
 export const VillageSelectorModal: React.FC<VillageSelectorModalProps> = ({ isOpen, onClose }) => {
   const { location, savedAddresses, addressesLoading, addressError, refreshAddresses, selectLocation, saveAddress, checkCoverage, getCurrentCoordinates } = useLocation();
-  const { items, seller, quickItems, quickStore, clearCart } = useCart();
+  const { carts, clearCart } = useCart();
   const { authUser } = useAuth();
   const [pincode, setPincode] = useState(location?.pincode || '');
   const [addressLine, setAddressLine] = useState(location?.addressLine || '');
@@ -43,16 +43,17 @@ export const VillageSelectorModal: React.FC<VillageSelectorModalProps> = ({ isOp
     setMessage('Checking delivery coverage…');
     try {
       const coverage = await checkCoverage(next);
-      if (items.length || quickItems.length) {
-        const currentStoreId = quickStore?.id || seller?.id;
-        const storeAvailable = quickItems.length
-          ? coverage.quickStoreId === currentStoreId
-          : coverage.sellers?.some((candidate) => candidate.id === currentStoreId && candidate.delivery?.available);
-        const prompt = storeAvailable
-          ? 'Your cart store covers this location. Change location and recheck the cart?'
-          : 'Your cart store does not cover this location. Clear the cart to change location?';
-        if (!window.confirm(prompt)) return;
-        if (!storeAvailable) clearCart();
+      // Each vertical's cart is checked on its own: only carts whose shop cannot deliver here
+      // (pickup carts are kept) need to be cleared.
+      const uncovered = Object.values(carts).filter((cart) => {
+        if (cart.vertical.kind === 'QUICK') return coverage.quickStoreId !== cart.shop.id;
+        if (cart.fulfilmentMode === 'PICKUP') return false;
+        return !coverage.sellers?.some((candidate) => candidate.id === cart.shop.id && candidate.delivery?.available);
+      });
+      if (uncovered.length) {
+        const names = uncovered.map((cart) => `${cart.vertical.name} (${cart.shop.name})`).join(', ');
+        if (!window.confirm(`These carts cannot be delivered to the new location: ${names}. Clear them and change location?`)) return;
+        for (const cart of uncovered) clearCart(cart.vertical.id);
       }
       selectLocation(next);
       setMessage(coverage.serviceable ? 'Delivery coverage checked.' : coverage.reason || 'No delivery coverage found for this location.');

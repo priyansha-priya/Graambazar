@@ -141,7 +141,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
 
   const { location } = useLocation();
   const locationLabel = location ? [location.city, location.pincode].filter(Boolean).join(', ') : 'No delivery location selected';
-  const { items: cartItems } = useCart();
+  const { totalItemCount: cartItemCount } = useCart();
   const { orders, activeOrders } = useOrders();
   const { activeSeller } = useSeller();
   const { getCustomerLedgersGrouped } = useUdhari();
@@ -273,7 +273,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             description: 'Review selected items and adjust quantities',
             keywords: 'cart bag basket items checkout customer',
             icon: <ShoppingCart className="w-4 h-4 text-[#2563EB]" />,
-            metaText: `${cartItems.length} ${cartItems.length === 1 ? 'item' : 'items'}`,
+            metaText: `${cartItemCount} ${cartItemCount === 1 ? 'item' : 'items'}`,
             isActive: activePortalRole === 'CUSTOMER' && customerView === 'CART',
             onSelect: () => runAndClose(() => onNavigateCustomer('CART')),
           },
@@ -729,7 +729,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
     adminView,
     foodShopsTotal,
     groceryShopsTotal,
-    cartItems.length,
+    cartItemCount,
     orders.length,
     activeOrders.length,
     totalCustomerUdharOwed,

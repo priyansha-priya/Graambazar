@@ -15,6 +15,45 @@ export interface PublicVertical {
   reason?: string;
 }
 
+/** `GET /api/catalog/sellers/:sellerCode/menu`. */
+export interface ShopMenu {
+  shop: { id: string; name: string; isPaused: boolean; openingHours?: string };
+  items: MenuItem[];
+}
+
+export interface MenuOptionGroup {
+  id: string;
+  name: string;
+  selectionType: 'SINGLE' | 'MULTIPLE';
+  isRequired: boolean;
+  minSelect: number;
+  maxSelect: number;
+  items: Array<{ id: string; label: string; priceDeltaPaise: number; isDefault: boolean; isAvailable: boolean }>;
+}
+
+export interface MenuItem {
+  productId: string;
+  name: string;
+  hindiName?: string;
+  description?: string;
+  imageUrl?: string;
+  vertical: string;
+  categoryId: string;
+  categoryName: string;
+  categoryHindiName?: string;
+  brandName?: string;
+  unitLabel: string;
+  pricePaise: number;
+  mrpPaise: number;
+  dietType?: 'VEG' | 'NON_VEG' | 'EGG';
+  prepTimeMinutes?: number;
+  quantityRules: { minQuantity: number; quantityStep: number; quantityPrecision: number; maxQtyPerOrder?: number };
+  inStock: boolean;
+  onlyLeft?: number;
+  variants: Array<{ id: string; label: string; pricePaise: number; mrpPaise: number; inStock: boolean; onlyLeft?: number }>;
+  optionGroups: MenuOptionGroup[];
+}
+
 /** `GET /api/catalog/sellers` item (public fields used by the home shop list). */
 export interface PublicShop {
   id: string;

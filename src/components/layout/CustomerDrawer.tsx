@@ -67,7 +67,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
 }) => {
   const { location } = useLocation();
   const locationLabel = location ? [location.addressLine, location.city, location.pincode].filter(Boolean).join(', ') : 'Add delivery location';
-  const { items: cartItems } = useCart();
+  const { totalItemCount: cartItemCount } = useCart();
   const { orders, activeOrders, pastOrders } = useOrders();
   const { getCustomerLedgersGrouped } = useUdhari();
 
@@ -138,7 +138,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
       label: 'My Cart',
       hindiLabel: 'मेरी खरीदारी की टोकरी',
       icon: <ShoppingBag className="w-4 h-4 text-[#2563EB]" />,
-      badge: cartItems.length > 0 ? `${cartItems.length} items` : undefined,
+      badge: cartItemCount > 0 ? `${cartItemCount} items` : undefined,
       action: () => onNavigate('CART'),
     },
     {

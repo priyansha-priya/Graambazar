@@ -1,94 +1,246 @@
-import React, { useEffect, useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { ArrowLeft, Banknote, CreditCard, MapPin, Store } from 'lucide-react';
 import { useCart } from '../../contexts/CartContext';
 import { useLocation } from '../../contexts/LocationContext';
 import { useAuth } from '../../contexts/AuthContext';
-import { QuickQuote } from '../../types/quick';
-import { requestQuickQuote, placeQuickOrder } from './quickCheckoutApi';
-import { formatINR } from '../../utils/currency';
 import { Button } from '../../components/ui/Button';
-import { ArrowLeft, Loader2, MapPin } from 'lucide-react';
+import { formatINR } from '../../utils/currency';
+import { placeCartOrder } from '../cart/cartApi';
+import { useCartQuote } from '../cart/useCartQuote';
+import { QuoteSummary } from '../cart/CartView';
 
 export interface CheckoutViewProps {
+  /** The vertical (home tab) whose cart is checked out. */
+  verticalId: string;
   onBackToCart: () => void;
   onOrderSuccess: (orderNumber: string) => void;
   onChooseLocation: () => void;
   onRequireAuth: (verifyPhone?: boolean) => void;
 }
 
-export const CheckoutView: React.FC<CheckoutViewProps> = ({ onBackToCart, onOrderSuccess, onChooseLocation, onRequireAuth }) => {
-  const { quickItems, quickStore, clearCart } = useCart();
+/** Checkout for one vertical's cart: address or pickup, cash on delivery, server total. */
+export const CheckoutView: React.FC<CheckoutViewProps> = ({
+  verticalId,
+  onBackToCart,
+  onOrderSuccess,
+  onChooseLocation,
+  onRequireAuth,
+}) => {
+  const { getCart, clearCart, setShop } = useCart();
   const { location, savedAddresses, addressesLoading, addressError } = useLocation();
-  const { authUser, dbProfile, authLoading, needsPhoneVerification } = useAuth();
-  const [quote, setQuote] = useState<QuickQuote | null>(null);
-  const [loadingQuote, setLoadingQuote] = useState(false);
+  const { authUser, authLoading, needsPhoneVerification } = useAuth();
+  const cart = getCart(verticalId);
+  const { quote, loading, error, retry } = useCartQuote(cart, location);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
-  const [deliveryNote, setDeliveryNote] = useState('');
-  const [confirmedStoreId, setConfirmedStoreId] = useState('');
-  const [refreshKey, setRefreshKey] = useState(0);
-  const selectedAddress = savedAddresses.find((address) => address.id === location?.savedAddressId) || savedAddresses.find((address) => address.isDefault);
+  const [submitError, setSubmitError] = useState('');
+  const [note, setNote] = useState('');
+  const inFlight = useRef(false);
 
-  useEffect(() => {
-    if (!location || !quickItems.length) return;
-    let active = true;
-    setLoadingQuote(true); setError('');
-    void requestQuickQuote(location, quickItems).then((next) => {
-      if (active) { setQuote(next); setConfirmedStoreId(next.store && next.store.id === quickStore?.id ? next.store.id : ''); }
-    }).catch((err) => { if (active) setError(err instanceof Error ? err.message : 'Unable to refresh the checkout quote.'); })
-      .finally(() => { if (active) setLoadingQuote(false); });
-    return () => { active = false; };
-  }, [location, quickItems, quickStore?.id, refreshKey]);
+  if (!cart) {
+    return (
+      <main className="mx-auto max-w-xl px-4 py-10 text-center">
+        <h1 className="text-xl font-bold text-[#1F2937]">Your cart is empty</h1>
+        <Button variant="primary" className="mt-4" onClick={onBackToCart}>
+          Back to cart
+        </Button>
+      </main>
+    );
+  }
+
+  const delivery = cart.vertical.kind === 'QUICK' || cart.fulfilmentMode === 'DELIVERY';
+  const selectedAddress =
+    savedAddresses.find((a) => a.id === location?.savedAddressId) ?? savedAddresses.find((a) => a.isDefault);
+  const ready =
+    Boolean(authUser) &&
+    !authLoading &&
+    !needsPhoneVerification &&
+    (!delivery || Boolean(selectedAddress)) &&
+    Boolean(quote?.canPlaceOrder) &&
+    !quote?.storeChanged &&
+    !loading &&
+    !error;
 
   const placeOrder = async () => {
-    if (!authUser) { onRequireAuth(); return; }
-    if (needsPhoneVerification) { setError('Verify your phone number before placing an order.'); return; }
-    if (!quote?.canCheckout || !quote.store || !selectedAddress || confirmedStoreId !== quote.store.id) return;
-    setSubmitting(true); setError('');
+    if (!authUser) return onRequireAuth();
+    if (needsPhoneVerification) return onRequireAuth(true);
+    if (!ready || !quote || inFlight.current) return;
+    inFlight.current = true;
+    setSubmitting(true);
+    setSubmitError('');
     try {
-      const order = await placeQuickOrder({
-        sellerId: quote.store.id,
-        customerName: selectedAddress.recipientName,
-        customerPhone: selectedAddress.recipientPhone,
-        deliveryAddress: {
-          addressLine: selectedAddress.addressLine,
-          landmark: selectedAddress.landmark,
-          locality: selectedAddress.locality,
-          city: selectedAddress.city,
-          district: selectedAddress.district,
-          state: selectedAddress.state,
-          pincode: selectedAddress.pincode,
-          latitude: selectedAddress.latitude ?? undefined,
-          longitude: selectedAddress.longitude ?? undefined,
-        },
-        deliveryNote: deliveryNote.trim() || undefined,
-        items: quickItems.map(({ productId, quantity }) => ({ productId, quantity })),
+      const order = await placeCartOrder(cart, {
+        sellerId: quote.orderSellerId,
+        customerName: delivery ? selectedAddress?.recipientName : undefined,
+        customerPhone: delivery ? selectedAddress?.recipientPhone : undefined,
+        deliveryAddress:
+          delivery && selectedAddress
+            ? {
+                addressLine: selectedAddress.addressLine,
+                landmark: selectedAddress.landmark,
+                locality: selectedAddress.locality,
+                city: selectedAddress.city,
+                district: selectedAddress.district,
+                state: selectedAddress.state,
+                pincode: selectedAddress.pincode,
+                latitude: selectedAddress.latitude ?? undefined,
+                longitude: selectedAddress.longitude ?? undefined,
+              }
+            : undefined,
+        deliveryNote: note.trim() || undefined,
       });
-      clearCart();
+      clearCart(verticalId);
       onOrderSuccess(order.orderNumber);
-    } catch (err) { setError(err instanceof Error ? err.message : 'Unable to place your order. Refresh the quote and try again.'); }
-    finally { setSubmitting(false); }
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Unable to place your order. Please try again.');
+      retry();
+    } finally {
+      inFlight.current = false;
+      setSubmitting(false);
+    }
   };
 
-  if (!quickItems.length) return <div className="mx-auto max-w-xl p-6 text-center"><h1 className="text-xl font-bold">Your cart is empty</h1><Button variant="primary" className="mt-4" onClick={onBackToCart}>Back to cart</Button></div>;
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-5 pb-28 text-left">
+      <Button variant="secondary" size="sm" leftIcon={<ArrowLeft className="h-4 w-4" />} onClick={onBackToCart}>
+        Back to cart
+      </Button>
+      <h1 className="mt-4 text-2xl font-bold text-[#1F2937]">Checkout</h1>
+      <p className="text-sm text-[#6B7280]">
+        {cart.vertical.name} order from <strong>{cart.shop.name}</strong>
+      </p>
 
-  const quoteStoreChanged = Boolean(quote?.store && quickStore?.id !== quote.store.id);
-  return <main className="mx-auto max-w-3xl px-4 py-6 text-left">
-    <Button variant="secondary" size="sm" leftIcon={<ArrowLeft className="h-4 w-4"/>} onClick={onBackToCart}>Back to cart</Button>
-    <h1 className="mt-4 text-2xl font-bold">Checkout</h1>
-    {!authUser && !authLoading && <div className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Sign in is required to place an order. Your cart will be kept.<Button variant="outline" className="ml-3" onClick={() => onRequireAuth()}>Sign in</Button></div>}
-    {needsPhoneVerification && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Verify your phone number to place this order.<Button variant="outline" className="ml-3" onClick={() => onRequireAuth(true)}>Verify phone</Button></p>}
-    <section className="mt-5 rounded-2xl border bg-white p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-3"><div><h2 className="font-bold">Delivery address</h2><p className="text-xs text-slate-500">Delivery coverage is checked by the backend.</p></div><Button variant="outline" size="sm" onClick={onChooseLocation}><MapPin className="mr-1 inline h-4 w-4"/>Add or change</Button></div>
-      {addressesLoading ? <p className="mt-3 text-sm">Loading saved addresses…</p> : addressError ? <p role="alert" className="mt-3 text-sm text-red-700">{addressError}</p> : savedAddresses.length ? <div className="mt-3 space-y-2">{savedAddresses.map((address) => <button key={address.id} type="button" onClick={onChooseLocation} className={`w-full rounded-xl border p-3 text-left ${selectedAddress?.id === address.id ? 'border-green-700 bg-green-50' : 'border-slate-200'}`}><span className="font-semibold">{address.recipientName} · {address.addressLabel}</span><span className="block text-sm">{address.addressLine}, {address.city} {address.pincode}</span><span className="text-xs text-slate-500">+91 {address.recipientPhone}</span>{selectedAddress?.id === address.id && <span className="ml-2 text-xs text-green-800">Current</span>}</button>)}</div> : <div className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">No saved address yet. Add one to your account before checkout.<Button variant="outline" className="ml-3" onClick={onChooseLocation}>Add address</Button></div>}
-      {selectedAddress && <label className="mt-4 block text-sm font-medium">Delivery note (optional)<input value={deliveryNote} onChange={(event) => setDeliveryNote(event.target.value)} maxLength={250} className="mt-1 w-full rounded-lg border px-3 py-2" placeholder="Instructions for the delivery partner"/></label>}
-    </section>
-    <section className="mt-4 rounded-2xl border bg-white p-4 sm:p-5"><h2 className="font-bold">Payment</h2><p className="mt-2 rounded-lg bg-slate-50 p-3 text-sm">Cash on delivery</p></section>
-    <section className="mt-4 rounded-2xl border bg-white p-4 sm:p-5"><h2 className="font-bold">Server quote</h2>{loadingQuote ? <p className="mt-3 flex items-center gap-2 text-sm"><Loader2 className="h-4 w-4 animate-spin"/>Refreshing prices, stock and fees…</p> : error ? <p role="alert" className="mt-3 text-sm text-red-700">{error}<button type="button" className="ml-2 underline" onClick={() => { setError(''); setRefreshKey((value) => value + 1); }}>Retry quote</button></p> : quote?.serviceable === false ? <p className="mt-3 text-sm text-amber-800">{quote.reason}</p> : quote ? <>
-      {quoteStoreChanged && <div className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">The quote is from {quote.store?.name}, while your cart was started at {quickStore?.name}. Confirm this serving store to continue.<Button variant="outline" size="sm" className="mt-2 block" onClick={() => setConfirmedStoreId(quote.store?.id || '')}>Confirm serving store</Button></div>}
-      <ul className="mt-3 divide-y">{quote.items?.map((line) => <li key={line.productId} className="flex justify-between gap-3 py-2 text-sm"><span>{line.name || 'Item'} × {line.quantity}{line.issues.length > 0 && <span className="block text-xs text-red-700">{line.issues.join(', ').replaceAll('_', ' ')}</span>}</span><span>{line.lineTotalPaise == null ? 'Unavailable' : formatINR(line.lineTotalPaise)}</span></li>)}</ul>
-      <dl className="mt-2 space-y-2 border-t pt-3 text-sm"><div className="flex justify-between"><dt>Items</dt><dd>{formatINR(quote.itemSubtotalPaise || 0)}</dd></div><div className="flex justify-between"><dt>Delivery + handling + small cart + packaging</dt><dd>{formatINR((quote.fees?.deliveryFeePaise || 0) + (quote.fees?.handlingFeePaise || 0) + (quote.fees?.smallCartFeePaise || 0) + (quote.fees?.packagingFeePaise || 0))}</dd></div><div className="flex justify-between border-t pt-2 text-base font-bold"><dt>Total</dt><dd>{formatINR(quote.totalPaise || 0)}</dd></div></dl>
-      {quote.nudge && <p className="mt-2 text-sm text-green-800">{quote.nudge}</p>}
-    </> : <p className="mt-2 text-sm text-slate-600">Enter a delivery location to get a quote.</p>}</section>
-    <Button variant="primary" fullWidth className="mt-4" isLoading={submitting} disabled={!authUser || authLoading || needsPhoneVerification || !selectedAddress || loadingQuote || Boolean(error) || !quote?.canCheckout || !quote.store || confirmedStoreId !== quote.store.id} onClick={() => void placeOrder()}>Place COD order</Button>
-  </main>;
+      {!authUser && !authLoading && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+          Sign in to place your order. Your cart will be kept.
+          <Button variant="outline" size="sm" onClick={() => onRequireAuth()}>
+            Sign in
+          </Button>
+        </div>
+      )}
+      {authUser && needsPhoneVerification && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+          Verify your mobile number to place this order.
+          <Button variant="outline" size="sm" onClick={() => onRequireAuth(true)}>
+            Verify phone
+          </Button>
+        </div>
+      )}
+
+      <section className="mt-4 rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
+        {delivery ? (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-bold text-[#1F2937]">Delivery address</h2>
+              <Button variant="outline" size="sm" leftIcon={<MapPin className="h-4 w-4" />} onClick={onChooseLocation}>
+                Add or change
+              </Button>
+            </div>
+            {addressesLoading ? (
+              <p className="mt-3 text-sm text-[#6B7280]">Loading saved addresses…</p>
+            ) : addressError ? (
+              <p role="alert" className="mt-3 text-sm text-red-700">
+                {addressError}
+              </p>
+            ) : selectedAddress ? (
+              <div className="mt-3 rounded-xl border border-[#218838] bg-[#E8F5E9] p-3 text-sm">
+                <p className="font-semibold">
+                  {selectedAddress.recipientName} · {selectedAddress.addressLabel}
+                </p>
+                <p>
+                  {selectedAddress.addressLine}, {selectedAddress.city} {selectedAddress.pincode}
+                </p>
+                <p className="text-xs text-[#6B7280]">+91 {selectedAddress.recipientPhone}</p>
+              </div>
+            ) : (
+              <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                {authUser ? 'Add a delivery address to continue.' : 'Sign in and add a delivery address to continue.'}
+              </p>
+            )}
+          </>
+        ) : (
+          <>
+            <h2 className="flex items-center gap-1.5 font-bold text-[#1F2937]">
+              <Store className="h-4 w-4 text-[#218838]" aria-hidden="true" /> Pickup from the shop
+            </h2>
+            <p className="mt-1 text-sm text-[#6B7280]">Collect your order from {cart.shop.name} when it is ready.</p>
+          </>
+        )}
+        <label className="mt-4 block text-sm font-medium text-[#374151]">
+          {delivery ? 'Delivery note (optional)' : 'Note for the shop (optional)'}
+          <input
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            maxLength={250}
+            className="mt-1 w-full rounded-lg border border-[#E5E7EB] px-3 py-2"
+            placeholder={delivery ? 'e.g. Call on arrival' : 'e.g. Less spicy please'}
+          />
+        </label>
+      </section>
+
+      <section className="mt-4 rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-5" aria-label="Payment">
+        <h2 className="font-bold text-[#1F2937]">Payment</h2>
+        <div className="mt-3 space-y-2" role="radiogroup" aria-label="Payment method">
+          <div role="radio" aria-checked="true" className="flex items-center gap-3 rounded-xl border border-[#218838] bg-[#E8F5E9] p-3">
+            <Banknote className="h-5 w-5 text-[#176B2C]" aria-hidden="true" />
+            <span className="text-sm font-semibold">Cash on {delivery ? 'delivery' : 'pickup'}</span>
+          </div>
+          <div role="radio" aria-checked="false" aria-disabled="true" className="flex items-center gap-3 rounded-xl border border-[#E5E7EB] p-3 opacity-60">
+            <CreditCard className="h-5 w-5 text-[#6B7280]" aria-hidden="true" />
+            <span className="text-sm font-semibold">Pay online (UPI, cards)</span>
+            <span className="ml-auto rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-bold text-[#475569]">Coming soon</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-4 rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-5" aria-label="Bill details">
+        <h2 className="font-bold text-[#1F2937]">Bill details</h2>
+        <ul className="mt-2 divide-y divide-[#F1F5F9] text-sm">
+          {cart.lines.map((line) => {
+            const priced = quote?.lines[line.key];
+            return (
+              <li key={line.key} className="flex justify-between gap-3 py-2">
+                <span className="min-w-0">
+                  {line.name} × {line.quantity}
+                  {line.detail && <span className="block text-xs text-[#6B7280]">{line.detail}</span>}
+                  {priced?.problems.map((p) => (
+                    <span key={p} className="block text-xs text-red-700">
+                      {p}
+                    </span>
+                  ))}
+                </span>
+                <span className="shrink-0 tabular-nums">
+                  {priced?.lineTotalPaise !== undefined ? formatINR(priced.lineTotalPaise) : '—'}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <QuoteSummary
+          quote={quote}
+          loading={loading}
+          error={error}
+          onRetry={retry}
+          needsLocation={delivery && !location}
+          onChooseLocation={onChooseLocation}
+        />
+        {quote?.storeChanged && (
+          <div className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+            Your address is now served by <strong>{quote.storeChanged.name}</strong>.
+            <Button variant="outline" size="sm" className="mt-2 w-full" onClick={() => setShop(verticalId, quote.storeChanged!)}>
+              Use {quote.storeChanged.name}
+            </Button>
+          </div>
+        )}
+      </section>
+
+      {submitError && (
+        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">
+          {submitError}
+        </p>
+      )}
+      <Button variant="primary" fullWidth className="mt-4" isLoading={submitting} disabled={!ready || submitting} onClick={() => void placeOrder()}>
+        {quote ? `Place order · ${formatINR(quote.totalPaise)}` : 'Place order'}
+      </Button>
+    </main>
+  );
 };

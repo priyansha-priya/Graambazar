@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Bike, Clock, Loader2, MapPin, Search, ShoppingBag, Star, Store, X } from 'lucide-react';
+import { Bike, Clock, Loader2, MapPin, Search, Star, Store, X } from 'lucide-react';
 import type { LocationContextValue } from '../../contexts/LocationContext';
 import type { PublicShop, PublicVertical } from '../../types/verticals';
 import { Button } from '../../components/ui/Button';
-import { formatINR } from '../../utils/currency';
 import { fetchVerticalShops, isAbort } from './verticalApi';
 import { verticalIcon } from './VerticalTabs';
+import { ShopMenuView } from './ShopMenuView';
 
 const BUSINESS_TYPE_LABELS: Record<string, string> = {
   RESTAURANT: 'Restaurant',
@@ -69,6 +69,14 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, lo
         .some((text) => String(text).toLowerCase().includes(q))
     );
   }, [shops, search]);
+
+  if (openShop) {
+    return (
+      <div id="vertical-panel" role="tabpanel" aria-labelledby={`vertical-tab-${vertical.id}`}>
+        <ShopMenuView vertical={vertical} shop={openShop} onBack={() => setOpenShop(null)} />
+      </div>
+    );
+  }
 
   const Icon = verticalIcon(vertical);
   const locationText = [location.addressLine || location.city, location.pincode].filter(Boolean).join(', ');
@@ -167,7 +175,6 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, lo
         </>
       )}
 
-      {openShop && <ShopDetailsSheet shop={openShop} vertical={vertical} onClose={() => setOpenShop(null)} />}
     </section>
   );
 };
@@ -219,75 +226,5 @@ const ShopCard: React.FC<{ shop: PublicShop; onOpen: () => void }> = ({ shop, on
         </span>
       </span>
     </button>
-  );
-};
-
-const ShopDetailsSheet: React.FC<{ shop: PublicShop; vertical: PublicVertical; onClose: () => void }> = ({
-  shop,
-  vertical,
-  onClose,
-}) => {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
-  const distance = distanceLabel(shop.delivery?.distanceKm);
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" role="presentation" onClick={onClose}>
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-label={shop.name}
-        onClick={(event) => event.stopPropagation()}
-        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 text-left sm:rounded-2xl"
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="text-lg font-bold text-[#1F2937]">{shop.name}</h2>
-            <p className="text-sm text-[#6B7280]">{businessTypeLabel(shop.businessType)}</p>
-          </div>
-          <button type="button" aria-label="Close shop details" onClick={onClose} className="rounded-lg p-1 cursor-pointer hover:bg-[#F1F5F9]">
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-        {shop.description && <p className="mt-3 text-sm text-[#374151]">{shop.description}</p>}
-        <dl className="mt-4 space-y-2 text-sm">
-          <div className="flex gap-2">
-            <dt className="sr-only">Address</dt>
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#218838]" aria-hidden="true" />
-            <dd>{[shop.shopAddress, shop.locality, shop.city, shop.pincode].filter(Boolean).join(', ')}</dd>
-          </div>
-          {shop.openingHours && (
-            <div className="flex gap-2">
-              <dt className="sr-only">Opening hours</dt>
-              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#218838]" aria-hidden="true" />
-              <dd>{shop.openingHours}</dd>
-            </div>
-          )}
-          {distance && (
-            <div className="flex gap-2">
-              <dt className="sr-only">Distance</dt>
-              <Bike className="mt-0.5 h-4 w-4 shrink-0 text-[#218838]" aria-hidden="true" />
-              <dd>{distance} away</dd>
-            </div>
-          )}
-          {shop.minimumOrderPaise > 0 && (
-            <div className="flex gap-2">
-              <dt className="sr-only">Minimum order</dt>
-              <ShoppingBag className="mt-0.5 h-4 w-4 shrink-0 text-[#218838]" aria-hidden="true" />
-              <dd>Minimum order {formatINR(shop.minimumOrderPaise)}</dd>
-            </div>
-          )}
-        </dl>
-        <p className="mt-5 rounded-xl bg-[#F8FAFC] p-3 text-sm text-[#475569]">
-          Ordering from {vertical.name} shops is coming soon. Each section will have its own cart and checkout.
-        </p>
-        <Button variant="primary" className="mt-4 w-full" onClick={onClose}>
-          Back to shops
-        </Button>
-      </section>
-    </div>
   );
 };

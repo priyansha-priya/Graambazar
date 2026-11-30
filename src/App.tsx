@@ -147,7 +147,7 @@ const QUICK_VERTICAL_ID = 'QUICK';
 function MainMarketplaceApp() {
   const { authUser, dbProfile, authLoading, needsPhoneVerification, signOutUser } = useAuth();
   const { location } = useLocation();
-  const { quickItems } = useCart();
+  const { itemCount } = useCart();
   const {
     activeOrders,
     orders,
@@ -210,6 +210,8 @@ function MainMarketplaceApp() {
       return null;
     }
   });
+  // The header cart shows the active tab's cart only; every vertical keeps its own cart.
+  const activeCartCount = itemCount(activeVerticalId ?? QUICK_VERTICAL_ID);
   const [isVillageModalOpen, setIsVillageModalOpen] = useState(false);
   const locationLabel = location ? [location.addressLine, location.city, location.pincode].filter(Boolean).join(', ') : 'Add delivery location';
   const [activeTrackingOrderId, setActiveTrackingOrderId] = useState<string | null>(null);
@@ -519,14 +521,14 @@ function MainMarketplaceApp() {
                     setCustomerView('CART');
                   }}
                   className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
-                    quickItems.length > 0
+                    activeCartCount > 0
                       ? 'bg-[#E8F5E9] text-[#176B2C] border-[#A7F3D0]'
                       : 'bg-white text-[#6B7280] border-[#E5E7EB]'
                   }`}
-                  title="Shopping Cart"
+                  title="Cart for this section"
                 >
                   <ShoppingBag className="w-3.5 h-3.5 text-[#218838]" />
-                  <span>{quickItems.length}</span>
+                  <span>{activeCartCount}</span>
                 </button>
               </>
             ) : activePortalRole === 'SELLER' ? (
@@ -857,12 +859,15 @@ function MainMarketplaceApp() {
             /* CUSTOMER MARKETPLACE VIEWS */
             customerView === 'CART' ? (
               <CartView
+                verticalId={activeVerticalId ?? QUICK_VERTICAL_ID}
                 onBackToShopping={() => setCustomerView('MARKETPLACE')}
                 onProceedToCheckout={() => setCustomerView('CHECKOUT')}
                 onChooseLocation={() => setIsVillageModalOpen(true)}
+                onSwitchVertical={handleSelectVertical}
               />
             ) : customerView === 'CHECKOUT' ? (
               <CheckoutView
+                verticalId={activeVerticalId ?? QUICK_VERTICAL_ID}
                 onBackToCart={() => setCustomerView('CART')}
                 onChooseLocation={() => setIsVillageModalOpen(true)}
                 onRequireAuth={(verifyPhone) => setAuthScreen(verifyPhone ? 'VERIFY_PHONE' : 'LOGIN')}
@@ -976,39 +981,6 @@ function MainMarketplaceApp() {
           setAuthScreen(screen);
         }}
       />
-
-      {/* Floating Bottom Cart Bar */}
-      {quickItems.length > 0 &&
-        activePortalRole === 'CUSTOMER' &&
-        customerView === 'MARKETPLACE' &&
-        activeVerticalId === QUICK_VERTICAL_ID && (
-          <div className="fixed bottom-4 inset-x-4 max-w-2xl mx-auto z-40 bg-[#1F2937] text-white p-3.5 sm:p-4 rounded-2xl shadow-2xl flex items-center justify-between border border-slate-700 animate-slide-up">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#218838] flex items-center justify-center font-bold tabular-nums">
-                {quickItems.reduce((sum, item) => sum + item.quantity, 0)}
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-slate-300">
-                  Order from your nearby Quick store
-                </p>
-                <p className="text-sm font-bold text-white">
-                  Get the latest total at checkout
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Button
-                variant="primary"
-                size="sm"
-                rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
-                onClick={() => setCustomerView('CART')}
-              >
-                View Cart & Checkout
-              </Button>
-            </div>
-          </div>
-        )}
 
       {/* Multi-Village Selector Modal */}
       <VillageSelectorModal

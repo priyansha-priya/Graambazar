@@ -4,6 +4,7 @@ import { useLocation } from '../../contexts/LocationContext';
 import type { PublicVertical } from '../../types/verticals';
 import { Button } from '../../components/ui/Button';
 import { QuickCommerceView } from '../quick/QuickCommerceView';
+import { CartBar } from '../cart/CartBar';
 import { fetchVerticals, isAbort } from './verticalApi';
 import { VerticalTabs } from './VerticalTabs';
 import { VerticalShopList } from './VerticalShopList';
@@ -92,9 +93,15 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
         )}
       </div>
 
+      <CartBar verticalId={active.id} onOpenCart={onOpenCart} />
+
       {active.kind === 'QUICK' ? (
         <div id="vertical-panel" role="tabpanel" aria-labelledby={`vertical-tab-${active.id}`}>
-          <QuickCommerceView onChooseLocation={onChooseLocation} onOpenCart={onOpenCart} />
+          <QuickCommerceView
+            vertical={{ id: active.id, name: active.name, kind: 'QUICK' }}
+            onChooseLocation={onChooseLocation}
+            onOpenCart={onOpenCart}
+          />
         </div>
       ) : location ? (
         <div className="mx-auto max-w-6xl px-4 py-5 pb-28">
