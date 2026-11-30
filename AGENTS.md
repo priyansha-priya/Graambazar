@@ -32,6 +32,10 @@ town or village. This repo is the React app; the API lives in the separate `back
 - State lives in contexts under `src/contexts/` (Cart, Order, Seller, Admin, Safety, Udhari, Village).
 
 ## Backend APIs to use
+- Home section tabs: `GET /api/catalog/verticals?pincode=&lat=&lng=` (names, Hindi names and lucide
+  icon names come from the database; `kind: QUICK | STORES`; per-location `shopCount`,
+  `serviceable`, `reason`). Shops of a tab: `GET /api/catalog/sellers?pincode=&deliverable=true&vertical=<id>`.
+  Code: `src/features/verticals/`. Each vertical will get its own cart and checkout.
 - Quick commerce: `GET /api/quick/home`, `/api/quick/categories/:slug`, `/api/quick/search?q=`,
   `/api/quick/items/:id`. All take `?pincode=&lat=&lng=` (+ optional `&state=&city=`). A reply of
   `serviceable: false` with a `reason` means no store serves the address: show that message, not an error.
@@ -43,6 +47,11 @@ town or village. This repo is the React app; the API lives in the separate `back
 - [x] Better Auth login / sign-up / phone verification against the standalone backend
 - [x] **Location**: replace `VillageContext` and the village endpoints with an address / pincode /
       current-location picker (saved per user), used by the storefront, checkout and orders
+- [ ] **Home section tabs** (built on `feat/vertical-tabs`, awaiting owner review): vertical tabs
+      from the API, Quick tab = quick storefront, other tabs = real shop lists for the location
+- [ ] **Per-vertical shop menus, carts and checkout** (Food, Apparel, …; one cart per vertical).
+      Backend gap: no customer-safe shop menu endpoint yet (`/api/catalog/inventory/:sellerCode`
+      and `/api/catalog/products` include unapproved / inactive products and private stock fields)
 - [ ] **Quick commerce storefront UI**: home (store + ETA banner, departments, rails), category
       list, search, item page with pack sizes, a not-serviceable state, "Only N left" and the
       max-per-order limit

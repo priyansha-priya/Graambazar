@@ -3,55 +3,38 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Utensils,
   ShoppingBag,
   Store,
   Clock,
-  Search,
   CheckCircle2,
   MapPin,
   ChevronDown,
-  Truck,
-  Sparkles,
   ArrowRight,
-  Compass,
   ClipboardList,
-  Power,
-  Layers,
-  LayoutDashboard,
   BookOpen,
   Shield,
   Menu,
   ShieldCheck,
-  Building,
   Bell,
-  LayoutList,
   LayoutGrid,
   X,
 } from 'lucide-react';
 
 // Contexts & Constants
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { LocationProvider, useLocation, SellerDeliveryCoverage } from './contexts/LocationContext';
+import { LocationProvider, useLocation } from './contexts/LocationContext';
 import { CartProvider, useCart } from './contexts/CartContext';
 import { OrderProvider, useOrders } from './contexts/OrderContext';
 import { SellerProvider, useSeller } from './contexts/SellerContext';
 import { UdhariProvider, useUdhari } from './contexts/UdhariContext';
 import { AdminProvider, useAdmin } from './contexts/AdminContext';
 import { SafetyProvider } from './contexts/SafetyContext';
-import { FOOD_CATEGORIES, GROCERY_CATEGORIES } from './constants/categories';
-import { MOCK_SELLERS, MOCK_FOOD_PRODUCTS, MOCK_GROCERY_PRODUCTS } from './constants/mockData';
-import { Seller } from './types/merchant';
-import { FoodProduct, GroceryProduct } from './types/product';
-import bannerFoodDeliveryImg from './assets/images/banner_food_delivery_1795505804062.jpg';
-import bannerGroceryKiranaImg from './assets/images/banner_grocery_kirana_1795505803528.jpg';
 
 // Design System & Layout Components
 import { Button } from './components/ui/Button';
 import { Badge } from './components/ui/Badge';
-import { Tabs } from './components/ui/Tabs';
 import { Breadcrumbs } from './components/layout/Breadcrumbs';
 import { CustomerDrawer } from './components/layout/CustomerDrawer';
 import { SellerSidebar, SellerViewType } from './components/layout/SellerSidebar';
@@ -59,10 +42,8 @@ import { AdminSidebar, AdminViewType, MASTER_VIEW_KEYS } from './components/layo
 import { AllSectionsMenuModal } from './components/layout/AllSectionsMenuModal';
 
 // Customer Feature Views
-import { StoreCard } from './features/customer/components/StoreCard';
 import { VillageSelectorModal } from './features/customer/components/VillageSelectorModal';
-import { QuickCommerceView } from './features/quick/QuickCommerceView';
-const StorefrontView = lazy(() => import('./features/customer/components/StorefrontView').then((module) => ({ default: module.StorefrontView })));
+import { CustomerHome } from './features/verticals/CustomerHome';
 const CartView = lazy(() => import('./features/cart/CartView').then((module) => ({ default: module.CartView })));
 const CheckoutView = lazy(() => import('./features/checkout/CheckoutView').then((module) => ({ default: module.CheckoutView })));
 const OrderTrackingView = lazy(() => import('./features/orders/OrderTrackingView').then((module) => ({ default: module.OrderTrackingView })));
@@ -160,10 +141,13 @@ const ADMIN_VIEW_LABELS: Record<AdminViewType, string> = {
 type UserPortalRole = 'CUSTOMER' | 'SELLER' | 'ADMIN';
 type CustomerView = 'MARKETPLACE' | 'CART' | 'CHECKOUT' | 'ORDER_TRACKING' | 'ORDER_HISTORY' | 'MY_UDHAR';
 
+const VERTICAL_STORAGE_KEY = 'grambazaar_vertical';
+const QUICK_VERTICAL_ID = 'QUICK';
+
 function MainMarketplaceApp() {
   const { authUser, dbProfile, authLoading, needsPhoneVerification, signOutUser } = useAuth();
-  const { location, checkCoverage } = useLocation();
-  const { items: cartItems, quickItems, addItem, forceAddItem, itemSubtotalPaise } = useCart();
+  const { location } = useLocation();
+  const { quickItems } = useCart();
   const {
     activeOrders,
     orders,
@@ -186,83 +170,6 @@ function MainMarketplaceApp() {
     lastApiError,
     clearApiError,
   } = useAdmin();
-
-  // Merge Seller-created Master products into Customer Storefront lists live
-  const dynamicFoodProducts: FoodProduct[] = [
-    ...adminProducts
-      .filter((p) => p.vertical === 'FOOD' && p.isActive && p.moderationStatus === 'APPROVED')
-      .map((p): FoodProduct => {
-        const cat = adminCategories.find((c) => c.id === p.categoryId);
-        const unit = adminUnits.find((u) => u.id === p.unitId);
-        return {
-          id: p.id,
-          sellerId: p.sellerId,
-          sellerName: p.sellerName,
-          categoryId: p.categoryId,
-          categoryName: cat?.name || 'Specials',
-          name: p.name,
-          description: p.description,
-          catalogueType: 'FOOD',
-          pricePaise: p.pricePaise,
-          unitBasis: unit?.symbol || 'plate',
-          isActive: p.isActive,
-          isAvailable: p.isAvailable,
-          createdAt: p.createdAt,
-          dietType: p.dietType || 'VEG',
-          preparationTimeMinutes: p.prepTimeMinutes || 20,
-          portionOptions:
-            p.variants.length > 0
-              ? p.variants.map((v) => ({
-                  id: v.id,
-                  label: v.label,
-                  priceDeltaPaise: Math.max(0, v.pricePaise - p.pricePaise),
-                }))
-              : undefined,
-        };
-      }),
-    ...MOCK_FOOD_PRODUCTS,
-  ];
-
-  const dynamicGroceryProducts: GroceryProduct[] = [
-    ...adminProducts
-      .filter((p) => p.vertical === 'GROCERY' && p.isActive && p.moderationStatus === 'APPROVED')
-      .map((p): GroceryProduct => {
-        const cat = adminCategories.find((c) => c.id === p.categoryId);
-        const unit = adminUnits.find((u) => u.id === p.unitId);
-        return {
-          id: p.id,
-          sellerId: p.sellerId,
-          sellerName: p.sellerName,
-          categoryId: p.categoryId,
-          categoryName: cat?.name || 'Groceries',
-          name: p.name,
-          description: p.description,
-          catalogueType: 'GROCERY',
-          pricePaise: p.pricePaise,
-          unitBasis: unit?.symbol || 'kg',
-          isActive: p.isActive,
-          isAvailable: p.isAvailable,
-          createdAt: p.createdAt,
-          quantityMode: p.variants.length > 0 ? 'PREDEFINED_OPTIONS' : 'FIXED_PACK',
-          predefinedOptions:
-            p.variants.length > 0
-              ? p.variants.map((v) => ({
-                  label: v.label,
-                  quantityValue: 1,
-                  unit: unit?.symbol || 'pack',
-                  pricePaise: v.pricePaise,
-                }))
-              : undefined,
-          minQuantity: 1,
-          quantityStep: 1,
-          quantityPrecision: 0,
-          trackStock: true,
-          stockQuantity: p.stockQuantity ?? 25,
-          variableWeight: unit?.family === 'WEIGHT',
-        };
-      }),
-    ...MOCK_GROCERY_PRODUCTS,
-  ];
 
   // Master Portal Mode (Customer vs Seller vs Admin)
   const [activePortalRole, setActivePortalRole] = useState<UserPortalRole>('CUSTOMER');
@@ -295,15 +202,16 @@ function MainMarketplaceApp() {
 
   // Customer sub-navigation
   const [customerView, setCustomerView] = useState<CustomerView>('MARKETPLACE');
-  const [activeTab, setActiveTab] = useState<'FOOD' | 'GROCERY'>('FOOD');
-  const [shopViewMode, setShopViewMode] = useState<'list' | 'grid'>('list');
-  const [coverageFilter, setCoverageFilter] = useState<'ALL' | 'AVAILABLE' | 'UNAVAILABLE'>('ALL');
+  // Home section tab (a vertical id from GET /api/catalog/verticals), remembered on this device.
+  const [activeVerticalId, setActiveVerticalId] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(VERTICAL_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  });
   const [isVillageModalOpen, setIsVillageModalOpen] = useState(false);
-  const [sellerCoverage, setSellerCoverage] = useState<Record<string, SellerDeliveryCoverage>>({});
   const locationLabel = location ? [location.addressLine, location.city, location.pincode].filter(Boolean).join(', ') : 'Add delivery location';
-  const [selectedSeller, setSelectedSeller] = useState<Seller | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<string>('food_all');
-  const [searchQuery, setSearchQuery] = useState('');
   const [activeTrackingOrderId, setActiveTrackingOrderId] = useState<string | null>(null);
 
   // Seller sub-navigation & notification dropdown
@@ -320,115 +228,28 @@ function MainMarketplaceApp() {
     }
   }, [activePortalRole, adminView, currentAdmin.id, hasPermission]);
 
-  // Cross-seller conflict prompt modal state
-  const [conflictModalData, setConflictModalData] = useState<{
-    item: Parameters<typeof addItem>[0];
-    seller: Seller;
-    conflictSeller: Seller;
-  } | null>(null);
-
   // Notification toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!location) { setSellerCoverage({}); return; }
-    let active = true;
-    void checkCoverage(location).then((result) => {
-      if (active) setSellerCoverage(Object.fromEntries((result.sellers || []).map((seller) => [seller.id, seller.delivery || { available: false, distanceKm: null }])));
-    }).catch(() => { if (active) setSellerCoverage({}); });
-    return () => { active = false; };
-  }, [location, checkCoverage]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const handleAddToCart = (itemToAdd: Parameters<typeof addItem>[0]) => {
-    if (!selectedSeller) return;
-
-    const result = addItem(itemToAdd, selectedSeller);
-    if (!result.success && result.conflictSeller) {
-      setConflictModalData({
-        item: itemToAdd,
-        seller: selectedSeller,
-        conflictSeller: result.conflictSeller,
-      });
-      return;
+  const handleSelectVertical = useCallback((id: string) => {
+    setActiveVerticalId(id);
+    try {
+      localStorage.setItem(VERTICAL_STORAGE_KEY, id);
+    } catch {
+      // Remembering the tab is only a convenience.
     }
+  }, []);
 
-    showToast(`Added ${itemToAdd.productName} (${itemToAdd.unitLabel}) to cart!`);
-  };
+  // The drawer and the all-sections menu still name the old Food / Grocery sections;
+  // grocery now lives in the Quick section.
+  const handleSwitchVertical = (legacyVertical: 'FOOD' | 'GROCERY') =>
+    handleSelectVertical(legacyVertical === 'FOOD' ? 'FOOD' : QUICK_VERTICAL_ID);
 
-  const handleResolveConflict = (clearAndAdd: boolean) => {
-    if (clearAndAdd && conflictModalData) {
-      forceAddItem(conflictModalData.item, conflictModalData.seller);
-      showToast(`Cart cleared and started with ${conflictModalData.seller.publicName}!`);
-    }
-    setConflictModalData(null);
-  };
-
-  const foodShopsTotal = MOCK_SELLERS.filter((s) => s.primaryVertical === 'FOOD').length;
-  const groceryShopsTotal = MOCK_SELLERS.filter((s) => s.primaryVertical === 'GROCERY').length;
-
-  const verticalFilteredShops = MOCK_SELLERS.filter(
-    (seller) => seller.primaryVertical === activeTab
-  )
-    .map((seller) => ({
-      seller,
-      coverage: sellerCoverage[seller.id] || { available: false, distanceKm: null, reason: location ? 'Coverage not returned by the API' : 'Choose a pincode to check delivery' },
-    }))
-    .sort((a, b) => Number(b.coverage.available) - Number(a.coverage.available));
-
-  // Split counts for quick coverage pills
-  const localVillageStores = verticalFilteredShops.filter(({ coverage }) => coverage.available);
-
-  const neighboringVillageStores = verticalFilteredShops.filter(({ coverage }) => !coverage.available);
-
-  const coverageFilteredShops =
-    coverageFilter === 'AVAILABLE'
-      ? localVillageStores
-      : coverageFilter === 'UNAVAILABLE'
-      ? neighboringVillageStores
-      : verticalFilteredShops;
-
-  // Category chips strictly matched to active vertical (Food vs Grocery)
-  const currentCategories = activeTab === 'FOOD' ? FOOD_CATEGORIES : GROCERY_CATEGORIES;
-
-  // Apply category + search filter cleanly across active vertical's shops
-  const filteredShops = coverageFilteredShops.filter(({ seller }) => {
-    if (
-      selectedCategory !== 'ALL' &&
-      selectedCategory !== 'food_all' &&
-      selectedCategory !== 'grocery_all'
-    ) {
-      const hasMatchingItem =
-        activeTab === 'FOOD'
-          ? MOCK_FOOD_PRODUCTS.some(
-              (p) => p.sellerId === seller.id && p.categoryId === selectedCategory
-            )
-          : MOCK_GROCERY_PRODUCTS.some(
-              (p) => p.sellerId === seller.id && p.categoryId === selectedCategory
-            );
-      if (!hasMatchingItem) return false;
-    }
-
-    // Search query filter (matches name, description, village, or shop type)
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      seller.publicName.toLowerCase().includes(q) ||
-      (seller.description?.toLowerCase().includes(q) ?? false) ||
-      seller.villageName.toLowerCase().includes(q) ||
-      seller.sellerType.toLowerCase().includes(q)
-    );
-  });
-
-  const handleSwitchVertical = (nextVertical: 'FOOD' | 'GROCERY') => {
-    setActiveTab(nextVertical);
-    setSelectedCategory(nextVertical === 'FOOD' ? 'food_all' : 'grocery_all');
-    setCoverageFilter('ALL');
-  };
   const sellerPendingCount = orders.filter(
     (o) =>
       o.sellerId === activeSeller.id &&
@@ -552,7 +373,6 @@ function MainMarketplaceApp() {
             <button
               onClick={() => {
                 if (activePortalRole === 'CUSTOMER') {
-                  setSelectedSeller(null);
                   setCustomerView('MARKETPLACE');
                 } else if (activePortalRole === 'SELLER') {
                   setSellerView('DASHBOARD');
@@ -654,7 +474,6 @@ function MainMarketplaceApp() {
                 {/* My Udhar Button */}
                 <button
                   onClick={() => {
-                    setSelectedSeller(null);
                     setCustomerView('MY_UDHAR');
                   }}
                   className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
@@ -676,7 +495,6 @@ function MainMarketplaceApp() {
                 {/* My Orders Button */}
                 <button
                   onClick={() => {
-                    setSelectedSeller(null);
                     setCustomerView('ORDER_HISTORY');
                   }}
                   className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
@@ -698,18 +516,17 @@ function MainMarketplaceApp() {
                 {/* Cart Button */}
                 <button
                   onClick={() => {
-                    setSelectedSeller(null);
                     setCustomerView('CART');
                   }}
                   className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
-                    cartItems.length > 0
+                    quickItems.length > 0
                       ? 'bg-[#E8F5E9] text-[#176B2C] border-[#A7F3D0]'
                       : 'bg-white text-[#6B7280] border-[#E5E7EB]'
                   }`}
                   title="Shopping Cart"
                 >
                   <ShoppingBag className="w-3.5 h-3.5 text-[#218838]" />
-                  <span>{cartItems.length}</span>
+                  <span>{quickItems.length}</span>
                 </button>
               </>
             ) : activePortalRole === 'SELLER' ? (
@@ -1060,7 +877,6 @@ function MainMarketplaceApp() {
                 onBackToOrders={() => setCustomerView('ORDER_HISTORY')}
                 onBackToHome={() => {
                   setCustomerView('MARKETPLACE');
-                  setSelectedSeller(null);
                 }}
                 onOpenSellerTerminal={(sellerId) => handleOpenSellerOrderTerminal(sellerId)}
               />
@@ -1068,7 +884,6 @@ function MainMarketplaceApp() {
               <OrderHistoryView
                 onBackToHome={() => {
                   setCustomerView('MARKETPLACE');
-                  setSelectedSeller(null);
                 }}
                 onTrackOrder={(orderId) => {
                   setActiveTrackingOrderId(orderId);
@@ -1079,357 +894,15 @@ function MainMarketplaceApp() {
               <CustomerUdharView
                 onBackToShopping={() => {
                   setCustomerView('MARKETPLACE');
-                  setSelectedSeller(null);
                 }}
               />
-            ) : customerView === 'MARKETPLACE' ? (
-              <QuickCommerceView onChooseLocation={() => setIsVillageModalOpen(true)} onOpenCart={() => setCustomerView('CART')} />
-            ) : selectedSeller ? (
-              <StorefrontView
-                seller={selectedSeller}
-                foodItems={dynamicFoodProducts}
-                groceryItems={dynamicGroceryProducts}
-                onBack={() => setSelectedSeller(null)}
-                onAddToCart={handleAddToCart}
-              />
             ) : (
-              /* MARKETPLACE DISCOVERY VIEW */
-              <div className="space-y-4 animate-fade-in text-left">
-                {/* 1. VERY TOP: FOOD | GROCERY SWITCH BAR + COMPACT VILLAGE PICKER */}
-                <div className="bg-white rounded-2xl border border-[#E5E7EB] p-2.5 sm:p-3 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                  {/* Sliding Food | Grocery Switch Bar */}
-                  <div
-                    role="tablist"
-                    aria-label="Switch between Food and Grocery"
-                    className="relative grid grid-cols-2 p-1 rounded-full bg-[#F1F5F9] border border-[#E5E7EB] w-full sm:w-[340px] shrink-0 select-none"
-                  >
-                    {/* Sliding active pill indicator */}
-                    <div
-                      aria-hidden="true"
-                      className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full shadow-sm transition-all duration-200 ease-out ${
-                        activeTab === 'GROCERY'
-                          ? 'translate-x-full bg-[#218838]'
-                          : 'translate-x-0 bg-[#D97706]'
-                      }`}
-                    />
-
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={activeTab === 'FOOD'}
-                      onClick={() => handleSwitchVertical('FOOD')}
-                      className={`relative z-10 flex items-center justify-center gap-2 py-2 px-3 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-                        activeTab === 'FOOD'
-                          ? 'text-white'
-                          : 'text-[#6B7280] hover:text-[#1F2937]'
-                      }`}
-                    >
-                      <Utensils className="w-3.5 h-3.5 shrink-0" />
-                      <span>Food</span>
-                      <span
-                        className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold leading-none ${
-                          activeTab === 'FOOD'
-                            ? 'bg-white/20 text-white'
-                            : 'bg-[#E2E8F0] text-[#475569]'
-                        }`}
-                      >
-                        {foodShopsTotal}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={activeTab === 'GROCERY'}
-                      onClick={() => handleSwitchVertical('GROCERY')}
-                      className={`relative z-10 flex items-center justify-center gap-2 py-2 px-3 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-                        activeTab === 'GROCERY'
-                          ? 'text-white'
-                          : 'text-[#6B7280] hover:text-[#1F2937]'
-                      }`}
-                    >
-                      <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
-                      <span>Grocery</span>
-                      <span
-                        className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold leading-none ${
-                          activeTab === 'GROCERY'
-                            ? 'bg-white/20 text-white'
-                            : 'bg-[#E2E8F0] text-[#475569]'
-                        }`}
-                      >
-                        {groceryShopsTotal}
-                      </span>
-                    </button>
-                  </div>
-
-                  {/* Active Village Location Trigger */}
-                  <button
-                    type="button"
-                    onClick={() => setIsVillageModalOpen(true)}
-                    className="flex items-center justify-between sm:justify-end gap-2 px-3 py-2 rounded-xl bg-[#F8FAFC] hover:bg-[#E8F5E9] border border-[#E5E7EB] hover:border-[#218838]/40 transition-colors cursor-pointer text-left"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <MapPin className="w-4 h-4 text-[#218838] shrink-0" />
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] leading-none">
-                          Delivering To
-                        </p>
-                        <p className="text-xs font-bold text-[#1F2937] truncate mt-0.5">
-                          {locationLabel}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-[11px] font-bold text-[#218838] shrink-0 pl-1">
-                      Change
-                    </span>
-                  </button>
-                </div>
-
-                {/* 2. DYNAMIC VERTICAL HERO BANNER (Changes per Food vs Grocery Switch) */}
-                <div
-                  key={activeTab}
-                  className="relative rounded-2xl overflow-hidden shadow-sm border border-[#E5E7EB] min-h-[156px] sm:min-h-[184px] flex items-center animate-fade-in"
-                >
-                  <img
-                    src={activeTab === 'FOOD' ? bannerFoodDeliveryImg : bannerGroceryKiranaImg}
-                    alt={
-                      activeTab === 'FOOD'
-                        ? 'Village Food Delivery Banner'
-                        : 'Village Grocery and Kirana Banner'
-                    }
-                    referrerPolicy="no-referrer"
-                    className="absolute inset-0 w-full h-full object-cover object-right"
-                  />
-
-                  {/* Scrim overlay tailored to active vertical */}
-                  <div
-                    aria-hidden="true"
-                    className={`absolute inset-0 ${
-                      activeTab === 'FOOD'
-                        ? 'bg-gradient-to-r from-[#261206]/95 via-[#331808]/80 to-[#261206]/20'
-                        : 'bg-gradient-to-r from-[#0D3518]/95 via-[#134D22]/80 to-[#0D3518]/20'
-                    }`}
-                  />
-
-                  {/* Banner Copy Content */}
-                  <div className="relative z-10 p-4 sm:p-6 max-w-xl text-white space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1 text-[10px] sm:text-[11px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full ${
-                          activeTab === 'FOOD'
-                            ? 'bg-[#F59E0B] text-[#1F2937]'
-                            : 'bg-[#218838] text-white'
-                        }`}
-                      >
-                        {activeTab === 'FOOD' ? (
-                          <>
-                            <Utensils className="w-3 h-3" />
-                            Food & Dhaba Delivery
-                          </>
-                        ) : (
-                          <>
-                            <ShoppingBag className="w-3 h-3" />
-                            Grocery & Kirana Mart
-                          </>
-                        )}
-                      </span>
-                      <span className="text-[11px] text-white/85 font-medium">
-                        {location?.pincode ? `Delivery near ${location.pincode}` : 'Choose a delivery pincode'}
-                      </span>
-                    </div>
-
-                    <h2 className="text-lg sm:text-2xl font-extrabold leading-tight tracking-tight">
-                      {activeTab === 'FOOD'
-                        ? 'Garam Garam Thali, Dhaba Khana & Snacks'
-                        : 'Shuddh Chakki Atta, Dal, Oil & Rozana Kirana'}
-                    </h2>
-
-                    <p className="text-xs sm:text-sm text-white/85 leading-snug max-w-md">
-                      {activeTab === 'FOOD'
-                        ? `Order fresh tandoori roti, shahi thali, samosa, jalebi & kulhad chai from ${foodShopsTotal} trusted village kitchens.`
-                        : `Order daily household groceries, grains, spices & mustard oil at village rates from ${groceryShopsTotal} trusted kirana stores.`}
-                    </p>
-
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[11px] font-semibold text-white/90">
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-[#F59E0B]" />
-                        {activeTab === 'FOOD' ? '20–30 Min Hot Delivery' : '30–45 Min Doorstep'}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#4ADE80]" />
-                        {activeTab === 'FOOD' ? '100% Pure Veg Kitchens' : 'Local Weight Options'}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Truck className="w-3.5 h-3.5 text-[#93C5FD]" />
-                        {activeTab === 'FOOD' ? 'COD & UPI Accepted' : 'COD, UPI & Udhari'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 3. COMPACT SEARCH & CATEGORY CHIPS STRIP */}
-                <div className="bg-white rounded-2xl border border-[#E5E7EB] p-3 shadow-xs flex flex-col md:flex-row md:items-center gap-2.5">
-                  <div className="relative md:w-72 shrink-0">
-                    <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder={
-                        activeTab === 'FOOD'
-                          ? 'Search dhaba, sweets, snacks, village...'
-                          : 'Search kirana, super store, grocery, village...'
-                      }
-                      className="w-full h-9 pl-9 pr-4 bg-[#F8FAFC] border border-[#E5E7EB] rounded-full text-xs text-[#1F2937] outline-none focus:border-[#218838]"
-                    />
-                  </div>
-
-                  {/* Horizontal Category Chips */}
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 md:pb-0">
-                    {currentCategories.map((cat) => (
-                      <button
-                        key={cat.id}
-                        onClick={() => setSelectedCategory(cat.id)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                          selectedCategory === cat.id
-                            ? 'bg-[#218838] text-white'
-                            : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0]'
-                        }`}
-                      >
-                        {cat.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* COMPLETE SHOPS LIST SECTION (Compact List View Default) */}
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-sm sm:text-base font-bold text-[#1F2937]">
-                        {activeTab === 'FOOD' ? 'Food & Dhaba Shops' : 'Grocery & Kirana Shops'}
-                      </h3>
-                      <Badge variant="primary" size="sm">
-                        {filteredShops.length} of {verticalFilteredShops.length} Shops
-                      </Badge>
-                    </div>
-
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {/* Quick Location Coverage Filter */}
-                      <div className="inline-flex items-center bg-[#F1F5F9] p-0.5 rounded-full border border-[#E5E7EB] text-[11px] font-semibold">
-                        <button
-                          onClick={() => setCoverageFilter('ALL')}
-                          className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
-                            coverageFilter === 'ALL'
-                              ? 'bg-white text-[#1F2937] shadow-2xs'
-                              : 'text-[#6B7280] hover:text-[#1F2937]'
-                          }`}
-                        >
-                          All ({verticalFilteredShops.length})
-                        </button>
-                        <button
-                          onClick={() => setCoverageFilter('AVAILABLE')}
-                          className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
-                            coverageFilter === 'AVAILABLE'
-                              ? 'bg-white text-[#218838] shadow-2xs'
-                              : 'text-[#6B7280] hover:text-[#1F2937]'
-                          }`}
-                        >
-                          Deliverable ({localVillageStores.length})
-                        </button>
-                        <button
-                          onClick={() => setCoverageFilter('UNAVAILABLE')}
-                          className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
-                            coverageFilter === 'UNAVAILABLE'
-                              ? 'bg-white text-[#2563EB] shadow-2xs'
-                              : 'text-[#6B7280] hover:text-[#1F2937]'
-                          }`}
-                        >
-                          Not deliverable ({neighboringVillageStores.length})
-                        </button>
-                      </div>
-
-                      {/* List / Grid View Switcher (List View default to save space) */}
-                      <div
-                        className="inline-flex items-center bg-[#F1F5F9] p-0.5 rounded-lg border border-[#E5E7EB]"
-                        role="group"
-                        aria-label="Shop view layout"
-                      >
-                        <button
-                          type="button"
-                          title="Compact List View"
-                          onClick={() => setShopViewMode('list')}
-                          className={`p-1.5 rounded-md transition-colors cursor-pointer ${
-                            shopViewMode === 'list'
-                              ? 'bg-white text-[#218838] shadow-2xs'
-                              : 'text-[#6B7280] hover:text-[#1F2937]'
-                          }`}
-                        >
-                          <LayoutList className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          title="Grid View"
-                          onClick={() => setShopViewMode('grid')}
-                          className={`p-1.5 rounded-md transition-colors cursor-pointer ${
-                            shopViewMode === 'grid'
-                              ? 'bg-white text-[#218838] shadow-2xs'
-                              : 'text-[#6B7280] hover:text-[#1F2937]'
-                          }`}
-                        >
-                          <LayoutGrid className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {filteredShops.length > 0 ? (
-                    shopViewMode === 'list' ? (
-                      <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden divide-y divide-[#E5E7EB]">
-                        {filteredShops.map(({ seller, coverage }) => (
-                          <StoreCard
-                            key={seller.id}
-                            seller={seller}
-                            deliveryRelationship={coverage}
-                            variant="list"
-                            onClick={() => setSelectedSeller(seller)}
-                          />
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {filteredShops.map(({ seller, coverage }) => (
-                          <StoreCard
-                            key={seller.id}
-                            seller={seller}
-                            deliveryRelationship={coverage}
-                            variant="grid"
-                            onClick={() => setSelectedSeller(seller)}
-                          />
-                        ))}
-                      </div>
-                    )
-                  ) : (
-                    <div className="p-8 text-center bg-white rounded-2xl border border-[#E5E7EB] space-y-2">
-                      <p className="text-sm font-medium text-[#1F2937]">
-                        No shops match your current filter.
-                      </p>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => {
-                          setCoverageFilter('ALL');
-                          setSelectedCategory(activeTab === 'FOOD' ? 'food_all' : 'grocery_all');
-                          setSearchQuery('');
-                        }}
-                      >
-                        Show All {verticalFilteredShops.length}{' '}
-                        {activeTab === 'FOOD' ? 'Food' : 'Grocery'} Shops
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </div>
+              <CustomerHome
+                activeVerticalId={activeVerticalId}
+                onSelectVertical={handleSelectVertical}
+                onChooseLocation={() => setIsVillageModalOpen(true)}
+                onOpenCart={() => setCustomerView('CART')}
+              />
             )
           )}
         </main>
@@ -1440,14 +913,12 @@ function MainMarketplaceApp() {
         isOpen={isCustomerDrawerOpen}
         onClose={() => setIsCustomerDrawerOpen(false)}
         onNavigate={(view, category) => {
-          setSelectedSeller(null);
           setCustomerView(view);
           if (category) {
             handleSwitchVertical(category);
           }
         }}
         onTrackOrder={(orderId) => {
-          setSelectedSeller(null);
           setActiveTrackingOrderId(orderId);
           setCustomerView('ORDER_TRACKING');
         }}
@@ -1469,12 +940,11 @@ function MainMarketplaceApp() {
         onClose={() => setIsAllSectionsOpen(false)}
         activePortalRole={activePortalRole}
         customerView={customerView}
-        customerVertical={activeTab}
+        customerVertical={activeVerticalId === 'FOOD' ? 'FOOD' : 'GROCERY'}
         sellerView={sellerView}
         adminView={adminView}
         onNavigateCustomer={(view, vertical) => {
           setActivePortalRole('CUSTOMER');
-          setSelectedSeller(null);
           setCustomerView(view);
           if (vertical) {
             handleSwitchVertical(vertical);
@@ -1482,7 +952,6 @@ function MainMarketplaceApp() {
         }}
         onTrackLatestOrder={() => {
           setActivePortalRole('CUSTOMER');
-          setSelectedSeller(null);
           const targetOrder = activeOrders[0] || orders[0];
           if (targetOrder) {
             setActiveTrackingOrderId(targetOrder.id);
@@ -1511,7 +980,8 @@ function MainMarketplaceApp() {
       {/* Floating Bottom Cart Bar */}
       {quickItems.length > 0 &&
         activePortalRole === 'CUSTOMER' &&
-        customerView === 'MARKETPLACE' && (
+        customerView === 'MARKETPLACE' &&
+        activeVerticalId === QUICK_VERTICAL_ID && (
           <div className="fixed bottom-4 inset-x-4 max-w-2xl mx-auto z-40 bg-[#1F2937] text-white p-3.5 sm:p-4 rounded-2xl shadow-2xl flex items-center justify-between border border-slate-700 animate-slide-up">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-[#218838] flex items-center justify-center font-bold tabular-nums">
@@ -1539,39 +1009,6 @@ function MainMarketplaceApp() {
             </div>
           </div>
         )}
-
-      {/* Cross-Seller Conflict Warning Modal */}
-      {conflictModalData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-hidden">
-          <div className="bg-white rounded-2xl p-6 max-w-md w-full max-h-[90dvh] overflow-y-auto overscroll-contain modal-scroll shadow-2xl text-left border border-[#E5E7EB]">
-            <h3 className="text-base font-bold text-[#1F2937] mb-2">
-              Cart Mein Doosri Dukaan Ke Items Hain
-            </h3>
-            <p className="text-xs text-[#6B7280] leading-relaxed mb-4">
-              Aapke cart mein <strong>{conflictModalData.conflictSeller.publicName}</strong> ke items hain. Ek samay mein ek hi dukaan se delivery ki ja sakti hai.
-              <br /><br />
-              Kya aap cart ko khali karke <strong>{conflictModalData.seller.publicName}</strong> se naya order shuru karna chahte hain?
-            </p>
-
-            <div className="flex items-center justify-end gap-3">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => handleResolveConflict(false)}
-              >
-                Keep Existing Cart
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => handleResolveConflict(true)}
-              >
-                Clear & Add New
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Multi-Village Selector Modal */}
       <VillageSelectorModal
