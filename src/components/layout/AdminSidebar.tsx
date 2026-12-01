@@ -541,6 +541,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                             ? 'bg-rose-500 text-white'
                             : item.badgeVariant === 'warning'
                             ? 'bg-amber-500 text-slate-900'
+                            : isActive
+                            ? 'bg-white/20 text-white'
                             : 'bg-brand text-on-brand'
                         } ${isCollapsed ? 'absolute -top-1 -right-1 ring-2 ring-slate-900' : ''}`}
                       >

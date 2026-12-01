@@ -15,12 +15,12 @@ type Mode = 'CATALOG' | 'INVENTORY';
 type ApprovalFilter = 'ALL' | 'APPROVED' | 'PENDING_REVIEW' | 'REJECTED';
 
 const APPROVAL: Record<string, { label: string; tone: string }> = {
-  APPROVED: { label: 'Approved', tone: 'bg-brand-soft text-brand-ink' },
+  APPROVED: { label: 'Approved', tone: 'bg-success-soft text-success-ink' },
   PENDING_REVIEW: { label: 'Pending review', tone: 'bg-warning-soft text-warning-ink' },
   REJECTED: { label: 'Rejected', tone: 'bg-error-soft text-error-ink' },
 };
 const STOCK: Record<StockState, { label: string; tone: string }> = {
-  IN: { label: 'In stock', tone: 'text-brand-ink' },
+  IN: { label: 'In stock', tone: 'text-success-ink' },
   LOW: { label: 'Low stock', tone: 'text-warning' },
   OUT: { label: 'Out of stock', tone: 'text-error-ink' },
   UNTRACKED: { label: 'Stock not tracked', tone: 'text-ink-muted' },

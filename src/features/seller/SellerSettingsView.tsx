@@ -207,7 +207,7 @@ export const SellerSettingsView: React.FC = () => {
           </div>
 
           <div className="p-3 bg-success-soft rounded-xl border border-success-line flex items-center gap-2.5 text-xs text-success-ink">
-            <ShieldCheck className="w-5 h-5 text-brand-ink shrink-0" />
+            <ShieldCheck className="w-5 h-5 text-success shrink-0" />
             <span>FSSAI License Verified for Current Season</span>
           </div>
         </div>

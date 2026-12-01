@@ -30,7 +30,7 @@ export const SELLER_STATUS_META: Record<
   PENDING_APPROVAL: { label: 'Pending Approval', variant: 'warning', category: 'PENDING' },
   KYC_PENDING: { label: 'KYC Pending', variant: 'warning', category: 'PENDING' },
   KYC_UNDER_REVIEW: { label: 'KYC Under Review', variant: 'info', category: 'PENDING' },
-  APPROVED: { label: 'Approved', variant: 'primary', category: 'APPROVED' },
+  APPROVED: { label: 'Approved', variant: 'info', category: 'APPROVED' },
   ACTIVE: { label: 'Active', variant: 'success', category: 'ACTIVE' },
   INACTIVE: { label: 'Inactive', variant: 'neutral', category: 'INACTIVE_SUSPENDED' },
   PAUSED: { label: 'Inactive (Paused)', variant: 'neutral', category: 'INACTIVE_SUSPENDED' },

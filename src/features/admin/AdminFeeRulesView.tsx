@@ -178,10 +178,10 @@ export const AdminFeeRulesView: React.FC = () => {
       )}
 
       {/* Shadow Mode Info */}
-      <div className="p-4 bg-success-soft border border-success-line rounded-2xl flex items-start gap-3">
-        <Shield className="w-5 h-5 text-brand-ink shrink-0 mt-0.5" />
+      <div className="p-4 bg-info-soft border border-info-line rounded-2xl flex items-start gap-3">
+        <Shield className="w-5 h-5 text-info-ink shrink-0 mt-0.5" />
         <div className="text-xs text-ink space-y-1">
-          <p className="font-bold text-brand-ink">Pilot Shadow Mode</p>
+          <p className="font-bold text-info-ink">Pilot Shadow Mode</p>
           <p className="text-ink-muted leading-relaxed">
             In <strong>Shadow Mode</strong>, commission calculations are recorded in financial analytics and audit logs while 100% of net order value is settled to local sellers during village onboarding.
           </p>

@@ -360,7 +360,7 @@ export const UnitMeasurementMasterView: React.FC = () => {
             </div>
 
             {viewingUnit.baseUnit && viewingUnit.conversionFactor && (
-              <div className="p-4 bg-success-soft/60 border border-success-line rounded-xl space-y-3">
+              <div className="p-4 bg-brand-soft/60 border border-brand-soft-line rounded-xl space-y-3">
                 <div className="flex items-center gap-2 font-bold text-brand-ink">
                   <ArrowRightLeft className="w-4 h-4" />
                   <span>Compatible Measurement Conversion Preview</span>

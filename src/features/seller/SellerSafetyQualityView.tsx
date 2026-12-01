@@ -239,7 +239,7 @@ export const SellerSafetyQualityView: React.FC = () => {
           <button
             type="button"
             onClick={() => setBannerMessage(null)}
-            className="text-brand-ink hover:underline font-bold cursor-pointer shrink-0"
+            className="text-success-ink hover:underline font-bold cursor-pointer shrink-0"
           >
             Dismiss
           </button>
@@ -716,7 +716,7 @@ export const SellerSafetyQualityView: React.FC = () => {
                   <Lightbulb className="w-3.5 h-3.5 text-brand-ink" />
                   <span>Village Shop Practical Tip</span>
                 </p>
-                <p className="text-xs text-success-ink leading-relaxed">
+                <p className="text-xs text-ink leading-relaxed">
                   {selectedModule.villagePracticalTip}
                 </p>
               </div>

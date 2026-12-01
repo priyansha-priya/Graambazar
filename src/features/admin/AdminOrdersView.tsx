@@ -501,7 +501,7 @@ export const AdminOrdersView: React.FC = () => {
           className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 shadow-2xs"
         >
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-brand-ink shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
             <span>{toast.message}</span>
           </div>
           <button
@@ -528,7 +528,7 @@ export const AdminOrdersView: React.FC = () => {
             label: 'Active In-Flight',
             value: activeInFlightCount,
             icon: Clock,
-            accent: 'text-indigo-600 dark:text-indigo-300 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15 dark:bg-indigo-500/15',
+            accent: 'text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15',
             targetStatus: 'new' as const,
           },
           {
@@ -796,7 +796,7 @@ export const AdminOrdersView: React.FC = () => {
                   }}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer border transition-all ${
                     isSelected
-                      ? `${opt.bgClass} ${opt.textClass} ${opt.borderClass} ring-2 ring-offset-1 ring-brand/30`
+                      ? `${opt.bgClass} ${opt.textClass} ${opt.borderClass} ring-2 ring-offset-1 ring-offset-card ring-brand/30`
                       : 'bg-page text-ink-muted border-line hover:bg-surface-muted'
                   }`}
                 >
@@ -804,7 +804,7 @@ export const AdminOrdersView: React.FC = () => {
                   <span>{opt.label}</span>
                   <span
                     className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                      isSelected ? 'bg-white/70 text-ink' : 'bg-line text-ink-muted'
+                      isSelected ? 'bg-card/70 text-ink' : 'bg-line text-ink-muted'
                     }`}
                   >
                     {count}

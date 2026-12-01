@@ -291,6 +291,8 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
                       className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 tabular-nums ${
                         item.badgeVariant === 'danger'
                           ? 'bg-rose-500 text-white'
+                          : isActive
+                          ? 'bg-white/20 text-white'
                           : 'bg-brand text-on-brand'
                       } ${isCollapsed ? 'absolute -top-1 -right-1 ring-2 ring-slate-900' : ''}`}
                     >

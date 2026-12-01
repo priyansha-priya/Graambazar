@@ -793,13 +793,13 @@ function MainMarketplaceApp() {
               {lastApiError && (
                 <div
                   role="alert"
-                  className="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs font-medium"
+                  className="bg-error-soft border border-error-line text-error-ink rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs font-medium"
                 >
                   <span>{lastApiError}</span>
                   <button
                     type="button"
                     onClick={clearApiError}
-                    className="p-1 rounded-lg hover:bg-rose-100 text-rose-700 cursor-pointer"
+                    className="p-1 rounded-lg hover:bg-error-line/40 text-error-ink cursor-pointer"
                     aria-label="Dismiss error"
                   >
                     <X className="w-3.5 h-3.5" />
