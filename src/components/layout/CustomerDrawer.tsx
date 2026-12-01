@@ -28,7 +28,12 @@ import {
   Shield,
   SlidersHorizontal,
   Clock,
+  Sun,
+  Moon,
+  Monitor,
+  type LucideIcon,
 } from 'lucide-react';
+import { useTheme, type ColorSchemePreference } from '../../contexts/ThemeContext';
 import { useLocation } from '../../contexts/LocationContext';
 import { useCart } from '../../contexts/CartContext';
 import { useCustomerOrders } from '../../contexts/CustomerOrdersContext';
@@ -52,6 +57,12 @@ interface CustomerDrawerProps {
   onSwitchToAdmin?: () => void;
 }
 
+const APPEARANCE_OPTIONS: { value: ColorSchemePreference; label: string; Icon: LucideIcon }[] = [
+  { value: 'light', label: 'Light', Icon: Sun },
+  { value: 'dark', label: 'Dark', Icon: Moon },
+  { value: 'system', label: 'System', Icon: Monitor },
+];
+
 type DrawerTab = 'MENU' | 'ORDER_HISTORY';
 type OrderListFilter = 'ALL' | 'ACTIVE' | 'PAST';
 
@@ -70,6 +81,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
   const { totalItemCount: cartItemCount } = useCart();
   const { orders, activeOrders, pastOrders } = useCustomerOrders();
   const { getCustomerLedgersGrouped } = useUdhari();
+  const { colorScheme, setColorScheme } = useTheme();
 
   const [activeTab, setActiveTab] = useState<DrawerTab>('MENU');
   const [orderFilter, setOrderFilter] = useState<OrderListFilter>('ALL');
@@ -481,6 +493,33 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                 )}
               </div>
             )}
+
+            {/* Appearance: light / dark / follow the phone */}
+            <div className="pt-3 border-t border-line space-y-1">
+              <p id="drawer-appearance-label" className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+                Appearance
+              </p>
+              <div role="radiogroup" aria-labelledby="drawer-appearance-label" className="mx-3 grid grid-cols-3 gap-1 rounded-xl bg-surface-muted p-1">
+                {APPEARANCE_OPTIONS.map(({ value, label, Icon }) => {
+                  const selected = colorScheme === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => setColorScheme(value)}
+                      className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        selected ? 'bg-card text-brand-ink shadow-sm' : 'text-ink-muted hover:text-ink'
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             {/* Quick Help Section */}
             <div className="pt-3 border-t border-[#E5E7EB] space-y-1">

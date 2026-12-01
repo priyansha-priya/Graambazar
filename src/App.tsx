@@ -34,6 +34,7 @@ import { SellerProvider, useSeller } from './contexts/SellerContext';
 import { UdhariProvider, useUdhari } from './contexts/UdhariContext';
 import { AdminProvider, useAdmin } from './contexts/AdminContext';
 import { SafetyProvider } from './contexts/SafetyContext';
+import { ThemeProvider, brandModeForVertical, useTheme } from './contexts/ThemeContext';
 
 // Design System & Layout Components
 import { Button } from './components/ui/Button';
@@ -253,6 +254,15 @@ function MainMarketplaceApp() {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
+
+  // Section colours follow the home tab (Quick = emerald, other sections = tangerine). The seller
+  // and admin portals keep the previous green and the light scheme until they are migrated.
+  const { setMode: setThemeMode, setLightOnly } = useTheme();
+  useEffect(() => {
+    const inPortal = activePortalRole !== 'CUSTOMER';
+    setThemeMode(inPortal ? 'portal' : brandModeForVertical(activeVerticalId ?? QUICK_VERTICAL_ID));
+    setLightOnly(inPortal);
+  }, [activePortalRole, activeVerticalId, setThemeMode, setLightOnly]);
 
   const handleSelectVertical = useCallback((id: string) => {
     setActiveVerticalId(id);
@@ -1120,6 +1130,7 @@ function MainMarketplaceApp() {
 
 export default function App() {
   return (
+    <ThemeProvider>
     <Suspense fallback={<PageSkeleton />}>
       <AuthProvider>
         <CustomerOrdersProvider>
@@ -1143,5 +1154,6 @@ export default function App() {
         </CustomerOrdersProvider>
       </AuthProvider>
     </Suspense>
+    </ThemeProvider>
   );
 }

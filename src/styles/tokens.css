@@ -1,0 +1,274 @@
+/*
+ * Tazgo Dual-Mode Design System: colour and font tokens.
+ *
+ * Three layers:
+ *  1. Brand scales (@theme): tangerine, taaza, turmeric, charcoal, alabaster. They give utilities
+ *     such as bg-tangerine-500. Use them for illustrations and one-off brand moments only.
+ *  2. Semantic runtime variables (--tz-*), set per section on [data-mode] and per scheme on .dark.
+ *  3. Semantic Tailwind colours (@theme inline): bg-brand, text-ink, bg-card, border-line, ... .
+ *     Components use only these, so a section switch or dark mode recolours them without edits.
+ *
+ * Section modes (ThemeProvider sets data-mode on <html>; ThemeScope can set it on any subtree):
+ *  - food   (default): Tazgo Tangerine. Food and every other shop section.
+ *  - quick:            Taaza Emerald. Quick commerce.
+ *  - portal:           the previous green, for the seller and admin portals until they migrate.
+ *
+ * Contrast (WCAG AA): the pure brand colours #FF5A1F and #00B16A are too light for white text
+ * (3.1:1 and 2.8:1), so filled buttons use the 700 step (5.5:1 and 5.9:1) and brand text on dark
+ * surfaces uses the 400 step. The pure 500 colour stays available as `brand-vivid` for icons,
+ * illustrations, large display text and decorative fills.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Tazgo Tangerine (food). 500 = #FF5A1F */
+  --color-tangerine-50: #FFF4EE;
+  --color-tangerine-100: #FFE6D9;
+  --color-tangerine-200: #FFCAB0;
+  --color-tangerine-300: #FFA77E;
+  --color-tangerine-400: #FF7F4A;
+  --color-tangerine-500: #FF5A1F;
+  --color-tangerine-600: #EB4310;
+  --color-tangerine-700: #C2340B;
+  --color-tangerine-800: #9A2B10;
+  --color-tangerine-900: #7C2612;
+  --color-tangerine-950: #431007;
+
+  /* Taaza Emerald (quick commerce). 500 = #00B16A */
+  --color-taaza-50: #E9FBF2;
+  --color-taaza-100: #CBF5E1;
+  --color-taaza-200: #9AEAC6;
+  --color-taaza-300: #5FD9A6;
+  --color-taaza-400: #26C585;
+  --color-taaza-500: #00B16A;
+  --color-taaza-600: #009158;
+  --color-taaza-700: #00734A;
+  --color-taaza-800: #005C3C;
+  --color-taaza-900: #004B32;
+  --color-taaza-950: #002A1C;
+
+  /* Turmeric Gold (promo, ratings). Text on it is charcoal; as text on white use accent-ink. */
+  --color-turmeric-50: #FFF8E1;
+  --color-turmeric-100: #FFEDB3;
+  --color-turmeric-500: #FFB800;
+  --color-turmeric-700: #8A5A00;
+
+  /* Roasted Charcoal (light-mode text, dark-mode base) and Warm Alabaster (light-mode page). */
+  --color-charcoal: #181A1F;
+  --color-charcoal-800: #20232A;
+  --color-charcoal-700: #282C34;
+  --color-charcoal-600: #353A44;
+  --color-alabaster: #F8F9FA;
+
+  --font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+}
+
+/* ---------- Light scheme, food mode (the default) ---------- */
+:root {
+  color-scheme: light;
+
+  --tz-background: #F8F9FA;
+  --tz-surface: #FFFFFF;
+  --tz-surface-elevated: #FFFFFF;
+  --tz-surface-muted: #F1F3F5;
+  --tz-text-primary: #181A1F;
+  --tz-text-secondary: #5F6672;
+  --tz-text-subtle: #8A919C;
+  --tz-border: #E4E6EA;
+  --tz-border-strong: #CDD1D7;
+  --tz-inverse: #181A1F;
+  --tz-on-inverse: #FFFFFF;
+  --tz-overlay: rgba(24, 26, 31, 0.6);
+
+  --tz-brand-primary: var(--color-tangerine-700);
+  --tz-brand-primary-hover: var(--color-tangerine-800);
+  --tz-brand-ink: var(--color-tangerine-700);
+  --tz-brand-vivid: var(--color-tangerine-500);
+  --tz-brand-soft-bg: var(--color-tangerine-50);
+  --tz-brand-soft-border: var(--color-tangerine-200);
+  --tz-on-brand: #FFFFFF;
+
+  --tz-accent: #FFB800;
+  --tz-accent-ink: #8A5A00;
+  --tz-accent-soft: #FFF8E1;
+  --tz-on-accent: #181A1F;
+
+  --tz-success: #15803D;
+  --tz-success-ink: #166534;
+  --tz-success-soft: #DCFCE7;
+  --tz-success-border: #86EFAC;
+  --tz-success-fill: #15803D;
+  --tz-warning: #B45309;
+  --tz-warning-ink: #92400E;
+  --tz-warning-soft: #FEF3C7;
+  --tz-warning-border: #FCD34D;
+  --tz-warning-fill: #B45309;
+  --tz-error: #DC2626;
+  --tz-error-ink: #991B1B;
+  --tz-error-soft: #FEE2E2;
+  --tz-error-border: #FCA5A5;
+  --tz-error-fill: #DC2626;
+  --tz-info: #2563EB;
+  --tz-info-ink: #1E40AF;
+  --tz-info-soft: #DBEAFE;
+  --tz-info-border: #93C5FD;
+  --tz-info-fill: #2563EB;
+
+  --tz-skeleton: #E9ECEF;
+  --tz-skeleton-shine: rgba(255, 255, 255, 0.75);
+  --tz-scrollbar: #CDD1D7;
+  --tz-scrollbar-hover: #8A919C;
+}
+
+/* ---------- Section modes ---------- */
+[data-mode='quick'] {
+  --tz-brand-primary: var(--color-taaza-700);
+  --tz-brand-primary-hover: var(--color-taaza-800);
+  --tz-brand-ink: var(--color-taaza-700);
+  --tz-brand-vivid: var(--color-taaza-500);
+  --tz-brand-soft-bg: var(--color-taaza-50);
+  --tz-brand-soft-border: var(--color-taaza-200);
+}
+
+[data-mode='food'] {
+  --tz-brand-primary: var(--color-tangerine-700);
+  --tz-brand-primary-hover: var(--color-tangerine-800);
+  --tz-brand-ink: var(--color-tangerine-700);
+  --tz-brand-vivid: var(--color-tangerine-500);
+  --tz-brand-soft-bg: var(--color-tangerine-50);
+  --tz-brand-soft-border: var(--color-tangerine-200);
+}
+
+/* The seller and admin portals keep the previous green until they are migrated. */
+[data-mode='portal'] {
+  --tz-brand-primary: #218838;
+  --tz-brand-primary-hover: #176B2C;
+  --tz-brand-ink: #218838;
+  --tz-brand-vivid: #218838;
+  --tz-brand-soft-bg: #E8F5E9;
+  --tz-brand-soft-border: #A7F3D0;
+}
+
+/* ---------- Dark scheme ---------- */
+.dark {
+  color-scheme: dark;
+
+  --tz-background: #181A1F;
+  --tz-surface: #20232A;
+  --tz-surface-elevated: #282C34;
+  --tz-surface-muted: #2E323B;
+  --tz-text-primary: #F1F3F5;
+  --tz-text-secondary: #A4ABB8;
+  --tz-text-subtle: #7C8493;
+  --tz-border: #353A44;
+  --tz-border-strong: #4A505C;
+  --tz-inverse: #F1F3F5;
+  --tz-on-inverse: #181A1F;
+  --tz-overlay: rgba(0, 0, 0, 0.7);
+
+  --tz-accent-ink: #FFC933;
+  --tz-accent-soft: rgba(255, 184, 0, 0.14);
+
+  --tz-success: #4ADE80;
+  --tz-success-ink: #86EFAC;
+  --tz-success-soft: rgba(74, 222, 128, 0.14);
+  --tz-success-border: rgba(74, 222, 128, 0.4);
+  --tz-warning: #FBBF24;
+  --tz-warning-ink: #FCD34D;
+  --tz-warning-soft: rgba(251, 191, 36, 0.14);
+  --tz-warning-border: rgba(251, 191, 36, 0.4);
+  --tz-error: #F87171;
+  --tz-error-ink: #FCA5A5;
+  --tz-error-soft: rgba(248, 113, 113, 0.14);
+  --tz-error-border: rgba(248, 113, 113, 0.4);
+  --tz-info: #60A5FA;
+  --tz-info-ink: #93C5FD;
+  --tz-info-soft: rgba(96, 165, 250, 0.14);
+  --tz-info-border: rgba(96, 165, 250, 0.4);
+
+  --tz-skeleton: #2E323B;
+  --tz-skeleton-shine: rgba(255, 255, 255, 0.06);
+  --tz-scrollbar: #4A505C;
+  --tz-scrollbar-hover: #7C8493;
+}
+
+/* Brand ink and soft tints get lighter on dark surfaces. Fills keep the 700 step for white text. */
+.dark,
+.dark [data-mode='food'],
+.dark[data-mode='food'] {
+  --tz-brand-ink: var(--color-tangerine-400);
+  --tz-brand-soft-bg: rgba(255, 90, 31, 0.16);
+  --tz-brand-soft-border: rgba(255, 90, 31, 0.4);
+}
+
+.dark [data-mode='quick'],
+.dark[data-mode='quick'] {
+  --tz-brand-ink: var(--color-taaza-400);
+  --tz-brand-soft-bg: rgba(0, 177, 106, 0.16);
+  --tz-brand-soft-border: rgba(0, 177, 106, 0.4);
+}
+
+/* ---------- Semantic Tailwind colours (bg-brand, text-ink, border-line, ...) ---------- */
+@theme inline {
+  --color-background: var(--tz-background);
+  --color-page: var(--tz-background);
+  --color-surface: var(--tz-surface);
+  --color-surface-elevated: var(--tz-surface-elevated);
+  --color-card: var(--tz-surface-elevated);
+  --color-surface-muted: var(--tz-surface-muted);
+  --color-overlay: var(--tz-overlay);
+
+  --color-ink: var(--tz-text-primary);
+  --color-ink-muted: var(--tz-text-secondary);
+  --color-ink-subtle: var(--tz-text-subtle);
+  --color-line: var(--tz-border);
+  --color-line-strong: var(--tz-border-strong);
+  --color-inverse: var(--tz-inverse);
+  --color-on-inverse: var(--tz-on-inverse);
+
+  --color-brand: var(--tz-brand-primary);
+  --color-brand-hover: var(--tz-brand-primary-hover);
+  --color-brand-ink: var(--tz-brand-ink);
+  --color-brand-vivid: var(--tz-brand-vivid);
+  --color-brand-soft: var(--tz-brand-soft-bg);
+  --color-brand-soft-line: var(--tz-brand-soft-border);
+  --color-on-brand: var(--tz-on-brand);
+
+  --color-accent: var(--tz-accent);
+  --color-accent-ink: var(--tz-accent-ink);
+  --color-accent-soft: var(--tz-accent-soft);
+  --color-on-accent: var(--tz-on-accent);
+
+  --color-success: var(--tz-success);
+  --color-success-ink: var(--tz-success-ink);
+  --color-success-soft: var(--tz-success-soft);
+  --color-success-line: var(--tz-success-border);
+  --color-success-fill: var(--tz-success-fill);
+  --color-warning: var(--tz-warning);
+  --color-warning-ink: var(--tz-warning-ink);
+  --color-warning-soft: var(--tz-warning-soft);
+  --color-warning-line: var(--tz-warning-border);
+  --color-warning-fill: var(--tz-warning-fill);
+  --color-error: var(--tz-error);
+  --color-error-ink: var(--tz-error-ink);
+  --color-error-soft: var(--tz-error-soft);
+  --color-error-line: var(--tz-error-border);
+  --color-error-fill: var(--tz-error-fill);
+  --color-info: var(--tz-info);
+  --color-info-ink: var(--tz-info-ink);
+  --color-info-soft: var(--tz-info-soft);
+  --color-info-line: var(--tz-info-border);
+  --color-info-fill: var(--tz-info-fill);
+
+  /* Previous token names, kept as aliases so older class names follow the new theme. */
+  --color-primary: var(--tz-brand-primary);
+  --color-primary-dark: var(--tz-brand-primary-hover);
+  --color-primary-light: var(--tz-brand-soft-bg);
+  --color-accent-light: var(--tz-accent-soft);
+  --color-accent-dark: var(--tz-accent-ink);
+  --color-main: var(--tz-text-primary);
+  --color-secondary: var(--tz-text-secondary);
+  --color-border: var(--tz-border);
+}

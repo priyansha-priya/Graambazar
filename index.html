@@ -12,9 +12,23 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Inter:wght@400..700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
+    <script>
+      // Apply the saved colour scheme and section colour before the app loads (no light flash).
+      // Keys: tazgo.colorScheme (ThemeContext), grambazaar_vertical (App.tsx).
+      (function () {
+        try {
+          var scheme = localStorage.getItem('tazgo.colorScheme');
+          var dark = scheme === 'dark' || (scheme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var vertical = localStorage.getItem('grambazaar_vertical');
+          var root = document.documentElement;
+          root.dataset.mode = !vertical || vertical === 'QUICK' ? 'quick' : 'food';
+          if (dark) root.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
