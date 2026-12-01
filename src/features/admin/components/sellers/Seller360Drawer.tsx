@@ -308,9 +308,7 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-page border border-line">
             <div className="flex items-center gap-3.5">
               <div
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-base shrink-0 ${
-                  seller.logoBgClass || 'bg-brand-soft text-brand-ink'
-                }`}
+                className="w-12 h-12 rounded-2xl flex items-center justify-center font-black text-base shrink-0 bg-brand-soft text-brand-ink"
               >
                 {seller.logoInitials ||
                   seller.name

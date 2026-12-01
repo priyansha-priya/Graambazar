@@ -255,14 +255,18 @@ function MainMarketplaceApp() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // Section colours follow the home tab (Quick = emerald, other sections = tangerine). The seller
-  // and admin portals keep the previous green and the light scheme until they are migrated.
+  // Section colours follow the home tab (Quick = emerald, other sections = tangerine); the seller
+  // and admin portals use tangerine. The Udhari screens still use hardcoded light colours, so they
+  // force the light scheme.
   const { setMode: setThemeMode, setLightOnly } = useTheme();
   useEffect(() => {
     const inPortal = activePortalRole !== 'CUSTOMER';
-    setThemeMode(inPortal ? 'portal' : brandModeForVertical(activeVerticalId ?? QUICK_VERTICAL_ID));
-    setLightOnly(inPortal);
-  }, [activePortalRole, activeVerticalId, setThemeMode, setLightOnly]);
+    setThemeMode(inPortal ? 'food' : brandModeForVertical(activeVerticalId ?? QUICK_VERTICAL_ID));
+    setLightOnly(
+      (activePortalRole === 'SELLER' && sellerView === 'UDHARI') ||
+        (activePortalRole === 'ADMIN' && adminView === 'UDHARI'),
+    );
+  }, [activePortalRole, activeVerticalId, sellerView, adminView, setThemeMode, setLightOnly]);
 
   const handleSelectVertical = useCallback((id: string) => {
     setActiveVerticalId(id);

@@ -1049,9 +1049,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-2.5">
                             <div
-                              className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ${
-                                seller.logoBgClass || 'bg-brand-soft text-brand-ink'
-                              }`}
+                              className="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-black shrink-0 bg-brand-soft text-brand-ink"
                             >
                               {seller.logoInitials ||
                                 seller.name
@@ -1220,9 +1218,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ${
-                          seller.logoBgClass || 'bg-brand-soft text-brand-ink'
-                        }`}
+                        className="w-10 h-10 rounded-xl flex items-center justify-center text-xs font-black shrink-0 bg-brand-soft text-brand-ink"
                       >
                         {seller.logoInitials ||
                           seller.name
