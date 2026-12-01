@@ -9,9 +9,9 @@
  *     Components use only these, so a section switch or dark mode recolours them without edits.
  *
  * Section modes (ThemeProvider sets data-mode on <html>; ThemeScope can set it on any subtree):
- *  - food   (default): Tazgo Tangerine. Food and every other shop section.
+ *  - food   (default): Tazgo Tangerine. Food, every other shop section, and the seller and
+ *                      admin portals.
  *  - quick:            Taaza Emerald. Quick commerce.
- *  - portal:           the previous green, for the seller and admin portals until they migrate.
  *
  * Contrast (WCAG AA): the pure brand colours #FF5A1F and #00B16A are too light for white text
  * (3.1:1 and 2.8:1), so filled buttons use the 700 step (5.5:1 and 5.9:1) and brand text on dark
@@ -139,16 +139,6 @@
   --tz-brand-vivid: var(--color-tangerine-500);
   --tz-brand-soft-bg: var(--color-tangerine-50);
   --tz-brand-soft-border: var(--color-tangerine-200);
-}
-
-/* The seller and admin portals keep the previous green until they are migrated. */
-[data-mode='portal'] {
-  --tz-brand-primary: #218838;
-  --tz-brand-primary-hover: #176B2C;
-  --tz-brand-ink: #218838;
-  --tz-brand-vivid: #218838;
-  --tz-brand-soft-bg: #E8F5E9;
-  --tz-brand-soft-border: #A7F3D0;
 }
 
 /* ---------- Dark scheme ---------- */
