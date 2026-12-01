@@ -1,79 +1,98 @@
-# Tazgo — Centralized Design System & Theme Specification (Sub-Phase 1.8)
+# Tazgo — Dual-Mode Design System
 
-This document establishes the **Single Source of Truth** for Tazgo’s design system, design tokens, color palette, typography, spacing, shadows, and component states.
+The single source of truth for colours is `src/styles/tokens.css`. Use the **semantic** Tailwind
+colours below in components, never hex values. `src/config/theme.ts` mirrors the same values for
+code that needs them in JavaScript (charts, canvas, inline styles).
 
 ---
 
-## 1. Master Color Palette & Theme Tokens
+## 1. Colour
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                       TAZGO COLOR TOKENS                               │
-├──────────────────────┬──────────────────────┬───────────────────────────────┤
-│ Primary Green        │ #218838              │ Brand primary, checkout CTA   │
-│ Primary Green Dark   │ #176B2C              │ Hover state, active borders   │
-│ Primary Green Light  │ #E8F5E9              │ Soft badge background, tints  │
-│ Accent Orange        │ #F59E0B              │ Food badges, alerts, timers   │
-│ Page Background      │ #F8FAFC              │ Neutral slate page canvas     │
-│ Card Background      │ #FFFFFF              │ Clean white card container    │
-│ Main Text            │ #1F2937              │ High contrast body copy       │
-│ Secondary Text       │ #6B7280              │ Subtitles, timestamps, hints  │
-│ Border               │ #E5E7EB              │ Subtle dividers & card rims   │
-│ Success Green        │ #16A34A              │ Completed status, paid state  │
-│ Warning Amber        │ #D97706              │ Pending review, low stock     │
-│ Error Red            │ #DC2626              │ Rejections, cancellations     │
-│ Info Blue            │ #2563EB              │ Placed status, hyperlinks     │
-└──────────────────────┴──────────────────────┴───────────────────────────────┘
+### 1.1 Brand palette
+
+| Name | Value | Role |
+| :--- | :--- | :--- |
+| Tazgo Tangerine | `#FF5A1F` (`tangerine-500`, full 50–950 scale) | Food and every non-quick shop section |
+| Taaza Emerald | `#00B16A` (`taaza-500`, full 50–950 scale) | Quick commerce / grocery |
+| Turmeric Gold | `#FFB800` (`turmeric-500`) | Promos, ratings, highlights |
+| Roasted Charcoal | `#181A1F` (`charcoal`) | Text in light mode, base background in dark mode |
+| Warm Alabaster | `#F8F9FA` (`alabaster`) / `#FFFFFF` | Page background / elevated cards in light mode |
+
+Brand scale utilities (`bg-tangerine-100`, `text-taaza-700`, …) exist for illustrations and
+one-off moments. Everyday UI uses the semantic tokens so it follows the section and the scheme.
+
+### 1.2 Section modes
+
+`data-mode` on `<html>` (set by `ThemeProvider`) or on any subtree (`<ThemeScope>`) decides what
+`brand*` resolves to:
+
+| Mode | Used for | `brand` (fills) | `brand-ink` light / dark |
+| :--- | :--- | :--- | :--- |
+| `food` (default) | Food, Apparel, Furniture, every STORES section | `tangerine-700` | `tangerine-700` / `tangerine-400` |
+| `quick` | The QUICK section | `taaza-700` | `taaza-700` / `taaza-400` |
+| `portal` | Seller and admin portals (temporary, light only) | `#218838` | `#218838` |
+
+**Why 700 and not the pure brand colour?** White text on `#FF5A1F` is 3.1:1 and on `#00B16A`
+2.8:1, below WCAG AA (4.5:1). The 700 steps give 5.5:1 and 5.9:1. The pure colour is
+`brand-vivid`, for icons, illustrations, large display text and decorative fills only.
+
+### 1.3 Semantic tokens
+
+| Token (spec name) | Tailwind colour | Light | Dark |
+| :--- | :--- | :--- | :--- |
+| `background` | `page` / `background` | `#F8F9FA` | `#181A1F` |
+| `surface` | `surface` | `#FFFFFF` | `#20232A` |
+| `surfaceElevated` | `card` / `surface-elevated` | `#FFFFFF` | `#282C34` |
+| — | `surface-muted` | `#F1F3F5` | `#2E323B` |
+| `textPrimary` | `ink` | `#181A1F` | `#F1F3F5` |
+| `textSecondary` | `ink-muted` | `#5F6672` | `#A4ABB8` |
+| — | `ink-subtle` (placeholders, disabled) | `#8A919C` | `#7C8493` |
+| `border` | `line` / `line-strong` | `#E4E6EA` / `#CDD1D7` | `#353A44` / `#4A505C` |
+| `brandPrimary` | `brand` (+ `text-on-brand`) | per mode, 700 step | same |
+| `brandPrimaryHover` | `brand-hover` | per mode, 800 step | same |
+| `brandSoftBg` | `brand-soft` (+ `brand-soft-line`) | per mode, 50 step | brand at 16% |
+| — | `brand-ink` (brand text and icons) | per mode, 700 step | per mode, 400 step |
+| `accent` | `accent` (+ `text-on-accent`, `accent-ink`, `accent-soft`) | `#FFB800` | `#FFB800` |
+| `success` | `success`, `success-ink`, `success-soft`, `success-line`, `success-fill` | `#15803D` | `#4ADE80` |
+| `warning` | `warning`, `warning-ink`, `warning-soft`, `warning-line`, `warning-fill` | `#B45309` | `#FBBF24` |
+| `error` | `error`, `error-ink`, `error-soft`, `error-line`, `error-fill` | `#DC2626` | `#F87171` |
+| — | `info` (same set) | `#2563EB` | `#60A5FA` |
+| — | `inverse` + `on-inverse` (toasts, cart bar) | `#181A1F` | `#3A3F4A` |
+| — | `overlay` (modal backdrops) | charcoal 60% | black 70% |
+
+Rules:
+- Text or an icon on a surface: `text-ink`, `text-ink-muted`, `text-brand-ink`, `text-error`, …
+- A filled button or chip with white text: `bg-brand text-on-brand`, `bg-error-fill text-white`.
+- Turmeric is too light for text on white (1.7:1): use `bg-accent text-on-accent` or `text-accent-ink`.
+- Status tints: `bg-success-soft text-success-ink border-success-line` (same pattern for the others).
+- Old names (`primary`, `primary-dark`, `primary-light`, `main`, `secondary`, `border`) still work
+  as aliases of the new tokens. Don't use them in new code.
+
+### 1.4 Using the modes in code
+
+```tsx
+// App.tsx already does this: Quick tab → quick, any other tab → food, seller/admin → portal.
+const { setMode, colorScheme, setColorScheme, resolvedColorScheme } = useTheme();
+
+// A part of the page in another section's colours (e.g. a Quick rail on the Food tab):
+<ThemeScope mode="quick"><QuickRail /></ThemeScope>
+
+// The section for a vertical from GET /api/catalog/verticals:
+brandModeForVertical(vertical.id, vertical.kind); // 'quick' | 'food'
 ```
 
-### Semantic Token Mapping
-```typescript
-export const themeColors = {
-  primary: {
-    DEFAULT: '#218838', // Buttons, active tabs, brand accents
-    dark: '#176B2C',    // Button hover, pressed state
-    light: '#E8F5E9',   // Background pills, success chips
-    contrast: '#FFFFFF',// Text on primary buttons
-  },
-  accent: {
-    DEFAULT: '#F59E0B', // Food badges, urgent timers, stars
-    light: '#FEF3C7',
-    dark: '#B45309',
-  },
-  surface: {
-    page: '#F8FAFC',    // App background
-    card: '#FFFFFF',    // Container cards, modals, tables
-    subtle: '#F1F5F9',  // Table header background, chip unselected
-    overlay: 'rgba(15, 23, 42, 0.6)', // Modal backdrops
-  },
-  text: {
-    primary: '#1F2937',   // Headlines, labels, primary data
-    secondary: '#6B7280', // Subtitles, timestamps, unit labels
-    muted: '#9CA3AF',     // Placeholder text, disabled icons
-    inverted: '#FFFFFF',  // Text on dark/primary surfaces
-  },
-  border: {
-    DEFAULT: '#E5E7EB', // Card borders, dividers, table rows
-    focus: '#218838',   // Accessible input focus rings
-    error: '#DC2626',   // Invalid input borders
-  },
-  status: {
-    success: { bg: '#DCFCE7', text: '#166534', border: '#86EFAC' },
-    warning: { bg: '#FEF3C7', text: '#92400E', border: '#FCD34D' },
-    error:   { bg: '#FEE2E2', text: '#991B1B', border: '#FCA5A5' },
-    info:    { bg: '#DBEAFE', text: '#1E40AF', border: '#93C5FD' },
-  }
-};
-```
+Light / dark / system is chosen by the customer in the drawer (**Appearance**) and saved as
+`tazgo.colorScheme`. `index.html` applies it before React starts, so there is no light flash.
+Screens still on hardcoded hex (seller, admin, udhari) are forced to light.
 
 ---
 
 ## 2. Typography Hierarchy
 
-The typographic system uses clean, highly legible system fonts optimized for readability in English, Hindi, and Hinglish.
-
-- **Primary Font Family**: `Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
-- **Monospace Font Family (for Order IDs, UTRs, Paise)**: `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`
+- **Body and UI**: `Inter` (`font-sans`, the default).
+- **Headings and brand display**: `Plus Jakarta Sans` (`font-display`). `h1`–`h3` use it automatically.
+- **Numbers**: `tabular-nums` is on for the whole app so ₹ prices, ETAs, timers and counts don't jump.
+- **Monospace (Order IDs, UTRs)**: `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`
 
 | Scale Token | Font Size | Line Height | Font Weight | Recommended Application |
 | :--- | :--- | :--- | :--- | :--- |
@@ -113,7 +132,7 @@ To satisfy enterprise UI requirements while maintaining high touch-affordability
 
 ## 5. Elevation & Shadows
 
-- `shadow-none`: Flat elements with visible `1px border border-[#E5E7EB]`.
+- `shadow-none`: Flat elements with visible `1px border border-line`.
 - `shadow-sm`: `0 1px 2px 0 rgba(0, 0, 0, 0.05)` — Cards at rest, table containers.
 - `shadow-md`: `0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)` — Cards on hover, sticky headers.
 - `shadow-xl`: `0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)` — Floating cart bar, drawers, modal dialogs.

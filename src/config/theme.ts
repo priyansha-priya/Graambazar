@@ -1,44 +1,70 @@
 /**
- * Tazgo Centralized Theme System
- * Single Source of Truth for design tokens, colors, spacing, typography, and breakpoints.
+ * Tazgo Dual-Mode Design System: values for code that needs colours in JavaScript (charts,
+ * canvas, inline styles). Components use the Tailwind tokens from `src/styles/tokens.css`
+ * (`bg-brand`, `text-ink`, `border-line`, …), which follow the section mode and dark mode.
+ * Keep the two files in sync.
  */
 
-export const themeColors = {
-  primary: {
-    DEFAULT: '#218838', // Brand green, main CTAs
-    dark: '#176B2C',    // Hover & pressed states
-    light: '#E8F5E9',   // Background tints, badge backgrounds
-    contrast: '#FFFFFF',// Text on primary buttons
+export const brandScales = {
+  /** Tazgo Tangerine: food and every non-quick shop section. 500 is the brand colour. */
+  tangerine: {
+    50: '#FFF4EE', 100: '#FFE6D9', 200: '#FFCAB0', 300: '#FFA77E', 400: '#FF7F4A', 500: '#FF5A1F',
+    600: '#EB4310', 700: '#C2340B', 800: '#9A2B10', 900: '#7C2612', 950: '#431007',
   },
-  accent: {
-    DEFAULT: '#F59E0B', // Warm amber/orange for food highlights & timers
-    light: '#FEF3C7',
-    dark: '#B45309',
+  /** Taaza Emerald: quick commerce. 500 is the brand colour. */
+  taaza: {
+    50: '#E9FBF2', 100: '#CBF5E1', 200: '#9AEAC6', 300: '#5FD9A6', 400: '#26C585', 500: '#00B16A',
+    600: '#009158', 700: '#00734A', 800: '#005C3C', 900: '#004B32', 950: '#002A1C',
   },
-  surface: {
-    page: '#F8FAFC',    // App background
-    card: '#FFFFFF',    // Standard white cards, modals, tables
-    subtle: '#F1F5F9',  // Header backgrounds, disabled states
-    overlay: 'rgba(15, 23, 42, 0.6)', // Modal & Drawer backdrops
+  turmeric: { 50: '#FFF8E1', 100: '#FFEDB3', 500: '#FFB800', 700: '#8A5A00' },
+  charcoal: '#181A1F',
+  alabaster: '#F8F9FA',
+} as const;
+
+export type BrandModeName = 'food' | 'quick' | 'portal';
+
+/**
+ * What `brand*` resolves to per section. Fills use the 700 step because white text on the pure
+ * brand colours fails WCAG AA; `vivid` is the pure colour for icons and illustrations.
+ */
+export const brandModes: Record<BrandModeName, {
+  primary: string; hover: string; inkLight: string; inkDark: string; vivid: string; softBg: string;
+}> = {
+  food: {
+    primary: brandScales.tangerine[700], hover: brandScales.tangerine[800],
+    inkLight: brandScales.tangerine[700], inkDark: brandScales.tangerine[400],
+    vivid: brandScales.tangerine[500], softBg: brandScales.tangerine[50],
   },
-  text: {
-    primary: '#1F2937',   // High contrast headings and body
-    secondary: '#6B7280', // Subtitles, timestamps, unit labels
-    muted: '#9CA3AF',     // Placeholder text
-    inverted: '#FFFFFF',  // Text on dark/primary backgrounds
+  quick: {
+    primary: brandScales.taaza[700], hover: brandScales.taaza[800],
+    inkLight: brandScales.taaza[700], inkDark: brandScales.taaza[400],
+    vivid: brandScales.taaza[500], softBg: brandScales.taaza[50],
   },
-  border: {
-    DEFAULT: '#E5E7EB', // Card borders, dividers, table cell lines
-    focus: '#218838',   // Accessible focus rings
-    error: '#DC2626',   // Form validation errors
+  /** Seller and admin portals until they move to the new palette. */
+  portal: {
+    primary: '#218838', hover: '#176B2C', inkLight: '#218838', inkDark: '#218838',
+    vivid: '#218838', softBg: '#E8F5E9',
   },
-  status: {
-    success: { bg: '#DCFCE7', text: '#166534', border: '#86EFAC' },
-    warning: { bg: '#FEF3C7', text: '#92400E', border: '#FCD34D' },
-    error:   { bg: '#FEE2E2', text: '#991B1B', border: '#FCA5A5' },
-    info:    { bg: '#DBEAFE', text: '#1E40AF', border: '#93C5FD' },
-    neutral: { bg: '#F1F5F9', text: '#475569', border: '#CBD5E1' },
+};
+
+export const semanticColors = {
+  light: {
+    background: '#F8F9FA', surface: '#FFFFFF', surfaceElevated: '#FFFFFF', surfaceMuted: '#F1F3F5',
+    textPrimary: '#181A1F', textSecondary: '#5F6672', textSubtle: '#8A919C',
+    border: '#E4E6EA', borderStrong: '#CDD1D7',
+    accent: '#FFB800', success: '#15803D', warning: '#B45309', error: '#DC2626', info: '#2563EB',
   },
+  dark: {
+    background: '#181A1F', surface: '#20232A', surfaceElevated: '#282C34', surfaceMuted: '#2E323B',
+    textPrimary: '#F1F3F5', textSecondary: '#A4ABB8', textSubtle: '#7C8493',
+    border: '#353A44', borderStrong: '#4A505C',
+    accent: '#FFB800', success: '#4ADE80', warning: '#FBBF24', error: '#F87171', info: '#60A5FA',
+  },
+} as const;
+
+export const fonts = {
+  sans: 'Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  display: '"Plus Jakarta Sans", Inter, system-ui, sans-serif',
 } as const;
 
 export const themeDimensions = {
@@ -54,7 +80,7 @@ export const themeDimensions = {
   card: {
     radius: 'rounded-xl',
     padding: 'p-5 sm:p-6',
-    border: 'border border-[#E5E7EB]',
+    border: 'border border-line',
     shadow: 'shadow-sm',
   },
   modal: {
