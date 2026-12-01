@@ -121,8 +121,8 @@ export const ProductAttributeMasterView: React.FC = () => {
         sortValue: (attr) => attr.name,
         render: (attr) => (
           <div>
-            <p className="font-bold text-[#1F2937]">{attr.name}</p>
-            <p className="text-[11px] text-[#6B7280]">
+            <p className="font-bold text-ink">{attr.name}</p>
+            <p className="text-[11px] text-ink-muted">
               {attr.hindiName} • <span className="font-mono">{attr.slug}</span>
             </p>
           </div>
@@ -139,12 +139,12 @@ export const ProductAttributeMasterView: React.FC = () => {
               {attr.dataType.replace(/_/g, ' ')}
             </Badge>
             {attr.options && attr.options.length > 0 && (
-              <p className="text-[11px] text-[#6B7280] mt-1 max-w-[200px] truncate">
+              <p className="text-[11px] text-ink-muted mt-1 max-w-[200px] truncate">
                 {attr.options.join(', ')}
               </p>
             )}
             {attr.unitSuffix && (
-              <p className="text-[10px] font-mono text-[#6B7280] mt-0.5">
+              <p className="text-[10px] font-mono text-ink-muted mt-0.5">
                 Suffix: {attr.unitSuffix}
               </p>
             )}
@@ -163,7 +163,7 @@ export const ProductAttributeMasterView: React.FC = () => {
                   <VerticalBadge key={v} vertical={v} />
                 ))}
               </div>
-              <p className="text-[11px] text-[#6B7280]">
+              <p className="text-[11px] text-ink-muted">
                 {linkedCats.length > 0
                   ? `${linkedCats.length} category(ies): ${linkedCats
                       .slice(0, 2)
@@ -363,26 +363,26 @@ export const ProductAttributeMasterView: React.FC = () => {
       >
         {viewingAttr && (
           <div className="space-y-5 text-xs text-left">
-            <div className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB] grid grid-cols-2 gap-3">
+            <div className="p-4 bg-page rounded-xl border border-line grid grid-cols-2 gap-3">
               <div>
-                <p className="text-[11px] text-[#6B7280]">Data Type</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">{viewingAttr.dataType}</p>
+                <p className="text-[11px] text-ink-muted">Data Type</p>
+                <p className="font-bold text-ink mt-0.5">{viewingAttr.dataType}</p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Unit Suffix</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Unit Suffix</p>
+                <p className="font-bold text-ink mt-0.5">
                   {viewingAttr.unitSuffix || 'None'}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Required on Listing</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Required on Listing</p>
+                <p className="font-bold text-ink mt-0.5">
                   {viewingAttr.isRequired ? 'Yes (Mandatory)' : 'Optional'}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Variant Axis</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Variant Axis</p>
+                <p className="font-bold text-ink mt-0.5">
                   {viewingAttr.isVariantAxis ? 'Generates Variants / Sizes' : 'Specification Only'}
                 </p>
               </div>
@@ -390,7 +390,7 @@ export const ProductAttributeMasterView: React.FC = () => {
 
             {viewingAttr.options && viewingAttr.options.length > 0 && (
               <div className="space-y-1.5">
-                <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                   Allowed Values ({viewingAttr.options.length})
                 </h4>
                 <div className="flex flex-wrap gap-1.5">
@@ -404,7 +404,7 @@ export const ProductAttributeMasterView: React.FC = () => {
             )}
 
             <div className="space-y-1.5">
-              <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+              <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                 Configured Categories ({getLinkedCategories(viewingAttr).length})
               </h4>
               <div className="flex flex-wrap gap-1.5">
@@ -415,7 +415,7 @@ export const ProductAttributeMasterView: React.FC = () => {
                     </Badge>
                   ))
                 ) : (
-                  <p className="text-[#6B7280]">Applies to all categories in selected verticals.</p>
+                  <p className="text-ink-muted">Applies to all categories in selected verticals.</p>
                 )}
               </div>
             </div>
@@ -442,7 +442,7 @@ export const ProductAttributeMasterView: React.FC = () => {
       >
         <div className="space-y-4 text-left text-xs">
           {formError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 font-semibold flex items-center gap-2">
+            <div className="p-3 bg-error-soft border border-error-line rounded-xl text-error-ink font-semibold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{formError}</span>
             </div>
@@ -477,7 +477,7 @@ export const ProductAttributeMasterView: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-[#1F2937] mb-1.5">
+              <label className="block text-xs font-semibold text-ink mb-1.5">
                 Input Data Type *
               </label>
               <select
@@ -485,7 +485,7 @@ export const ProductAttributeMasterView: React.FC = () => {
                 onChange={(e) =>
                   setForm({ ...form, dataType: e.target.value as AttributeDataType })
                 }
-                className="w-full h-10 px-3 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 {DATA_TYPES.map((t) => (
                   <option key={t.value} value={t.value}>
@@ -515,10 +515,10 @@ export const ProductAttributeMasterView: React.FC = () => {
           )}
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#1F2937]">
+            <label className="block text-xs font-semibold text-ink">
               Applicable Verticals *
             </label>
-            <div className="flex flex-wrap gap-1.5 p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl">
+            <div className="flex flex-wrap gap-1.5 p-3 bg-page border border-line rounded-xl">
               {verticalConfigs.map((v) => {
                 const selected = form.verticals.includes(v.id);
                 return (
@@ -533,8 +533,8 @@ export const ProductAttributeMasterView: React.FC = () => {
                     }
                     className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
                       selected
-                        ? 'bg-[#218838] text-white'
-                        : 'bg-white text-[#475569] border border-[#E5E7EB] hover:border-[#218838]'
+                        ? 'bg-brand text-white'
+                        : 'bg-card text-ink-muted border border-line hover:border-brand'
                     }`}
                   >
                     {v.name}
@@ -545,10 +545,10 @@ export const ProductAttributeMasterView: React.FC = () => {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#1F2937]">
+            <label className="block text-xs font-semibold text-ink">
               Map to Specific Categories ({form.categoryIds.length} selected)
             </label>
-            <div className="flex flex-wrap gap-1.5 p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl max-h-28 overflow-y-auto">
+            <div className="flex flex-wrap gap-1.5 p-3 bg-page border border-line rounded-xl max-h-28 overflow-y-auto">
               {eligibleCategories.length > 0 ? (
                 eligibleCategories.map((c) => {
                   const selected = form.categoryIds.includes(c.id);
@@ -564,8 +564,8 @@ export const ProductAttributeMasterView: React.FC = () => {
                       }
                       className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
                         selected
-                          ? 'bg-[#218838] text-white'
-                          : 'bg-white text-[#475569] border border-[#E5E7EB] hover:border-[#218838]'
+                          ? 'bg-brand text-white'
+                          : 'bg-card text-ink-muted border border-line hover:border-brand'
                       }`}
                     >
                       {c.name}
@@ -573,7 +573,7 @@ export const ProductAttributeMasterView: React.FC = () => {
                   );
                 })
               ) : (
-                <span className="text-[#6B7280]">Select a vertical above to pick categories.</span>
+                <span className="text-ink-muted">Select a vertical above to pick categories.</span>
               )}
             </div>
           </div>
@@ -584,36 +584,36 @@ export const ProductAttributeMasterView: React.FC = () => {
                 type="checkbox"
                 checked={form.isRequired}
                 onChange={(e) => setForm({ ...form, isRequired: e.target.checked })}
-                className="rounded accent-[#218838]"
+                className="rounded accent-brand"
               />
-              <span className="font-semibold text-[#1F2937]">Required Field</span>
+              <span className="font-semibold text-ink">Required Field</span>
             </label>
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.isFilterable}
                 onChange={(e) => setForm({ ...form, isFilterable: e.target.checked })}
-                className="rounded accent-[#218838]"
+                className="rounded accent-brand"
               />
-              <span className="font-semibold text-[#1F2937]">Show in Filters</span>
+              <span className="font-semibold text-ink">Show in Filters</span>
             </label>
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.isVariantAxis}
                 onChange={(e) => setForm({ ...form, isVariantAxis: e.target.checked })}
-                className="rounded accent-[#218838]"
+                className="rounded accent-brand"
               />
-              <span className="font-semibold text-[#1F2937]">Variant / Size Axis</span>
+              <span className="font-semibold text-ink">Variant / Size Axis</span>
             </label>
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.isActive}
                 onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                className="rounded accent-[#218838]"
+                className="rounded accent-brand"
               />
-              <span className="font-semibold text-[#1F2937]">Active</span>
+              <span className="font-semibold text-ink">Active</span>
             </label>
           </div>
         </div>

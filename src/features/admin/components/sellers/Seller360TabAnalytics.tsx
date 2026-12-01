@@ -82,11 +82,11 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
   return (
     <div className="space-y-5 text-left text-xs">
       {/* Date Range Controls */}
-      <div className="bg-[#F8FAFC] rounded-2xl border border-[#E5E7EB] p-3.5 space-y-3">
+      <div className="bg-page rounded-2xl border border-line p-3.5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-bold text-[#1F2937] flex items-center gap-1.5 mr-1">
-              <Calendar className="w-4 h-4 text-[#218838]" /> Analytics Window:
+            <span className="font-bold text-ink flex items-center gap-1.5 mr-1">
+              <Calendar className="w-4 h-4 text-brand-ink" /> Analytics Window:
             </span>
             {(
               [
@@ -103,8 +103,8 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
                 onClick={() => setDatePreset(opt.id)}
                 className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   datePreset === opt.id
-                    ? 'bg-[#218838] text-white'
-                    : 'bg-white text-[#475569] border border-[#E5E7EB] hover:bg-slate-100'
+                    ? 'bg-brand text-white'
+                    : 'bg-card text-ink-muted border border-line hover:bg-surface-muted'
                 }`}
               >
                 {opt.label}
@@ -119,21 +119,21 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
         {datePreset === 'CUSTOM' && (
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <div className="flex items-center gap-1.5">
-              <label className="text-[11px] font-semibold text-[#6B7280]">From</label>
+              <label className="text-[11px] font-semibold text-ink-muted">From</label>
               <input
                 type="date"
                 value={customFrom}
                 onChange={(e) => setCustomFrom(e.target.value)}
-                className="h-8 px-2 bg-white border border-[#E5E7EB] rounded-lg text-xs"
+                className="h-8 px-2 bg-card border border-line rounded-lg text-xs"
               />
             </div>
             <div className="flex items-center gap-1.5">
-              <label className="text-[11px] font-semibold text-[#6B7280]">To</label>
+              <label className="text-[11px] font-semibold text-ink-muted">To</label>
               <input
                 type="date"
                 value={customTo}
                 onChange={(e) => setCustomTo(e.target.value)}
-                className="h-8 px-2 bg-white border border-[#E5E7EB] rounded-lg text-xs"
+                className="h-8 px-2 bg-card border border-line rounded-lg text-xs"
               />
             </div>
           </div>
@@ -152,77 +152,77 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
         <>
           {/* Performance KPI Row */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-white rounded-xl border border-[#E5E7EB] p-3.5">
-              <div className="flex items-center justify-between text-[#6B7280]">
+            <div className="bg-card rounded-xl border border-line p-3.5">
+              <div className="flex items-center justify-between text-ink-muted">
                 <span className="text-[11px] font-semibold">Average Order Value</span>
-                <TrendingUp className="w-4 h-4 text-[#218838]" />
+                <TrendingUp className="w-4 h-4 text-brand-ink" />
               </div>
-              <p className="text-lg font-black text-[#1F2937] mt-1.5">
+              <p className="text-lg font-black text-ink mt-1.5">
                 {analytics.avgOrderValuePaise > 0 ? formatINR(analytics.avgOrderValuePaise) : '—'}
               </p>
-              <p className="text-[10px] text-[#6B7280] mt-0.5">
+              <p className="text-[10px] text-ink-muted mt-0.5">
                 Across {analytics.scopedOrdersCount} order(s)
               </p>
             </div>
 
-            <div className="bg-white rounded-xl border border-[#E5E7EB] p-3.5">
-              <div className="flex items-center justify-between text-[#6B7280]">
+            <div className="bg-card rounded-xl border border-line p-3.5">
+              <div className="flex items-center justify-between text-ink-muted">
                 <span className="text-[11px] font-semibold">Order Completion Rate</span>
-                <CheckCircle2 className="w-4 h-4 text-[#16A34A]" />
+                <CheckCircle2 className="w-4 h-4 text-success" />
               </div>
-              <p className="text-lg font-black text-[#16A34A] mt-1.5">
+              <p className="text-lg font-black text-success mt-1.5">
                 {analytics.completionRatePct !== null ? `${analytics.completionRatePct}%` : '—'}
               </p>
-              <p className="text-[10px] text-[#6B7280] mt-0.5">Delivered / Picked Up</p>
+              <p className="text-[10px] text-ink-muted mt-0.5">Delivered / Picked Up</p>
             </div>
 
-            <div className="bg-white rounded-xl border border-[#E5E7EB] p-3.5">
-              <div className="flex items-center justify-between text-[#6B7280]">
+            <div className="bg-card rounded-xl border border-line p-3.5">
+              <div className="flex items-center justify-between text-ink-muted">
                 <span className="text-[11px] font-semibold">Cancellation Rate</span>
-                <XCircle className="w-4 h-4 text-[#DC2626]" />
+                <XCircle className="w-4 h-4 text-error" />
               </div>
-              <p className="text-lg font-black text-[#DC2626] mt-1.5">
+              <p className="text-lg font-black text-error mt-1.5">
                 {analytics.cancellationRatePct !== null ? `${analytics.cancellationRatePct}%` : '—'}
               </p>
-              <p className="text-[10px] text-[#6B7280] mt-0.5">Cancelled &amp; Rejected orders</p>
+              <p className="text-[10px] text-ink-muted mt-0.5">Cancelled &amp; Rejected orders</p>
             </div>
 
-            <div className="bg-white rounded-xl border border-[#E5E7EB] p-3.5">
-              <div className="flex items-center justify-between text-[#6B7280]">
+            <div className="bg-card rounded-xl border border-line p-3.5">
+              <div className="flex items-center justify-between text-ink-muted">
                 <span className="text-[11px] font-semibold">Scoped Sales Volume</span>
-                <ShoppingBag className="w-4 h-4 text-[#2563EB]" />
+                <ShoppingBag className="w-4 h-4 text-info" />
               </div>
-              <p className="text-lg font-black text-[#1F2937] mt-1.5">
+              <p className="text-lg font-black text-ink mt-1.5">
                 {formatINR(analytics.scopedSalesPaise)}
               </p>
-              <p className="text-[10px] text-[#6B7280] mt-0.5">Selected window GMV</p>
+              <p className="text-[10px] text-ink-muted mt-0.5">Selected window GMV</p>
             </div>
           </div>
 
           {/* Sales Trend & Orders Trend Charts */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 space-y-3">
+            <div className="bg-card rounded-2xl border border-line p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="font-bold text-[#1F2937] flex items-center gap-1.5">
-                  <TrendingUp className="w-4 h-4 text-[#218838]" /> Sales Trend
+                <h4 className="font-bold text-ink flex items-center gap-1.5">
+                  <TrendingUp className="w-4 h-4 text-brand-ink" /> Sales Trend
                 </h4>
                 <Badge variant="primary" size="sm">
                   {analytics.salesTrend.length} Period(s)
                 </Badge>
               </div>
               {analytics.salesTrend.length === 0 ? (
-                <p className="text-[#6B7280] py-4">No sales points recorded in this period.</p>
+                <p className="text-ink-muted py-4">No sales points recorded in this period.</p>
               ) : (
                 <div className="space-y-2.5">
                   {analytics.salesTrend.map((pt) => (
                     <div key={pt.label} className="space-y-1">
                       <div className="flex justify-between text-[11px]">
-                        <span className="font-semibold text-[#1F2937]">{pt.label}</span>
-                        <span className="font-bold text-[#218838]">{formatINR(pt.salesPaise)}</span>
+                        <span className="font-semibold text-ink">{pt.label}</span>
+                        <span className="font-bold text-brand-ink">{formatINR(pt.salesPaise)}</span>
                       </div>
-                      <div className="h-2.5 bg-[#F1F5F9] rounded-full overflow-hidden">
+                      <div className="h-2.5 bg-surface-muted rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#218838] rounded-full transition-all duration-300"
+                          className="h-full bg-brand rounded-full transition-all duration-300"
                           style={{
                             width: `${Math.max(8, Math.round((pt.salesPaise / maxSales) * 100))}%`,
                           }}
@@ -234,30 +234,30 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
               )}
             </div>
 
-            <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 space-y-3">
+            <div className="bg-card rounded-2xl border border-line p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="font-bold text-[#1F2937] flex items-center gap-1.5">
-                  <ShoppingBag className="w-4 h-4 text-[#2563EB]" /> Orders Trend
+                <h4 className="font-bold text-ink flex items-center gap-1.5">
+                  <ShoppingBag className="w-4 h-4 text-info" /> Orders Trend
                 </h4>
                 <Badge variant="info" size="sm">
                   {analytics.scopedOrdersCount} Orders
                 </Badge>
               </div>
               {analytics.salesTrend.length === 0 ? (
-                <p className="text-[#6B7280] py-4">No order volume recorded in this period.</p>
+                <p className="text-ink-muted py-4">No order volume recorded in this period.</p>
               ) : (
                 <div className="space-y-2.5">
                   {analytics.salesTrend.map((pt) => (
                     <div key={pt.label} className="space-y-1">
                       <div className="flex justify-between text-[11px]">
-                        <span className="font-semibold text-[#1F2937]">{pt.label}</span>
-                        <span className="font-bold text-[#2563EB]">
+                        <span className="font-semibold text-ink">{pt.label}</span>
+                        <span className="font-bold text-info">
                           {pt.ordersCount} order{pt.ordersCount === 1 ? '' : 's'}
                         </span>
                       </div>
-                      <div className="h-2.5 bg-[#F1F5F9] rounded-full overflow-hidden">
+                      <div className="h-2.5 bg-surface-muted rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#2563EB] rounded-full transition-all duration-300"
+                          className="h-full bg-info-fill rounded-full transition-all duration-300"
                           style={{
                             width: `${Math.max(8, Math.round((pt.ordersCount / maxOrders) * 100))}%`,
                           }}
@@ -273,30 +273,30 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
           {/* Top Selling Products & Sales by Category */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Top Selling Products */}
-            <div className="bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden">
-              <div className="px-4 py-3 bg-[#F8FAFC] border-b border-[#E5E7EB] font-bold text-[#1F2937] flex items-center gap-1.5">
-                <Package className="w-4 h-4 text-[#218838]" /> Top Selling Products &amp; Product Performance
+            <div className="bg-card rounded-2xl border border-line overflow-hidden">
+              <div className="px-4 py-3 bg-page border-b border-line font-bold text-ink flex items-center gap-1.5">
+                <Package className="w-4 h-4 text-brand-ink" /> Top Selling Products &amp; Product Performance
               </div>
               {analytics.topProducts.length === 0 ? (
-                <p className="p-4 text-[#6B7280]">
+                <p className="p-4 text-ink-muted">
                   No line-item sales recorded in live orders for this window.
                 </p>
               ) : (
-                <div className="divide-y divide-[#E5E7EB]">
+                <div className="divide-y divide-line">
                   {analytics.topProducts.slice(0, 6).map((prod, idx) => (
                     <div
                       key={prod.productName}
                       className="px-4 py-2.5 flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <p className="font-bold text-[#1F2937] truncate">
+                        <p className="font-bold text-ink truncate">
                           {idx + 1}. {prod.productName}
                         </p>
-                        <p className="text-[11px] text-[#6B7280]">
+                        <p className="text-[11px] text-ink-muted">
                           {prod.unitsSold} unit(s) across {prod.orderCount} order(s)
                         </p>
                       </div>
-                      <span className="font-black text-[#176B2C] shrink-0">
+                      <span className="font-black text-brand-ink shrink-0">
                         {formatINR(prod.revenuePaise)}
                       </span>
                     </div>
@@ -307,10 +307,10 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
 
             {/* Sales by Category & Rating Trend */}
             <div className="space-y-4">
-              <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 space-y-3">
-                <h4 className="font-bold text-[#1F2937]">Sales by Category</h4>
+              <div className="bg-card rounded-2xl border border-line p-4 space-y-3">
+                <h4 className="font-bold text-ink">Sales by Category</h4>
                 {analytics.categorySales.length === 0 ? (
-                  <p className="text-[#6B7280]">No category sales data in this period.</p>
+                  <p className="text-ink-muted">No category sales data in this period.</p>
                 ) : (
                   <div className="space-y-2.5">
                     {analytics.categorySales.map((cat) => {
@@ -318,14 +318,14 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
                       return (
                         <div key={cat.categoryName} className="space-y-1">
                           <div className="flex justify-between text-[11px]">
-                            <span className="font-semibold text-[#1F2937]">{cat.categoryName}</span>
-                            <span className="font-bold text-[#1F2937]">
+                            <span className="font-semibold text-ink">{cat.categoryName}</span>
+                            <span className="font-bold text-ink">
                               {formatINR(cat.revenuePaise)} ({pct}%)
                             </span>
                           </div>
-                          <div className="h-2 bg-[#F1F5F9] rounded-full overflow-hidden">
+                          <div className="h-2 bg-surface-muted rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-[#F59E0B] rounded-full"
+                              className="h-full bg-accent rounded-full"
                               style={{ width: `${Math.max(6, pct)}%` }}
                             />
                           </div>
@@ -336,28 +336,28 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
                 )}
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 space-y-3">
-                <h4 className="font-bold text-[#1F2937] flex items-center gap-1.5">
-                  <Star className="w-4 h-4 text-[#F59E0B]" /> Customer Rating Trend
+              <div className="bg-card rounded-2xl border border-line p-4 space-y-3">
+                <h4 className="font-bold text-ink flex items-center gap-1.5">
+                  <Star className="w-4 h-4 text-accent-ink" /> Customer Rating Trend
                 </h4>
                 {analytics.ratingTrend.length === 0 ? (
-                  <p className="text-[#6B7280]">
+                  <p className="text-ink-muted">
                     No customer reviews logged in this date window.
                   </p>
                 ) : (
                   <div className="space-y-2">
                     {analytics.ratingTrend.map((rt, i) => (
                       <div key={`${rt.dateLabel}-${i}`} className="flex items-center gap-3">
-                        <span className="text-[11px] font-mono text-[#6B7280] w-14 shrink-0">
+                        <span className="text-[11px] font-mono text-ink-muted w-14 shrink-0">
                           {rt.dateLabel}
                         </span>
-                        <div className="flex-1 h-2 bg-[#F1F5F9] rounded-full overflow-hidden">
+                        <div className="flex-1 h-2 bg-surface-muted rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-[#F59E0B] rounded-full"
+                            className="h-full bg-accent rounded-full"
                             style={{ width: `${Math.round((rt.rating / 5) * 100)}%` }}
                           />
                         </div>
-                        <span className="font-bold text-[#1F2937] w-10 text-right shrink-0">
+                        <span className="font-bold text-ink w-10 text-right shrink-0">
                           ★ {rt.rating}.0
                         </span>
                       </div>

@@ -183,15 +183,15 @@ export const AdminCustomersView: React.FC = () => {
           ]}
         />
 
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <h1 className="text-xl font-black text-[#1F2937]">
+              <h1 className="text-xl font-black text-ink">
                 Customers Management (Customer 360°)
               </h1>
               <Badge variant="primary">Buyer Directory</Badge>
             </div>
-            <p className="text-xs text-[#6B7280]">
+            <p className="text-xs text-ink-muted">
               Monitor registered village buyers, lifetime spend, Udhari balances, complete order history, refunds, and COD abuse controls.
             </p>
           </div>
@@ -210,7 +210,7 @@ export const AdminCustomersView: React.FC = () => {
       </div>
 
       {toastMsg && (
-        <div className="bg-[#E8F5E9] border border-[#218838]/30 text-[#176B2C] px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
+        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastMsg}</span>
         </div>
@@ -223,7 +223,7 @@ export const AdminCustomersView: React.FC = () => {
           value={customers.length}
           helperText={`${activeCount} active across ${villageNames.length} villages`}
           icon={<Users className="w-5 h-5" />}
-          iconBgClass="bg-[#E8F5E9] text-[#218838]"
+          iconBgClass="bg-brand-soft text-brand-ink"
           onClick={resetFilters}
           actionLabel="Show All"
         />
@@ -232,7 +232,7 @@ export const AdminCustomersView: React.FC = () => {
           value={formatINR(totalSpendPaise)}
           helperText="Verified completed orders"
           icon={<ShoppingBag className="w-5 h-5" />}
-          iconBgClass="bg-[#EFF6FF] text-[#2563EB]"
+          iconBgClass="bg-info-soft text-info"
           onClick={() => {
             setUdhariOnly(false);
             setStatusFilter('ACTIVE');
@@ -244,7 +244,7 @@ export const AdminCustomersView: React.FC = () => {
           value={formatINR(totalUdhariPaise)}
           helperText="Across seller-segregated khatas"
           icon={<BookOpen className="w-5 h-5" />}
-          iconBgClass="bg-[#FEF3C7] text-[#D97706]"
+          iconBgClass="bg-warning-soft text-warning"
           onClick={() => {
             setStatusFilter('ALL');
             setUdhariOnly((prev) => !prev);
@@ -256,7 +256,7 @@ export const AdminCustomersView: React.FC = () => {
           value={blockedCount}
           helperText="COD refusal & policy holds"
           icon={<Ban className="w-5 h-5" />}
-          iconBgClass="bg-[#FEE2E2] text-[#DC2626]"
+          iconBgClass="bg-error-soft text-error"
           onClick={() => {
             setUdhariOnly(false);
             setStatusFilter('BLOCKED');
@@ -266,15 +266,15 @@ export const AdminCustomersView: React.FC = () => {
       </div>
 
       {/* Preserved Filters + Udhari Quick Toggle */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs flex flex-col lg:flex-row gap-3">
+      <div className="bg-card rounded-2xl border border-line p-4 shadow-xs flex flex-col lg:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by customer ID, name, phone, email, village, or landmark..."
-            className="w-full h-10 pl-10 pr-4 text-xs border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838]"
+            className="w-full h-10 pl-10 pr-4 text-xs border border-line rounded-xl focus:outline-none focus:border-brand"
           />
         </div>
 
@@ -283,7 +283,7 @@ export const AdminCustomersView: React.FC = () => {
             aria-label="Filter customers by village"
             value={villageFilter}
             onChange={(e) => setVillageFilter(e.target.value)}
-            className="h-10 px-3 text-xs font-semibold text-[#1F2937] bg-white border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838]"
+            className="h-10 px-3 text-xs font-semibold text-ink bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
           >
             <option value="ALL">All Villages</option>
             {villageNames.map((v) => (
@@ -297,19 +297,19 @@ export const AdminCustomersView: React.FC = () => {
             aria-label="Filter customers by account status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'ALL' | 'ACTIVE' | 'BLOCKED')}
-            className="h-10 px-3 text-xs font-semibold text-[#1F2937] bg-white border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838]"
+            className="h-10 px-3 text-xs font-semibold text-ink bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
           >
             <option value="ALL">All Status</option>
             <option value="ACTIVE">Active</option>
             <option value="BLOCKED">Blocked</option>
           </select>
 
-          <label className="inline-flex items-center gap-1.5 h-10 px-3 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] text-xs font-semibold text-[#1F2937] cursor-pointer select-none">
+          <label className="inline-flex items-center gap-1.5 h-10 px-3 rounded-xl border border-line bg-page text-xs font-semibold text-ink cursor-pointer select-none">
             <input
               type="checkbox"
               checked={udhariOnly}
               onChange={(e) => setUdhariOnly(e.target.checked)}
-              className="w-3.5 h-3.5 accent-[#218838] cursor-pointer"
+              className="w-3.5 h-3.5 accent-brand cursor-pointer"
             />
             <span>Has Udhari</span>
           </label>
@@ -339,10 +339,10 @@ export const AdminCustomersView: React.FC = () => {
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+          <div className="hidden md:block bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase tracking-wider font-semibold border-b border-[#E5E7EB]">
+                <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                   <tr>
                     <th className="py-3.5 px-4">Customer</th>
                     <th className="py-3.5 px-4">Village &amp; Landmark</th>
@@ -353,52 +353,52 @@ export const AdminCustomersView: React.FC = () => {
                     <th className="py-3.5 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E7EB]">
+                <tbody className="divide-y divide-line">
                   {paginatedCustomers.map((c) => (
                     <tr
                       key={c.id}
                       onClick={() => setSelectedCustomerId(c.id)}
-                      className="hover:bg-[#F8FAFC]/80 transition-colors cursor-pointer group"
+                      className="hover:bg-page/80 transition-colors cursor-pointer group"
                     >
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-9 h-9 rounded-xl bg-[#E8F5E9] text-[#218838] flex items-center justify-center text-xs font-black shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-brand-soft text-brand-ink flex items-center justify-center text-xs font-black shrink-0">
                             {getCustomerInitials(c.name)}
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <p className="font-bold text-[#1F2937] group-hover:text-[#218838] transition-colors truncate">
+                              <p className="font-bold text-ink group-hover:text-brand-ink transition-colors truncate">
                                 {c.name}
                               </p>
-                              <span className="text-[10px] font-mono text-[#6B7280]">
+                              <span className="text-[10px] font-mono text-ink-muted">
                                 {c.id}
                               </span>
                             </div>
-                            <p className="text-[11px] text-[#6B7280] truncate">
+                            <p className="text-[11px] text-ink-muted truncate">
                               {c.phone} &middot; {c.email}
                             </p>
                           </div>
                         </div>
                       </td>
                       <td className="py-3.5 px-4">
-                        <p className="font-semibold text-[#1F2937] flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-[#218838] shrink-0" />
+                        <p className="font-semibold text-ink flex items-center gap-1">
+                          <MapPin className="w-3 h-3 text-brand-ink shrink-0" />
                           {c.villageName}
                         </p>
-                        <p className="text-[11px] text-[#6B7280] truncate max-w-[210px]">
+                        <p className="text-[11px] text-ink-muted truncate max-w-[210px]">
                           {c.landmark}
                         </p>
                       </td>
-                      <td className="py-3.5 px-4 text-right font-bold text-[#1F2937] tabular-nums">
+                      <td className="py-3.5 px-4 text-right font-bold text-ink tabular-nums">
                         {c.totalOrders}
                       </td>
-                      <td className="py-3.5 px-4 text-right font-bold text-[#1F2937] tabular-nums whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-right font-bold text-ink tabular-nums whitespace-nowrap">
                         {formatINR(c.totalSpendPaise)}
                       </td>
                       <td className="py-3.5 px-4 text-right tabular-nums whitespace-nowrap">
                         <span
                           className={`font-bold ${
-                            c.udhariBalancePaise > 0 ? 'text-[#D97706]' : 'text-[#6B7280]'
+                            c.udhariBalancePaise > 0 ? 'text-warning' : 'text-ink-muted'
                           }`}
                         >
                           {formatINR(c.udhariBalancePaise)}
@@ -450,16 +450,16 @@ export const AdminCustomersView: React.FC = () => {
               <div
                 key={c.id}
                 onClick={() => setSelectedCustomerId(c.id)}
-                className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs space-y-3 cursor-pointer hover:border-[#218838]/60 transition-colors"
+                className="bg-card rounded-2xl border border-line p-4 shadow-xs space-y-3 cursor-pointer hover:border-brand/60 transition-colors"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-[#E8F5E9] text-[#218838] flex items-center justify-center text-xs font-black shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-brand-soft text-brand-ink flex items-center justify-center text-xs font-black shrink-0">
                       {getCustomerInitials(c.name)}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#1F2937] truncate">{c.name}</p>
-                      <p className="text-[11px] text-[#6B7280] truncate">
+                      <p className="text-sm font-bold text-ink truncate">{c.name}</p>
+                      <p className="text-[11px] text-ink-muted truncate">
                         {c.phone} • <span className="font-mono">{c.id}</span>
                       </p>
                     </div>
@@ -469,30 +469,30 @@ export const AdminCustomersView: React.FC = () => {
                   </Badge>
                 </div>
 
-                <div className="text-xs text-[#475569] bg-[#F8FAFC] p-2.5 rounded-xl border border-[#F1F5F9]">
-                  <p className="font-semibold text-[#1F2937] flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#218838]" />
+                <div className="text-xs text-ink-muted bg-page p-2.5 rounded-xl border border-line">
+                  <p className="font-semibold text-ink flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 text-brand-ink" />
                     {c.villageName}
                   </p>
-                  <p className="text-[11px] text-[#6B7280] mt-0.5">{c.landmark}</p>
+                  <p className="text-[11px] text-ink-muted mt-0.5">{c.landmark}</p>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 pt-1 text-center">
                   <div>
-                    <p className="text-[10px] text-[#6B7280]">Orders</p>
-                    <p className="text-xs font-bold text-[#1F2937]">{c.totalOrders}</p>
+                    <p className="text-[10px] text-ink-muted">Orders</p>
+                    <p className="text-xs font-bold text-ink">{c.totalOrders}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-[#6B7280]">Spend</p>
-                    <p className="text-xs font-bold text-[#218838]">
+                    <p className="text-[10px] text-ink-muted">Spend</p>
+                    <p className="text-xs font-bold text-brand-ink">
                       {formatINR(c.totalSpendPaise)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-[#6B7280]">Udhari</p>
+                    <p className="text-[10px] text-ink-muted">Udhari</p>
                     <p
                       className={`text-xs font-bold ${
-                        c.udhariBalancePaise > 0 ? 'text-[#D97706]' : 'text-[#6B7280]'
+                        c.udhariBalancePaise > 0 ? 'text-warning' : 'text-ink-muted'
                       }`}
                     >
                       {formatINR(c.udhariBalancePaise)}
@@ -501,7 +501,7 @@ export const AdminCustomersView: React.FC = () => {
                 </div>
 
                 <div
-                  className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E7EB]"
+                  className="flex items-center justify-end gap-2 pt-2 border-t border-line"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <Button
@@ -563,18 +563,18 @@ export const AdminCustomersView: React.FC = () => {
         {blockTarget && (
           <form onSubmit={handleConfirmBlock} className="space-y-4 text-left">
             {blockError && (
-              <p className="text-xs font-semibold text-[#DC2626] bg-[#FEF2F2] p-2.5 rounded-xl">
+              <p className="text-xs font-semibold text-error bg-error-soft p-2.5 rounded-xl">
                 {blockError}
               </p>
             )}
-            <p className="text-xs text-[#6B7280] leading-relaxed">
+            <p className="text-xs text-ink-muted leading-relaxed">
               {blockTarget.status === 'ACTIVE'
                 ? 'Blocked customers cannot place new COD or online orders until restored by an Admin.'
                 : 'Restoring this account immediately re-enables ordering across Tazgo villages.'}
             </p>
             {blockTarget.status === 'ACTIVE' && (
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-[#1F2937] block mb-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-ink block mb-1.5">
                   Mandatory Reason *
                 </label>
                 <textarea
@@ -585,7 +585,7 @@ export const AdminCustomersView: React.FC = () => {
                     setBlockError('');
                   }}
                   placeholder="e.g. Repeated fake COD orders / unreachable at delivery"
-                  className="w-full p-3 text-xs border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838]"
+                  className="w-full p-3 text-xs border border-line rounded-xl focus:outline-none focus:border-brand"
                 />
               </div>
             )}

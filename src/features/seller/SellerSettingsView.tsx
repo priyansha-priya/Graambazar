@@ -85,13 +85,13 @@ export const SellerSettingsView: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in text-left">
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-xl font-black text-[#1F2937]">Store Profile & Operational Settings</h1>
+            <h1 className="text-xl font-black text-ink">Store Profile & Operational Settings</h1>
             <Badge variant="primary">{activeSeller.primaryVertical}</Badge>
           </div>
-          <p className="text-xs text-[#6B7280]">
+          <p className="text-xs text-ink-muted">
             Configure shop coordinates, direct customer UPI payment handles, and in-house delivery parameters.
           </p>
         </div>
@@ -100,14 +100,14 @@ export const SellerSettingsView: React.FC = () => {
           <div
             className={`p-2.5 px-3 text-xs font-semibold rounded-xl flex items-center gap-2 border ${
               feedback.type === 'success'
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                : 'bg-red-50 border-red-200 text-red-800'
+                ? 'bg-success-soft border-success-line text-success-ink'
+                : 'bg-error-soft border-error-line text-error-ink'
             }`}
           >
             {feedback.type === 'success' ? (
-              <CheckCircle className="w-4 h-4 text-[#16A34A]" />
+              <CheckCircle className="w-4 h-4 text-success" />
             ) : (
-              <AlertCircle className="w-4 h-4 text-red-600" />
+              <AlertCircle className="w-4 h-4 text-error" />
             )}
             <span>{feedback.text}</span>
           </div>
@@ -116,8 +116,8 @@ export const SellerSettingsView: React.FC = () => {
 
       <form onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 Cols: Form Fields */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs space-y-4">
-          <h3 className="text-sm font-bold text-[#1F2937]">Store Identity & Contact</h3>
+        <div className="lg:col-span-2 bg-card rounded-2xl border border-line p-5 shadow-xs space-y-4">
+          <h3 className="text-sm font-bold text-ink">Store Identity & Contact</h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
@@ -180,7 +180,7 @@ export const SellerSettingsView: React.FC = () => {
             />
           </div>
 
-          <div className="pt-3 border-t border-[#E5E7EB] flex items-center justify-end">
+          <div className="pt-3 border-t border-line flex items-center justify-end">
             <Button
               variant="primary"
               size="sm"
@@ -194,20 +194,20 @@ export const SellerSettingsView: React.FC = () => {
         </div>
 
         {/* Right Col: Trust & QR Preview */}
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs space-y-4">
-          <h3 className="text-sm font-bold text-[#1F2937]">UPI Payment QR Code</h3>
-          <div className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB] flex flex-col items-center justify-center text-center space-y-2">
-            <div className="w-32 h-32 bg-white p-2 rounded-xl border border-[#E5E7EB] shadow-xs flex items-center justify-center">
-              <QrCode className="w-24 h-24 text-[#1F2937]" />
+        <div className="bg-card rounded-2xl border border-line p-5 shadow-xs space-y-4">
+          <h3 className="text-sm font-bold text-ink">UPI Payment QR Code</h3>
+          <div className="p-4 bg-page rounded-xl border border-line flex flex-col items-center justify-center text-center space-y-2">
+            <div className="w-32 h-32 bg-card p-2 rounded-xl border border-line shadow-xs flex items-center justify-center">
+              <QrCode className="w-24 h-24 text-ink" />
             </div>
-            <p className="text-xs font-mono font-bold text-[#1F2937]">{upiId}</p>
-            <p className="text-[10px] text-[#6B7280]">
+            <p className="text-xs font-mono font-bold text-ink">{upiId}</p>
+            <p className="text-[10px] text-ink-muted">
               Customers scan this at checkout or on delivery for zero-commission direct settlement.
             </p>
           </div>
 
-          <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-100 flex items-center gap-2.5 text-xs text-emerald-800">
-            <ShieldCheck className="w-5 h-5 text-[#218838] shrink-0" />
+          <div className="p-3 bg-success-soft rounded-xl border border-success-line flex items-center gap-2.5 text-xs text-success-ink">
+            <ShieldCheck className="w-5 h-5 text-brand-ink shrink-0" />
             <span>FSSAI License Verified for Current Season</span>
           </div>
         </div>

@@ -193,12 +193,12 @@ export const SellerGovernanceModal: React.FC<SellerGovernanceModalProps> = ({
 
   const bannerClasses =
     cfg.bannerTone === 'danger'
-      ? 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
+      ? 'bg-error-soft border-error-line text-error-ink'
       : cfg.bannerTone === 'warning'
-      ? 'bg-[#FEF3C7]/60 border-[#FCD34D] text-[#92400E]'
+      ? 'bg-warning-soft/60 border-warning-line text-warning-ink'
       : cfg.bannerTone === 'success'
-      ? 'bg-[#E8F5E9] border-[#A7F3D0] text-[#176B2C]'
-      : 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1E40AF]';
+      ? 'bg-success-soft border-success-line text-success-ink'
+      : 'bg-info-soft border-info-line text-info-ink';
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -231,13 +231,13 @@ export const SellerGovernanceModal: React.FC<SellerGovernanceModalProps> = ({
         </div>
 
         {errorMsg && (
-          <div className="p-2.5 rounded-xl bg-[#FEE2E2] border border-[#FCA5A5] text-[#DC2626] font-semibold">
+          <div className="p-2.5 rounded-xl bg-error-soft border border-error-line text-error font-semibold">
             {errorMsg}
           </div>
         )}
 
         <div className="space-y-2">
-          <label className="block font-bold text-[#1F2937]">
+          <label className="block font-bold text-ink">
             {cfg.requireReason ? 'Mandatory Reason & Compliance Remarks *' : 'Administrative Remarks (Optional)'}
           </label>
           {cfg.presets.length > 0 && (
@@ -250,7 +250,7 @@ export const SellerGovernanceModal: React.FC<SellerGovernanceModalProps> = ({
                     setReason(preset);
                     setErrorMsg('');
                   }}
-                  className="text-[11px] px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-[#E5E7EB] text-[#475569] hover:border-[#218838] hover:text-[#218838] transition-colors cursor-pointer"
+                  className="text-[11px] px-2.5 py-1 rounded-full bg-page border border-line text-ink-muted hover:border-brand hover:text-brand-ink transition-colors cursor-pointer"
                 >
                   {preset}
                 </button>
@@ -265,11 +265,11 @@ export const SellerGovernanceModal: React.FC<SellerGovernanceModalProps> = ({
               setErrorMsg('');
             }}
             placeholder={cfg.placeholder}
-            className="w-full p-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] focus:bg-white"
+            className="w-full p-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
           />
         </div>
 
-        <div className="flex justify-end gap-2 pt-3 border-t border-[#E5E7EB]">
+        <div className="flex justify-end gap-2 pt-3 border-t border-line">
           <Button variant="secondary" size="sm" type="button" onClick={onClose}>
             Cancel
           </Button>
@@ -359,21 +359,21 @@ export const DocumentReviewModal: React.FC<DocumentReviewModalProps> = ({
       }
     >
       <div className="space-y-4 text-left text-xs">
-        <div className="p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl space-y-1">
-          <p className="font-bold text-[#1F2937]">{document.label}</p>
-          <p className="font-mono text-[11px] text-[#6B7280]">
+        <div className="p-3 bg-page border border-line rounded-xl space-y-1">
+          <p className="font-bold text-ink">{document.label}</p>
+          <p className="font-mono text-[11px] text-ink-muted">
             File: {document.fileName} • Number: {document.documentNumberMasked}
           </p>
         </div>
 
         {errorMsg && (
-          <div className="p-2.5 bg-[#FEE2E2] text-[#DC2626] rounded-xl font-semibold">
+          <div className="p-2.5 bg-error-soft text-error rounded-xl font-semibold">
             {errorMsg}
           </div>
         )}
 
         <div>
-          <label className="block font-bold text-[#1F2937] mb-1.5">
+          <label className="block font-bold text-ink mb-1.5">
             {isApprove ? 'Verification Note (Optional)' : 'Mandatory Reason / Required Correction *'}
           </label>
           <textarea
@@ -388,7 +388,7 @@ export const DocumentReviewModal: React.FC<DocumentReviewModalProps> = ({
                 ? 'e.g., Matched certificate number with official registry.'
                 : 'e.g., Expiry date is cut off or details do not match owner name.'
             }
-            className="w-full p-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] focus:bg-white"
+            className="w-full p-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
           />
         </div>
       </div>
@@ -447,19 +447,19 @@ export const SellerKycDocPreviewModal: React.FC<SellerKycDocPreviewModalProps> =
 
   const previewMarkup = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/80 backdrop-blur-xs overflow-hidden text-left"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-overlay backdrop-blur-xs overflow-hidden text-left"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="bg-white w-full max-w-3xl max-h-[calc(100dvh-1.5rem)] sm:max-h-[90dvh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-700"
+        className="bg-card w-full max-w-3xl max-h-[calc(100dvh-1.5rem)] sm:max-h-[90dvh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-700"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Bar */}
         <div className="shrink-0 bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#218838] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center">
               <ShieldCheck className="w-4 h-4 text-white" />
             </div>
             <div>
@@ -479,46 +479,46 @@ export const SellerKycDocPreviewModal: React.FC<SellerKycDocPreviewModalProps> =
         </div>
 
         {/* Zoom / Rotate Toolbar */}
-        <div className="shrink-0 bg-[#F8FAFC] px-5 py-2.5 border-b border-[#E5E7EB] flex items-center justify-between flex-wrap gap-2 text-xs">
+        <div className="shrink-0 bg-page px-5 py-2.5 border-b border-line flex items-center justify-between flex-wrap gap-2 text-xs">
           <div className="flex items-center gap-2">
             <Badge variant={statusMeta.variant} size="sm" dot>
               {statusMeta.label}
             </Badge>
-            <span className="font-mono font-bold text-[#1F2937]">{document.documentNumberMasked}</span>
+            <span className="font-mono font-bold text-ink">{document.documentNumberMasked}</span>
             <button
               type="button"
               onClick={handleCopy}
-              className="p-1 text-[#6B7280] hover:text-[#218838] cursor-pointer"
+              className="p-1 text-ink-muted hover:text-brand-ink cursor-pointer"
               title="Copy masked reference"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-[#16A34A]" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
             </button>
           </div>
-          <div className="flex items-center gap-1 bg-white border border-[#E5E7EB] px-2 py-1 rounded-xl">
+          <div className="flex items-center gap-1 bg-card border border-line px-2 py-1 rounded-xl">
             <button
               type="button"
               onClick={() => setZoomLevel((z) => Math.max(60, z - 20))}
-              className="p-1 rounded hover:bg-slate-100 cursor-pointer"
+              className="p-1 rounded hover:bg-surface-muted cursor-pointer"
               title="Zoom out"
             >
-              <ZoomOut className="w-4 h-4 text-[#475569]" />
+              <ZoomOut className="w-4 h-4 text-ink-muted" />
             </button>
             <span className="font-mono font-bold min-w-[40px] text-center">{zoomLevel}%</span>
             <button
               type="button"
               onClick={() => setZoomLevel((z) => Math.min(180, z + 20))}
-              className="p-1 rounded hover:bg-slate-100 cursor-pointer"
+              className="p-1 rounded hover:bg-surface-muted cursor-pointer"
               title="Zoom in"
             >
-              <ZoomIn className="w-4 h-4 text-[#475569]" />
+              <ZoomIn className="w-4 h-4 text-ink-muted" />
             </button>
             <button
               type="button"
               onClick={() => setRotation((r) => (r + 90) % 360)}
-              className="p-1 rounded hover:bg-slate-100 cursor-pointer"
+              className="p-1 rounded hover:bg-surface-muted cursor-pointer"
               title="Rotate"
             >
-              <RotateCw className="w-4 h-4 text-[#475569]" />
+              <RotateCw className="w-4 h-4 text-ink-muted" />
             </button>
             <button
               type="button"
@@ -526,33 +526,33 @@ export const SellerKycDocPreviewModal: React.FC<SellerKycDocPreviewModalProps> =
                 setZoomLevel(100);
                 setRotation(0);
               }}
-              className="p-1 rounded hover:bg-slate-100 cursor-pointer"
+              className="p-1 rounded hover:bg-surface-muted cursor-pointer"
               title="Reset"
             >
-              <RefreshCw className="w-3.5 h-3.5 text-[#475569]" />
+              <RefreshCw className="w-3.5 h-3.5 text-ink-muted" />
             </button>
           </div>
         </div>
 
         {/* Simulated Document Canvas */}
-        <div className="flex-1 min-h-0 bg-slate-200/80 overflow-auto overscroll-contain modal-scroll p-6 flex">
+        <div className="flex-1 min-h-0 bg-line/80 overflow-auto overscroll-contain modal-scroll p-6 flex">
           <div
             style={{
               transform: `scale(${zoomLevel / 100}) rotate(${rotation}deg)`,
               transition: 'transform 0.15s ease-out',
             }}
-            className="m-auto origin-center bg-white w-full max-w-lg rounded-xl border border-slate-300 shadow-lg p-6 space-y-4"
+            className="m-auto origin-center bg-card w-full max-w-lg rounded-xl border border-line-strong shadow-lg p-6 space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
+            <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2">
                 {document.code === 'STORE_PHOTO' ? (
-                  <Building className="w-5 h-5 text-[#218838]" />
+                  <Building className="w-5 h-5 text-brand-ink" />
                 ) : document.code === 'PAN' ? (
-                  <CreditCard className="w-5 h-5 text-[#2563EB]" />
+                  <CreditCard className="w-5 h-5 text-info" />
                 ) : (
-                  <FileText className="w-5 h-5 text-[#218838]" />
+                  <FileText className="w-5 h-5 text-brand-ink" />
                 )}
-                <span className="font-black text-sm text-[#1F2937]">{document.label}</span>
+                <span className="font-black text-sm text-ink">{document.label}</span>
               </div>
               <Badge variant="neutral" size="sm">
                 {document.code}
@@ -560,34 +560,34 @@ export const SellerKycDocPreviewModal: React.FC<SellerKycDocPreviewModalProps> =
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB]">
-                <p className="text-[10px] uppercase text-[#6B7280]">Masked Number</p>
-                <p className="font-mono font-black text-sm text-[#1F2937] mt-0.5">
+              <div className="p-3 rounded-xl bg-page border border-line">
+                <p className="text-[10px] uppercase text-ink-muted">Masked Number</p>
+                <p className="font-mono font-black text-sm text-ink mt-0.5">
                   {document.documentNumberMasked}
                 </p>
               </div>
-              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB]">
-                <p className="text-[10px] uppercase text-[#6B7280]">File Name</p>
-                <p className="font-mono text-[11px] font-semibold text-[#1F2937] mt-0.5 truncate">
+              <div className="p-3 rounded-xl bg-page border border-line">
+                <p className="text-[10px] uppercase text-ink-muted">File Name</p>
+                <p className="font-mono text-[11px] font-semibold text-ink mt-0.5 truncate">
                   {document.fileName}
                 </p>
               </div>
-              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB]">
-                <p className="text-[10px] uppercase text-[#6B7280]">Business / Proprietor</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">{seller.name}</p>
-                <p className="text-[11px] text-[#6B7280]">{seller.ownerName}</p>
+              <div className="p-3 rounded-xl bg-page border border-line">
+                <p className="text-[10px] uppercase text-ink-muted">Business / Proprietor</p>
+                <p className="font-bold text-ink mt-0.5">{seller.name}</p>
+                <p className="text-[11px] text-ink-muted">{seller.ownerName}</p>
               </div>
-              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB]">
-                <p className="text-[10px] uppercase text-[#6B7280]">Registered Location</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">{seller.villageName}</p>
-                <p className="text-[11px] text-[#6B7280]">
+              <div className="p-3 rounded-xl bg-page border border-line">
+                <p className="text-[10px] uppercase text-ink-muted">Registered Location</p>
+                <p className="font-bold text-ink mt-0.5">{seller.villageName}</p>
+                <p className="text-[11px] text-ink-muted">
                   {seller.district || 'Unnao'}, {seller.state || 'UP'} {seller.pinCode || ''}
                 </p>
               </div>
             </div>
 
             {document.rejectionReason && (
-              <div className="p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#991B1B]">
+              <div className="p-3 rounded-xl bg-error-soft border border-error-line text-xs text-error-ink">
                 <strong>Compliance Flag:</strong> {document.rejectionReason}
               </div>
             )}
@@ -595,7 +595,7 @@ export const SellerKycDocPreviewModal: React.FC<SellerKycDocPreviewModalProps> =
         </div>
 
         {/* Footer Actions */}
-        <div className="shrink-0 bg-white px-5 py-3 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-2">
+        <div className="shrink-0 bg-card px-5 py-3 border-t border-line flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             {canApprove && (
               <>

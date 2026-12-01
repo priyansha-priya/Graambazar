@@ -322,13 +322,13 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
     CustomerActivityType,
     { icon: React.ComponentType<{ className?: string }>; bg: string }
   > = {
-    REGISTERED: { icon: UserCheck, bg: 'bg-[#E8F5E9] text-[#218838]' },
-    ORDER: { icon: ShoppingBag, bg: 'bg-blue-50 text-[#2563EB]' },
-    PAYMENT: { icon: CreditCard, bg: 'bg-emerald-50 text-[#16A34A]' },
-    REFUND: { icon: RotateCcw, bg: 'bg-amber-50 text-[#D97706]' },
-    REVIEW: { icon: Star, bg: 'bg-amber-50 text-[#F59E0B]' },
-    SUPPORT: { icon: Headphones, bg: 'bg-red-50 text-[#DC2626]' },
-    ADMIN: { icon: ShieldCheck, bg: 'bg-slate-100 text-[#475569]' },
+    REGISTERED: { icon: UserCheck, bg: 'bg-brand-soft text-brand-ink' },
+    ORDER: { icon: ShoppingBag, bg: 'bg-info-soft text-info' },
+    PAYMENT: { icon: CreditCard, bg: 'bg-success-soft text-success' },
+    REFUND: { icon: RotateCcw, bg: 'bg-warning-soft text-warning' },
+    REVIEW: { icon: Star, bg: 'bg-warning-soft text-accent-ink' },
+    SUPPORT: { icon: Headphones, bg: 'bg-error-soft text-error' },
+    ADMIN: { icon: ShieldCheck, bg: 'bg-surface-muted text-ink-muted' },
   };
 
   return (
@@ -349,7 +349,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
               >
                 {customer.status === 'ACTIVE' ? 'Active Account' : 'Blocked Account'}
               </Badge>
-              <span className="text-[11px] text-[#6B7280] hidden sm:inline">
+              <span className="text-[11px] text-ink-muted hidden sm:inline">
                 Registered {formatShortDate(customer.joinedAt)}
               </span>
             </div>
@@ -380,14 +380,14 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
       >
         <div className="space-y-5 text-left">
           {/* Top Customer Identity Header */}
-          <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-4 rounded-2xl bg-page border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-14 h-14 rounded-2xl bg-[#E8F5E9] border border-[#218838]/25 text-[#218838] flex items-center justify-center text-lg font-black shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-brand-soft border border-brand/25 text-brand-ink flex items-center justify-center text-lg font-black shrink-0">
                 {getCustomerInitials(customer.name)}
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-base font-black text-[#1F2937] truncate">
+                  <h3 className="text-base font-black text-ink truncate">
                     {customer.name}
                   </h3>
                   <Badge
@@ -397,30 +397,30 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                   >
                     {customer.status}
                   </Badge>
-                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-white border border-[#E5E7EB] text-[#475569]">
+                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-card border border-line text-ink-muted">
                     {customer.id}
                   </span>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6B7280] mt-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted mt-1">
                   <span className="inline-flex items-center gap-1">
-                    <Phone className="w-3.5 h-3.5 text-[#218838]" />
+                    <Phone className="w-3.5 h-3.5 text-brand-ink" />
                     {customer.phone}
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <Mail className="w-3.5 h-3.5 text-[#6B7280]" />
+                    <Mail className="w-3.5 h-3.5 text-ink-muted" />
                     {customer.email}
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#218838]" />
+                    <MapPin className="w-3.5 h-3.5 text-brand-ink" />
                     {customer.villageName}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="flex sm:flex-col items-end justify-between gap-1 shrink-0 text-right border-t sm:border-t-0 pt-2 sm:pt-0 border-[#E5E7EB]">
-              <span className="text-[11px] text-[#6B7280]">Lifetime Spend</span>
-              <span className="text-xl font-black text-[#218838] tabular-nums">
+            <div className="flex sm:flex-col items-end justify-between gap-1 shrink-0 text-right border-t sm:border-t-0 pt-2 sm:pt-0 border-line">
+              <span className="text-[11px] text-ink-muted">Lifetime Spend</span>
+              <span className="text-xl font-black text-brand-ink tabular-nums">
                 {formatINR(summary.totalSpendingPaise)}
               </span>
             </div>
@@ -441,82 +441,82 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
             <div className="space-y-5">
               {/* 6 Key Business Metrics */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-xl bg-white border border-[#E5E7EB]">
-                  <p className="text-[11px] font-semibold text-[#6B7280] flex items-center gap-1.5">
-                    <ShoppingBag className="w-3.5 h-3.5 text-[#2563EB]" />
+                <div className="p-3.5 rounded-xl bg-card border border-line">
+                  <p className="text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
+                    <ShoppingBag className="w-3.5 h-3.5 text-info" />
                     Total Orders
                   </p>
-                  <p className="text-xl font-black text-[#1F2937] mt-1 tabular-nums">
+                  <p className="text-xl font-black text-ink mt-1 tabular-nums">
                     {summary.totalOrders}
                   </p>
-                  <p className="text-[10px] text-[#6B7280] mt-0.5">
+                  <p className="text-[10px] text-ink-muted mt-0.5">
                     {summary.trackedOrdersCount} detailed record(s) linked
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-white border border-[#E5E7EB]">
-                  <p className="text-[11px] font-semibold text-[#6B7280] flex items-center gap-1.5">
-                    <IndianRupee className="w-3.5 h-3.5 text-[#218838]" />
+                <div className="p-3.5 rounded-xl bg-card border border-line">
+                  <p className="text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
+                    <IndianRupee className="w-3.5 h-3.5 text-brand-ink" />
                     Total Spending
                   </p>
-                  <p className="text-xl font-black text-[#218838] mt-1 tabular-nums">
+                  <p className="text-xl font-black text-brand-ink mt-1 tabular-nums">
                     {formatINR(summary.totalSpendingPaise)}
                   </p>
-                  <p className="text-[10px] text-[#6B7280] mt-0.5">Verified buyer spend</p>
+                  <p className="text-[10px] text-ink-muted mt-0.5">Verified buyer spend</p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-white border border-[#E5E7EB]">
-                  <p className="text-[11px] font-semibold text-[#6B7280] flex items-center gap-1.5">
-                    <Receipt className="w-3.5 h-3.5 text-[#475569]" />
+                <div className="p-3.5 rounded-xl bg-card border border-line">
+                  <p className="text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
+                    <Receipt className="w-3.5 h-3.5 text-ink-muted" />
                     Average Order Value
                   </p>
-                  <p className="text-xl font-black text-[#1F2937] mt-1 tabular-nums">
+                  <p className="text-xl font-black text-ink mt-1 tabular-nums">
                     {formatINR(summary.averageOrderValuePaise)}
                   </p>
-                  <p className="text-[10px] text-[#6B7280] mt-0.5">Spend / Total Orders</p>
+                  <p className="text-[10px] text-ink-muted mt-0.5">Spend / Total Orders</p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-white border border-[#E5E7EB]">
-                  <p className="text-[11px] font-semibold text-[#6B7280] flex items-center gap-1.5">
-                    <RotateCcw className="w-3.5 h-3.5 text-[#DC2626]" />
+                <div className="p-3.5 rounded-xl bg-card border border-line">
+                  <p className="text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
+                    <RotateCcw className="w-3.5 h-3.5 text-error" />
                     Total Refunds
                   </p>
-                  <p className="text-xl font-black text-[#1F2937] mt-1 tabular-nums">
+                  <p className="text-xl font-black text-ink mt-1 tabular-nums">
                     {formatINR(summary.totalRefundsPaise)}
                   </p>
-                  <p className="text-[10px] text-[#6B7280] mt-0.5">
+                  <p className="text-[10px] text-ink-muted mt-0.5">
                     {summary.refundCount} committed refund(s)
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-white border border-[#E5E7EB]">
-                  <p className="text-[11px] font-semibold text-[#6B7280] flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5 text-[#D97706]" />
+                <div className="p-3.5 rounded-xl bg-card border border-line">
+                  <p className="text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5 text-warning" />
                     Udhari Balance
                   </p>
                   <p
                     className={`text-xl font-black mt-1 tabular-nums ${
-                      summary.udhariBalancePaise > 0 ? 'text-[#D97706]' : 'text-[#1F2937]'
+                      summary.udhariBalancePaise > 0 ? 'text-warning' : 'text-ink'
                     }`}
                   >
                     {formatINR(summary.udhariBalancePaise)}
                   </p>
-                  <p className="text-[10px] text-[#6B7280] mt-0.5">
+                  <p className="text-[10px] text-ink-muted mt-0.5">
                     {summary.activeKhataCount > 0
                       ? `${summary.activeKhataCount} active shop khata(s)`
                       : 'Village credit balance'}
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-white border border-[#E5E7EB]">
-                  <p className="text-[11px] font-semibold text-[#6B7280] flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#218838]" />
+                <div className="p-3.5 rounded-xl bg-card border border-line">
+                  <p className="text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-brand-ink" />
                     Last Order Date
                   </p>
-                  <p className="text-base font-black text-[#1F2937] mt-1.5">
+                  <p className="text-base font-black text-ink mt-1.5">
                     {formatShortDate(summary.lastOrderDate)}
                   </p>
-                  <p className="text-[10px] text-[#6B7280] mt-0.5">
+                  <p className="text-[10px] text-ink-muted mt-0.5">
                     Joined {formatShortDate(customer.joinedAt)}
                   </p>
                 </div>
@@ -524,8 +524,8 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
 
               {/* Blocked Account Banner */}
               {customer.status === 'BLOCKED' && customer.blockReason && (
-                <div className="p-4 rounded-xl bg-[#FEF2F2] border border-[#FECACA] flex items-start gap-3 text-xs text-[#991B1B]">
-                  <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+                <div className="p-4 rounded-xl bg-error-soft border border-error-line flex items-start gap-3 text-xs text-error-ink">
+                  <AlertTriangle className="w-4 h-4 text-error shrink-0 mt-0.5" />
                   <div>
                     <p className="font-bold">Account Blocked Reason</p>
                     <p className="mt-0.5">{customer.blockReason}</p>
@@ -535,36 +535,36 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
 
               {/* Customer Contact, Registration & Complete Address Details */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] space-y-2.5 text-xs">
-                  <h4 className="font-bold text-[#1F2937] uppercase tracking-wider text-[11px]">
+                <div className="p-4 rounded-xl bg-page border border-line space-y-2.5 text-xs">
+                  <h4 className="font-bold text-ink uppercase tracking-wider text-[11px]">
                     Account &amp; Contact Information
                   </h4>
                   <div className="flex justify-between gap-2">
-                    <span className="text-[#6B7280]">Customer Name</span>
-                    <span className="font-semibold text-[#1F2937]">{customer.name}</span>
+                    <span className="text-ink-muted">Customer Name</span>
+                    <span className="font-semibold text-ink">{customer.name}</span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-[#6B7280]">Customer ID</span>
-                    <span className="font-mono font-semibold text-[#1F2937]">{customer.id}</span>
+                    <span className="text-ink-muted">Customer ID</span>
+                    <span className="font-mono font-semibold text-ink">{customer.id}</span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-[#6B7280]">Mobile Number</span>
-                    <span className="font-semibold text-[#1F2937]">{customer.phone}</span>
+                    <span className="text-ink-muted">Mobile Number</span>
+                    <span className="font-semibold text-ink">{customer.phone}</span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-[#6B7280]">Email</span>
-                    <span className="font-semibold text-[#1F2937] truncate max-w-[200px]">
+                    <span className="text-ink-muted">Email</span>
+                    <span className="font-semibold text-ink truncate max-w-[200px]">
                       {customer.email}
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-[#6B7280]">Registration Date</span>
-                    <span className="font-semibold text-[#1F2937]">
+                    <span className="text-ink-muted">Registration Date</span>
+                    <span className="font-semibold text-ink">
                       {formatShortDate(customer.joinedAt)}
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-[#6B7280]">Account Status</span>
+                    <span className="text-ink-muted">Account Status</span>
                     <Badge
                       variant={customer.status === 'ACTIVE' ? 'success' : 'error'}
                       size="sm"
@@ -575,26 +575,26 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] space-y-2.5 text-xs">
-                  <h4 className="font-bold text-[#1F2937] uppercase tracking-wider text-[11px]">
+                <div className="p-4 rounded-xl bg-page border border-line space-y-2.5 text-xs">
+                  <h4 className="font-bold text-ink uppercase tracking-wider text-[11px]">
                     Location &amp; Udhari Overview
                   </h4>
                   <div className="flex justify-between gap-2">
-                    <span className="text-[#6B7280]">Village</span>
-                    <span className="font-semibold text-[#1F2937]">{customer.villageName}</span>
+                    <span className="text-ink-muted">Village</span>
+                    <span className="font-semibold text-ink">{customer.villageName}</span>
                   </div>
                   <div>
-                    <span className="text-[#6B7280] block">Complete Address</span>
-                    <p className="font-semibold text-[#1F2937] mt-0.5 leading-relaxed">
+                    <span className="text-ink-muted block">Complete Address</span>
+                    <p className="font-semibold text-ink mt-0.5 leading-relaxed">
                       {summary.completeAddress}
                     </p>
                   </div>
-                  <div className="pt-2 border-t border-[#E5E7EB] space-y-1.5">
+                  <div className="pt-2 border-t border-line space-y-1.5">
                     <div className="flex justify-between gap-2">
-                      <span className="text-[#6B7280]">Udhari Outstanding</span>
+                      <span className="text-ink-muted">Udhari Outstanding</span>
                       <span
                         className={`font-bold ${
-                          summary.udhariBalancePaise > 0 ? 'text-[#D97706]' : 'text-[#1F2937]'
+                          summary.udhariBalancePaise > 0 ? 'text-warning' : 'text-ink'
                         }`}
                       >
                         {formatINR(summary.udhariBalancePaise)}
@@ -603,14 +603,14 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                     {summary.udhariCreditLimitPaise > 0 && (
                       <>
                         <div className="flex justify-between gap-2">
-                          <span className="text-[#6B7280]">Combined Credit Limit</span>
-                          <span className="font-semibold text-[#1F2937]">
+                          <span className="text-ink-muted">Combined Credit Limit</span>
+                          <span className="font-semibold text-ink">
                             {formatINR(summary.udhariCreditLimitPaise)}
                           </span>
                         </div>
                         <div className="flex justify-between gap-2">
-                          <span className="text-[#6B7280]">Available Credit</span>
-                          <span className="font-semibold text-[#16A34A]">
+                          <span className="text-ink-muted">Available Credit</span>
+                          <span className="font-semibold text-success">
                             {formatINR(summary.udhariAvailablePaise)}
                           </span>
                         </div>
@@ -621,8 +621,8 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
               </div>
 
               {/* Preserved Internal Admin Notes */}
-              <div className="space-y-2 pt-2 border-t border-[#E5E7EB]">
-                <label className="text-xs font-semibold uppercase tracking-wider text-[#1F2937] block">
+              <div className="space-y-2 pt-2 border-t border-line">
+                <label className="text-xs font-semibold uppercase tracking-wider text-ink block">
                   Internal Admin Notes
                 </label>
                 <textarea
@@ -631,7 +631,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                   value={notesDraft}
                   onChange={(e) => setNotesDraft(e.target.value)}
                   placeholder="Add delivery instructions, trust remarks, or COD history..."
-                  className="w-full p-3 text-xs border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838] bg-white"
+                  className="w-full p-3 text-xs border border-line rounded-xl focus:outline-none focus:border-brand bg-card"
                 />
                 {canManage && (
                   <Button
@@ -657,20 +657,20 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
               {/* Filter Bar */}
               <div className="flex flex-col sm:flex-row gap-2.5">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={orderSearch}
                     onChange={(e) => setOrderSearch(e.target.value)}
                     placeholder="Search Order ID, seller/shop, product..."
-                    className="w-full h-9 pl-9 pr-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] focus:bg-white"
+                    className="w-full h-9 pl-9 pr-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
                   />
                 </div>
                 <select
                   aria-label="Filter customer orders by status"
                   value={orderStatusFilter}
                   onChange={(e) => setOrderStatusFilter(e.target.value)}
-                  className="h-9 px-3 text-xs font-semibold text-[#1F2937] bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] cursor-pointer"
+                  className="h-9 px-3 text-xs font-semibold text-ink bg-page border border-line rounded-xl outline-none focus:border-brand cursor-pointer"
                 >
                   <option value="ALL">All Order Statuses</option>
                   <option value="completed">Delivered / Completed</option>
@@ -684,24 +684,24 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                 </select>
               </div>
 
-              <div className="text-[11px] text-[#6B7280] flex items-center justify-between flex-wrap gap-2">
+              <div className="text-[11px] text-ink-muted flex items-center justify-between flex-wrap gap-2">
                 <span>
-                  Showing <strong className="text-[#1F2937]">{filteredOrders.length}</strong> detailed order record(s) (Historical lifetime total: <strong className="text-[#1F2937]">{summary.totalOrders}</strong>)
+                  Showing <strong className="text-ink">{filteredOrders.length}</strong> detailed order record(s) (Historical lifetime total: <strong className="text-ink">{summary.totalOrders}</strong>)
                 </span>
                 <span>Click any row to inspect full order or transaction details</span>
               </div>
 
               {filteredOrders.length === 0 ? (
-                <div className="p-8 text-center rounded-xl bg-[#F8FAFC] border border-dashed border-[#E5E7EB] text-xs text-[#6B7280]">
+                <div className="p-8 text-center rounded-xl bg-page border border-dashed border-line text-xs text-ink-muted">
                   No matching order records found for this customer.
                 </div>
               ) : (
                 <>
                   {/* Desktop Table */}
-                  <div className="hidden md:block border border-[#E5E7EB] rounded-xl overflow-hidden">
+                  <div className="hidden md:block border border-line rounded-xl overflow-hidden">
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs text-left">
-                        <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase tracking-wider font-semibold border-b border-[#E5E7EB]">
+                        <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                           <tr>
                             <th className="py-3 px-3">Order ID</th>
                             <th className="py-3 px-3">Order Date</th>
@@ -713,18 +713,18 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                             <th className="py-3 px-3 text-right">View</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#E5E7EB]">
+                        <tbody className="divide-y divide-line">
                           {paginatedOrders.map((ord) => (
                             <tr
                               key={ord.key}
                               onClick={() => handleOpenUnifiedOrder(ord)}
-                              className="hover:bg-[#F8FAFC] transition-colors cursor-pointer group"
+                              className="hover:bg-page transition-colors cursor-pointer group"
                             >
                               <td className="py-3 px-3 whitespace-nowrap">
-                                <p className="font-mono font-bold text-[#1F2937] group-hover:text-[#218838]">
+                                <p className="font-mono font-bold text-ink group-hover:text-brand-ink">
                                   {ord.orderNumber}
                                 </p>
-                                <span className="text-[10px] text-[#6B7280]">
+                                <span className="text-[10px] text-ink-muted">
                                   {ord.source === 'LIVE_ORDER'
                                     ? 'Live Order'
                                     : ord.source === 'PAYMENT_LEDGER'
@@ -732,25 +732,25 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                                     : 'Refund Ledger'}
                                 </span>
                               </td>
-                              <td className="py-3 px-3 text-[#475569] whitespace-nowrap">
+                              <td className="py-3 px-3 text-ink-muted whitespace-nowrap">
                                 {formatDateTimeCompact(ord.orderDate)}
                               </td>
-                              <td className="py-3 px-3 font-medium text-[#1F2937] max-w-[150px] truncate">
+                              <td className="py-3 px-3 font-medium text-ink max-w-[150px] truncate">
                                 {ord.sellerName}
                               </td>
                               <td className="py-3 px-3 max-w-[180px]">
-                                <p className="text-[#1F2937] truncate">{ord.productsSummary}</p>
+                                <p className="text-ink truncate">{ord.productsSummary}</p>
                                 {ord.itemCount !== null && (
-                                  <p className="text-[10px] text-[#6B7280]">
+                                  <p className="text-[10px] text-ink-muted">
                                     {ord.itemCount} item unit(s)
                                   </p>
                                 )}
                               </td>
-                              <td className="py-3 px-3 text-right font-bold text-[#1F2937] tabular-nums whitespace-nowrap">
+                              <td className="py-3 px-3 text-right font-bold text-ink tabular-nums whitespace-nowrap">
                                 {formatINR(ord.amountPaise)}
                               </td>
                               <td className="py-3 px-3 whitespace-nowrap">
-                                <p className="text-[11px] font-semibold text-[#475569]">
+                                <p className="text-[11px] font-semibold text-ink-muted">
                                   {ord.paymentMethodLabel}
                                 </p>
                                 <Badge variant={ord.paymentStatusVariant} size="sm">
@@ -789,19 +789,19 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                         key={ord.key}
                         type="button"
                         onClick={() => handleOpenUnifiedOrder(ord)}
-                        className="w-full text-left p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] hover:border-[#218838]/60 space-y-2 cursor-pointer"
+                        className="w-full text-left p-3.5 rounded-xl bg-page border border-line hover:border-brand/60 space-y-2 cursor-pointer"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-xs font-bold text-[#1F2937]">
+                          <span className="font-mono text-xs font-bold text-ink">
                             {ord.orderNumber}
                           </span>
-                          <span className="text-xs font-black text-[#1F2937]">
+                          <span className="text-xs font-black text-ink">
                             {formatINR(ord.amountPaise)}
                           </span>
                         </div>
-                        <p className="text-xs font-semibold text-[#1F2937]">{ord.sellerName}</p>
-                        <p className="text-[11px] text-[#6B7280]">{ord.productsSummary}</p>
-                        <div className="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-[#E5E7EB]">
+                        <p className="text-xs font-semibold text-ink">{ord.sellerName}</p>
+                        <p className="text-[11px] text-ink-muted">{ord.productsSummary}</p>
+                        <div className="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-line">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <Badge variant={ord.orderStatusVariant} size="sm" dot>
                               {ord.orderStatusLabel}
@@ -810,7 +810,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                               {ord.paymentMethodLabel} • {ord.paymentStatusLabel}
                             </Badge>
                           </div>
-                          <span className="text-[10px] text-[#6B7280]">
+                          <span className="text-[10px] text-ink-muted">
                             {formatShortDate(ord.orderDate)}
                           </span>
                         </div>
@@ -840,17 +840,17 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
               {/* Udhari / Village Credit Overview */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#1F2937] flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5 text-[#D97706]" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5 text-warning" />
                     Udhari / Village Credit Khatas
                   </h4>
-                  <span className="text-xs font-bold text-[#D97706]">
+                  <span className="text-xs font-bold text-warning">
                     Total Due: {formatINR(summary.udhariBalancePaise)}
                   </span>
                 </div>
 
                 {udhariData.profiles.length === 0 ? (
-                  <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs text-[#6B7280]">
+                  <div className="p-4 rounded-xl bg-page border border-line text-xs text-ink-muted">
                     {summary.udhariBalancePaise > 0
                       ? `Customer carries ${formatINR(summary.udhariBalancePaise)} Udhari balance across local village shops.`
                       : 'No active Udhari credit khata recorded for this customer.'}
@@ -860,10 +860,10 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                     {udhariData.profiles.map((prof) => (
                       <div
                         key={prof.id}
-                        className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] space-y-2 text-xs"
+                        className="p-3.5 rounded-xl bg-page border border-line space-y-2 text-xs"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-[#1F2937]">{prof.sellerId}</span>
+                          <span className="font-bold text-ink">{prof.sellerId}</span>
                           <Badge
                             variant={prof.status === 'ACTIVE' ? 'success' : 'neutral'}
                             size="sm"
@@ -873,20 +873,20 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                         </div>
                         <div className="grid grid-cols-3 gap-2 pt-1">
                           <div>
-                            <p className="text-[10px] text-[#6B7280]">Limit</p>
-                            <p className="font-bold text-[#1F2937]">
+                            <p className="text-[10px] text-ink-muted">Limit</p>
+                            <p className="font-bold text-ink">
                               {formatINR(prof.creditLimitPaise)}
                             </p>
                           </div>
                           <div>
-                            <p className="text-[10px] text-[#6B7280]">Due</p>
-                            <p className="font-bold text-[#D97706]">
+                            <p className="text-[10px] text-ink-muted">Due</p>
+                            <p className="font-bold text-warning">
                               {formatINR(prof.outstandingBalancePaise)}
                             </p>
                           </div>
                           <div>
-                            <p className="text-[10px] text-[#6B7280]">Available</p>
-                            <p className="font-bold text-[#16A34A]">
+                            <p className="text-[10px] text-ink-muted">Available</p>
+                            <p className="font-bold text-success">
                               {formatINR(prof.availableCreditPaise)}
                             </p>
                           </div>
@@ -898,13 +898,13 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
               </div>
 
               {/* Payment Transactions */}
-              <div className="space-y-2.5 pt-2 border-t border-[#E5E7EB]">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#1F2937] flex items-center gap-1.5">
-                  <CreditCard className="w-3.5 h-3.5 text-[#2563EB]" />
+              <div className="space-y-2.5 pt-2 border-t border-line">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
+                  <CreditCard className="w-3.5 h-3.5 text-info" />
                   Payment Transactions ({customerTxns.length})
                 </h4>
                 {customerTxns.length === 0 ? (
-                  <div className="p-4 rounded-xl bg-[#F8FAFC] border border-dashed border-[#E5E7EB] text-xs text-[#6B7280]">
+                  <div className="p-4 rounded-xl bg-page border border-dashed border-line text-xs text-ink-muted">
                     No payment ledger transactions linked to this customer yet.
                   </div>
                 ) : (
@@ -917,11 +917,11 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                           key={txn.id}
                           type="button"
                           onClick={() => setInspectingTxn(txn)}
-                          className="w-full text-left p-3 rounded-xl bg-[#F8FAFC] hover:bg-white border border-[#E5E7EB] hover:border-[#218838]/60 transition-colors flex items-center justify-between gap-3 cursor-pointer text-xs"
+                          className="w-full text-left p-3 rounded-xl bg-page hover:bg-card border border-line hover:border-brand/60 transition-colors flex items-center justify-between gap-3 cursor-pointer text-xs"
                         >
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-mono font-bold text-[#1F2937]">
+                              <span className="font-mono font-bold text-ink">
                                 {txn.orderId}
                               </span>
                               <Badge variant={mMeta.variant} size="sm">
@@ -931,15 +931,15 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                                 {stMeta.label}
                               </Badge>
                             </div>
-                            <p className="text-[11px] text-[#6B7280] mt-0.5 truncate">
+                            <p className="text-[11px] text-ink-muted mt-0.5 truncate">
                               {txn.sellerName} • Ref: {txn.gatewayRef}
                             </p>
                           </div>
                           <div className="text-right shrink-0">
-                            <p className="font-black text-[#1F2937] tabular-nums">
+                            <p className="font-black text-ink tabular-nums">
                               {formatINR(txn.amountPaise)}
                             </p>
-                            <p className="text-[10px] text-[#6B7280]">
+                            <p className="text-[10px] text-ink-muted">
                               {formatShortDate(txn.createdAt)}
                             </p>
                           </div>
@@ -951,13 +951,13 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
               </div>
 
               {/* Refund History */}
-              <div className="space-y-2.5 pt-2 border-t border-[#E5E7EB]">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#1F2937] flex items-center gap-1.5">
-                  <RotateCcw className="w-3.5 h-3.5 text-[#DC2626]" />
+              <div className="space-y-2.5 pt-2 border-t border-line">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
+                  <RotateCcw className="w-3.5 h-3.5 text-error" />
                   Refund History ({customerRefunds.length})
                 </h4>
                 {customerRefunds.length === 0 ? (
-                  <div className="p-4 rounded-xl bg-[#F8FAFC] border border-dashed border-[#E5E7EB] text-xs text-[#6B7280]">
+                  <div className="p-4 rounded-xl bg-page border border-dashed border-line text-xs text-ink-muted">
                     No refunds requested or processed for this customer.
                   </div>
                 ) : (
@@ -969,29 +969,29 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                           key={ref.id}
                           type="button"
                           onClick={() => setInspectingRefund(ref)}
-                          className="w-full text-left p-3 rounded-xl bg-[#F8FAFC] hover:bg-white border border-[#E5E7EB] hover:border-[#218838]/60 transition-colors flex items-center justify-between gap-3 cursor-pointer text-xs"
+                          className="w-full text-left p-3 rounded-xl bg-page hover:bg-card border border-line hover:border-brand/60 transition-colors flex items-center justify-between gap-3 cursor-pointer text-xs"
                         >
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-mono font-bold text-[#1F2937]">
+                              <span className="font-mono font-bold text-ink">
                                 {ref.orderId}
                               </span>
                               <Badge variant={rMeta.variant} size="sm" dot>
                                 {rMeta.label}
                               </Badge>
-                              <span className="text-[10px] text-[#6B7280]">
+                              <span className="text-[10px] text-ink-muted">
                                 {REFUND_CHANNEL_LABELS[ref.refundChannel]}
                               </span>
                             </div>
-                            <p className="text-[11px] text-[#475569] mt-0.5 truncate">
+                            <p className="text-[11px] text-ink-muted mt-0.5 truncate">
                               {ref.reason}
                             </p>
                           </div>
                           <div className="text-right shrink-0">
-                            <p className="font-black text-[#DC2626] tabular-nums">
+                            <p className="font-black text-error tabular-nums">
                               {formatINR(ref.amountPaise)}
                             </p>
-                            <p className="text-[10px] text-[#6B7280]">
+                            <p className="text-[10px] text-ink-muted">
                               {formatShortDate(ref.processedAt || ref.requestedAt)}
                             </p>
                           </div>
@@ -1011,12 +1011,12 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
             <div className="space-y-5">
               {/* Reviews */}
               <div className="space-y-2.5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#1F2937] flex items-center gap-1.5">
-                  <MessageSquare className="w-3.5 h-3.5 text-[#218838]" />
+                <h4 className="text-xs font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
+                  <MessageSquare className="w-3.5 h-3.5 text-brand-ink" />
                   Customer Reviews ({customerReviews.length})
                 </h4>
                 {customerReviews.length === 0 ? (
-                  <div className="p-4 rounded-xl bg-[#F8FAFC] border border-dashed border-[#E5E7EB] text-xs text-[#6B7280]">
+                  <div className="p-4 rounded-xl bg-page border border-dashed border-line text-xs text-ink-muted">
                     No reviews submitted by this customer yet.
                   </div>
                 ) : (
@@ -1024,13 +1024,13 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                     {customerReviews.map((rev) => (
                       <div
                         key={rev.id}
-                        className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] space-y-2 text-xs"
+                        className="p-3.5 rounded-xl bg-page border border-line space-y-2 text-xs"
                       >
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-[#1F2937]">{rev.sellerName}</span>
-                            <span className="inline-flex items-center gap-0.5 font-bold text-[#1F2937] bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full text-[11px]">
-                              <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
+                            <span className="font-bold text-ink">{rev.sellerName}</span>
+                            <span className="inline-flex items-center gap-0.5 font-bold text-ink bg-warning-soft border border-warning-line px-2 py-0.5 rounded-full text-[11px]">
+                              <Star className="w-3 h-3 fill-accent text-accent-ink" />
                               {rev.rating}
                             </span>
                             <Badge
@@ -1046,11 +1046,11 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                               {rev.status}
                             </Badge>
                           </div>
-                          <span className="text-[10px] text-[#6B7280]">
+                          <span className="text-[10px] text-ink-muted">
                             {formatShortDate(rev.createdAt)}
                           </span>
                         </div>
-                        <p className="text-[#475569] leading-relaxed">{rev.comment}</p>
+                        <p className="text-ink-muted leading-relaxed">{rev.comment}</p>
                         {canManage && (
                           <div className="flex items-center gap-1.5 pt-1">
                             {rev.status !== 'PUBLISHED' && (
@@ -1086,13 +1086,13 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
               </div>
 
               {/* Support Cases / Disputes */}
-              <div className="space-y-2.5 pt-2 border-t border-[#E5E7EB]">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#1F2937] flex items-center gap-1.5">
-                  <Headphones className="w-3.5 h-3.5 text-[#DC2626]" />
+              <div className="space-y-2.5 pt-2 border-t border-line">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
+                  <Headphones className="w-3.5 h-3.5 text-error" />
                   Support Cases &amp; Disputes ({customerCases.length})
                 </h4>
                 {customerCases.length === 0 ? (
-                  <div className="p-4 rounded-xl bg-[#F8FAFC] border border-dashed border-[#E5E7EB] text-xs text-[#6B7280]">
+                  <div className="p-4 rounded-xl bg-page border border-dashed border-line text-xs text-ink-muted">
                     No support cases or disputes raised by this customer.
                   </div>
                 ) : (
@@ -1100,12 +1100,12 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                     {customerCases.map((sc) => (
                       <div
                         key={sc.id}
-                        className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] space-y-1.5 text-xs"
+                        className="p-3.5 rounded-xl bg-page border border-line space-y-1.5 text-xs"
                       >
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono font-bold text-[#1F2937]">{sc.id}</span>
-                            <span className="text-[#6B7280]">Order {sc.orderId}</span>
+                            <span className="font-mono font-bold text-ink">{sc.id}</span>
+                            <span className="text-ink-muted">Order {sc.orderId}</span>
                             <Badge
                               variant={
                                 sc.status === 'OPEN' || sc.status === 'INVESTIGATING'
@@ -1117,12 +1117,12 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                               {sc.status}
                             </Badge>
                           </div>
-                          <span className="font-bold text-[#1F2937]">
+                          <span className="font-bold text-ink">
                             {formatINR(sc.amountPaise)}
                           </span>
                         </div>
-                        <p className="text-[#475569]">{sc.description}</p>
-                        <p className="text-[10px] text-[#6B7280]">
+                        <p className="text-ink-muted">{sc.description}</p>
+                        <p className="text-[10px] text-ink-muted">
                           {sc.sellerName} • {formatShortDate(sc.createdAt)}
                         </p>
                       </div>
@@ -1132,24 +1132,24 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
               </div>
 
               {/* Chronological Customer Activity Timeline */}
-              <div className="space-y-2.5 pt-2 border-t border-[#E5E7EB]">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#1F2937] flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#475569]" />
+              <div className="space-y-2.5 pt-2 border-t border-line">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-ink-muted" />
                   Customer Activity Timeline ({activityTimeline.length})
                 </h4>
                 {activityTimeline.length === 0 ? (
-                  <div className="p-4 rounded-xl bg-[#F8FAFC] border border-dashed border-[#E5E7EB] text-xs text-[#6B7280]">
+                  <div className="p-4 rounded-xl bg-page border border-dashed border-line text-xs text-ink-muted">
                     No recorded activity events yet.
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#F1F5F9] border border-[#E5E7EB] rounded-xl overflow-hidden">
+                  <div className="divide-y divide-line border border-line rounded-xl overflow-hidden">
                     {activityTimeline.slice(0, 15).map((ev) => {
                       const style = activityTone[ev.type];
                       const Icon = style.icon;
                       return (
                         <div
                           key={ev.id}
-                          className="p-3 bg-white flex items-start justify-between gap-3 text-xs"
+                          className="p-3 bg-card flex items-start justify-between gap-3 text-xs"
                         >
                           <div className="flex items-start gap-2.5 min-w-0">
                             <div
@@ -1158,13 +1158,13 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                               <Icon className="w-3.5 h-3.5" />
                             </div>
                             <div className="min-w-0">
-                              <p className="font-bold text-[#1F2937]">{ev.title}</p>
-                              <p className="text-[11px] text-[#6B7280] mt-0.5">
+                              <p className="font-bold text-ink">{ev.title}</p>
+                              <p className="text-[11px] text-ink-muted mt-0.5">
                                 {ev.description}
                               </p>
                             </div>
                           </div>
-                          <span className="text-[10px] text-[#6B7280] whitespace-nowrap shrink-0">
+                          <span className="text-[10px] text-ink-muted whitespace-nowrap shrink-0">
                             {formatShortDate(ev.timestamp)}
                           </span>
                         </div>

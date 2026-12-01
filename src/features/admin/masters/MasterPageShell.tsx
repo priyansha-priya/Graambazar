@@ -36,19 +36,19 @@ export const MasterPageShell: React.FC<MasterPageShellProps> = ({
   return (
     <div className="space-y-5 animate-fade-in text-left">
       {/* Consistent Master Page Header */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#E8F5E9] text-[#218838] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-brand-soft text-brand-ink flex items-center justify-center shrink-0">
             {icon}
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <h1 className="text-xl font-black text-[#1F2937]">{title}</h1>
+              <h1 className="text-xl font-black text-ink">{title}</h1>
               <Badge variant="primary" size="sm">
                 {activeCount} Active / {totalCount} Total
               </Badge>
             </div>
-            <p className="text-xs text-[#6B7280] leading-relaxed">{subtitle}</p>
+            <p className="text-xs text-ink-muted leading-relaxed">{subtitle}</p>
           </div>
         </div>
 
@@ -70,9 +70,9 @@ export const MasterPageShell: React.FC<MasterPageShellProps> = ({
       {feedback && (
         <div
           role="status"
-          className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold rounded-xl flex items-center gap-2"
+          className="p-3.5 bg-success-soft border border-success-line text-success-ink text-xs font-semibold rounded-xl flex items-center gap-2"
         >
-          <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
           <span>{feedback}</span>
         </div>
       )}

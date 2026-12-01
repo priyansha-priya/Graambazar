@@ -140,8 +140,8 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
         sortValue: (cfg) => cfg.name,
         render: (cfg) => (
           <div>
-            <p className="font-bold text-[#1F2937]">{cfg.name}</p>
-            <p className="font-mono text-[10px] text-[#6B7280]">{cfg.code}</p>
+            <p className="font-bold text-ink">{cfg.name}</p>
+            <p className="font-mono text-[10px] text-ink-muted">{cfg.code}</p>
           </div>
         ),
       },
@@ -155,7 +155,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
             <div className="mb-1">
               <VerticalBadge vertical={cfg.vertical} />
             </div>
-            <p className="text-[11px] text-[#475569]">{getCategoryName(cfg.categoryId)}</p>
+            <p className="text-[11px] text-ink-muted">{getCategoryName(cfg.categoryId)}</p>
           </div>
         ),
       },
@@ -178,7 +178,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
             >
               {cfg.workflowMode.replace(/_/g, ' ')}
             </Badge>
-            <p className="text-[11px] text-[#6B7280] mt-1 max-w-[240px] truncate">
+            <p className="text-[11px] text-ink-muted mt-1 max-w-[240px] truncate">
               {cfg.serviceSlots.join(' • ')}
             </p>
           </div>
@@ -187,20 +187,20 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
       {
         key: 'limits',
         header: 'Stock / SLA Limits',
-        cellClassName: 'text-[11px] text-[#475569] space-y-0.5',
+        cellClassName: 'text-[11px] text-ink-muted space-y-0.5',
         render: (cfg) => (
           <>
             {cfg.prepTimeMinutes !== undefined && (
               <div>
-                Prep SLA: <strong className="text-[#1F2937]">{cfg.prepTimeMinutes} min</strong>
+                Prep SLA: <strong className="text-ink">{cfg.prepTimeMinutes} min</strong>
                 {cfg.dailyBatchLimit ? ` • Cap ${cfg.dailyBatchLimit}/day` : ''}
               </div>
             )}
             <div>
-              Low Alert ≤ <strong className="text-[#1F2937]">{cfg.lowStockThreshold}</strong> •
-              Max/Order: <strong className="text-[#1F2937]">{cfg.maxQtyPerOrder}</strong>
+              Low Alert ≤ <strong className="text-ink">{cfg.lowStockThreshold}</strong> •
+              Max/Order: <strong className="text-ink">{cfg.maxQtyPerOrder}</strong>
             </div>
-            <div className="text-[10px] text-[#6B7280]">
+            <div className="text-[10px] text-ink-muted">
               {cfg.autoDisableOnZeroStock ? 'Auto-hide at 0 stock' : 'Manual toggle'}
               {cfg.allowPreOrder ? ' • Pre-order ON' : ''}
             </div>
@@ -398,16 +398,16 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
       >
         {viewingCfg && (
           <div className="space-y-5 text-xs text-left">
-            <div className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB] grid grid-cols-2 gap-3">
+            <div className="p-4 bg-page rounded-xl border border-line grid grid-cols-2 gap-3">
               <div>
-                <p className="text-[11px] text-[#6B7280]">Workflow Mode</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Workflow Mode</p>
+                <p className="font-bold text-ink mt-0.5">
                   {getWorkflowMeta(viewingCfg.workflowMode)?.label || viewingCfg.workflowMode}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Category / Product</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Category / Product</p>
+                <p className="font-bold text-ink mt-0.5">
                   {getCategoryName(viewingCfg.categoryId)}
                   {getProductName(viewingCfg.productId)
                     ? ` → ${getProductName(viewingCfg.productId)}`
@@ -415,33 +415,33 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Low Stock Threshold</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">{viewingCfg.lowStockThreshold}</p>
+                <p className="text-[11px] text-ink-muted">Low Stock Threshold</p>
+                <p className="font-bold text-ink mt-0.5">{viewingCfg.lowStockThreshold}</p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Max Quantity Per Order</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">{viewingCfg.maxQtyPerOrder}</p>
+                <p className="text-[11px] text-ink-muted">Max Quantity Per Order</p>
+                <p className="font-bold text-ink mt-0.5">{viewingCfg.maxQtyPerOrder}</p>
               </div>
               {viewingCfg.prepTimeMinutes !== undefined && (
                 <div>
-                  <p className="text-[11px] text-[#6B7280]">Kitchen Prep SLA</p>
-                  <p className="font-bold text-[#218838] mt-0.5">
+                  <p className="text-[11px] text-ink-muted">Kitchen Prep SLA</p>
+                  <p className="font-bold text-brand-ink mt-0.5">
                     {viewingCfg.prepTimeMinutes} mins
                   </p>
                 </div>
               )}
               {viewingCfg.dailyBatchLimit !== undefined && (
                 <div>
-                  <p className="text-[11px] text-[#6B7280]">Daily Batch Cap</p>
-                  <p className="font-bold text-[#1F2937] mt-0.5">
+                  <p className="text-[11px] text-ink-muted">Daily Batch Cap</p>
+                  <p className="font-bold text-ink mt-0.5">
                     {viewingCfg.dailyBatchLimit} portions/day
                   </p>
                 </div>
               )}
               {viewingCfg.restockLeadHours !== undefined && (
                 <div>
-                  <p className="text-[11px] text-[#6B7280]">Restock Lead Time</p>
-                  <p className="font-bold text-[#1F2937] mt-0.5">
+                  <p className="text-[11px] text-ink-muted">Restock Lead Time</p>
+                  <p className="font-bold text-ink mt-0.5">
                     {viewingCfg.restockLeadHours} hours
                   </p>
                 </div>
@@ -449,7 +449,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
             </div>
 
             <div className="space-y-1.5">
-              <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+              <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                 Active Service Windows ({viewingCfg.serviceSlots.length})
               </h4>
               <div className="flex flex-wrap gap-1.5">
@@ -496,7 +496,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
       >
         <div className="space-y-4 text-left text-xs">
           {formError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 font-semibold flex items-center gap-2">
+            <div className="p-3 bg-error-soft border border-error-line rounded-xl text-error-ink font-semibold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{formError}</span>
             </div>
@@ -524,7 +524,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-[#1F2937] mb-1.5">
+              <label className="block text-xs font-semibold text-ink mb-1.5">
                 Vertical *
               </label>
               <select
@@ -541,7 +541,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
                       nextV === 'FOOD' ? 'DAILY_PREP_SLOTS' : 'TRACKED_INVENTORY',
                   });
                 }}
-                className="w-full h-10 px-3 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 {verticalConfigs.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -552,7 +552,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1F2937] mb-1.5">
+              <label className="block text-xs font-semibold text-ink mb-1.5">
                 Category *
               </label>
               <select
@@ -560,7 +560,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
                 onChange={(e) =>
                   setForm({ ...form, categoryId: e.target.value, productId: '' })
                 }
-                className="w-full h-10 px-3 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 <option value="">Select category...</option>
                 {modalCategories.map((c) => (
@@ -572,13 +572,13 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1F2937] mb-1.5">
+              <label className="block text-xs font-semibold text-ink mb-1.5">
                 Specific Product (Optional)
               </label>
               <select
                 value={form.productId}
                 onChange={(e) => setForm({ ...form, productId: e.target.value })}
-                className="w-full h-10 px-3 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 <option value="">Applies to Entire Category</option>
                 {modalProducts.map((p) => (
@@ -591,7 +591,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#1F2937] mb-1.5">
+            <label className="block text-xs font-semibold text-ink mb-1.5">
               Availability & Stock Workflow Mode *
             </label>
             <select
@@ -602,7 +602,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
                   workflowMode: e.target.value as AvailabilityWorkflowMode,
                 })
               }
-              className="w-full h-10 px-3 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+              className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
             >
               {WORKFLOW_MODES.map((m) => (
                 <option key={m.value} value={m.value}>
@@ -610,7 +610,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
                 </option>
               ))}
             </select>
-            <p className="text-[11px] text-[#6B7280] mt-1">
+            <p className="text-[11px] text-ink-muted mt-1">
               {getWorkflowMeta(form.workflowMode)?.description}
             </p>
           </div>
@@ -660,7 +660,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
 
           {/* Service Slots */}
           <div className="space-y-2">
-            <label className="block text-xs font-semibold text-[#1F2937]">
+            <label className="block text-xs font-semibold text-ink">
               Operating Windows / Service Slots * ({form.serviceSlots.length} active)
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -673,8 +673,8 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
                     onClick={() => toggleSlot(slot)}
                     className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
                       selected
-                        ? 'bg-[#218838] text-white'
-                        : 'bg-[#F8FAFC] text-[#475569] border border-[#E5E7EB] hover:border-[#218838]'
+                        ? 'bg-brand text-white'
+                        : 'bg-page text-ink-muted border border-line hover:border-brand'
                     }`}
                   >
                     {slot}
@@ -691,13 +691,13 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
                   .map((slot) => (
                     <span
                       key={slot}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-[#176B2C] text-[11px] font-semibold"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-soft text-success-ink text-[11px] font-semibold"
                     >
                       {slot}
                       <button
                         type="button"
                         onClick={() => toggleSlot(slot)}
-                        className="cursor-pointer hover:text-red-700"
+                        className="cursor-pointer hover:text-error-ink"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -712,7 +712,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
                 value={customSlotInput}
                 onChange={(e) => setCustomSlotInput(e.target.value)}
                 placeholder="Add custom window (e.g., Sunday Haat 08:00 - 14:00)"
-                className="flex-1 h-9 px-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs outline-none focus:border-[#218838]"
+                className="flex-1 h-9 px-3 bg-page border border-line rounded-xl text-xs outline-none focus:border-brand"
               />
               <Button
                 variant="secondary"
@@ -733,27 +733,27 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
                 onChange={(e) =>
                   setForm({ ...form, autoDisableOnZeroStock: e.target.checked })
                 }
-                className="rounded accent-[#218838]"
+                className="rounded accent-brand"
               />
-              <span className="font-semibold text-[#1F2937]">Auto-Disable on Zero Stock</span>
+              <span className="font-semibold text-ink">Auto-Disable on Zero Stock</span>
             </label>
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.allowPreOrder}
                 onChange={(e) => setForm({ ...form, allowPreOrder: e.target.checked })}
-                className="rounded accent-[#218838]"
+                className="rounded accent-brand"
               />
-              <span className="font-semibold text-[#1F2937]">Allow Advance Pre-Order</span>
+              <span className="font-semibold text-ink">Allow Advance Pre-Order</span>
             </label>
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.isActive}
                 onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                className="rounded accent-[#218838]"
+                className="rounded accent-brand"
               />
-              <span className="font-semibold text-[#1F2937]">Active</span>
+              <span className="font-semibold text-ink">Active</span>
             </label>
           </div>
         </div>

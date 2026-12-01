@@ -119,8 +119,8 @@ export const ProductVariantSizeMasterView: React.FC = () => {
         sortValue: (v) => v.name,
         render: (v) => (
           <div>
-            <p className="font-bold text-[#1F2937]">{v.name}</p>
-            <p className="font-mono text-[10px] text-[#6B7280]">{v.sku}</p>
+            <p className="font-bold text-ink">{v.name}</p>
+            <p className="font-mono text-[10px] text-ink-muted">{v.sku}</p>
           </div>
         ),
       },
@@ -134,7 +134,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
             <Badge variant="primary" size="sm">
               {v.sizeLabel}
             </Badge>
-            <p className="text-[11px] text-[#6B7280] mt-0.5">
+            <p className="text-[11px] text-ink-muted mt-0.5">
               {v.unitQuantity} × {getUnitLabel(v.unitId)}
             </p>
           </div>
@@ -148,7 +148,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
             <div className="mb-1">
               <VerticalBadge vertical={v.vertical} />
             </div>
-            <p className="text-[11px] text-[#475569]">{getCategoryName(v.categoryId)}</p>
+            <p className="text-[11px] text-ink-muted">{getCategoryName(v.categoryId)}</p>
           </div>
         ),
       },
@@ -164,11 +164,11 @@ export const ProductVariantSizeMasterView: React.FC = () => {
               : 0;
           return (
             <div>
-              <p className="font-black text-[#1F2937]">{formatINR(v.sellingPricePaise)}</p>
-              <p className="text-[11px] text-[#6B7280]">
+              <p className="font-black text-ink">{formatINR(v.sellingPricePaise)}</p>
+              <p className="text-[11px] text-ink-muted">
                 <span className="line-through">{formatINR(v.mrpPaise)}</span>
                 {discountPct > 0 && (
-                  <span className="ml-1 text-[#16A34A] font-semibold">
+                  <span className="ml-1 text-success font-semibold">
                     {discountPct}% off
                   </span>
                 )}
@@ -191,21 +191,21 @@ export const ProductVariantSizeMasterView: React.FC = () => {
                 <span
                   className={`font-bold ${
                     isOut
-                      ? 'text-[#DC2626]'
+                      ? 'text-error'
                       : isLow
-                      ? 'text-[#D97706]'
-                      : 'text-[#1F2937]'
+                      ? 'text-warning'
+                      : 'text-ink'
                   }`}
                 >
                   {v.stockQuantity}
                 </span>
                 {(isOut || isLow) && (
                   <AlertTriangle
-                    className={`w-3.5 h-3.5 ${isOut ? 'text-[#DC2626]' : 'text-[#D97706]'}`}
+                    className={`w-3.5 h-3.5 ${isOut ? 'text-error' : 'text-warning'}`}
                   />
                 )}
               </div>
-              <p className="text-[10px] text-[#6B7280]">Alert ≤ {v.lowStockThreshold}</p>
+              <p className="text-[10px] text-ink-muted">Alert ≤ {v.lowStockThreshold}</p>
             </div>
           );
         },
@@ -387,41 +387,41 @@ export const ProductVariantSizeMasterView: React.FC = () => {
       >
         {viewingVariant && (
           <div className="space-y-5 text-xs text-left">
-            <div className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB] grid grid-cols-2 gap-3">
+            <div className="p-4 bg-page rounded-xl border border-line grid grid-cols-2 gap-3">
               <div>
-                <p className="text-[11px] text-[#6B7280]">Size / Pack Label</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">{viewingVariant.sizeLabel}</p>
+                <p className="text-[11px] text-ink-muted">Size / Pack Label</p>
+                <p className="font-bold text-ink mt-0.5">{viewingVariant.sizeLabel}</p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Measurement Unit</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Measurement Unit</p>
+                <p className="font-bold text-ink mt-0.5">
                   {viewingVariant.unitQuantity} × {getUnitLabel(viewingVariant.unitId)}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Selling Price / MRP</p>
-                <p className="font-black text-[#218838] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Selling Price / MRP</p>
+                <p className="font-black text-brand-ink mt-0.5">
                   {formatINR(viewingVariant.sellingPricePaise)}{' '}
-                  <span className="text-[#6B7280] font-normal line-through">
+                  <span className="text-ink-muted font-normal line-through">
                     {formatINR(viewingVariant.mrpPaise)}
                   </span>
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Stock / Low Threshold</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Stock / Low Threshold</p>
+                <p className="font-bold text-ink mt-0.5">
                   {viewingVariant.stockQuantity} units (Alert ≤ {viewingVariant.lowStockThreshold})
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Category</p>
-                <p className="font-semibold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Category</p>
+                <p className="font-semibold text-ink mt-0.5">
                   {getCategoryName(viewingVariant.categoryId)}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Linked Product</p>
-                <p className="font-semibold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Linked Product</p>
+                <p className="font-semibold text-ink mt-0.5">
                   {getProductName(viewingVariant.productId) || 'Reusable Category Template'}
                 </p>
               </div>
@@ -429,7 +429,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
 
             {viewingVariant.attributes && Object.keys(viewingVariant.attributes).length > 0 && (
               <div className="space-y-1.5">
-                <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                   Variant Attribute Values
                 </h4>
                 <div className="flex flex-wrap gap-1.5">
@@ -466,7 +466,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
       >
         <div className="space-y-4 text-left text-xs">
           {formError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 font-semibold flex items-center gap-2">
+            <div className="p-3 bg-error-soft border border-error-line rounded-xl text-error-ink font-semibold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{formError}</span>
             </div>
@@ -504,7 +504,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-[#1F2937] mb-1.5">
+              <label className="block text-xs font-semibold text-ink mb-1.5">
                 Vertical *
               </label>
               <select
@@ -519,7 +519,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
                     productId: '',
                   });
                 }}
-                className="w-full h-10 px-3 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 {verticalConfigs.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -530,7 +530,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1F2937] mb-1.5">
+              <label className="block text-xs font-semibold text-ink mb-1.5">
                 Category *
               </label>
               <select
@@ -538,7 +538,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
                 onChange={(e) =>
                   setForm({ ...form, categoryId: e.target.value, productId: '' })
                 }
-                className="w-full h-10 px-3 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 <option value="">Select category...</option>
                 {modalCategories.map((c) => (
@@ -550,13 +550,13 @@ export const ProductVariantSizeMasterView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1F2937] mb-1.5">
+              <label className="block text-xs font-semibold text-ink mb-1.5">
                 Linked Product (Optional)
               </label>
               <select
                 value={form.productId}
                 onChange={(e) => setForm({ ...form, productId: e.target.value })}
-                className="w-full h-10 px-3 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 <option value="">Reusable Category Variant</option>
                 {modalProducts.map((p) => (
@@ -570,13 +570,13 @@ export const ProductVariantSizeMasterView: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-[#1F2937] mb-1.5">
+              <label className="block text-xs font-semibold text-ink mb-1.5">
                 Measurement Unit *
               </label>
               <select
                 value={form.unitId}
                 onChange={(e) => setForm({ ...form, unitId: e.target.value })}
-                className="w-full h-10 px-3 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 {units.map((u) => (
                   <option key={u.id} value={u.id}>
@@ -642,9 +642,9 @@ export const ProductVariantSizeMasterView: React.FC = () => {
               type="checkbox"
               checked={form.isActive}
               onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-              className="rounded accent-[#218838]"
+              className="rounded accent-brand"
             />
-            <span className="font-semibold text-[#1F2937]">Active Variant</span>
+            <span className="font-semibold text-ink">Active Variant</span>
           </label>
         </div>
       </Modal>

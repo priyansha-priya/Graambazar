@@ -18,6 +18,10 @@ import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { VerticalBadge } from './components/VerticalBadge';
+import { brandScales } from '../../config/theme';
+
+/** Banner fill when none is chosen: Tangerine 700 keeps white banner text at WCAG AA. */
+const DEFAULT_BANNER_COLOR = brandScales.tangerine[700];
 
 export const AdminCmsBannersView: React.FC = () => {
   const {
@@ -51,7 +55,7 @@ export const AdminCmsBannersView: React.FC = () => {
     targetVertical: 'ALL',
     targetVillage: 'ALL',
     ctaLabel: 'Explore Now',
-    accentColor: '#218838',
+    accentColor: DEFAULT_BANNER_COLOR,
     validFrom: new Date().toISOString().split('T')[0],
     validUntil: '2026-12-31',
     priority: '1',
@@ -92,7 +96,7 @@ export const AdminCmsBannersView: React.FC = () => {
         targetVertical: 'ALL',
         targetVillage: 'ALL',
         ctaLabel: 'Explore Now',
-        accentColor: '#218838',
+        accentColor: DEFAULT_BANNER_COLOR,
         validFrom: new Date().toISOString().split('T')[0],
         validUntil: '2026-12-31',
         priority: String(cmsBanners.length + 1),
@@ -148,13 +152,13 @@ export const AdminCmsBannersView: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in text-left">
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-[#1F2937]">Home Banners, Featured Shops &amp; CMS</h1>
+            <h1 className="text-xl font-black text-ink">Home Banners, Featured Shops &amp; CMS</h1>
             <Badge variant="primary">Storefront Merchandising</Badge>
           </div>
-          <p className="text-xs text-[#6B7280]">
+          <p className="text-xs text-ink-muted">
             Manage customer home banners, village festival strips, featured store spotlights, and legal policy pages.
           </p>
         </div>
@@ -172,7 +176,7 @@ export const AdminCmsBannersView: React.FC = () => {
       </div>
 
       {toastMsg && (
-        <div className="bg-[#E8F5E9] border border-[#218838]/30 text-[#176B2C] px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
+        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastMsg}</span>
         </div>
@@ -194,12 +198,12 @@ export const AdminCmsBannersView: React.FC = () => {
           {cmsBanners.map((b) => (
             <div
               key={b.id}
-              className="bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden shadow-xs flex flex-col justify-between"
+              className="bg-card rounded-2xl border border-line overflow-hidden shadow-xs flex flex-col justify-between"
             >
               <div>
                 <div
                   className="p-4 text-white space-y-1.5"
-                  style={{ backgroundColor: b.accentColor || '#218838' }}
+                  style={{ backgroundColor: b.accentColor || DEFAULT_BANNER_COLOR }}
                 >
                   <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider opacity-90">
                     <span>{b.placement.replace(/_/g, ' ')}</span>
@@ -211,19 +215,19 @@ export const AdminCmsBannersView: React.FC = () => {
 
                 <div className="p-4 space-y-2 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-[#6B7280]">Target</span>
-                    <span className="font-semibold text-[#1F2937]">
+                    <span className="text-ink-muted">Target</span>
+                    <span className="font-semibold text-ink">
                       {b.targetVertical} &middot; {b.targetVillage}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[#6B7280]">Schedule</span>
-                    <span className="font-medium text-[#475569]">
+                    <span className="text-ink-muted">Schedule</span>
+                    <span className="font-medium text-ink-muted">
                       {b.validFrom} to {b.validUntil}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[#6B7280]">Status</span>
+                    <span className="text-ink-muted">Status</span>
                     <Badge variant={b.isActive ? 'success' : 'neutral'} size="sm" dot>
                       {b.isActive ? 'Live' : 'Inactive'}
                     </Badge>
@@ -232,7 +236,7 @@ export const AdminCmsBannersView: React.FC = () => {
               </div>
 
               {canManage && (
-                <div className="px-4 py-3 bg-[#F8FAFC] border-t border-[#E5E7EB] flex items-center justify-between">
+                <div className="px-4 py-3 bg-page border-t border-line flex items-center justify-between">
                   <Button
                     variant="ghost"
                     size="sm"
@@ -248,7 +252,7 @@ export const AdminCmsBannersView: React.FC = () => {
                       <Edit3 className="w-3.5 h-3.5" />
                     </Button>
                     <Button variant="ghost" size="sm" onClick={() => setDeleteBannerId(b.id)}>
-                      <Trash2 className="w-3.5 h-3.5 text-[#DC2626]" />
+                      <Trash2 className="w-3.5 h-3.5 text-error" />
                     </Button>
                   </div>
                 </div>
@@ -260,10 +264,10 @@ export const AdminCmsBannersView: React.FC = () => {
 
       {/* Tab 2: Featured Shops */}
       {activeTab === 'FEATURED' && (
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+        <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase font-semibold border-b border-[#E5E7EB]">
+              <thead className="bg-page text-ink-muted uppercase font-semibold border-b border-line">
                 <tr>
                   <th className="py-3.5 px-4">Shop Name</th>
                   <th className="py-3.5 px-4">Village</th>
@@ -273,17 +277,17 @@ export const AdminCmsBannersView: React.FC = () => {
                   {canManage && <th className="py-3.5 px-4 text-right">Action</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody className="divide-y divide-line">
                 {sellers.map((s) => {
                   const isFeatured = featuredSellerIds.includes(s.id);
                   return (
-                    <tr key={s.id} className="hover:bg-[#F8FAFC]/80">
-                      <td className="py-3.5 px-4 font-bold text-[#1F2937]">{s.name}</td>
+                    <tr key={s.id} className="hover:bg-page/80">
+                      <td className="py-3.5 px-4 font-bold text-ink">{s.name}</td>
                       <td className="py-3.5 px-4">{s.villageName}</td>
                       <td className="py-3.5 px-4">
                         <VerticalBadge vertical={s.vertical} />
                       </td>
-                      <td className="py-3.5 px-4 font-bold text-[#1F2937]">★ {s.rating}</td>
+                      <td className="py-3.5 px-4 font-bold text-ink">★ {s.rating}</td>
                       <td className="py-3.5 px-4">
                         <Badge variant={isFeatured ? 'success' : 'neutral'} size="sm">
                           {isFeatured ? 'Featured on Home' : 'Standard Listing'}
@@ -323,23 +327,23 @@ export const AdminCmsBannersView: React.FC = () => {
           {cmsPolicies.map((pol) => (
             <div
               key={pol.id}
-              className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs space-y-3 flex flex-col justify-between"
+              className="bg-card rounded-2xl border border-line p-5 shadow-xs space-y-3 flex flex-col justify-between"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-[#1F2937] flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-[#218838]" />
+                  <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+                    <FileText className="w-4 h-4 text-brand-ink" />
                     {pol.title}
                   </h3>
                   <Badge variant="neutral" size="sm">{pol.version}</Badge>
                 </div>
-                <p className="text-xs font-medium text-[#475569]">{pol.summary}</p>
-                <p className="text-xs text-[#6B7280] leading-relaxed bg-[#F8FAFC] p-3 rounded-xl border border-[#E5E7EB]">
+                <p className="text-xs font-medium text-ink-muted">{pol.summary}</p>
+                <p className="text-xs text-ink-muted leading-relaxed bg-page p-3 rounded-xl border border-line">
                   {pol.content}
                 </p>
               </div>
 
-              <div className="pt-2 flex items-center justify-between text-[11px] text-[#6B7280]">
+              <div className="pt-2 flex items-center justify-between text-[11px] text-ink-muted">
                 <span>
                   Updated {pol.updatedAt} by {pol.updatedBy}
                 </span>
@@ -440,7 +444,7 @@ export const AdminCmsBannersView: React.FC = () => {
               onChange={(e) => setBannerForm({ ...bannerForm, priority: e.target.value })}
             />
           </div>
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#E5E7EB]">
+          <div className="flex justify-end gap-2 pt-3 border-t border-line">
             <Button variant="secondary" size="sm" type="button" onClick={() => setBannerModalOpen(false)}>
               Cancel
             </Button>
@@ -476,14 +480,14 @@ export const AdminCmsBannersView: React.FC = () => {
             </div>
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#1F2937] block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-ink block mb-1.5">
               Policy Body Content
             </label>
             <textarea
               rows={6}
               value={policyDraft.content}
               onChange={(e) => setPolicyDraft({ ...policyDraft, content: e.target.value })}
-              className="w-full p-3 text-xs border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838]"
+              className="w-full p-3 text-xs border border-line rounded-xl focus:outline-none focus:border-brand"
               required
             />
           </div>

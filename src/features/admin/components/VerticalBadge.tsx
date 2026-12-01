@@ -6,14 +6,14 @@
 import React from 'react';
 
 const VERTICAL_STYLES: Record<string, string> = {
-  FOOD: 'bg-amber-50 text-amber-800 border-amber-200',
-  GROCERY: 'bg-[#E8F5E9] text-[#176B2C] border-emerald-200',
-  AGRICULTURE: 'bg-lime-50 text-lime-800 border-lime-200',
-  HARDWARE: 'bg-blue-50 text-blue-800 border-blue-200',
-  ELECTRONICS: 'bg-indigo-50 text-indigo-800 border-indigo-200',
-  APPAREL: 'bg-purple-50 text-purple-800 border-purple-200',
-  FURNITURE: 'bg-teal-50 text-teal-800 border-teal-200',
-  ALL: 'bg-slate-100 text-slate-700 border-slate-300',
+  FOOD: 'bg-tangerine-50 text-tangerine-800 border-tangerine-200 dark:bg-tangerine-500/15 dark:text-tangerine-300 dark:border-tangerine-500/40',
+  GROCERY: 'bg-taaza-50 text-taaza-800 border-taaza-200 dark:bg-taaza-500/15 dark:text-taaza-300 dark:border-taaza-500/40',
+  AGRICULTURE: 'bg-lime-50 dark:bg-lime-500/15 text-lime-800 dark:text-lime-300 border-lime-200 dark:border-lime-500/40',
+  HARDWARE: 'bg-info-soft text-info-ink border-info-line',
+  ELECTRONICS: 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/40',
+  APPAREL: 'bg-purple-50 dark:bg-purple-500/15 text-purple-800 dark:text-purple-300 border-purple-200 dark:border-purple-500/40',
+  FURNITURE: 'bg-teal-50 dark:bg-teal-500/15 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-500/40',
+  ALL: 'bg-surface-muted text-ink-muted border-line-strong',
 };
 
 export interface VerticalBadgeProps {
@@ -29,7 +29,7 @@ export const VerticalBadge: React.FC<VerticalBadgeProps> = ({
 }) => {
   const key = vertical.toUpperCase();
   const style =
-    VERTICAL_STYLES[key] || 'bg-slate-100 text-slate-700 border-slate-200';
+    VERTICAL_STYLES[key] || 'bg-surface-muted text-ink-muted border-line';
   const sizeClass =
     size === 'sm'
       ? 'text-[10px] px-2 py-0.5 font-bold'

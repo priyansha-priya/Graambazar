@@ -555,22 +555,22 @@ export const AdminPayoutsView: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in text-left">
       {/* Breadcrumb & Page Header */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs space-y-3">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs space-y-3">
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-1.5 text-[11px] font-medium text-[#6B7280] flex-wrap"
+          className="flex items-center gap-1.5 text-[11px] font-medium text-ink-muted flex-wrap"
         >
           <span>Admin Panel</span>
           <ChevronRight className="w-3 h-3" />
           <span>Finance &amp; Growth</span>
           <ChevronRight className="w-3 h-3" />
-          <span className="font-semibold text-[#1F2937]">Payments &amp; Finance</span>
+          <span className="font-semibold text-ink">Payments &amp; Finance</span>
         </nav>
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl font-black text-[#1F2937]">
+              <h1 className="text-xl font-black text-ink">
                 Payments, Settlements &amp; Finance
               </h1>
               <Badge variant="primary">Finance &amp; Settlements</Badge>
@@ -578,7 +578,7 @@ export const AdminPayoutsView: React.FC = () => {
                 Simulated Frontend Ledger
               </Badge>
             </div>
-            <p className="text-xs text-[#6B7280] mt-1">
+            <p className="text-xs text-ink-muted mt-1">
               Reconcile customer UPI/COD/Udhari transactions, investigate failed payments, manage seller settlements with UTR proofs, process refunds, and track net platform earnings.
             </p>
           </div>
@@ -598,7 +598,7 @@ export const AdminPayoutsView: React.FC = () => {
 
       {/* Feedback Toast */}
       {toastMsg && (
-        <div className="bg-[#E8F5E9] border border-[#218838]/30 text-[#176B2C] px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
+        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastMsg}</span>
         </div>
@@ -609,11 +609,11 @@ export const AdminPayoutsView: React.FC = () => {
         {/* Group 1: Payment & Refund Flows (6 Metrics) */}
         <div className="space-y-2">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
               Customer Payment &amp; Refund Flows
             </h2>
-            <span className="text-[11px] text-[#6B7280] flex items-center gap-1">
-              <Info className="w-3.5 h-3.5 text-[#2563EB]" />
+            <span className="text-[11px] text-ink-muted flex items-center gap-1">
+              <Info className="w-3.5 h-3.5 text-info" />
               Metrics calculated from local mock/frontend ledger state
             </span>
           </div>
@@ -623,7 +623,7 @@ export const AdminPayoutsView: React.FC = () => {
               value={formatINR(overviewMetrics.totalTransactionAmountPaise)}
               helperText={`${overviewMetrics.totalValidTransactionCount} valid txns (excl. failed)`}
               icon={<CreditCard className="w-5 h-5" />}
-              iconBgClass="bg-[#EFF6FF] text-[#2563EB]"
+              iconBgClass="bg-info-soft text-info"
               className="p-4"
             />
             <KPICard
@@ -631,7 +631,7 @@ export const AdminPayoutsView: React.FC = () => {
               value={formatINR(overviewMetrics.successfulPaymentsPaise)}
               helperText={`${overviewMetrics.successfulPaymentsCount} captured payment(s)`}
               icon={<CheckCircle2 className="w-5 h-5" />}
-              iconBgClass="bg-[#E8F5E9] text-[#218838]"
+              iconBgClass="bg-brand-soft text-brand-ink"
               className="p-4"
             />
             <KPICard
@@ -639,7 +639,7 @@ export const AdminPayoutsView: React.FC = () => {
               value={formatINR(overviewMetrics.pendingPaymentsPaise)}
               helperText={`${overviewMetrics.pendingPaymentsCount} COD / awaiting capture`}
               icon={<Clock className="w-5 h-5" />}
-              iconBgClass="bg-[#FEF3C7] text-[#D97706]"
+              iconBgClass="bg-warning-soft text-warning"
               className="p-4"
             />
             <KPICard
@@ -647,7 +647,7 @@ export const AdminPayoutsView: React.FC = () => {
               value={formatINR(overviewMetrics.failedPaymentsPaise)}
               helperText={`${overviewMetrics.failedPaymentsCount} failed attempt(s)`}
               icon={<AlertTriangle className="w-5 h-5" />}
-              iconBgClass="bg-[#FEE2E2] text-[#DC2626]"
+              iconBgClass="bg-error-soft text-error"
               className="p-4"
             />
             <KPICard
@@ -655,7 +655,7 @@ export const AdminPayoutsView: React.FC = () => {
               value={formatINR(overviewMetrics.totalRefundAmountPaise)}
               helperText={`${overviewMetrics.totalActiveRefundsCount} committed refund(s)`}
               icon={<RefreshCcw className="w-5 h-5" />}
-              iconBgClass="bg-[#FEE2E2] text-[#DC2626]"
+              iconBgClass="bg-error-soft text-error"
               className="p-4"
             />
             <KPICard
@@ -663,7 +663,7 @@ export const AdminPayoutsView: React.FC = () => {
               value={formatINR(overviewMetrics.pendingRefundsPaise)}
               helperText={`${overviewMetrics.pendingRefundsCount} awaiting review`}
               icon={<RotateCcw className="w-5 h-5" />}
-              iconBgClass="bg-[#FEF3C7] text-[#D97706]"
+              iconBgClass="bg-warning-soft text-warning"
               className="p-4"
             />
           </div>
@@ -672,10 +672,10 @@ export const AdminPayoutsView: React.FC = () => {
         {/* Group 2: Seller Settlements & Platform Earnings (4 Metrics — Strictly Separate from GMV) */}
         <div className="space-y-2">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
               Seller Settlements &amp; Platform Earnings (Distinct from GMV)
             </h2>
-            <span className="text-[11px] font-semibold text-[#176B2C]">
+            <span className="text-[11px] font-semibold text-brand-ink">
               GMV Tracked: {formatINR(overviewMetrics.gmvPaise)} (Seller Sales, Not Platform Revenue)
             </span>
           </div>
@@ -685,7 +685,7 @@ export const AdminPayoutsView: React.FC = () => {
               value={formatINR(overviewMetrics.totalSettledPayoutsPaise)}
               helperText={`${overviewMetrics.settledPayoutsCount} settled batch(es) with UTR`}
               icon={<CheckCircle2 className="w-5 h-5" />}
-              iconBgClass="bg-[#E8F5E9] text-[#218838]"
+              iconBgClass="bg-brand-soft text-brand-ink"
             />
             <KPICard
               title="Pending Seller Settlements"
@@ -696,7 +696,7 @@ export const AdminPayoutsView: React.FC = () => {
                   : ''
               }`}
               icon={<Wallet className="w-5 h-5" />}
-              iconBgClass="bg-[#FEF3C7] text-[#D97706]"
+              iconBgClass="bg-warning-soft text-warning"
             />
             <KPICard
               title="Platform Revenue"
@@ -705,7 +705,7 @@ export const AdminPayoutsView: React.FC = () => {
                 overviewMetrics.platformFeesPaise + overviewMetrics.otherPlatformIncomePaise
               )})`}
               icon={<IndianRupee className="w-5 h-5" />}
-              iconBgClass="bg-[#EFF6FF] text-[#2563EB]"
+              iconBgClass="bg-info-soft text-info"
             />
             <KPICard
               title="Net Platform Earnings"
@@ -714,7 +714,7 @@ export const AdminPayoutsView: React.FC = () => {
                 overviewMetrics.estimatedCommissionReversalPaise
               )})`}
               icon={<TrendingUp className="w-5 h-5" />}
-              iconBgClass="bg-[#E8F5E9] text-[#176B2C]"
+              iconBgClass="bg-brand-soft text-brand-ink"
             />
           </div>
         </div>
@@ -764,10 +764,10 @@ export const AdminPayoutsView: React.FC = () => {
       {activeTab === 'PAYOUTS' && (
         <div className="space-y-4">
           {/* Filters Toolbar */}
-          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs space-y-3">
+          <div className="bg-card rounded-2xl border border-line p-4 shadow-xs space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3">
               <div className="xl:col-span-4 relative">
-                <Search className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={payoutSearch}
@@ -776,7 +776,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setPayoutPage(1);
                   }}
                   placeholder="Search Seller Name, Seller ID, Settlement ID, or UTR..."
-                  className="w-full h-10 pl-9 pr-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] focus:bg-white"
+                  className="w-full h-10 pl-9 pr-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
                 />
               </div>
 
@@ -788,7 +788,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setPayoutStatusFilter(e.target.value as 'ALL' | SellerPayoutRecord['status']);
                     setPayoutPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] text-[#1F2937]"
+                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="PENDING">Pending</option>
@@ -806,7 +806,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setPayoutSellerFilter(e.target.value);
                     setPayoutPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] text-[#1F2937]"
+                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Sellers</option>
                   {payoutSellers.map((s) => (
@@ -825,7 +825,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setPayoutVillageFilter(e.target.value);
                     setPayoutPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] text-[#1F2937]"
+                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Villages</option>
                   {payoutVillages.map((v) => (
@@ -844,7 +844,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setPayoutDatePreset(e.target.value as FinanceDatePreset);
                     setPayoutPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] text-[#1F2937]"
+                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   {DATE_PRESET_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -856,9 +856,9 @@ export const AdminPayoutsView: React.FC = () => {
             </div>
 
             {payoutDatePreset === 'CUSTOM' && (
-              <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs">
+              <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-page border border-line text-xs">
                 <div className="flex items-center gap-2">
-                  <label className="text-[11px] font-semibold text-[#6B7280]">From</label>
+                  <label className="text-[11px] font-semibold text-ink-muted">From</label>
                   <input
                     type="date"
                     value={payoutCustomFrom}
@@ -866,11 +866,11 @@ export const AdminPayoutsView: React.FC = () => {
                       setPayoutCustomFrom(e.target.value);
                       setPayoutPage(1);
                     }}
-                    className="h-8 px-2.5 bg-white border border-[#E5E7EB] rounded-lg text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs"
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <label className="text-[11px] font-semibold text-[#6B7280]">To</label>
+                  <label className="text-[11px] font-semibold text-ink-muted">To</label>
                   <input
                     type="date"
                     value={payoutCustomTo}
@@ -878,23 +878,23 @@ export const AdminPayoutsView: React.FC = () => {
                       setPayoutCustomTo(e.target.value);
                       setPayoutPage(1);
                     }}
-                    className="h-8 px-2.5 bg-white border border-[#E5E7EB] rounded-lg text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs"
                   />
                 </div>
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B7280]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
               <span className="flex items-center gap-1.5">
-                <Filter className="w-3.5 h-3.5 text-[#218838]" />
-                Showing <strong className="text-[#1F2937]">{filteredPayouts.length}</strong> of{' '}
+                <Filter className="w-3.5 h-3.5 text-brand-ink" />
+                Showing <strong className="text-ink">{filteredPayouts.length}</strong> of{' '}
                 {payouts.length} settlement batches
               </span>
               {hasPayoutFilters && (
                 <button
                   type="button"
                   onClick={resetPayoutFilters}
-                  className="text-xs font-semibold text-[#218838] hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-brand-ink hover:underline cursor-pointer"
                 >
                   Clear all filters
                 </button>
@@ -913,10 +913,10 @@ export const AdminPayoutsView: React.FC = () => {
           ) : (
             <>
               {/* Desktop 12-Column Settlements Table */}
-              <div className="hidden lg:block bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+              <div className="hidden lg:block bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase tracking-wider font-semibold border-b border-[#E5E7EB] text-[11px]">
+                    <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-[11px]">
                       <tr>
                         <th className="py-3.5 px-3">Settlement ID</th>
                         <th className="py-3.5 px-3">Seller Name</th>
@@ -933,57 +933,57 @@ export const AdminPayoutsView: React.FC = () => {
                         <th className="py-3.5 px-3 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E5E7EB]">
+                    <tbody className="divide-y divide-line">
                       {paginatedPayouts.map((p) => {
                         const meta = PAYOUT_STATUS_META[p.status];
                         const displayDate = p.settledAt || p.settlementDate;
                         return (
                           <tr
                             key={p.id}
-                            className="hover:bg-[#F8FAFC]/80 transition-colors"
+                            className="hover:bg-page/80 transition-colors"
                           >
-                            <td className="py-3 px-3 font-mono font-bold text-[#1F2937] whitespace-nowrap">
+                            <td className="py-3 px-3 font-mono font-bold text-ink whitespace-nowrap">
                               <button
                                 type="button"
                                 onClick={() => setSelectedPayoutId(p.id)}
-                                className="hover:text-[#218838] hover:underline cursor-pointer"
+                                className="hover:text-brand-ink hover:underline cursor-pointer"
                               >
                                 {p.id}
                               </button>
                             </td>
                             <td className="py-3 px-3">
-                              <p className="font-bold text-[#1F2937] whitespace-nowrap">{p.sellerName}</p>
-                              <p className="text-[11px] text-[#6B7280] whitespace-nowrap">
+                              <p className="font-bold text-ink whitespace-nowrap">{p.sellerName}</p>
+                              <p className="text-[11px] text-ink-muted whitespace-nowrap">
                                 {p.villageName} • {p.periodLabel}
                               </p>
                             </td>
-                            <td className="py-3 px-3 font-mono text-[11px] text-[#475569] whitespace-nowrap">
+                            <td className="py-3 px-3 font-mono text-[11px] text-ink-muted whitespace-nowrap">
                               {p.sellerId}
                             </td>
-                            <td className="py-3 px-3 text-right font-semibold text-[#1F2937]">
+                            <td className="py-3 px-3 text-right font-semibold text-ink">
                               {p.ordersCount}
                             </td>
-                            <td className="py-3 px-3 text-right font-semibold text-[#1F2937] whitespace-nowrap">
+                            <td className="py-3 px-3 text-right font-semibold text-ink whitespace-nowrap">
                               {formatINR(p.grossAmountPaise)}
                             </td>
-                            <td className="py-3 px-3 text-right text-[#475569] whitespace-nowrap">
+                            <td className="py-3 px-3 text-right text-ink-muted whitespace-nowrap">
                               -{formatINR(p.commissionPaise)}
                             </td>
-                            <td className="py-3 px-3 text-right text-[#475569] whitespace-nowrap">
+                            <td className="py-3 px-3 text-right text-ink-muted whitespace-nowrap">
                               {(p.otherDeductionsPaise || 0) > 0
                                 ? `-${formatINR(p.otherDeductionsPaise || 0)}`
                                 : '₹0'}
                             </td>
                             <td className="py-3 px-3 text-right whitespace-nowrap">
                               {p.refundDeductionsPaise > 0 ? (
-                                <span className="text-[#DC2626] font-semibold">
+                                <span className="text-error font-semibold">
                                   -{formatINR(p.refundDeductionsPaise)}
                                 </span>
                               ) : (
-                                <span className="text-[#6B7280]">₹0</span>
+                                <span className="text-ink-muted">₹0</span>
                               )}
                             </td>
-                            <td className="py-3 px-3 text-right font-black text-[#176B2C] whitespace-nowrap">
+                            <td className="py-3 px-3 text-right font-black text-brand-ink whitespace-nowrap">
                               {formatINR(p.netPayablePaise)}
                             </td>
                             <td className="py-3 px-3 whitespace-nowrap">
@@ -991,10 +991,10 @@ export const AdminPayoutsView: React.FC = () => {
                                 {meta.label}
                               </Badge>
                             </td>
-                            <td className="py-3 px-3 text-[11px] text-[#475569] whitespace-nowrap">
+                            <td className="py-3 px-3 text-[11px] text-ink-muted whitespace-nowrap">
                               {displayDate ? formatDateTime(displayDate).split(',')[0] : p.periodLabel}
                             </td>
-                            <td className="py-3 px-3 font-mono text-[11px] text-[#475569] whitespace-nowrap">
+                            <td className="py-3 px-3 font-mono text-[11px] text-ink-muted whitespace-nowrap">
                               {p.utrNumber || '—'}
                             </td>
                             <td className="py-3 px-3 text-right whitespace-nowrap">
@@ -1042,47 +1042,47 @@ export const AdminPayoutsView: React.FC = () => {
                   return (
                     <div
                       key={p.id}
-                      className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs space-y-3 text-xs"
+                      className="bg-card rounded-2xl border border-line p-4 shadow-xs space-y-3 text-xs"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-mono font-bold text-[#1F2937]">{p.id}</span>
+                            <span className="font-mono font-bold text-ink">{p.id}</span>
                             <Badge variant={meta.variant} size="sm" dot>
                               {meta.label}
                             </Badge>
                           </div>
-                          <p className="font-bold text-sm text-[#1F2937] mt-1">{p.sellerName}</p>
-                          <p className="text-[11px] text-[#6B7280]">
+                          <p className="font-bold text-sm text-ink mt-1">{p.sellerName}</p>
+                          <p className="text-[11px] text-ink-muted">
                             {p.sellerId} • {p.villageName} • {p.periodLabel} ({p.ordersCount} orders)
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-[10px] text-[#6B7280]">Net Payable</p>
-                          <p className="text-base font-black text-[#176B2C]">
+                          <p className="text-[10px] text-ink-muted">Net Payable</p>
+                          <p className="text-base font-black text-brand-ink">
                             {formatINR(p.netPayablePaise)}
                           </p>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB]">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-xl bg-page border border-line">
                         <div>
-                          <p className="text-[10px] text-[#6B7280]">Gross Sales</p>
-                          <p className="font-semibold text-[#1F2937]">{formatINR(p.grossAmountPaise)}</p>
+                          <p className="text-[10px] text-ink-muted">Gross Sales</p>
+                          <p className="font-semibold text-ink">{formatINR(p.grossAmountPaise)}</p>
                         </div>
                         <div>
-                          <p className="text-[10px] text-[#6B7280]">Commission</p>
-                          <p className="font-semibold text-[#DC2626]">-{formatINR(p.commissionPaise)}</p>
+                          <p className="text-[10px] text-ink-muted">Commission</p>
+                          <p className="font-semibold text-error">-{formatINR(p.commissionPaise)}</p>
                         </div>
                         <div>
-                          <p className="text-[10px] text-[#6B7280]">Refunds / Other</p>
-                          <p className="font-semibold text-[#DC2626]">
+                          <p className="text-[10px] text-ink-muted">Refunds / Other</p>
+                          <p className="font-semibold text-error">
                             -{formatINR(p.refundDeductionsPaise + (p.otherDeductionsPaise || 0))}
                           </p>
                         </div>
                         <div>
-                          <p className="text-[10px] text-[#6B7280]">UTR</p>
-                          <p className="font-mono font-semibold text-[#1F2937] truncate">
+                          <p className="text-[10px] text-ink-muted">UTR</p>
+                          <p className="font-mono font-semibold text-ink truncate">
                             {p.utrNumber || 'Not Recorded'}
                           </p>
                         </div>
@@ -1139,10 +1139,10 @@ export const AdminPayoutsView: React.FC = () => {
       {activeTab === 'TRANSACTIONS' && (
         <div className="space-y-4">
           {/* Search & Filters */}
-          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs space-y-3">
+          <div className="bg-card rounded-2xl border border-line p-4 shadow-xs space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3">
               <div className="xl:col-span-4 relative">
-                <Search className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={txnSearch}
@@ -1151,7 +1151,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setTxnPage(1);
                   }}
                   placeholder="Search Txn ID, Order ID, Customer Name, or Mobile..."
-                  className="w-full h-10 pl-9 pr-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] focus:bg-white"
+                  className="w-full h-10 pl-9 pr-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
                 />
               </div>
 
@@ -1164,7 +1164,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setTxnPage(1);
                   }}
                   placeholder="Filter Order ID..."
-                  className="w-full h-10 px-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] focus:bg-white"
+                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
                 />
               </div>
 
@@ -1178,7 +1178,7 @@ export const AdminPayoutsView: React.FC = () => {
                     );
                     setTxnPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] text-[#1F2937]"
+                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="SUCCESSFUL">Successful</option>
@@ -1196,7 +1196,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setTxnMethodFilter(e.target.value as 'ALL' | PaymentTransactionRecord['method']);
                     setTxnPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] text-[#1F2937]"
+                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Methods</option>
                   <option value="UPI">UPI</option>
@@ -1213,7 +1213,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setTxnVillageFilter(e.target.value);
                     setTxnPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] text-[#1F2937]"
+                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Villages</option>
                   {txnVillages.map((v) => (
@@ -1227,7 +1227,7 @@ export const AdminPayoutsView: React.FC = () => {
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-semibold text-[#6B7280]">Date Range:</span>
+                <span className="text-[11px] font-semibold text-ink-muted">Date Range:</span>
                 {DATE_PRESET_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
@@ -1238,8 +1238,8 @@ export const AdminPayoutsView: React.FC = () => {
                     }}
                     className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
                       txnDatePreset === opt.value
-                        ? 'bg-[#218838] text-white'
-                        : 'bg-[#F8FAFC] text-[#475569] border border-[#E5E7EB] hover:bg-slate-100'
+                        ? 'bg-brand text-white'
+                        : 'bg-page text-ink-muted border border-line hover:bg-surface-muted'
                     }`}
                   >
                     {opt.label}
@@ -1247,16 +1247,16 @@ export const AdminPayoutsView: React.FC = () => {
                 ))}
               </div>
 
-              <div className="flex items-center gap-3 text-xs text-[#6B7280]">
+              <div className="flex items-center gap-3 text-xs text-ink-muted">
                 <span>
-                  <strong className="text-[#1F2937]">{filteredTransactions.length}</strong> of{' '}
+                  <strong className="text-ink">{filteredTransactions.length}</strong> of{' '}
                   {paymentTransactions.length} transactions
                 </span>
                 {hasTxnFilters && (
                   <button
                     type="button"
                     onClick={resetTxnFilters}
-                    className="font-semibold text-[#218838] hover:underline cursor-pointer"
+                    className="font-semibold text-brand-ink hover:underline cursor-pointer"
                   >
                     Clear filters
                   </button>
@@ -1265,9 +1265,9 @@ export const AdminPayoutsView: React.FC = () => {
             </div>
 
             {txnDatePreset === 'CUSTOM' && (
-              <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs">
+              <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-page border border-line text-xs">
                 <div className="flex items-center gap-2">
-                  <label className="text-[11px] font-semibold text-[#6B7280]">From</label>
+                  <label className="text-[11px] font-semibold text-ink-muted">From</label>
                   <input
                     type="date"
                     value={txnCustomFrom}
@@ -1275,11 +1275,11 @@ export const AdminPayoutsView: React.FC = () => {
                       setTxnCustomFrom(e.target.value);
                       setTxnPage(1);
                     }}
-                    className="h-8 px-2.5 bg-white border border-[#E5E7EB] rounded-lg text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs"
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <label className="text-[11px] font-semibold text-[#6B7280]">To</label>
+                  <label className="text-[11px] font-semibold text-ink-muted">To</label>
                   <input
                     type="date"
                     value={txnCustomTo}
@@ -1287,7 +1287,7 @@ export const AdminPayoutsView: React.FC = () => {
                       setTxnCustomTo(e.target.value);
                       setTxnPage(1);
                     }}
-                    className="h-8 px-2.5 bg-white border border-[#E5E7EB] rounded-lg text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs"
                   />
                 </div>
               </div>
@@ -1305,10 +1305,10 @@ export const AdminPayoutsView: React.FC = () => {
           ) : (
             <>
               {/* Desktop Transactions Table */}
-              <div className="hidden md:block bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+              <div className="hidden md:block bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase tracking-wider font-semibold border-b border-[#E5E7EB] text-[11px]">
+                    <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-[11px]">
                       <tr>
                         <th className="py-3.5 px-4">Txn ID &amp; Order</th>
                         <th className="py-3.5 px-4">Customer &amp; Mobile</th>
@@ -1321,7 +1321,7 @@ export const AdminPayoutsView: React.FC = () => {
                         <th className="py-3.5 px-4 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E5E7EB]">
+                    <tbody className="divide-y divide-line">
                       {paginatedTxns.map((t) => {
                         const statusMeta = TXN_STATUS_META[t.status];
                         const methodMeta = PAYMENT_METHOD_META[t.method];
@@ -1329,32 +1329,32 @@ export const AdminPayoutsView: React.FC = () => {
                           <tr
                             key={t.id}
                             onClick={() => setSelectedTxnId(t.id)}
-                            className="hover:bg-[#F8FAFC]/80 transition-colors cursor-pointer"
+                            className="hover:bg-page/80 transition-colors cursor-pointer"
                           >
                             <td className="py-3.5 px-4 whitespace-nowrap">
-                              <p className="font-mono font-bold text-[#1F2937]">{t.id}</p>
-                              <p className="font-mono text-[11px] text-[#218838]">{t.orderId}</p>
+                              <p className="font-mono font-bold text-ink">{t.id}</p>
+                              <p className="font-mono text-[11px] text-brand-ink">{t.orderId}</p>
                             </td>
                             <td className="py-3.5 px-4">
-                              <p className="font-semibold text-[#1F2937]">{t.customerName}</p>
-                              <p className="text-[11px] text-[#6B7280]">{t.customerPhone || '—'}</p>
+                              <p className="font-semibold text-ink">{t.customerName}</p>
+                              <p className="text-[11px] text-ink-muted">{t.customerPhone || '—'}</p>
                             </td>
                             <td className="py-3.5 px-4">
-                              <p className="font-semibold text-[#1F2937]">{t.sellerName}</p>
-                              <p className="text-[11px] text-[#6B7280]">{t.villageName}</p>
+                              <p className="font-semibold text-ink">{t.sellerName}</p>
+                              <p className="text-[11px] text-ink-muted">{t.villageName}</p>
                             </td>
                             <td className="py-3.5 px-4 whitespace-nowrap">
                               <Badge variant={methodMeta.variant} size="sm">
                                 {methodMeta.label}
                               </Badge>
                             </td>
-                            <td className="py-3.5 px-4 font-mono text-[11px] text-[#475569] whitespace-nowrap">
+                            <td className="py-3.5 px-4 font-mono text-[11px] text-ink-muted whitespace-nowrap">
                               {t.gatewayRef}
                             </td>
-                            <td className="py-3.5 px-4 text-right font-bold text-[#1F2937] whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-right font-bold text-ink whitespace-nowrap">
                               {formatINR(t.amountPaise)}
                             </td>
-                            <td className="py-3.5 px-4 text-[11px] text-[#475569] whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-[11px] text-ink-muted whitespace-nowrap">
                               {formatDateTime(t.createdAt)}
                             </td>
                             <td className="py-3.5 px-4 whitespace-nowrap">
@@ -1392,14 +1392,14 @@ export const AdminPayoutsView: React.FC = () => {
                     <div
                       key={t.id}
                       onClick={() => setSelectedTxnId(t.id)}
-                      className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs space-y-2.5 text-xs cursor-pointer"
+                      className="bg-card rounded-2xl border border-line p-4 shadow-xs space-y-2.5 text-xs cursor-pointer"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="font-mono font-bold text-[#1F2937]">{t.id}</p>
-                          <p className="font-mono text-[11px] text-[#218838]">{t.orderId}</p>
+                          <p className="font-mono font-bold text-ink">{t.id}</p>
+                          <p className="font-mono text-[11px] text-brand-ink">{t.orderId}</p>
                         </div>
-                        <p className="text-base font-black text-[#1F2937]">
+                        <p className="text-base font-black text-ink">
                           {formatINR(t.amountPaise)}
                         </p>
                       </div>
@@ -1411,12 +1411,12 @@ export const AdminPayoutsView: React.FC = () => {
                           {methodMeta.label}
                         </Badge>
                       </div>
-                      <div className="text-[#475569] space-y-0.5">
+                      <div className="text-ink-muted space-y-0.5">
                         <p>
-                          <strong className="text-[#1F2937]">{t.customerName}</strong>{' '}
+                          <strong className="text-ink">{t.customerName}</strong>{' '}
                           {t.customerPhone ? `(${t.customerPhone})` : ''}
                         </p>
-                        <p className="text-[11px] text-[#6B7280]">
+                        <p className="text-[11px] text-ink-muted">
                           {t.sellerName} • {t.villageName} • {formatDateTime(t.createdAt)}
                         </p>
                       </div>
@@ -1456,21 +1456,21 @@ export const AdminPayoutsView: React.FC = () => {
       {activeTab === 'FAILED_PAYMENTS' && (
         <div className="space-y-4">
           {/* Operational Guidance Banner */}
-          <div className="p-3.5 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] flex items-start gap-2.5 text-xs text-[#991B1B]">
-            <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-2xl bg-error-soft border border-error-line flex items-start gap-2.5 text-xs text-error-ink">
+            <AlertTriangle className="w-4 h-4 text-error shrink-0 mt-0.5" />
             <div>
               <p className="font-bold">Failed Payment Investigation Queue</p>
-              <p className="text-[#B91C1C] mt-0.5">
+              <p className="text-error-ink mt-0.5">
                 Inspect declined UPI/COD/Udhari attempts and gateway failure reasons below. Live payment retries require payment gateway backend webhooks and are intentionally not simulated here.
               </p>
             </div>
           </div>
 
           {/* Filters */}
-          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs space-y-3">
+          <div className="bg-card rounded-2xl border border-line p-4 shadow-xs space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3">
               <div className="xl:col-span-5 relative">
-                <Search className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={failedSearch}
@@ -1479,7 +1479,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setFailedPage(1);
                   }}
                   placeholder="Search Txn ID, Order ID, Customer, Mobile, or Failure Reason..."
-                  className="w-full h-10 pl-9 pr-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] focus:bg-white"
+                  className="w-full h-10 pl-9 pr-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
                 />
               </div>
 
@@ -1491,7 +1491,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setFailedMethodFilter(e.target.value as 'ALL' | PaymentTransactionRecord['method']);
                     setFailedPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] text-[#1F2937]"
+                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Methods</option>
                   <option value="UPI">UPI</option>
@@ -1508,7 +1508,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setFailedVillageFilter(e.target.value);
                     setFailedPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] text-[#1F2937]"
+                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Villages</option>
                   {txnVillages.map((v) => (
@@ -1527,7 +1527,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setFailedDatePreset(e.target.value as FinanceDatePreset);
                     setFailedPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] text-[#1F2937]"
+                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   {DATE_PRESET_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -1539,9 +1539,9 @@ export const AdminPayoutsView: React.FC = () => {
             </div>
 
             {failedDatePreset === 'CUSTOM' && (
-              <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs">
+              <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-page border border-line text-xs">
                 <div className="flex items-center gap-2">
-                  <label className="text-[11px] font-semibold text-[#6B7280]">From</label>
+                  <label className="text-[11px] font-semibold text-ink-muted">From</label>
                   <input
                     type="date"
                     value={failedCustomFrom}
@@ -1549,11 +1549,11 @@ export const AdminPayoutsView: React.FC = () => {
                       setFailedCustomFrom(e.target.value);
                       setFailedPage(1);
                     }}
-                    className="h-8 px-2.5 bg-white border border-[#E5E7EB] rounded-lg text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs"
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <label className="text-[11px] font-semibold text-[#6B7280]">To</label>
+                  <label className="text-[11px] font-semibold text-ink-muted">To</label>
                   <input
                     type="date"
                     value={failedCustomTo}
@@ -1561,21 +1561,21 @@ export const AdminPayoutsView: React.FC = () => {
                       setFailedCustomTo(e.target.value);
                       setFailedPage(1);
                     }}
-                    className="h-8 px-2.5 bg-white border border-[#E5E7EB] rounded-lg text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs"
                   />
                 </div>
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B7280]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
               <span>
-                Showing <strong className="text-[#DC2626]">{filteredFailedPayments.length}</strong> failed payment(s)
+                Showing <strong className="text-error">{filteredFailedPayments.length}</strong> failed payment(s)
               </span>
               {hasFailedFilters && (
                 <button
                   type="button"
                   onClick={resetFailedFilters}
-                  className="font-semibold text-[#218838] hover:underline cursor-pointer"
+                  className="font-semibold text-brand-ink hover:underline cursor-pointer"
                 >
                   Clear filters
                 </button>
@@ -1598,10 +1598,10 @@ export const AdminPayoutsView: React.FC = () => {
           ) : (
             <>
               {/* Desktop Failed Payments Table */}
-              <div className="hidden md:block bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+              <div className="hidden md:block bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-[#FEF2F2]/60 text-[#991B1B] uppercase tracking-wider font-semibold border-b border-[#FECACA] text-[11px]">
+                    <thead className="bg-error-soft/60 text-error-ink uppercase tracking-wider font-semibold border-b border-error-line text-[11px]">
                       <tr>
                         <th className="py-3.5 px-4">Txn &amp; Order ID</th>
                         <th className="py-3.5 px-4">Customer</th>
@@ -1612,35 +1612,35 @@ export const AdminPayoutsView: React.FC = () => {
                         <th className="py-3.5 px-4 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E5E7EB]">
+                    <tbody className="divide-y divide-line">
                       {paginatedFailed.map((t) => {
                         const methodMeta = PAYMENT_METHOD_META[t.method];
                         return (
-                          <tr key={t.id} className="hover:bg-[#FEF2F2]/30 transition-colors">
+                          <tr key={t.id} className="hover:bg-error-soft/30 transition-colors">
                             <td className="py-3.5 px-4 whitespace-nowrap">
-                              <p className="font-mono font-bold text-[#1F2937]">{t.id}</p>
-                              <p className="font-mono text-[11px] text-[#DC2626]">{t.orderId}</p>
+                              <p className="font-mono font-bold text-ink">{t.id}</p>
+                              <p className="font-mono text-[11px] text-error">{t.orderId}</p>
                             </td>
                             <td className="py-3.5 px-4">
-                              <p className="font-semibold text-[#1F2937]">{t.customerName}</p>
-                              <p className="text-[11px] text-[#6B7280]">{t.customerPhone || '—'}</p>
+                              <p className="font-semibold text-ink">{t.customerName}</p>
+                              <p className="text-[11px] text-ink-muted">{t.customerPhone || '—'}</p>
                             </td>
                             <td className="py-3.5 px-4">
-                              <p className="font-semibold text-[#1F2937]">{t.sellerName}</p>
-                              <p className="text-[11px] text-[#6B7280]">{t.villageName}</p>
+                              <p className="font-semibold text-ink">{t.sellerName}</p>
+                              <p className="text-[11px] text-ink-muted">{t.villageName}</p>
                             </td>
                             <td className="py-3.5 px-4 whitespace-nowrap">
-                              <p className="font-black text-[#1F2937]">{formatINR(t.amountPaise)}</p>
+                              <p className="font-black text-ink">{formatINR(t.amountPaise)}</p>
                               <Badge variant={methodMeta.variant} size="sm" className="mt-1">
                                 {methodMeta.label}
                               </Badge>
                             </td>
                             <td className="py-3.5 px-4 max-w-[260px]">
-                              <div className="p-2 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] font-medium leading-snug">
+                              <div className="p-2 rounded-lg bg-error-soft border border-error-line text-error-ink font-medium leading-snug">
                                 {t.failureReason || 'Gateway authorization declined'}
                               </div>
                             </td>
-                            <td className="py-3.5 px-4 text-[11px] text-[#475569] whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-[11px] text-ink-muted whitespace-nowrap">
                               {formatDateTime(t.createdAt)}
                             </td>
                             <td className="py-3.5 px-4 text-right whitespace-nowrap">
@@ -1680,15 +1680,15 @@ export const AdminPayoutsView: React.FC = () => {
                   return (
                     <div
                       key={t.id}
-                      className="bg-white rounded-2xl border border-[#FECACA] p-4 shadow-xs space-y-3 text-xs"
+                      className="bg-card rounded-2xl border border-error-line p-4 shadow-xs space-y-3 text-xs"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="font-mono font-bold text-[#1F2937]">{t.id}</p>
-                          <p className="font-mono text-[11px] text-[#DC2626]">{t.orderId}</p>
+                          <p className="font-mono font-bold text-ink">{t.id}</p>
+                          <p className="font-mono text-[11px] text-error">{t.orderId}</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-base font-black text-[#1F2937]">
+                          <p className="text-base font-black text-ink">
                             {formatINR(t.amountPaise)}
                           </p>
                           <Badge variant={methodMeta.variant} size="sm">
@@ -1696,11 +1696,11 @@ export const AdminPayoutsView: React.FC = () => {
                           </Badge>
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] font-medium">
+                      <div className="p-2.5 rounded-xl bg-error-soft border border-error-line text-error-ink font-medium">
                         {t.failureReason || 'Gateway authorization declined'}
                       </div>
-                      <p className="text-[11px] text-[#6B7280]">
-                        <strong className="text-[#1F2937]">{t.customerName}</strong> • {t.sellerName} ({t.villageName}) • {formatDateTime(t.createdAt)}
+                      <p className="text-[11px] text-ink-muted">
+                        <strong className="text-ink">{t.customerName}</strong> • {t.sellerName} ({t.villageName}) • {formatDateTime(t.createdAt)}
                       </p>
                       <div className="flex flex-wrap justify-end gap-2">
                         <Button
@@ -1745,10 +1745,10 @@ export const AdminPayoutsView: React.FC = () => {
       {activeTab === 'REFUNDS' && (
         <div className="space-y-4">
           {/* Filters */}
-          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs space-y-3">
+          <div className="bg-card rounded-2xl border border-line p-4 shadow-xs space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3">
               <div className="xl:col-span-5 relative">
-                <Search className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={refundSearch}
@@ -1757,7 +1757,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setRefundPage(1);
                   }}
                   placeholder="Search Refund ID, Order ID, Customer, or Seller..."
-                  className="w-full h-10 pl-9 pr-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] focus:bg-white"
+                  className="w-full h-10 pl-9 pr-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
                 />
               </div>
 
@@ -1769,7 +1769,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setRefundStatusFilter(e.target.value as 'ALL' | RefundLedgerRecord['status']);
                     setRefundPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] text-[#1F2937]"
+                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="INITIATED">Pending</option>
@@ -1790,7 +1790,7 @@ export const AdminPayoutsView: React.FC = () => {
                     );
                     setRefundPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] text-[#1F2937]"
+                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Refund Methods</option>
                   <option value="ORIGINAL_UPI">Original UPI Account</option>
@@ -1807,7 +1807,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setRefundDatePreset(e.target.value as FinanceDatePreset);
                     setRefundPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] text-[#1F2937]"
+                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   {DATE_PRESET_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -1819,9 +1819,9 @@ export const AdminPayoutsView: React.FC = () => {
             </div>
 
             {refundDatePreset === 'CUSTOM' && (
-              <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs">
+              <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-page border border-line text-xs">
                 <div className="flex items-center gap-2">
-                  <label className="text-[11px] font-semibold text-[#6B7280]">From</label>
+                  <label className="text-[11px] font-semibold text-ink-muted">From</label>
                   <input
                     type="date"
                     value={refundCustomFrom}
@@ -1829,11 +1829,11 @@ export const AdminPayoutsView: React.FC = () => {
                       setRefundCustomFrom(e.target.value);
                       setRefundPage(1);
                     }}
-                    className="h-8 px-2.5 bg-white border border-[#E5E7EB] rounded-lg text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs"
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <label className="text-[11px] font-semibold text-[#6B7280]">To</label>
+                  <label className="text-[11px] font-semibold text-ink-muted">To</label>
                   <input
                     type="date"
                     value={refundCustomTo}
@@ -1841,22 +1841,22 @@ export const AdminPayoutsView: React.FC = () => {
                       setRefundCustomTo(e.target.value);
                       setRefundPage(1);
                     }}
-                    className="h-8 px-2.5 bg-white border border-[#E5E7EB] rounded-lg text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs"
                   />
                 </div>
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B7280]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
               <span>
-                Showing <strong className="text-[#1F2937]">{filteredRefunds.length}</strong> of{' '}
+                Showing <strong className="text-ink">{filteredRefunds.length}</strong> of{' '}
                 {refundLedger.length} refund request(s)
               </span>
               {hasRefundFilters && (
                 <button
                   type="button"
                   onClick={resetRefundFilters}
-                  className="font-semibold text-[#218838] hover:underline cursor-pointer"
+                  className="font-semibold text-brand-ink hover:underline cursor-pointer"
                 >
                   Clear filters
                 </button>
@@ -1875,10 +1875,10 @@ export const AdminPayoutsView: React.FC = () => {
           ) : (
             <>
               {/* Desktop Refunds Table */}
-              <div className="hidden lg:block bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+              <div className="hidden lg:block bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase tracking-wider font-semibold border-b border-[#E5E7EB] text-[11px]">
+                    <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-[11px]">
                       <tr>
                         <th className="py-3.5 px-3">Refund &amp; Order ID</th>
                         <th className="py-3.5 px-3">Customer</th>
@@ -1892,39 +1892,39 @@ export const AdminPayoutsView: React.FC = () => {
                         <th className="py-3.5 px-3 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E5E7EB]">
+                    <tbody className="divide-y divide-line">
                       {paginatedRefunds.map((r) => {
                         const meta = REFUND_STATUS_META[r.status];
                         const isActionable = r.status === 'INITIATED' || r.status === 'PROCESSING';
                         return (
-                          <tr key={r.id} className="hover:bg-[#F8FAFC]/80 transition-colors">
+                          <tr key={r.id} className="hover:bg-page/80 transition-colors">
                             <td className="py-3.5 px-3 whitespace-nowrap">
                               <button
                                 type="button"
                                 onClick={() => setSelectedRefundId(r.id)}
-                                className="font-mono font-bold text-[#1F2937] hover:text-[#218838] hover:underline cursor-pointer"
+                                className="font-mono font-bold text-ink hover:text-brand-ink hover:underline cursor-pointer"
                               >
                                 {r.id}
                               </button>
-                              <p className="font-mono text-[11px] text-[#6B7280]">{r.orderId}</p>
+                              <p className="font-mono text-[11px] text-ink-muted">{r.orderId}</p>
                             </td>
                             <td className="py-3.5 px-3">
-                              <p className="font-semibold text-[#1F2937]">{r.customerName}</p>
-                              <p className="text-[11px] text-[#6B7280]">{r.villageName || r.customerPhone || '—'}</p>
+                              <p className="font-semibold text-ink">{r.customerName}</p>
+                              <p className="text-[11px] text-ink-muted">{r.villageName || r.customerPhone || '—'}</p>
                             </td>
-                            <td className="py-3.5 px-3 font-medium text-[#1F2937]">
+                            <td className="py-3.5 px-3 font-medium text-ink">
                               {r.sellerName}
                             </td>
-                            <td className="py-3.5 px-3 text-right font-semibold text-[#475569] whitespace-nowrap">
+                            <td className="py-3.5 px-3 text-right font-semibold text-ink-muted whitespace-nowrap">
                               {formatINR(r.originalAmountPaise || r.amountPaise)}
                             </td>
-                            <td className="py-3.5 px-3 text-right font-black text-[#DC2626] whitespace-nowrap">
+                            <td className="py-3.5 px-3 text-right font-black text-error whitespace-nowrap">
                               {formatINR(r.amountPaise)}
                             </td>
-                            <td className="py-3.5 px-3 text-[#475569] max-w-[200px]">
+                            <td className="py-3.5 px-3 text-ink-muted max-w-[200px]">
                               <p className="line-clamp-2">{r.reason}</p>
                             </td>
-                            <td className="py-3.5 px-3 font-semibold text-[#1F2937] whitespace-nowrap">
+                            <td className="py-3.5 px-3 font-semibold text-ink whitespace-nowrap">
                               {REFUND_CHANNEL_LABELS[r.refundChannel]}
                             </td>
                             <td className="py-3.5 px-3 whitespace-nowrap">
@@ -1932,7 +1932,7 @@ export const AdminPayoutsView: React.FC = () => {
                                 {meta.label}
                               </Badge>
                             </td>
-                            <td className="py-3.5 px-3 text-[11px] text-[#475569] whitespace-nowrap">
+                            <td className="py-3.5 px-3 text-[11px] text-ink-muted whitespace-nowrap">
                               {formatDateTime(r.requestedAt)}
                             </td>
                             <td className="py-3.5 px-3 text-right whitespace-nowrap">
@@ -1985,35 +1985,35 @@ export const AdminPayoutsView: React.FC = () => {
                   return (
                     <div
                       key={r.id}
-                      className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs space-y-3 text-xs"
+                      className="bg-card rounded-2xl border border-line p-4 shadow-xs space-y-3 text-xs"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-mono font-bold text-[#1F2937]">{r.id}</span>
+                            <span className="font-mono font-bold text-ink">{r.id}</span>
                             <Badge variant={meta.variant} size="sm" dot>
                               {meta.label}
                             </Badge>
                           </div>
-                          <p className="font-mono text-[11px] text-[#6B7280] mt-0.5">{r.orderId}</p>
+                          <p className="font-mono text-[11px] text-ink-muted mt-0.5">{r.orderId}</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-[10px] text-[#6B7280]">Refund Amount</p>
-                          <p className="text-base font-black text-[#DC2626]">
+                          <p className="text-[10px] text-ink-muted">Refund Amount</p>
+                          <p className="text-base font-black text-error">
                             {formatINR(r.amountPaise)}
                           </p>
-                          <p className="text-[10px] text-[#6B7280]">
+                          <p className="text-[10px] text-ink-muted">
                             Orig: {formatINR(r.originalAmountPaise || r.amountPaise)}
                           </p>
                         </div>
                       </div>
-                      <p className="text-[#475569]">{r.reason}</p>
-                      <div className="text-[11px] text-[#6B7280] space-y-0.5">
+                      <p className="text-ink-muted">{r.reason}</p>
+                      <div className="text-[11px] text-ink-muted space-y-0.5">
                         <p>
-                          <strong className="text-[#1F2937]">{r.customerName}</strong> • {r.sellerName}
+                          <strong className="text-ink">{r.customerName}</strong> • {r.sellerName}
                         </p>
                         <p>
-                          Method: <strong className="text-[#1F2937]">{REFUND_CHANNEL_LABELS[r.refundChannel]}</strong> • {formatDateTime(r.requestedAt)}
+                          Method: <strong className="text-ink">{REFUND_CHANNEL_LABELS[r.refundChannel]}</strong> • {formatDateTime(r.requestedAt)}
                         </p>
                       </div>
                       <div className="flex flex-wrap justify-end gap-2 pt-1">

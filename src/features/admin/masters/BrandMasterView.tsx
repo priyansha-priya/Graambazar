@@ -97,12 +97,12 @@ export const BrandMasterView: React.FC = () => {
         sortValue: (b) => b.name,
         render: (brand) => (
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#E8F5E9] text-[#176B2C] font-black text-xs flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-brand-soft text-brand-ink font-black text-xs flex items-center justify-center shrink-0">
               {brand.name.slice(0, 2).toUpperCase()}
             </div>
             <div>
-              <p className="font-bold text-[#1F2937]">{brand.name}</p>
-              <p className="font-mono text-[10px] text-[#6B7280]">{brand.code || brand.id}</p>
+              <p className="font-bold text-ink">{brand.name}</p>
+              <p className="font-mono text-[10px] text-ink-muted">{brand.code || brand.id}</p>
             </div>
           </div>
         ),
@@ -112,7 +112,7 @@ export const BrandMasterView: React.FC = () => {
         header: 'Manufacturer',
         sortable: true,
         sortValue: (b) => b.manufacturer || 'Independent / Local',
-        cellClassName: 'text-[#475569]',
+        cellClassName: 'text-ink-muted',
         render: (brand) => <>{brand.manufacturer || 'Independent / Local'}</>,
       },
       {
@@ -141,8 +141,8 @@ export const BrandMasterView: React.FC = () => {
             }}
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${
               brand.isVerified
-                ? 'bg-emerald-50 text-[#16A34A] border border-emerald-200'
-                : 'bg-amber-50 text-[#D97706] border border-amber-200'
+                ? 'bg-success-soft text-success border border-success-line'
+                : 'bg-warning-soft text-warning border border-warning-line'
             } ${canManage ? 'cursor-pointer hover:opacity-80' : 'cursor-default'}`}
           >
             <ShieldCheck className="w-3 h-3" />
@@ -155,7 +155,7 @@ export const BrandMasterView: React.FC = () => {
         header: 'Catalog Items',
         sortable: true,
         sortValue: (b) => getLinkedProductsCount(b.id, b.productCount),
-        cellClassName: 'font-bold text-[#1F2937]',
+        cellClassName: 'font-bold text-ink',
         render: (brand) => <>{getLinkedProductsCount(brand.id, brand.productCount)} SKUs</>,
       },
     ],
@@ -297,15 +297,15 @@ export const BrandMasterView: React.FC = () => {
       >
         {viewingBrand && (
           <div className="space-y-5 text-xs text-left">
-            <div className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB] grid grid-cols-2 gap-3">
+            <div className="p-4 bg-page rounded-xl border border-line grid grid-cols-2 gap-3">
               <div>
-                <p className="text-[11px] text-[#6B7280]">Manufacturer / Company</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Manufacturer / Company</p>
+                <p className="font-bold text-ink mt-0.5">
                   {viewingBrand.manufacturer || 'Local / Independent'}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Verification Status</p>
+                <p className="text-[11px] text-ink-muted">Verification Status</p>
                 <div className="mt-1">
                   <Badge variant={viewingBrand.isVerified ? 'success' : 'warning'} size="sm">
                     {viewingBrand.isVerified ? 'Verified Brand' : 'Pending Verification'}
@@ -313,7 +313,7 @@ export const BrandMasterView: React.FC = () => {
                 </div>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Status</p>
+                <p className="text-[11px] text-ink-muted">Status</p>
                 <div className="mt-1">
                   <Badge variant={viewingBrand.isActive ? 'success' : 'neutral'} size="sm" dot>
                     {viewingBrand.isActive ? 'Active' : 'Inactive'}
@@ -321,15 +321,15 @@ export const BrandMasterView: React.FC = () => {
                 </div>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Mapped Products</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Mapped Products</p>
+                <p className="font-bold text-ink mt-0.5">
                   {getLinkedProductsCount(viewingBrand.id, viewingBrand.productCount)} SKUs
                 </p>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+              <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                 Applicable Verticals
               </h4>
               <div className="flex flex-wrap gap-1.5">
@@ -341,10 +341,10 @@ export const BrandMasterView: React.FC = () => {
 
             {viewingBrand.description && (
               <div className="space-y-1.5">
-                <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                   Brand Description
                 </h4>
-                <p className="p-3 bg-white border border-[#E5E7EB] rounded-xl text-[#475569] leading-relaxed">
+                <p className="p-3 bg-card border border-line rounded-xl text-ink-muted leading-relaxed">
                   {viewingBrand.description}
                 </p>
               </div>
@@ -372,7 +372,7 @@ export const BrandMasterView: React.FC = () => {
       >
         <div className="space-y-4 text-left text-xs">
           {formError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 font-semibold flex items-center gap-2">
+            <div className="p-3 bg-error-soft border border-error-line rounded-xl text-error-ink font-semibold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{formError}</span>
             </div>
@@ -404,10 +404,10 @@ export const BrandMasterView: React.FC = () => {
           />
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#1F2937]">
+            <label className="block text-xs font-semibold text-ink">
               Supported Verticals *
             </label>
-            <div className="flex flex-wrap gap-1.5 p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl">
+            <div className="flex flex-wrap gap-1.5 p-3 bg-page border border-line rounded-xl">
               {verticalConfigs.map((v) => {
                 const selected = form.verticals.includes(v.id);
                 return (
@@ -417,8 +417,8 @@ export const BrandMasterView: React.FC = () => {
                     onClick={() => toggleVertical(v.id)}
                     className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
                       selected
-                        ? 'bg-[#218838] text-white'
-                        : 'bg-white text-[#475569] border border-[#E5E7EB] hover:border-[#218838]'
+                        ? 'bg-brand text-white'
+                        : 'bg-card text-ink-muted border border-line hover:border-brand'
                     }`}
                   >
                     {v.name}
@@ -429,7 +429,7 @@ export const BrandMasterView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#1F2937] mb-1.5">
+            <label className="block text-xs font-semibold text-ink mb-1.5">
               Description
             </label>
             <textarea
@@ -437,7 +437,7 @@ export const BrandMasterView: React.FC = () => {
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               placeholder="Short summary of product lines offered under this brand..."
-              className="w-full p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs text-[#1F2937] outline-none focus:border-[#218838]"
+              className="w-full p-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand"
             />
           </div>
 
@@ -447,9 +447,9 @@ export const BrandMasterView: React.FC = () => {
                 type="checkbox"
                 checked={form.isVerified}
                 onChange={(e) => setForm({ ...form, isVerified: e.target.checked })}
-                className="rounded accent-[#218838]"
+                className="rounded accent-brand"
               />
-              <span className="font-semibold text-[#1F2937]">Verified Authentic Brand</span>
+              <span className="font-semibold text-ink">Verified Authentic Brand</span>
             </label>
 
             <label className="inline-flex items-center gap-2 cursor-pointer">
@@ -457,9 +457,9 @@ export const BrandMasterView: React.FC = () => {
                 type="checkbox"
                 checked={form.isActive}
                 onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                className="rounded accent-[#218838]"
+                className="rounded accent-brand"
               />
-              <span className="font-semibold text-[#1F2937]">Active</span>
+              <span className="font-semibold text-ink">Active</span>
             </label>
           </div>
         </div>

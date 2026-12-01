@@ -100,10 +100,10 @@ export const AdminAuditLogsView: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in text-left">
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
-            <h1 className="text-xl font-black text-[#1F2937]">
+            <h1 className="text-xl font-black text-ink">
               Immutable Security & Operations Audit Trail
             </h1>
             <Badge variant="primary">
@@ -112,7 +112,7 @@ export const AdminAuditLogsView: React.FC = () => {
               </span>
             </Badge>
           </div>
-          <p className="text-xs text-[#6B7280]">
+          <p className="text-xs text-ink-muted">
             Every privileged action, RBAC change, catalog moderation, seller status change, fee rule update, and KYC decision is immutably timestamped.
           </p>
         </div>
@@ -120,13 +120,13 @@ export const AdminAuditLogsView: React.FC = () => {
         {/* Search, Export & Archive */}
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[200px]">
-            <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search action, actor, entity..."
-              className="w-full h-10 pl-10 pr-4 bg-[#F8FAFC] border border-[#E5E7EB] rounded-full text-xs text-[#1F2937] outline-none focus:border-[#218838]"
+              className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-full text-xs text-ink outline-none focus:border-brand"
             />
           </div>
           {canExport && (
@@ -154,14 +154,14 @@ export const AdminAuditLogsView: React.FC = () => {
       </div>
 
       {/* Role & Entity Filters */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-card rounded-2xl border border-line p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold text-[#6B7280]">Actor Role:</span>
+            <span className="text-[11px] font-bold text-ink-muted">Actor Role:</span>
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="h-9 px-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+              className="h-9 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
             >
               <option value="ALL">All Roles</option>
               {actorRoles.map((role) => (
@@ -173,11 +173,11 @@ export const AdminAuditLogsView: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold text-[#6B7280]">Target Entity:</span>
+            <span className="text-[11px] font-bold text-ink-muted">Target Entity:</span>
             <select
               value={entityFilter}
               onChange={(e) => setEntityFilter(e.target.value)}
-              className="h-9 px-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+              className="h-9 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
             >
               <option value="ALL">All Entities</option>
               {targetEntities.map((entity) => (
@@ -189,9 +189,9 @@ export const AdminAuditLogsView: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 text-xs text-[#6B7280]">
+        <div className="flex items-center gap-3 text-xs text-ink-muted">
           <span>
-            Showing <strong className="text-[#1F2937]">{filteredLogs.length}</strong> of{' '}
+            Showing <strong className="text-ink">{filteredLogs.length}</strong> of{' '}
             {auditLogs.length} events
           </span>
           {hasActiveFilters && (
@@ -208,11 +208,11 @@ export const AdminAuditLogsView: React.FC = () => {
       </div>
 
       {/* Audit Log Table */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+      <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
         {filteredLogs.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase tracking-wider font-semibold border-b border-[#E5E7EB]">
+              <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                 <tr>
                   <th className="py-3.5 px-4">Timestamp</th>
                   <th className="py-3.5 px-4">Actor & Role</th>
@@ -222,31 +222,31 @@ export const AdminAuditLogsView: React.FC = () => {
                   <th className="py-3.5 px-4 text-right">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody className="divide-y divide-line">
                 {filteredLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-[#F8FAFC]/80 transition-colors">
-                    <td className="py-3.5 px-4 font-mono text-[#6B7280] whitespace-nowrap">
+                  <tr key={log.id} className="hover:bg-page/80 transition-colors">
+                    <td className="py-3.5 px-4 font-mono text-ink-muted whitespace-nowrap">
                       {new Date(log.timestamp).toLocaleString()}
                     </td>
                     <td className="py-3.5 px-4">
-                      <p className="font-bold text-[#1F2937]">{log.actor}</p>
-                      <span className="text-[10px] text-[#218838] font-semibold">
+                      <p className="font-bold text-ink">{log.actor}</p>
+                      <span className="text-[10px] text-brand-ink font-semibold">
                         {log.actorRole}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-mono font-bold text-[#1F2937]">
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800">
+                    <td className="py-3.5 px-4 font-mono font-bold text-ink">
+                      <span className="px-2 py-0.5 rounded-md bg-surface-muted text-ink">
                         {log.actionType}
                       </span>
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="font-mono text-[#6B7280]">{log.targetEntity}</span>
-                      <span className="text-[10px] text-[#9CA3AF] block font-mono">
+                      <span className="font-mono text-ink-muted">{log.targetEntity}</span>
+                      <span className="text-[10px] text-ink-subtle block font-mono">
                         #{log.targetId}
                       </span>
                     </td>
                     <td
-                      className="py-3.5 px-4 text-[#1F2937] max-w-xs truncate"
+                      className="py-3.5 px-4 text-ink max-w-xs truncate"
                       title={log.details}
                     >
                       {log.details}
@@ -299,58 +299,58 @@ export const AdminAuditLogsView: React.FC = () => {
       >
         {selectedLog && (
           <div className="space-y-5 text-left text-xs">
-            <div className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB] space-y-2">
+            <div className="p-4 bg-page rounded-xl border border-line space-y-2">
               <div className="flex justify-between gap-2">
-                <span className="text-[#6B7280]">Event ID:</span>
-                <span className="font-mono font-bold text-[#1F2937]">{selectedLog.id}</span>
+                <span className="text-ink-muted">Event ID:</span>
+                <span className="font-mono font-bold text-ink">{selectedLog.id}</span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#6B7280]">Exact Timestamp:</span>
-                <span className="font-mono text-[#1F2937]">{selectedLog.timestamp}</span>
+                <span className="text-ink-muted">Exact Timestamp:</span>
+                <span className="font-mono text-ink">{selectedLog.timestamp}</span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#6B7280]">Network IP Address:</span>
-                <span className="font-mono text-[#1F2937]">{selectedLog.ipAddress}</span>
+                <span className="text-ink-muted">Network IP Address:</span>
+                <span className="font-mono text-ink">{selectedLog.ipAddress}</span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#6B7280]">Actor Identity:</span>
-                <span className="font-bold text-[#1F2937]">
+                <span className="text-ink-muted">Actor Identity:</span>
+                <span className="font-bold text-ink">
                   {selectedLog.actor} ({selectedLog.actorRole})
                 </span>
               </div>
             </div>
 
             <div className="space-y-1">
-              <span className="font-bold text-[#6B7280] uppercase tracking-wider">
+              <span className="font-bold text-ink-muted uppercase tracking-wider">
                 Action Type & Target
               </span>
-              <div className="p-3 bg-white rounded-xl border border-[#E5E7EB] space-y-1">
-                <p className="font-mono font-bold text-[#1F2937] text-sm">
+              <div className="p-3 bg-card rounded-xl border border-line space-y-1">
+                <p className="font-mono font-bold text-ink text-sm">
                   {selectedLog.actionType}
                 </p>
-                <p className="text-[#6B7280]">
+                <p className="text-ink-muted">
                   Target Entity:{' '}
-                  <strong className="text-[#1F2937]">{selectedLog.targetEntity}</strong> • ID:{' '}
+                  <strong className="text-ink">{selectedLog.targetEntity}</strong> • ID:{' '}
                   <span className="font-mono">{selectedLog.targetId}</span>
                 </p>
               </div>
             </div>
 
             <div className="space-y-1">
-              <span className="font-bold text-[#6B7280] uppercase tracking-wider">
+              <span className="font-bold text-ink-muted uppercase tracking-wider">
                 Full Event Description
               </span>
-              <div className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB] text-[#1F2937] leading-relaxed">
+              <div className="p-4 bg-page rounded-xl border border-line text-ink leading-relaxed">
                 {selectedLog.details}
               </div>
             </div>
 
             {selectedLog.reason && (
               <div className="space-y-1">
-                <span className="font-bold text-[#6B7280] uppercase tracking-wider">
+                <span className="font-bold text-ink-muted uppercase tracking-wider">
                   Mandatory Justification / Compliance Reason
                 </span>
-                <div className="p-4 bg-amber-50 rounded-xl border border-amber-200 text-amber-900 leading-relaxed italic">
+                <div className="p-4 bg-warning-soft rounded-xl border border-warning-line text-warning-ink leading-relaxed italic">
                   "{selectedLog.reason}"
                 </div>
               </div>
@@ -358,7 +358,7 @@ export const AdminAuditLogsView: React.FC = () => {
 
             {selectedLog.metadata && Object.keys(selectedLog.metadata).length > 0 && (
               <div className="space-y-1">
-                <span className="font-bold text-[#6B7280] uppercase tracking-wider flex items-center gap-1.5">
+                <span className="font-bold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
                   <Code2 className="w-3.5 h-3.5" />
                   <span>Structured Event Payload (Metadata)</span>
                 </span>

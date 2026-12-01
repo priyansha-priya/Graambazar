@@ -170,13 +170,13 @@ export const AdminServiceAreasView: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in text-left">
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-[#1F2937]">Villages, Landmarks & Neighbor Matrix</h1>
+            <h1 className="text-xl font-black text-ink">Villages, Landmarks & Neighbor Matrix</h1>
             <Badge variant="primary">{serviceAreas.length} Villages</Badge>
           </div>
-          <p className="text-xs text-[#6B7280]">
+          <p className="text-xs text-ink-muted">
             Manage serviceable villages, delivery landmarks/hamlets, local fees, and cross-village neighbor routing surcharges.
           </p>
         </div>
@@ -194,22 +194,22 @@ export const AdminServiceAreasView: React.FC = () => {
       </div>
 
       {toastMsg && (
-        <div className="bg-[#E8F5E9] border border-[#218838]/30 text-[#176B2C] px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
+        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* Search Bar */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs">
+      <div className="bg-card rounded-2xl border border-line p-4 shadow-xs">
         <div className="relative">
-          <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search village name, PIN code, district, or landmark..."
-            className="w-full h-10 pl-10 pr-4 text-sm bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838] focus:bg-white"
+            className="w-full h-10 pl-10 pr-4 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand focus:bg-card"
           />
         </div>
       </div>
@@ -224,10 +224,10 @@ export const AdminServiceAreasView: React.FC = () => {
           onAction={canManage ? () => openVillageModal() : undefined}
         />
       ) : (
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+        <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase tracking-wider font-semibold border-b border-[#E5E7EB]">
+              <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                 <tr>
                   <th className="py-3.5 px-4">Village & District</th>
                   <th className="py-3.5 px-4">PIN Code</th>
@@ -238,41 +238,41 @@ export const AdminServiceAreasView: React.FC = () => {
                   {canManage && <th className="py-3.5 px-4 text-right">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody className="divide-y divide-line">
                 {filteredAreas.map((area) => {
                   const storeCount = sellers.filter((s) => s.villageId === area.id && s.status === 'ACTIVE').length;
                   return (
-                    <tr key={area.id} className="hover:bg-[#F8FAFC]/80 transition-colors">
+                    <tr key={area.id} className="hover:bg-page/80 transition-colors">
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-2">
-                          <MapPin className="w-4 h-4 text-[#218838] shrink-0" />
+                          <MapPin className="w-4 h-4 text-brand-ink shrink-0" />
                           <div>
-                            <p className="font-bold text-[#1F2937]">{area.name}</p>
-                            <p className="text-[11px] text-[#6B7280]">
+                            <p className="font-bold text-ink">{area.name}</p>
+                            <p className="text-[11px] text-ink-muted">
                               {area.district}, {area.state}
                             </p>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 font-mono font-semibold text-[#1F2937]">{area.postalCode}</td>
+                      <td className="py-3.5 px-4 font-mono font-semibold text-ink">{area.postalCode}</td>
                       <td className="py-3.5 px-4">
                         <div className="flex flex-wrap gap-1 max-w-xs">
                           {(area.landmarks || []).slice(0, 3).map((lm) => (
-                            <span key={lm} className="text-[10px] bg-[#F1F5F9] text-[#475569] px-2 py-0.5 rounded-md">
+                            <span key={lm} className="text-[10px] bg-surface-muted text-ink-muted px-2 py-0.5 rounded-md">
                               {lm}
                             </span>
                           ))}
                           {(area.landmarks?.length || 0) > 3 && (
-                            <span className="text-[10px] text-[#6B7280] font-semibold">
+                            <span className="text-[10px] text-ink-muted font-semibold">
                               +{(area.landmarks?.length || 0) - 3}
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 font-semibold text-[#1F2937]">{storeCount} shops</td>
+                      <td className="py-3.5 px-4 font-semibold text-ink">{storeCount} shops</td>
                       <td className="py-3.5 px-4">
-                        <p className="font-bold text-[#1F2937]">{formatINR(area.baseDeliveryFeePaise)}</p>
-                        <p className="text-[11px] text-[#6B7280]">Free ≥ {formatINR(area.minOrderFreeDeliveryPaise)}</p>
+                        <p className="font-bold text-ink">{formatINR(area.baseDeliveryFeePaise)}</p>
+                        <p className="text-[11px] text-ink-muted">Free ≥ {formatINR(area.minOrderFreeDeliveryPaise)}</p>
                       </td>
                       <td className="py-3.5 px-4">
                         <Badge variant={area.isActive ? 'success' : 'neutral'} size="sm" dot>
@@ -289,8 +289,8 @@ export const AdminServiceAreasView: React.FC = () => {
                               onClick={() => toggleServiceAreaStatus(area.id)}
                               className={`p-2 rounded-full cursor-pointer transition-colors ${
                                 area.isActive
-                                  ? 'bg-emerald-50 text-[#16A34A] hover:bg-emerald-100'
-                                  : 'bg-slate-100 text-slate-400 hover:bg-slate-200'
+                                  ? 'bg-success-soft text-success hover:bg-success-line/40'
+                                  : 'bg-surface-muted text-ink-subtle hover:bg-line'
                               }`}
                               title={area.isActive ? 'Suspend Area' : 'Activate Area'}
                             >
@@ -309,14 +309,14 @@ export const AdminServiceAreasView: React.FC = () => {
       )}
 
       {/* Editable Inter-Village Matrix */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs space-y-4">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <Navigation className="w-4 h-4 text-[#218838]" />
-              <h3 className="text-sm font-bold text-[#1F2937]">Neighboring Inter-Village Matrix & Surcharges</h3>
+              <Navigation className="w-4 h-4 text-brand-ink" />
+              <h3 className="text-sm font-bold text-ink">Neighboring Inter-Village Matrix & Surcharges</h3>
             </div>
-            <p className="text-xs text-[#6B7280] mt-0.5">
+            <p className="text-xs text-ink-muted mt-0.5">
               Configure cross-village runner distances and flat surcharges when sellers deliver to neighboring villages.
             </p>
           </div>
@@ -339,13 +339,13 @@ export const AdminServiceAreasView: React.FC = () => {
           {interVillageRoutes.map((route) => (
             <div
               key={route.id}
-              className="p-3.5 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB] flex items-center justify-between gap-2"
+              className="p-3.5 bg-page rounded-xl border border-line flex items-center justify-between gap-2"
             >
               <div>
-                <p className="font-bold text-[#1F2937]">
+                <p className="font-bold text-ink">
                   {route.fromVillageName} ↔ {route.toVillageName}
                 </p>
-                <p className="text-[11px] text-[#6B7280] mt-0.5">
+                <p className="text-[11px] text-ink-muted mt-0.5">
                   {route.distanceKm} km • <strong>{formatINR(route.surchargePaise)}</strong> surcharge
                 </p>
               </div>
@@ -355,7 +355,7 @@ export const AdminServiceAreasView: React.FC = () => {
                     deleteInterVillageRoute(route.id);
                     showToast(`Removed route ${route.fromVillageName} ↔ ${route.toVillageName}`);
                   }}
-                  className="p-1.5 text-[#6B7280] hover:text-[#DC2626] rounded-lg cursor-pointer"
+                  className="p-1.5 text-ink-muted hover:text-error rounded-lg cursor-pointer"
                   title="Remove route"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -374,7 +374,7 @@ export const AdminServiceAreasView: React.FC = () => {
         size="md"
       >
         <form onSubmit={handleSaveVillage} className="space-y-4 text-left">
-          {villageError && <div className="p-3 rounded-xl bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">{villageError}</div>}
+          {villageError && <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{villageError}</div>}
           <div className="grid grid-cols-2 gap-3">
             <Input
               label="Village / Gram Panchayat"
@@ -427,7 +427,7 @@ export const AdminServiceAreasView: React.FC = () => {
             value={vForm.landmarksCsv}
             onChange={(e) => setVForm({ ...vForm, landmarksCsv: e.target.value })}
           />
-          <div className="pt-3 border-t border-[#E5E7EB] flex items-center justify-end gap-2.5">
+          <div className="pt-3 border-t border-line flex items-center justify-end gap-2.5">
             <Button variant="secondary" size="sm" type="button" onClick={() => setVillageModalOpen(false)}>
               Cancel
             </Button>
@@ -446,7 +446,7 @@ export const AdminServiceAreasView: React.FC = () => {
         size="md"
       >
         <form onSubmit={handleAddRoute} className="space-y-4 text-left">
-          {routeError && <div className="p-3 rounded-xl bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">{routeError}</div>}
+          {routeError && <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{routeError}</div>}
           <div className="grid grid-cols-2 gap-3">
             <Select
               label="From Village"
@@ -476,7 +476,7 @@ export const AdminServiceAreasView: React.FC = () => {
               onChange={(e) => setRForm({ ...rForm, surchargeRs: e.target.value })}
             />
           </div>
-          <div className="pt-3 border-t border-[#E5E7EB] flex items-center justify-end gap-2.5">
+          <div className="pt-3 border-t border-line flex items-center justify-end gap-2.5">
             <Button variant="secondary" size="sm" type="button" onClick={() => setRouteModalOpen(false)}>
               Cancel
             </Button>

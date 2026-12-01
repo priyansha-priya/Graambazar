@@ -137,13 +137,13 @@ export const AdminFeeRulesView: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in text-left">
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-[#1F2937]">Fee Rules & Commission Governance</h1>
+            <h1 className="text-xl font-black text-ink">Fee Rules & Commission Governance</h1>
             <Badge variant="primary">Multi-Vertical Tariff Engine</Badge>
           </div>
-          <p className="text-xs text-[#6B7280]">
+          <p className="text-xs text-ink-muted">
             Define platform commission rates (basis points) and fixed facilitation fees across any vertical, with Pilot Shadow Mode simulation.
           </p>
         </div>
@@ -171,18 +171,18 @@ export const AdminFeeRulesView: React.FC = () => {
       </div>
 
       {toastMsg && (
-        <div className="bg-[#E8F5E9] border border-[#218838]/30 text-[#176B2C] px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
+        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* Shadow Mode Info */}
-      <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-start gap-3">
-        <Shield className="w-5 h-5 text-[#218838] shrink-0 mt-0.5" />
-        <div className="text-xs text-[#1F2937] space-y-1">
-          <p className="font-bold text-[#176B2C]">Pilot Shadow Mode</p>
-          <p className="text-[#475569] leading-relaxed">
+      <div className="p-4 bg-success-soft border border-success-line rounded-2xl flex items-start gap-3">
+        <Shield className="w-5 h-5 text-brand-ink shrink-0 mt-0.5" />
+        <div className="text-xs text-ink space-y-1">
+          <p className="font-bold text-brand-ink">Pilot Shadow Mode</p>
+          <p className="text-ink-muted leading-relaxed">
             In <strong>Shadow Mode</strong>, commission calculations are recorded in financial analytics and audit logs while 100% of net order value is settled to local sellers during village onboarding.
           </p>
         </div>
@@ -198,10 +198,10 @@ export const AdminFeeRulesView: React.FC = () => {
           onAction={canManage ? () => openModal() : undefined}
         />
       ) : (
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+        <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase tracking-wider font-semibold border-b border-[#E5E7EB]">
+              <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                 <tr>
                   <th className="py-3.5 px-4">Rule Name</th>
                   <th className="py-3.5 px-4">Vertical</th>
@@ -212,21 +212,21 @@ export const AdminFeeRulesView: React.FC = () => {
                   {canManage && <th className="py-3.5 px-4 text-right">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody className="divide-y divide-line">
                 {feeRules.map((rule) => (
-                  <tr key={rule.id} className="hover:bg-[#F8FAFC]/80 transition-colors">
-                    <td className="py-3.5 px-4 font-bold text-[#1F2937]">{rule.name}</td>
+                  <tr key={rule.id} className="hover:bg-page/80 transition-colors">
+                    <td className="py-3.5 px-4 font-bold text-ink">{rule.name}</td>
                     <td className="py-3.5 px-4">
                       <VerticalBadge vertical={rule.vertical} />
                     </td>
-                    <td className="py-3.5 px-4 font-bold text-[#1F2937]">
+                    <td className="py-3.5 px-4 font-bold text-ink">
                       {(rule.commissionBps / 100).toFixed(1)}%{' '}
-                      <span className="text-[10px] text-[#6B7280] font-normal">({rule.commissionBps} bps)</span>
+                      <span className="text-[10px] text-ink-muted font-normal">({rule.commissionBps} bps)</span>
                     </td>
-                    <td className="py-3.5 px-4 font-semibold text-[#1F2937]">
+                    <td className="py-3.5 px-4 font-semibold text-ink">
                       {formatINR(rule.platformFeePaise)}
                     </td>
-                    <td className="py-3.5 px-4 text-[#6B7280]">{rule.effectiveFrom}</td>
+                    <td className="py-3.5 px-4 text-ink-muted">{rule.effectiveFrom}</td>
                     <td className="py-3.5 px-4">
                       <div className="flex flex-wrap gap-1.5">
                         <Badge variant={rule.isPilotShadowMode ? 'warning' : 'success'} size="sm">
@@ -247,7 +247,7 @@ export const AdminFeeRulesView: React.FC = () => {
                             {rule.isPilotShadowMode ? 'Go Live' : 'Shadow'}
                           </Button>
                           <Button variant="ghost" size="sm" onClick={() => deprecateFeeRule(rule.id)}>
-                            <Archive className="w-3.5 h-3.5 text-[#6B7280]" />
+                            <Archive className="w-3.5 h-3.5 text-ink-muted" />
                           </Button>
                         </div>
                       </td>
@@ -268,7 +268,7 @@ export const AdminFeeRulesView: React.FC = () => {
         size="md"
       >
         <form onSubmit={handleSave} className="space-y-4 text-left">
-          {formError && <div className="p-3 rounded-xl bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">{formError}</div>}
+          {formError && <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{formError}</div>}
           <Input
             label="Rule Name"
             placeholder="e.g. Electronics & Appliances Standard Rule"
@@ -312,19 +312,19 @@ export const AdminFeeRulesView: React.FC = () => {
               required
             />
           </div>
-          <div className="p-3 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB] flex items-center justify-between">
+          <div className="p-3 bg-page rounded-xl border border-line flex items-center justify-between">
             <div>
-              <p className="text-xs font-bold text-[#1F2937]">Enable Shadow Mode</p>
-              <p className="text-[11px] text-[#6B7280]">Track in reports without charging rural sellers</p>
+              <p className="text-xs font-bold text-ink">Enable Shadow Mode</p>
+              <p className="text-[11px] text-ink-muted">Track in reports without charging rural sellers</p>
             </div>
             <input
               type="checkbox"
               checked={form.isShadow}
               onChange={(e) => setForm({ ...form, isShadow: e.target.checked })}
-              className="w-4 h-4 accent-[#218838] cursor-pointer"
+              className="w-4 h-4 accent-brand cursor-pointer"
             />
           </div>
-          <div className="pt-3 border-t border-[#E5E7EB] flex items-center justify-end gap-2.5">
+          <div className="pt-3 border-t border-line flex items-center justify-end gap-2.5">
             <Button variant="secondary" size="sm" type="button" onClick={() => setIsModalOpen(false)}>
               Cancel
             </Button>

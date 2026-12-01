@@ -146,15 +146,15 @@ export const AdminSupportView: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in text-left">
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
-            <h1 className="text-xl font-black text-[#1F2937]">Customer Disputes & Grievance Support</h1>
+            <h1 className="text-xl font-black text-ink">Customer Disputes & Grievance Support</h1>
             <Badge variant={openCount > 0 ? 'warning' : 'primary'}>
               {openCount} Active / {supportCases.length} Total
             </Badge>
           </div>
-          <p className="text-xs text-[#6B7280]">
+          <p className="text-xs text-ink-muted">
             Mediate food quality, missing items, wrong variants, defective electronics/hardware, warranty claims, and Udhari disputes across all verticals.
           </p>
         </div>
@@ -162,20 +162,20 @@ export const AdminSupportView: React.FC = () => {
         {/* Search & Issue Filter */}
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[220px]">
-            <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search case, order, customer, shop..."
-              className="w-full h-10 pl-10 pr-4 bg-[#F8FAFC] border border-[#E5E7EB] rounded-full text-xs text-[#1F2937] outline-none focus:border-[#218838]"
+              className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-full text-xs text-ink outline-none focus:border-brand"
             />
           </div>
 
           <select
             value={issueFilter}
             onChange={(e) => setIssueFilter(e.target.value as 'ALL' | SupportIssueType)}
-            className="h-10 px-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-full text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+            className="h-10 px-3 bg-page border border-line rounded-full text-xs font-semibold text-ink outline-none focus:border-brand"
           >
             <option value="ALL">All Issue Types</option>
             {(Object.keys(ISSUE_TYPE_LABELS) as SupportIssueType[]).map((key) => (
@@ -196,8 +196,8 @@ export const AdminSupportView: React.FC = () => {
               onClick={() => setStatusFilter(status)}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                 statusFilter === status
-                  ? 'bg-[#218838] text-white'
-                  : 'bg-white text-[#475569] border border-[#E5E7EB] hover:bg-[#F8FAFC]'
+                  ? 'bg-brand text-white'
+                  : 'bg-card text-ink-muted border border-line hover:bg-page'
               }`}
             >
               {status.replace(/_/g, ' ')}
@@ -218,18 +218,18 @@ export const AdminSupportView: React.FC = () => {
       </div>
 
       {feedback && (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold rounded-xl flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-[#16A34A]" />
+        <div className="p-4 bg-success-soft border border-success-line text-success-ink text-xs font-semibold rounded-xl flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-success" />
           <span>{feedback}</span>
         </div>
       )}
 
       {/* Disputes Table */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+      <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
         {filteredCases.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase tracking-wider font-semibold border-b border-[#E5E7EB]">
+              <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                 <tr>
                   <th className="py-3.5 px-4">Case ID & Order</th>
                   <th className="py-3.5 px-4">Customer Details</th>
@@ -240,19 +240,19 @@ export const AdminSupportView: React.FC = () => {
                   <th className="py-3.5 px-4 text-right">Mediation</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody className="divide-y divide-line">
                 {filteredCases.map((c) => (
-                  <tr key={c.id} className="hover:bg-[#F8FAFC]/80 transition-colors">
+                  <tr key={c.id} className="hover:bg-page/80 transition-colors">
                     <td className="py-3.5 px-4">
-                      <p className="font-mono font-bold text-[#1F2937]">{c.id}</p>
-                      <p className="text-[11px] font-mono text-[#6B7280]">{c.orderId}</p>
+                      <p className="font-mono font-bold text-ink">{c.id}</p>
+                      <p className="text-[11px] font-mono text-ink-muted">{c.orderId}</p>
                     </td>
                     <td className="py-3.5 px-4">
-                      <p className="font-bold text-[#1F2937]">{c.customerName}</p>
-                      <p className="text-[11px] text-[#6B7280]">{c.customerPhone}</p>
+                      <p className="font-bold text-ink">{c.customerName}</p>
+                      <p className="text-[11px] text-ink-muted">{c.customerPhone}</p>
                     </td>
                     <td className="py-3.5 px-4">
-                      <p className="font-semibold text-[#1F2937] mb-0.5">{c.sellerName}</p>
+                      <p className="font-semibold text-ink mb-0.5">{c.sellerName}</p>
                       {c.vertical && <VerticalBadge vertical={c.vertical} />}
                     </td>
                     <td className="py-3.5 px-4">
@@ -273,9 +273,9 @@ export const AdminSupportView: React.FC = () => {
                       </Badge>
                     </td>
                     <td className="py-3.5 px-4">
-                      <p className="font-bold text-[#1F2937]">{formatINR(c.amountPaise)}</p>
+                      <p className="font-bold text-ink">{formatINR(c.amountPaise)}</p>
                       {c.approvedRefundPaise !== undefined && (
-                        <p className="text-[10px] font-semibold text-[#218838]">
+                        <p className="text-[10px] font-semibold text-brand-ink">
                           Refund: {formatINR(c.approvedRefundPaise)}
                         </p>
                       )}
@@ -334,11 +334,11 @@ export const AdminSupportView: React.FC = () => {
       >
         {selectedCase && (
           <div className="space-y-5 text-left">
-            <div className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB] flex items-center justify-between gap-2">
+            <div className="p-4 bg-page rounded-xl border border-line flex items-center justify-between gap-2">
               <div>
-                <p className="text-xs text-[#6B7280]">Associated Order</p>
+                <p className="text-xs text-ink-muted">Associated Order</p>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <p className="text-sm font-mono font-bold text-[#1F2937]">
+                  <p className="text-sm font-mono font-bold text-ink">
                     {selectedCase.orderId}
                   </p>
                   {selectedCase.vertical && (
@@ -350,20 +350,20 @@ export const AdminSupportView: React.FC = () => {
             </div>
 
             {/* Customer Statement */}
-            <div className="p-4 bg-red-50/50 rounded-xl border border-red-100 space-y-2">
+            <div className="p-4 bg-error-soft/50 rounded-xl border border-error-line space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-red-900">
+                <span className="text-xs font-bold text-error-ink">
                   {ISSUE_TYPE_LABELS[selectedCase.issueType] ||
                     selectedCase.issueType.replace(/_/g, ' ')}
                 </span>
-                <span className="text-xs font-bold text-red-700">
+                <span className="text-xs font-bold text-error-ink">
                   Disputed: {formatINR(selectedCase.amountPaise)}
                 </span>
               </div>
-              <p className="text-xs text-[#1F2937] leading-relaxed italic bg-white p-3 rounded-lg border border-red-100">
+              <p className="text-xs text-ink leading-relaxed italic bg-card p-3 rounded-lg border border-error-line">
                 "{selectedCase.description}"
               </p>
-              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-[#6B7280]">
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-ink-muted">
                 <span>
                   Customer: <strong>{selectedCase.customerName}</strong>
                 </span>
@@ -375,24 +375,24 @@ export const AdminSupportView: React.FC = () => {
             </div>
 
             {/* Merchant Details */}
-            <div className="p-3 bg-white rounded-xl border border-[#E5E7EB] text-xs flex items-center justify-between">
+            <div className="p-3 bg-card rounded-xl border border-line text-xs flex items-center justify-between">
               <div>
-                <span className="text-[#6B7280]">Respondent Merchant:</span>
-                <p className="font-bold text-[#1F2937] text-sm">{selectedCase.sellerName}</p>
+                <span className="text-ink-muted">Respondent Merchant:</span>
+                <p className="font-bold text-ink text-sm">{selectedCase.sellerName}</p>
               </div>
-              <span className="font-mono text-[11px] text-[#6B7280]">{selectedCase.sellerId}</span>
+              <span className="font-mono text-[11px] text-ink-muted">{selectedCase.sellerId}</span>
             </div>
 
             {/* Optional Partial / Full Refund Input */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[#1F2937] flex items-center justify-between">
+              <label className="text-xs font-bold text-ink flex items-center justify-between">
                 <span>Approved Refund / Shop Credit Amount (₹)</span>
-                <span className="text-[11px] font-normal text-[#6B7280]">
+                <span className="text-[11px] font-normal text-ink-muted">
                   Max: {formatINR(selectedCase.amountPaise)}
                 </span>
               </label>
               <div className="relative">
-                <IndianRupee className="w-3.5 h-3.5 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+                <IndianRupee className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="number"
                   min={0}
@@ -405,17 +405,17 @@ export const AdminSupportView: React.FC = () => {
                   }}
                   disabled={!canApproveRefund}
                   placeholder="Enter full or partial refund amount"
-                  className="w-full h-10 pl-9 pr-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] disabled:opacity-60"
+                  className="w-full h-10 pl-9 pr-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand disabled:opacity-60"
                 />
               </div>
-              <p className="text-[11px] text-[#6B7280]">
+              <p className="text-[11px] text-ink-muted">
                 Used when clicking "Approve Shop Credit / Refund". Supports partial item refunds without cancelling the full order.
               </p>
             </div>
 
             {/* Resolution Form */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-[#1F2937] block">
+              <label className="text-xs font-bold text-ink block">
                 Official Mediation Notes & Resolution Log *
               </label>
               <textarea
@@ -427,12 +427,12 @@ export const AdminSupportView: React.FC = () => {
                 rows={3}
                 disabled={!canManage}
                 placeholder="Document resolution discussions with customer and shopkeeper..."
-                className="w-full p-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] disabled:opacity-60"
+                className="w-full p-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand disabled:opacity-60"
               />
             </div>
 
             {formError && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 font-semibold flex items-start gap-2">
+              <div className="p-3 bg-error-soft border border-error-line rounded-xl text-xs text-error-ink font-semibold flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{formError}</span>
               </div>
@@ -440,7 +440,7 @@ export const AdminSupportView: React.FC = () => {
 
             {/* Decision Actions */}
             {canManage && (
-              <div className="pt-4 border-t border-[#E5E7EB] flex flex-wrap items-center justify-end gap-2.5">
+              <div className="pt-4 border-t border-line flex flex-wrap items-center justify-end gap-2.5">
                 <Button
                   variant="secondary"
                   size="sm"

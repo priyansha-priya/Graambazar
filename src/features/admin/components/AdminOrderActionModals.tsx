@@ -172,15 +172,15 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
     >
       <div className="space-y-4 text-left">
         {/* Simulation transparency banner */}
-        <div className="p-3 bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl flex items-start gap-2.5 text-xs text-[#1E40AF]">
-          <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#2563EB]" />
+        <div className="p-3 bg-info-soft border border-info-line rounded-xl flex items-start gap-2.5 text-xs text-info-ink">
+          <Info className="w-4 h-4 shrink-0 mt-0.5 text-info" />
           <p>
             <strong>Simulated Admin Action:</strong> Updates refund status, order status, and audit trail in local frontend state. Live UPI/Bank gateway settlement requires backend payment integration.
           </p>
         </div>
 
         {errorMsg && (
-          <div className="p-3 bg-[#FEE2E2] border border-[#FCA5A5] rounded-xl text-xs font-semibold text-[#991B1B]">
+          <div className="p-3 bg-error-soft border border-error-line rounded-xl text-xs font-semibold text-error-ink">
             {errorMsg}
           </div>
         )}
@@ -188,16 +188,16 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
         {!confirmStep ? (
           <>
             {/* Original Payment Context */}
-            <div className="p-3.5 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl grid grid-cols-2 gap-3 text-xs">
+            <div className="p-3.5 bg-page border border-line rounded-xl grid grid-cols-2 gap-3 text-xs">
               <div>
-                <p className="text-[11px] text-[#6B7280]">Original Payment</p>
-                <p className="font-bold text-[#1F2937]">
+                <p className="text-[11px] text-ink-muted">Original Payment</p>
+                <p className="font-bold text-ink">
                   {PAYMENT_METHOD_LABELS[order.paymentMethod]}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-[11px] text-[#6B7280]">Maximum Refundable</p>
-                <p className="font-black text-[#218838]">{formatINR(maxRefundPaise)}</p>
+                <p className="text-[11px] text-ink-muted">Maximum Refundable</p>
+                <p className="font-black text-brand-ink">{formatINR(maxRefundPaise)}</p>
               </div>
             </div>
 
@@ -247,7 +247,7 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#1F2937] mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">
                 Refund Reason *
               </label>
               <textarea
@@ -255,13 +255,13 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Explain why this refund is being issued..."
-                className="w-full p-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] focus:bg-white"
+                className="w-full p-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
               />
             </div>
 
             {status === 'FAILED' && (
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#DC2626] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-error mb-1.5">
                   Failure Reason *
                 </label>
                 <input
@@ -269,7 +269,7 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
                   value={failureReason}
                   onChange={(e) => setFailureReason(e.target.value)}
                   placeholder="e.g., Customer UPI handle invalid or bank server timeout"
-                  className="w-full h-10 px-3 text-xs bg-[#FEF2F2] border border-[#FCA5A5] rounded-xl outline-none focus:border-[#DC2626]"
+                  className="w-full h-10 px-3 text-xs bg-error-soft border border-error-line rounded-xl outline-none focus:border-error"
                 />
               </div>
             )}
@@ -277,11 +277,11 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
         ) : (
           /* Confirmation Review Screen */
           <div className="space-y-4">
-            <div className="p-4 bg-[#FEF3C7]/60 border border-[#FCD34D] rounded-xl flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-[#D97706] shrink-0 mt-0.5" />
+            <div className="p-4 bg-warning-soft/60 border border-warning-line rounded-xl flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-warning shrink-0 mt-0.5" />
               <div className="text-xs">
-                <p className="font-bold text-[#92400E]">Confirm Refund Action</p>
-                <p className="text-[#92400E]/90 mt-0.5">
+                <p className="font-bold text-warning-ink">Confirm Refund Action</p>
+                <p className="text-warning-ink/90 mt-0.5">
                   {status === 'COMPLETED'
                     ? `Marking this refund as Completed will transition Order ${order.orderNumber} to Refunded and update its payment status.`
                     : `This will update the refund state for Order ${order.orderNumber} to ${status} and record an immutable admin audit entry.`}
@@ -289,22 +289,22 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
               </div>
             </div>
 
-            <div className="bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl p-4 space-y-2.5 text-xs">
+            <div className="bg-page border border-line rounded-xl p-4 space-y-2.5 text-xs">
               <div className="flex justify-between">
-                <span className="text-[#6B7280]">Order Number</span>
-                <span className="font-mono font-bold text-[#1F2937]">{order.orderNumber}</span>
+                <span className="text-ink-muted">Order Number</span>
+                <span className="font-mono font-bold text-ink">{order.orderNumber}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#6B7280]">Refund Amount</span>
-                <span className="font-black text-sm text-[#218838]">
+                <span className="text-ink-muted">Refund Amount</span>
+                <span className="font-black text-sm text-brand-ink">
                   {formatINR(parsedAmountPaise)}{' '}
-                  <span className="text-[11px] font-semibold text-[#6B7280]">
+                  <span className="text-[11px] font-semibold text-ink-muted">
                     ({parsedAmountPaise >= maxRefundPaise ? 'Full' : 'Partial'})
                   </span>
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#6B7280]">Target Refund Status</span>
+                <span className="text-ink-muted">Target Refund Status</span>
                 <Badge
                   variant={
                     status === 'COMPLETED'
@@ -321,12 +321,12 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
                 </Badge>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#6B7280]">Refund Method</span>
-                <span className="font-semibold text-[#1F2937]">{REFUND_METHOD_LABELS[method]}</span>
+                <span className="text-ink-muted">Refund Method</span>
+                <span className="font-semibold text-ink">{REFUND_METHOD_LABELS[method]}</span>
               </div>
-              <div className="pt-2 border-t border-[#E5E7EB]">
-                <span className="text-[#6B7280] block mb-0.5">Reason</span>
-                <p className="text-[#1F2937] font-medium">{reason}</p>
+              <div className="pt-2 border-t border-line">
+                <span className="text-ink-muted block mb-0.5">Reason</span>
+                <p className="text-ink font-medium">{reason}</p>
               </div>
             </div>
           </div>
@@ -418,18 +418,18 @@ export const AdminCancelOrderModal: React.FC<AdminCancelOrderModalProps> = ({
       }
     >
       <div className="space-y-4 text-left">
-        <div className="p-3.5 bg-[#FEF2F2] border border-[#FECACA] rounded-xl flex items-start gap-2.5 text-xs text-[#991B1B]">
-          <ShieldAlert className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+        <div className="p-3.5 bg-error-soft border border-error-line rounded-xl flex items-start gap-2.5 text-xs text-error-ink">
+          <ShieldAlert className="w-4 h-4 text-error shrink-0 mt-0.5" />
           <div>
             <p className="font-bold">Irreversible Fulfillment Stop</p>
-            <p className="mt-0.5 text-[#B91C1C]">
+            <p className="mt-0.5 text-error-ink">
               Cancelling order <strong>{order.orderNumber}</strong> will mark it as Cancelled and log the actor and compliance reason in the immutable audit trail.
             </p>
           </div>
         </div>
 
         {errorMsg && (
-          <div className="p-2.5 bg-[#FEE2E2] text-[#DC2626] rounded-xl text-xs font-semibold">
+          <div className="p-2.5 bg-error-soft text-error rounded-xl text-xs font-semibold">
             {errorMsg}
           </div>
         )}
@@ -447,7 +447,7 @@ export const AdminCancelOrderModal: React.FC<AdminCancelOrderModalProps> = ({
         />
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[#1F2937] mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">
             Cancellation Reason *
           </label>
           <div className="flex flex-wrap gap-1.5 mb-2">
@@ -459,7 +459,7 @@ export const AdminCancelOrderModal: React.FC<AdminCancelOrderModalProps> = ({
                   setReason(preset);
                   setErrorMsg('');
                 }}
-                className="text-[11px] px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-[#E5E7EB] text-[#475569] hover:border-[#218838] hover:text-[#218838] transition-colors cursor-pointer"
+                className="text-[11px] px-2.5 py-1 rounded-full bg-page border border-line text-ink-muted hover:border-brand hover:text-brand-ink transition-colors cursor-pointer"
               >
                 {preset}
               </button>
@@ -473,20 +473,20 @@ export const AdminCancelOrderModal: React.FC<AdminCancelOrderModalProps> = ({
               setErrorMsg('');
             }}
             placeholder="Enter detailed cancellation reason..."
-            className="w-full p-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#DC2626] focus:bg-white"
+            className="w-full p-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-error focus:bg-card"
           />
         </div>
 
-        <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] cursor-pointer">
+        <label className="flex items-start gap-2.5 p-3 rounded-xl bg-page border border-line cursor-pointer">
           <input
             type="checkbox"
             checked={refundEligible}
             onChange={(e) => setRefundEligible(e.target.checked)}
-            className="mt-0.5 rounded accent-[#218838]"
+            className="mt-0.5 rounded accent-brand"
           />
           <div className="text-xs">
-            <span className="font-bold text-[#1F2937] block">Eligible for Customer Refund</span>
-            <span className="text-[11px] text-[#6B7280]">
+            <span className="font-bold text-ink block">Eligible for Customer Refund</span>
+            <span className="text-[11px] text-ink-muted">
               Payment method: {PAYMENT_METHOD_LABELS[order.paymentMethod]} ({order.paymentStatus.toUpperCase()})
             </span>
           </div>
@@ -612,7 +612,7 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
     >
       <div className="space-y-4 text-left">
         {errorMsg && (
-          <div className="p-2.5 bg-[#FEE2E2] text-[#DC2626] rounded-xl text-xs font-semibold">
+          <div className="p-2.5 bg-error-soft text-error rounded-xl text-xs font-semibold">
             {errorMsg}
           </div>
         )}
@@ -631,34 +631,34 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
               { value: 'REJECTED', label: 'Return Rejected' },
             ]}
           />
-          <div className="p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl flex flex-col justify-center">
-            <span className="text-[11px] text-[#6B7280]">Estimated Returned Item Value</span>
-            <span className="text-base font-black text-[#218838]">
+          <div className="p-3 bg-page border border-line rounded-xl flex flex-col justify-center">
+            <span className="text-[11px] text-ink-muted">Estimated Returned Item Value</span>
+            <span className="text-base font-black text-brand-ink">
               {formatINR(estimatedReturnValue)}
             </span>
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[#1F2937] mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">
             Returned Items & Quantities *
           </label>
-          <div className="border border-[#E5E7EB] rounded-xl divide-y divide-[#E5E7EB] overflow-hidden">
+          <div className="border border-line rounded-xl divide-y divide-line overflow-hidden">
             {order.items.map((item) => {
               const currentQty = itemQuantities[item.id] ?? 0;
               return (
                 <div
                   key={item.id}
-                  className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white text-xs"
+                  className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-card text-xs"
                 >
                   <div>
-                    <p className="font-bold text-[#1F2937]">{item.productName}</p>
-                    <p className="text-[11px] text-[#6B7280]">
+                    <p className="font-bold text-ink">{item.productName}</p>
+                    <p className="text-[11px] text-ink-muted">
                       Ordered: {item.requestedQuantity} × {item.requestedUnitLabel} ({formatINR(item.lineTotalPaise)})
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[11px] text-[#6B7280]">Return Qty:</span>
+                    <span className="text-[11px] text-ink-muted">Return Qty:</span>
                     <input
                       type="number"
                       min={0}
@@ -672,7 +672,7 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
                         setItemQuantities((prev) => ({ ...prev, [item.id]: val }));
                         setErrorMsg('');
                       }}
-                      className="w-20 h-9 px-2.5 text-xs font-bold text-right bg-[#F8FAFC] border border-[#E5E7EB] rounded-lg focus:outline-none focus:border-[#218838]"
+                      className="w-20 h-9 px-2.5 text-xs font-bold text-right bg-page border border-line rounded-lg focus:outline-none focus:border-brand"
                     />
                   </div>
                 </div>
@@ -682,7 +682,7 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[#1F2937] mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">
             Return Reason *
           </label>
           <textarea
@@ -693,7 +693,7 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
               setErrorMsg('');
             }}
             placeholder="e.g., Damaged packaging, spoiled item, wrong variant delivered..."
-            className="w-full p-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] focus:bg-white"
+            className="w-full p-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
           />
         </div>
 

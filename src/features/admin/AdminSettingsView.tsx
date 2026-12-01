@@ -50,11 +50,11 @@ export const AdminSettingsView: React.FC = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#1F2937] flex items-center gap-2">
-            <Settings className="w-6 h-6 text-[#218838]" />
+          <h2 className="text-xl font-bold text-ink flex items-center gap-2">
+            <Settings className="w-6 h-6 text-brand-ink" />
             Platform Settings & Global Policies
           </h2>
-          <p className="text-sm text-[#6B7280] mt-0.5">
+          <p className="text-sm text-ink-muted mt-0.5">
             Configure Tazgo marketplace identity, support helplines, fulfillment SLAs, and maintenance controls.
           </p>
         </div>
@@ -77,7 +77,7 @@ export const AdminSettingsView: React.FC = () => {
       </div>
 
       {toastMsg && (
-        <div className="bg-[#E8F5E9] border border-[#218838]/30 text-[#176B2C] px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
+        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastMsg}</span>
         </div>
@@ -85,9 +85,9 @@ export const AdminSettingsView: React.FC = () => {
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         {/* Marketplace Identity & Helplines */}
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 space-y-4 shadow-xs">
-          <h3 className="text-base font-bold text-[#1F2937] flex items-center gap-2 border-b border-[#F1F5F9] pb-3">
-            <Phone className="w-4 h-4 text-[#218838]" />
+        <div className="bg-card rounded-2xl border border-line p-6 space-y-4 shadow-xs">
+          <h3 className="text-base font-bold text-ink flex items-center gap-2 border-b border-line pb-3">
+            <Phone className="w-4 h-4 text-brand-ink" />
             Marketplace Branding & Support Desk
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -121,9 +121,9 @@ export const AdminSettingsView: React.FC = () => {
         </div>
 
         {/* Fulfillment & SLA Controls */}
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 space-y-4 shadow-xs">
-          <h3 className="text-base font-bold text-[#1F2937] flex items-center gap-2 border-b border-[#F1F5F9] pb-3">
-            <Truck className="w-4 h-4 text-[#218838]" />
+        <div className="bg-card rounded-2xl border border-line p-6 space-y-4 shadow-xs">
+          <h3 className="text-base font-bold text-ink flex items-center gap-2 border-b border-line pb-3">
+            <Truck className="w-4 h-4 text-brand-ink" />
             Fulfillment Defaults & Operational SLAs
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -147,63 +147,63 @@ export const AdminSettingsView: React.FC = () => {
             />
           </div>
           <div className="space-y-2.5 pt-1">
-            <label className="flex items-center justify-between p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] cursor-pointer">
+            <label className="flex items-center justify-between p-3 rounded-xl bg-page border border-line cursor-pointer">
               <div>
-                <p className="text-sm font-semibold text-[#1F2937]">Seller-Managed Home Delivery</p>
-                <p className="text-xs text-[#6B7280]">Enable home delivery option by default for newly approved stores</p>
+                <p className="text-sm font-semibold text-ink">Seller-Managed Home Delivery</p>
+                <p className="text-xs text-ink-muted">Enable home delivery option by default for newly approved stores</p>
               </div>
               <input
                 type="checkbox"
                 disabled={!canManage}
                 checked={form.defaultDeliveryEnabled}
                 onChange={(e) => setForm({ ...form, defaultDeliveryEnabled: e.target.checked })}
-                className="w-4 h-4 accent-[#218838]"
+                className="w-4 h-4 accent-brand"
               />
             </label>
-            <label className="flex items-center justify-between p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] cursor-pointer">
+            <label className="flex items-center justify-between p-3 rounded-xl bg-page border border-line cursor-pointer">
               <div>
-                <p className="text-sm font-semibold text-[#1F2937]">Store Pickup Mode</p>
-                <p className="text-xs text-[#6B7280]">Allow buyers to pick up orders directly from local shop counters</p>
+                <p className="text-sm font-semibold text-ink">Store Pickup Mode</p>
+                <p className="text-xs text-ink-muted">Allow buyers to pick up orders directly from local shop counters</p>
               </div>
               <input
                 type="checkbox"
                 disabled={!canManage}
                 checked={form.defaultPickupEnabled}
                 onChange={(e) => setForm({ ...form, defaultPickupEnabled: e.target.checked })}
-                className="w-4 h-4 accent-[#218838]"
+                className="w-4 h-4 accent-brand"
               />
             </label>
-            <label className="flex items-center justify-between p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] cursor-pointer">
+            <label className="flex items-center justify-between p-3 rounded-xl bg-page border border-line cursor-pointer">
               <div>
-                <p className="text-sm font-semibold text-[#1F2937]">Multi-Vertical Seller Support</p>
-                <p className="text-xs text-[#6B7280]">Allow a single village shop to list across multiple verticals (e.g. Hardware + Electronics)</p>
+                <p className="text-sm font-semibold text-ink">Multi-Vertical Seller Support</p>
+                <p className="text-xs text-ink-muted">Allow a single village shop to list across multiple verticals (e.g. Hardware + Electronics)</p>
               </div>
               <input
                 type="checkbox"
                 disabled={!canManage}
                 checked={form.allowMultiVerticalSellers}
                 onChange={(e) => setForm({ ...form, allowMultiVerticalSellers: e.target.checked })}
-                className="w-4 h-4 accent-[#218838]"
+                className="w-4 h-4 accent-brand"
               />
             </label>
           </div>
         </div>
 
         {/* Vertical KYC Policy Matrix (Read Summary) */}
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 space-y-4 shadow-xs">
-          <h3 className="text-base font-bold text-[#1F2937] flex items-center gap-2 border-b border-[#F1F5F9] pb-3">
-            <Store className="w-4 h-4 text-[#218838]" />
+        <div className="bg-card rounded-2xl border border-line p-6 space-y-4 shadow-xs">
+          <h3 className="text-base font-bold text-ink flex items-center gap-2 border-b border-line pb-3">
+            <Store className="w-4 h-4 text-brand-ink" />
             Active Vertical Compliance & KYC Rules
           </h3>
           <div className="space-y-2.5">
             {verticalConfigs.map((v) => (
               <div
                 key={v.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB]"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-page border border-line"
               >
                 <div className="flex items-center gap-2">
                   <VerticalBadge vertical={v.id} />
-                  <span className="text-xs font-semibold text-[#475569]">{v.fulfillmentWorkflow}</span>
+                  <span className="text-xs font-semibold text-ink-muted">{v.fulfillmentWorkflow}</span>
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {v.requiredKycDocs.map((doc) => (
@@ -218,17 +218,17 @@ export const AdminSettingsView: React.FC = () => {
         </div>
 
         {/* Maintenance & Emergency Controls */}
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 space-y-4 shadow-xs">
-          <h3 className="text-base font-bold text-[#1F2937] flex items-center gap-2 border-b border-[#F1F5F9] pb-3">
-            <ShieldAlert className="w-4 h-4 text-[#D97706]" />
+        <div className="bg-card rounded-2xl border border-line p-6 space-y-4 shadow-xs">
+          <h3 className="text-base font-bold text-ink flex items-center gap-2 border-b border-line pb-3">
+            <ShieldAlert className="w-4 h-4 text-warning" />
             Maintenance Mode & System Safety
           </h3>
-          <label className="flex items-center justify-between p-4 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] cursor-pointer">
+          <label className="flex items-center justify-between p-4 rounded-xl bg-warning-soft border border-warning-line cursor-pointer">
             <div className="flex items-start gap-2.5">
-              <AlertTriangle className="w-5 h-5 text-[#D97706] shrink-0 mt-0.5" />
+              <AlertTriangle className="w-5 h-5 text-warning shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-bold text-[#92400E]">Enable Marketplace Maintenance Banner</p>
-                <p className="text-xs text-[#B45309] mt-0.5">
+                <p className="text-sm font-bold text-warning-ink">Enable Marketplace Maintenance Banner</p>
+                <p className="text-xs text-warning mt-0.5">
                   Temporarily pauses new buyer checkout while keeping Admin Panel accessible.
                 </p>
               </div>
@@ -238,11 +238,11 @@ export const AdminSettingsView: React.FC = () => {
               disabled={!canManage}
               checked={form.maintenanceMode}
               onChange={(e) => setForm({ ...form, maintenanceMode: e.target.checked })}
-              className="w-5 h-5 accent-[#D97706]"
+              className="w-5 h-5 accent-warning"
             />
           </label>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#1F2937] block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-ink block mb-1.5">
               Maintenance Notice Message
             </label>
             <textarea
@@ -250,7 +250,7 @@ export const AdminSettingsView: React.FC = () => {
               disabled={!canManage}
               value={form.maintenanceMessage}
               onChange={(e) => setForm({ ...form, maintenanceMessage: e.target.value })}
-              className="w-full p-3 text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838] disabled:bg-[#F8FAFC]"
+              className="w-full p-3 text-sm border border-line rounded-xl focus:outline-none focus:border-brand disabled:bg-page"
             />
           </div>
         </div>

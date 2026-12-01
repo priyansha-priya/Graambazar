@@ -104,12 +104,12 @@ export const UnitMeasurementMasterView: React.FC = () => {
         sortValue: (u) => u.name,
         render: (unit) => (
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-lg bg-[#E8F5E9] text-[#176B2C] font-mono font-bold text-[11px]">
+            <span className="px-2 py-0.5 rounded-lg bg-brand-soft text-brand-ink font-mono font-bold text-[11px]">
               {unit.symbol}
             </span>
             <div>
-              <p className="font-bold text-[#1F2937]">{unit.name}</p>
-              <p className="text-[11px] text-[#6B7280]">{unit.hindiName}</p>
+              <p className="font-bold text-ink">{unit.name}</p>
+              <p className="text-[11px] text-ink-muted">{unit.hindiName}</p>
             </div>
           </div>
         ),
@@ -128,25 +128,25 @@ export const UnitMeasurementMasterView: React.FC = () => {
       {
         key: 'conversion',
         header: 'Base Conversion',
-        cellClassName: 'font-mono text-[11px] text-[#1F2937]',
+        cellClassName: 'font-mono text-[11px] text-ink',
         render: (unit) =>
           unit.baseUnit && unit.conversionFactor ? (
             <span className="font-semibold">
               1 {unit.symbol} = {unit.conversionFactor} {unit.baseUnit}
             </span>
           ) : (
-            <span className="text-[#6B7280]">Discrete / Portion</span>
+            <span className="text-ink-muted">Discrete / Portion</span>
           ),
       },
       {
         key: 'rules',
         header: 'Rules',
-        cellClassName: 'text-[11px] text-[#475569] space-y-0.5',
+        cellClassName: 'text-[11px] text-ink-muted space-y-0.5',
         render: (unit) => (
           <>
             <div>{unit.allowDecimal ? 'Decimals allowed' : 'Whole numbers only'}</div>
             {unit.allowSellerLocalOverride && (
-              <span className="text-[10px] font-semibold text-[#218838]">
+              <span className="text-[10px] font-semibold text-brand-ink">
                 Local seller label enabled
               </span>
             )}
@@ -330,38 +330,38 @@ export const UnitMeasurementMasterView: React.FC = () => {
       >
         {viewingUnit && (
           <div className="space-y-5 text-xs text-left">
-            <div className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB] grid grid-cols-2 gap-3">
+            <div className="p-4 bg-page rounded-xl border border-line grid grid-cols-2 gap-3">
               <div>
-                <p className="text-[11px] text-[#6B7280]">Measurement Family</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Measurement Family</p>
+                <p className="font-bold text-ink mt-0.5">
                   {viewingUnit.family.replace(/_/g, ' ')}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Base Equivalence</p>
-                <p className="font-mono font-bold text-[#218838] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Base Equivalence</p>
+                <p className="font-mono font-bold text-brand-ink mt-0.5">
                   {viewingUnit.baseUnit && viewingUnit.conversionFactor
                     ? `1 ${viewingUnit.symbol} = ${viewingUnit.conversionFactor} ${viewingUnit.baseUnit}`
                     : 'Discrete Unit'}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Decimal Quantities</p>
-                <p className="font-semibold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Decimal Quantities</p>
+                <p className="font-semibold text-ink mt-0.5">
                   {viewingUnit.allowDecimal ? 'Permitted (e.g., 1.5)' : 'Integer Only'}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Local Rural Override</p>
-                <p className="font-semibold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Local Rural Override</p>
+                <p className="font-semibold text-ink mt-0.5">
                   {viewingUnit.allowSellerLocalOverride ? 'Enabled' : 'Standard Only'}
                 </p>
               </div>
             </div>
 
             {viewingUnit.baseUnit && viewingUnit.conversionFactor && (
-              <div className="p-4 bg-emerald-50/60 border border-emerald-200 rounded-xl space-y-3">
-                <div className="flex items-center gap-2 font-bold text-[#176B2C]">
+              <div className="p-4 bg-success-soft/60 border border-success-line rounded-xl space-y-3">
+                <div className="flex items-center gap-2 font-bold text-brand-ink">
                   <ArrowRightLeft className="w-4 h-4" />
                   <span>Compatible Measurement Conversion Preview</span>
                 </div>
@@ -372,23 +372,23 @@ export const UnitMeasurementMasterView: React.FC = () => {
                     step="0.5"
                     value={convQty}
                     onChange={(e) => setConvQty(e.target.value)}
-                    className="w-24 h-9 px-3 bg-white border border-emerald-200 rounded-lg font-bold text-[#1F2937]"
+                    className="w-24 h-9 px-3 bg-card border border-success-line rounded-lg font-bold text-ink"
                   />
-                  <span className="font-bold text-[#1F2937]">{viewingUnit.symbol}</span>
-                  <span className="text-[#6B7280]">=</span>
-                  <span className="font-mono font-bold text-[#218838]">
+                  <span className="font-bold text-ink">{viewingUnit.symbol}</span>
+                  <span className="text-ink-muted">=</span>
+                  <span className="font-mono font-bold text-brand-ink">
                     {((Number(convQty) || 0) * viewingUnit.conversionFactor).toLocaleString('en-IN')}{' '}
                     {viewingUnit.baseUnit}
                   </span>
                 </div>
 
                 {getCompatibleConversions(viewingUnit, Number(convQty) || 0).length > 0 && (
-                  <div className="pt-2 border-t border-emerald-200/70 space-y-1">
+                  <div className="pt-2 border-t border-success-line/70 space-y-1">
                     {getCompatibleConversions(viewingUnit, Number(convQty) || 0).map(
                       ({ other, convertedValue }) => (
                         <div key={other.id} className="flex justify-between text-[11px]">
-                          <span className="text-[#475569]">{other.name}:</span>
-                          <span className="font-mono font-bold text-[#1F2937]">
+                          <span className="text-ink-muted">{other.name}:</span>
+                          <span className="font-mono font-bold text-ink">
                             {Number.isInteger(convertedValue)
                               ? convertedValue
                               : convertedValue.toFixed(3)}{' '}
@@ -403,7 +403,7 @@ export const UnitMeasurementMasterView: React.FC = () => {
             )}
 
             <div className="space-y-1.5">
-              <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+              <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                 Applicable Verticals
               </h4>
               <div className="flex flex-wrap gap-1.5">
@@ -435,7 +435,7 @@ export const UnitMeasurementMasterView: React.FC = () => {
       >
         <div className="space-y-4 text-left text-xs">
           {formError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 font-semibold flex items-center gap-2">
+            <div className="p-3 bg-error-soft border border-error-line rounded-xl text-error-ink font-semibold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{formError}</span>
             </div>
@@ -473,7 +473,7 @@ export const UnitMeasurementMasterView: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-[#1F2937] mb-1.5">
+              <label className="block text-xs font-semibold text-ink mb-1.5">
                 Measurement Family *
               </label>
               <select
@@ -487,7 +487,7 @@ export const UnitMeasurementMasterView: React.FC = () => {
                     baseUnit: meta?.defaultBase || '',
                   });
                 }}
-                className="w-full h-10 px-3 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 {UNIT_FAMILIES.map((f) => (
                   <option key={f.value} value={f.value}>
@@ -516,10 +516,10 @@ export const UnitMeasurementMasterView: React.FC = () => {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#1F2937]">
+            <label className="block text-xs font-semibold text-ink">
               Applicable Verticals *
             </label>
-            <div className="flex flex-wrap gap-1.5 p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl">
+            <div className="flex flex-wrap gap-1.5 p-3 bg-page border border-line rounded-xl">
               {[{ id: 'ALL', name: 'All Verticals' }, ...verticalConfigs].map((v) => {
                 const selected = form.verticals.includes(v.id);
                 return (
@@ -529,8 +529,8 @@ export const UnitMeasurementMasterView: React.FC = () => {
                     onClick={() => toggleVertical(v.id)}
                     className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
                       selected
-                        ? 'bg-[#218838] text-white'
-                        : 'bg-white text-[#475569] border border-[#E5E7EB] hover:border-[#218838]'
+                        ? 'bg-brand text-white'
+                        : 'bg-card text-ink-muted border border-line hover:border-brand'
                     }`}
                   >
                     {v.name}
@@ -546,9 +546,9 @@ export const UnitMeasurementMasterView: React.FC = () => {
                 type="checkbox"
                 checked={form.allowDecimal}
                 onChange={(e) => setForm({ ...form, allowDecimal: e.target.checked })}
-                className="rounded accent-[#218838]"
+                className="rounded accent-brand"
               />
-              <span className="font-semibold text-[#1F2937]">Allow Decimal Quantities</span>
+              <span className="font-semibold text-ink">Allow Decimal Quantities</span>
             </label>
 
             <label className="inline-flex items-center gap-2 cursor-pointer">
@@ -558,9 +558,9 @@ export const UnitMeasurementMasterView: React.FC = () => {
                 onChange={(e) =>
                   setForm({ ...form, allowSellerLocalOverride: e.target.checked })
                 }
-                className="rounded accent-[#218838]"
+                className="rounded accent-brand"
               />
-              <span className="font-semibold text-[#1F2937]">Allow Seller Local Alias</span>
+              <span className="font-semibold text-ink">Allow Seller Local Alias</span>
             </label>
 
             <label className="inline-flex items-center gap-2 cursor-pointer">
@@ -568,9 +568,9 @@ export const UnitMeasurementMasterView: React.FC = () => {
                 type="checkbox"
                 checked={form.isActive}
                 onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                className="rounded accent-[#218838]"
+                className="rounded accent-brand"
               />
-              <span className="font-semibold text-[#1F2937]">Active</span>
+              <span className="font-semibold text-ink">Active</span>
             </label>
           </div>
         </div>

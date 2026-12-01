@@ -560,7 +560,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
       value: kpiStats.total,
       sub: 'All registered merchants',
       icon: Store,
-      iconBg: 'bg-[#E8F5E9] text-[#218838]',
+      iconBg: 'bg-brand-soft text-brand-ink',
       active:
         statusFilter === 'ALL' && kycFilter === 'ALL' && !pendingDocsOnly,
     },
@@ -570,7 +570,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
       value: kpiStats.active,
       sub: 'Live & taking orders',
       icon: CheckCircle2,
-      iconBg: 'bg-emerald-50 text-[#16A34A]',
+      iconBg: 'bg-success-soft text-success',
       active: statusFilter === 'ACTIVE' && kycFilter === 'ALL' && !pendingDocsOnly,
     },
     {
@@ -579,7 +579,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
       value: kpiStats.inactiveOrSuspended,
       sub: `${kpiStats.inactiveOnly} inactive • ${kpiStats.suspendedOnly} suspended`,
       icon: PauseCircle,
-      iconBg: 'bg-slate-100 text-[#475569]',
+      iconBg: 'bg-surface-muted text-ink-muted',
       active: statusFilter === 'INACTIVE_SUSPENDED',
     },
     {
@@ -588,7 +588,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
       value: kpiStats.pendingKyc,
       sub: 'Awaiting verification',
       icon: Clock,
-      iconBg: 'bg-amber-50 text-[#D97706]',
+      iconBg: 'bg-warning-soft text-warning',
       active: kycFilter === 'PENDING_ALL',
     },
     {
@@ -597,7 +597,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
       value: kpiStats.approved,
       sub: 'KYC verified stores',
       icon: ShieldCheck,
-      iconBg: 'bg-blue-50 text-[#2563EB]',
+      iconBg: 'bg-info-soft text-info',
       active: kycFilter === 'APPROVED' && statusFilter === 'ALL',
     },
     {
@@ -606,7 +606,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
       value: kpiStats.rejected,
       sub: 'Failed compliance review',
       icon: XCircle,
-      iconBg: 'bg-red-50 text-[#DC2626]',
+      iconBg: 'bg-error-soft text-error',
       active: statusFilter === 'REJECTED',
     },
     {
@@ -615,7 +615,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
       value: kpiStats.withPendingDocs,
       sub: 'Docs needing review',
       icon: FileWarning,
-      iconBg: 'bg-orange-50 text-[#D97706]',
+      iconBg: 'bg-orange-50 dark:bg-orange-500/15 text-warning',
       active: pendingDocsOnly,
     },
   ];
@@ -716,10 +716,10 @@ export const AdminSellerDirectoryView: React.FC = () => {
           ]}
         />
 
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5 mb-1 flex-wrap">
-              <h1 className="text-xl font-black text-[#1F2937]">
+              <h1 className="text-xl font-black text-ink">
                 Seller Management (Seller 360°)
               </h1>
               <Badge variant="primary" size="sm">
@@ -731,7 +731,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
                 </Badge>
               )}
             </div>
-            <p className="text-xs text-[#6B7280]">
+            <p className="text-xs text-ink-muted">
               Monitor village merchants, verify KYC documents, inspect Seller 360° profiles, and govern store lifecycle statuses.
             </p>
           </div>
@@ -761,15 +761,15 @@ export const AdminSellerDirectoryView: React.FC = () => {
 
       {/* Feedback Banner */}
       {feedback && (
-        <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold rounded-xl flex items-center justify-between gap-2">
+        <div className="p-3.5 bg-success-soft border border-success-line text-success-ink text-xs font-semibold rounded-xl flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <CheckCircle className="w-4 h-4 text-[#16A34A] shrink-0" />
+            <CheckCircle className="w-4 h-4 text-success shrink-0" />
             <span>{feedback}</span>
           </div>
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="text-emerald-700 hover:text-emerald-900 text-[11px] font-bold cursor-pointer"
+            className="text-success hover:text-success-ink text-[11px] font-bold cursor-pointer"
           >
             Dismiss
           </button>
@@ -786,14 +786,14 @@ export const AdminSellerDirectoryView: React.FC = () => {
                 key={card.key}
                 type="button"
                 onClick={() => applyKpiFilter(card.key)}
-                className={`text-left bg-white rounded-2xl border p-4 shadow-xs transition-all cursor-pointer flex flex-col justify-between gap-2 hover:border-[#218838]/60 ${
+                className={`text-left bg-card rounded-2xl border p-4 shadow-xs transition-all cursor-pointer flex flex-col justify-between gap-2 hover:border-brand/60 ${
                   card.active
-                    ? 'border-[#218838] ring-2 ring-[#218838]/15 bg-[#E8F5E9]/20'
-                    : 'border-[#E5E7EB]'
+                    ? 'border-brand ring-2 ring-brand/15 bg-brand-soft/20'
+                    : 'border-line'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-[#6B7280] leading-tight">
+                  <span className="text-[11px] font-bold text-ink-muted leading-tight">
                     {card.label}
                   </span>
                   <div
@@ -803,10 +803,10 @@ export const AdminSellerDirectoryView: React.FC = () => {
                   </div>
                 </div>
                 <div>
-                  <p className="text-2xl font-black text-[#1F2937] leading-none">
+                  <p className="text-2xl font-black text-ink leading-none">
                     {card.value}
                   </p>
-                  <p className="text-[10px] text-[#6B7280] mt-1.5 truncate">{card.sub}</p>
+                  <p className="text-[10px] text-ink-muted mt-1.5 truncate">{card.sub}</p>
                 </div>
               </button>
             );
@@ -814,10 +814,10 @@ export const AdminSellerDirectoryView: React.FC = () => {
         </div>
 
         {/* Actionable Status Overview Bar */}
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] px-4 py-3 shadow-xs flex items-center justify-between gap-3 flex-wrap">
+        <div className="bg-card rounded-2xl border border-line px-4 py-3 shadow-xs flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] mr-1 flex items-center gap-1">
-              <Filter className="w-3.5 h-3.5 text-[#218838]" />
+            <span className="text-[11px] font-bold uppercase tracking-wider text-ink-muted mr-1 flex items-center gap-1">
+              <Filter className="w-3.5 h-3.5 text-brand-ink" />
               Quick Views:
             </span>
             {quickStatusSegments.map((seg) => (
@@ -827,14 +827,14 @@ export const AdminSellerDirectoryView: React.FC = () => {
                 onClick={seg.onClick}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                   seg.active
-                    ? 'bg-[#218838] text-white border-[#218838]'
-                    : 'bg-[#F8FAFC] text-[#475569] border-[#E5E7EB] hover:border-[#218838]/50 hover:text-[#1F2937]'
+                    ? 'bg-brand text-white border-brand'
+                    : 'bg-page text-ink-muted border-line hover:border-brand/50 hover:text-ink'
                 }`}
               >
                 <span>{seg.label}</span>
                 <span
                   className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                    seg.active ? 'bg-white/20 text-white' : 'bg-white text-[#6B7280]'
+                    seg.active ? 'bg-white/20 text-white' : 'bg-card text-ink-muted'
                   }`}
                 >
                   {seg.count}
@@ -842,25 +842,25 @@ export const AdminSellerDirectoryView: React.FC = () => {
               </button>
             ))}
           </div>
-          <span className="text-[11px] text-[#6B7280]">
-            Showing <strong className="text-[#1F2937]">{filteredSellers.length}</strong> of{' '}
-            <strong className="text-[#1F2937]">{sellers.length}</strong> sellers
+          <span className="text-[11px] text-ink-muted">
+            Showing <strong className="text-ink">{filteredSellers.length}</strong> of{' '}
+            <strong className="text-ink">{sellers.length}</strong> sellers
           </span>
         </div>
       </div>
 
       {/* SECTION 2 — Filters & Search Panel */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs space-y-3">
+      <div className="bg-card rounded-2xl border border-line p-4 shadow-xs space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-3">
           {/* Search */}
           <div className="relative sm:col-span-2 lg:col-span-2">
-            <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search shop name, owner, mobile, Seller ID..."
-              className="w-full h-10 pl-10 pr-4 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs text-[#1F2937] outline-none focus:border-[#218838] focus:bg-white transition-colors"
+              className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand focus:bg-card transition-colors"
             />
           </div>
 
@@ -869,7 +869,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
             aria-label="Filter by village"
             value={villageFilter}
             onChange={(e) => setVillageFilter(e.target.value)}
-            className="h-10 px-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs text-[#1F2937] outline-none focus:border-[#218838] cursor-pointer"
+            className="h-10 px-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand cursor-pointer"
           >
             <option value="ALL">All Villages</option>
             {serviceAreas.map((v) => (
@@ -884,7 +884,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
             aria-label="Filter by business category or vertical"
             value={verticalFilter}
             onChange={(e) => setVerticalFilter(e.target.value)}
-            className="h-10 px-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs text-[#1F2937] outline-none focus:border-[#218838] cursor-pointer"
+            className="h-10 px-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand cursor-pointer"
           >
             <option value="ALL">All Verticals</option>
             {verticalConfigs.map((v) => (
@@ -899,7 +899,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
             aria-label="Filter by KYC status"
             value={kycFilter}
             onChange={(e) => setKycFilter(e.target.value as KycFilterValue)}
-            className="h-10 px-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs text-[#1F2937] outline-none focus:border-[#218838] cursor-pointer"
+            className="h-10 px-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand cursor-pointer"
           >
             <option value="ALL">All KYC Statuses</option>
             <option value="PENDING_ALL">All Pending KYC</option>
@@ -915,7 +915,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
             aria-label="Filter by store status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as StoreStatusFilterValue)}
-            className="h-10 px-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs text-[#1F2937] outline-none focus:border-[#218838] cursor-pointer"
+            className="h-10 px-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand cursor-pointer"
           >
             <option value="ALL">All Store Statuses</option>
             <option value="ACTIVE">Active</option>
@@ -931,14 +931,14 @@ export const AdminSellerDirectoryView: React.FC = () => {
         </div>
 
         {/* Secondary filter row: Registration Date, Performance, Pending Docs Toggle */}
-        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[#F1F5F9]">
+        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-line">
           <div className="flex items-center gap-2">
-            <Calendar className="w-3.5 h-3.5 text-[#6B7280] shrink-0" />
+            <Calendar className="w-3.5 h-3.5 text-ink-muted shrink-0" />
             <select
               aria-label="Filter by registration date"
               value={datePreset}
               onChange={(e) => setDatePreset(e.target.value as SellerDatePreset)}
-              className="h-9 px-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs text-[#1F2937] outline-none focus:border-[#218838] cursor-pointer"
+              className="h-9 px-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand cursor-pointer"
             >
               <option value="ALL">Registration: All Time</option>
               <option value="7D">Joined Last 7 Days</option>
@@ -955,15 +955,15 @@ export const AdminSellerDirectoryView: React.FC = () => {
                 aria-label="Registration start date"
                 value={customFrom}
                 onChange={(e) => setCustomFrom(e.target.value)}
-                className="h-9 px-2.5 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs text-[#1F2937] outline-none focus:border-[#218838]"
+                className="h-9 px-2.5 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand"
               />
-              <span className="text-xs text-[#6B7280]">to</span>
+              <span className="text-xs text-ink-muted">to</span>
               <input
                 type="date"
                 aria-label="Registration end date"
                 value={customTo}
                 onChange={(e) => setCustomTo(e.target.value)}
-                className="h-9 px-2.5 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs text-[#1F2937] outline-none focus:border-[#218838]"
+                className="h-9 px-2.5 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand"
               />
             </div>
           )}
@@ -972,7 +972,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
             aria-label="Filter by seller performance"
             value={performanceFilter}
             onChange={(e) => setPerformanceFilter(e.target.value as PerformanceFilterValue)}
-            className="h-9 px-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs text-[#1F2937] outline-none focus:border-[#218838] cursor-pointer"
+            className="h-9 px-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand cursor-pointer"
           >
             <option value="ALL">Performance: All Sellers</option>
             <option value="TOP_RATED">Top Rated (4.7★+)</option>
@@ -980,12 +980,12 @@ export const AdminSellerDirectoryView: React.FC = () => {
             <option value="NEEDS_ATTENTION">Needs Attention</option>
           </select>
 
-          <label className="inline-flex items-center gap-2 px-3 h-9 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] text-xs font-medium text-[#1F2937] cursor-pointer select-none hover:border-[#218838]/50">
+          <label className="inline-flex items-center gap-2 px-3 h-9 rounded-xl border border-line bg-page text-xs font-medium text-ink cursor-pointer select-none hover:border-brand/50">
             <input
               type="checkbox"
               checked={pendingDocsOnly}
               onChange={(e) => setPendingDocsOnly(e.target.checked)}
-              className="w-3.5 h-3.5 accent-[#218838] rounded cursor-pointer"
+              className="w-3.5 h-3.5 accent-brand rounded cursor-pointer"
             />
             <span>Pending Documents Only</span>
           </label>
@@ -1004,10 +1004,10 @@ export const AdminSellerDirectoryView: React.FC = () => {
       ) : (
         <>
           {/* Desktop Table (xl and above) */}
-          <div className="hidden xl:block bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+          <div className="hidden xl:block bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase tracking-wider font-semibold border-b border-[#E5E7EB]">
+                <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                   <tr>
                     <th className="py-3.5 px-4">Shop / Seller</th>
                     <th className="py-3.5 px-3">Owner</th>
@@ -1024,7 +1024,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
                     <th className="py-3.5 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E7EB]">
+                <tbody className="divide-y divide-line">
                   {paginatedSellers.map((seller) => {
                     const m = sellerMetricsMap.get(seller.id);
                     const kycStatus = m?.kycStatus || getResolvedKycStatus(seller);
@@ -1043,14 +1043,14 @@ export const AdminSellerDirectoryView: React.FC = () => {
                       <tr
                         key={seller.id}
                         onClick={() => setSelectedSellerId(seller.id)}
-                        className="hover:bg-[#F8FAFC] transition-colors cursor-pointer group"
+                        className="hover:bg-page transition-colors cursor-pointer group"
                       >
                         {/* Shop / Seller Name */}
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-2.5">
                             <div
                               className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ${
-                                seller.logoBgClass || 'bg-[#E8F5E9] text-[#218838]'
+                                seller.logoBgClass || 'bg-brand-soft text-brand-ink'
                               }`}
                             >
                               {seller.logoInitials ||
@@ -1062,15 +1062,15 @@ export const AdminSellerDirectoryView: React.FC = () => {
                                   .toUpperCase()}
                             </div>
                             <div className="min-w-0">
-                              <p className="font-bold text-[#1F2937] group-hover:text-[#218838] transition-colors truncate max-w-[180px]">
+                              <p className="font-bold text-ink group-hover:text-brand-ink transition-colors truncate max-w-[180px]">
                                 {seller.name}
                               </p>
                               <div className="flex items-center gap-1.5 mt-0.5">
-                                <span className="text-[10px] font-mono text-[#6B7280]">
+                                <span className="text-[10px] font-mono text-ink-muted">
                                   {seller.id}
                                 </span>
                                 {seller.businessType && (
-                                  <span className="text-[10px] font-semibold uppercase px-1.5 py-0.2 rounded bg-[#F1F5F9] text-[#475569]">
+                                  <span className="text-[10px] font-semibold uppercase px-1.5 py-0.2 rounded bg-surface-muted text-ink-muted">
                                     {seller.businessType.replace(/_/g, ' ')}
                                   </span>
                                 )}
@@ -1080,19 +1080,19 @@ export const AdminSellerDirectoryView: React.FC = () => {
                         </td>
 
                         {/* Owner Name */}
-                        <td className="py-3.5 px-3 font-medium text-[#1F2937] whitespace-nowrap">
+                        <td className="py-3.5 px-3 font-medium text-ink whitespace-nowrap">
                           {seller.ownerName}
                         </td>
 
                         {/* Phone */}
-                        <td className="py-3.5 px-3 text-[#475569] font-mono text-[11px] whitespace-nowrap">
+                        <td className="py-3.5 px-3 text-ink-muted font-mono text-[11px] whitespace-nowrap">
                           {seller.phone}
                         </td>
 
                         {/* Village */}
                         <td className="py-3.5 px-3 whitespace-nowrap">
-                          <p className="font-semibold text-[#1F2937]">{seller.villageName}</p>
-                          <p className="text-[10px] text-[#6B7280]">
+                          <p className="font-semibold text-ink">{seller.villageName}</p>
+                          <p className="text-[10px] text-ink-muted">
                             Serves {seller.serviceableVillageIds?.length || 1} area(s)
                           </p>
                         </td>
@@ -1112,7 +1112,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
                         </td>
 
                         {/* Registration Date */}
-                        <td className="py-3.5 px-3 text-[#475569] whitespace-nowrap">
+                        <td className="py-3.5 px-3 text-ink-muted whitespace-nowrap">
                           {formatShortDate(seller.joinedAt)}
                         </td>
 
@@ -1123,7 +1123,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
                               {kycMeta.label}
                             </Badge>
                             {pendingDocsCount > 0 && (
-                              <span className="text-[10px] font-semibold text-[#D97706]">
+                              <span className="text-[10px] font-semibold text-warning">
                                 {pendingDocsCount} doc{pendingDocsCount > 1 ? 's' : ''} pending
                               </span>
                             )}
@@ -1138,35 +1138,35 @@ export const AdminSellerDirectoryView: React.FC = () => {
                         </td>
 
                         {/* Total Orders */}
-                        <td className="py-3.5 px-3 text-right font-bold text-[#1F2937] tabular-nums">
+                        <td className="py-3.5 px-3 text-right font-bold text-ink tabular-nums">
                           {m?.displayOrders ?? seller.totalOrders}
                         </td>
 
                         {/* Total Sales */}
-                        <td className="py-3.5 px-3 text-right font-bold text-[#1F2937] tabular-nums whitespace-nowrap">
+                        <td className="py-3.5 px-3 text-right font-bold text-ink tabular-nums whitespace-nowrap">
                           {formatINR(m?.totalSalesPaise ?? seller.gmvPaise)}
                         </td>
 
                         {/* Pending Settlement */}
                         <td className="py-3.5 px-3 text-right tabular-nums whitespace-nowrap">
                           {pendingPayoutPaise > 0 ? (
-                            <span className="font-bold text-[#D97706]">
+                            <span className="font-bold text-warning">
                               {formatINR(pendingPayoutPaise)}
                             </span>
                           ) : (
-                            <span className="text-[#6B7280] font-medium">₹0</span>
+                            <span className="text-ink-muted font-medium">₹0</span>
                           )}
                         </td>
 
                         {/* Rating */}
                         <td className="py-3.5 px-3 text-center whitespace-nowrap">
                           {seller.rating > 0 ? (
-                            <span className="inline-flex items-center gap-1 font-bold text-[#1F2937] bg-amber-50 border border-amber-200/70 px-2 py-0.5 rounded-full text-[11px]">
-                              <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
+                            <span className="inline-flex items-center gap-1 font-bold text-ink bg-warning-soft border border-warning-line/70 px-2 py-0.5 rounded-full text-[11px]">
+                              <Star className="w-3 h-3 fill-accent text-accent-ink" />
                               {seller.rating.toFixed(1)}
                             </span>
                           ) : (
-                            <span className="text-[11px] text-[#6B7280] font-medium">New</span>
+                            <span className="text-[11px] text-ink-muted font-medium">New</span>
                           )}
                         </td>
 
@@ -1214,14 +1214,14 @@ export const AdminSellerDirectoryView: React.FC = () => {
                 <div
                   key={seller.id}
                   onClick={() => setSelectedSellerId(seller.id)}
-                  className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs space-y-3 cursor-pointer hover:border-[#218838]/60 transition-colors"
+                  className="bg-card rounded-2xl border border-line p-4 shadow-xs space-y-3 cursor-pointer hover:border-brand/60 transition-colors"
                 >
                   {/* Card Top Identity */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
                         className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ${
-                          seller.logoBgClass || 'bg-[#E8F5E9] text-[#218838]'
+                          seller.logoBgClass || 'bg-brand-soft text-brand-ink'
                         }`}
                       >
                         {seller.logoInitials ||
@@ -1233,10 +1233,10 @@ export const AdminSellerDirectoryView: React.FC = () => {
                             .toUpperCase()}
                       </div>
                       <div className="min-w-0">
-                        <h3 className="text-sm font-bold text-[#1F2937] truncate">
+                        <h3 className="text-sm font-bold text-ink truncate">
                           {seller.name}
                         </h3>
-                        <p className="text-xs text-[#6B7280] truncate">
+                        <p className="text-xs text-ink-muted truncate">
                           {seller.ownerName} • <span className="font-mono">{seller.id}</span>
                         </p>
                       </div>
@@ -1247,21 +1247,21 @@ export const AdminSellerDirectoryView: React.FC = () => {
                   </div>
 
                   {/* Contact, Village, Verticals, Registration */}
-                  <div className="grid grid-cols-2 gap-2 text-[11px] text-[#475569] bg-[#F8FAFC] rounded-xl p-2.5 border border-[#F1F5F9]">
+                  <div className="grid grid-cols-2 gap-2 text-[11px] text-ink-muted bg-page rounded-xl p-2.5 border border-line">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <Phone className="w-3.5 h-3.5 text-[#6B7280] shrink-0" />
+                      <Phone className="w-3.5 h-3.5 text-ink-muted shrink-0" />
                       <span className="truncate font-mono">{seller.phone}</span>
                     </div>
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <MapPin className="w-3.5 h-3.5 text-[#6B7280] shrink-0" />
+                      <MapPin className="w-3.5 h-3.5 text-ink-muted shrink-0" />
                       <span className="truncate">{seller.villageName}</span>
                     </div>
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <Calendar className="w-3.5 h-3.5 text-[#6B7280] shrink-0" />
+                      <Calendar className="w-3.5 h-3.5 text-ink-muted shrink-0" />
                       <span className="truncate">Joined {formatShortDate(seller.joinedAt)}</span>
                     </div>
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <Building2 className="w-3.5 h-3.5 text-[#6B7280] shrink-0" />
+                      <Building2 className="w-3.5 h-3.5 text-ink-muted shrink-0" />
                       <span className="truncate">
                         {(seller.businessType || 'STORE').replace(/_/g, ' ')}
                       </span>
@@ -1281,32 +1281,32 @@ export const AdminSellerDirectoryView: React.FC = () => {
                   </div>
 
                   {/* Key Metrics */}
-                  <div className="grid grid-cols-4 gap-2 pt-2 border-t border-[#F1F5F9] text-center">
+                  <div className="grid grid-cols-4 gap-2 pt-2 border-t border-line text-center">
                     <div>
-                      <p className="text-[10px] text-[#6B7280]">Orders</p>
-                      <p className="text-xs font-bold text-[#1F2937]">
+                      <p className="text-[10px] text-ink-muted">Orders</p>
+                      <p className="text-xs font-bold text-ink">
                         {m?.displayOrders ?? seller.totalOrders}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-[#6B7280]">Sales</p>
-                      <p className="text-xs font-bold text-[#1F2937]">
+                      <p className="text-[10px] text-ink-muted">Sales</p>
+                      <p className="text-xs font-bold text-ink">
                         {formatINR(m?.totalSalesPaise ?? seller.gmvPaise)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-[#6B7280]">Pending</p>
+                      <p className="text-[10px] text-ink-muted">Pending</p>
                       <p
                         className={`text-xs font-bold ${
-                          pendingPayoutPaise > 0 ? 'text-[#D97706]' : 'text-[#6B7280]'
+                          pendingPayoutPaise > 0 ? 'text-warning' : 'text-ink-muted'
                         }`}
                       >
                         {formatINR(pendingPayoutPaise)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-[#6B7280]">Rating</p>
-                      <p className="text-xs font-bold text-[#1F2937]">
+                      <p className="text-[10px] text-ink-muted">Rating</p>
+                      <p className="text-xs font-bold text-ink">
                         {seller.rating > 0 ? `★ ${seller.rating.toFixed(1)}` : 'New'}
                       </p>
                     </div>
@@ -1314,7 +1314,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
 
                   {/* Actions */}
                   <div
-                    className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E7EB]"
+                    className="flex items-center justify-end gap-2 pt-2 border-t border-line"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <Button

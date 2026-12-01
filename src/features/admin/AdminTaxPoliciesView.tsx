@@ -166,13 +166,13 @@ export const AdminTaxPoliciesView: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in text-left">
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-[#1F2937]">Tax / GST &amp; Cancellation Policies</h1>
+            <h1 className="text-xl font-black text-ink">Tax / GST &amp; Cancellation Policies</h1>
             <Badge variant="primary">Compliance Rules</Badge>
           </div>
-          <p className="text-xs text-[#6B7280]">
+          <p className="text-xs text-ink-muted">
             Configure vertical-wise GST tax slabs (0%, 5%, 12%, 18%) and standardized cancellation / auto-refund policies.
           </p>
         </div>
@@ -190,7 +190,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
       </div>
 
       {toastMsg && (
-        <div className="bg-[#E8F5E9] border border-[#218838]/30 text-[#176B2C] px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
+        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastMsg}</span>
         </div>
@@ -206,10 +206,10 @@ export const AdminTaxPoliciesView: React.FC = () => {
       />
 
       {activeTab === 'TAX' && (
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+        <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase font-semibold border-b border-[#E5E7EB]">
+              <thead className="bg-page text-ink-muted uppercase font-semibold border-b border-line">
                 <tr>
                   <th className="py-3.5 px-4">Tax Slab Name</th>
                   <th className="py-3.5 px-4">Vertical</th>
@@ -220,18 +220,18 @@ export const AdminTaxPoliciesView: React.FC = () => {
                   {canManage && <th className="py-3.5 px-4 text-right">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody className="divide-y divide-line">
                 {taxSlabs.map((t) => (
-                  <tr key={t.id} className="hover:bg-[#F8FAFC]/80">
+                  <tr key={t.id} className="hover:bg-page/80">
                     <td className="py-3.5 px-4">
-                      <p className="font-bold text-[#1F2937]">{t.name}</p>
-                      <p className="text-[11px] text-[#6B7280]">{t.description}</p>
+                      <p className="font-bold text-ink">{t.name}</p>
+                      <p className="text-[11px] text-ink-muted">{t.description}</p>
                     </td>
                     <td className="py-3.5 px-4">
                       <VerticalBadge vertical={t.vertical} />
                     </td>
-                    <td className="py-3.5 px-4 font-black text-[#1F2937]">{t.gstPercent}%</td>
-                    <td className="py-3.5 px-4 font-mono text-[11px] text-[#475569]">{t.hsnPrefix}</td>
+                    <td className="py-3.5 px-4 font-black text-ink">{t.gstPercent}%</td>
+                    <td className="py-3.5 px-4 font-mono text-[11px] text-ink-muted">{t.hsnPrefix}</td>
                     <td className="py-3.5 px-4">
                       <Badge variant="neutral" size="sm">
                         {t.isInclusive ? 'MRP Inclusive' : 'Added at Checkout'}
@@ -252,7 +252,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
                             <Edit3 className="w-3.5 h-3.5" />
                           </Button>
                           <Button variant="ghost" size="sm" onClick={() => setDeleteTaxId(t.id)}>
-                            <Trash2 className="w-3.5 h-3.5 text-[#DC2626]" />
+                            <Trash2 className="w-3.5 h-3.5 text-error" />
                           </Button>
                         </div>
                       </td>
@@ -266,10 +266,10 @@ export const AdminTaxPoliciesView: React.FC = () => {
       )}
 
       {activeTab === 'CANCELLATION' && (
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+        <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase font-semibold border-b border-[#E5E7EB]">
+              <thead className="bg-page text-ink-muted uppercase font-semibold border-b border-line">
                 <tr>
                   <th className="py-3.5 px-4">Reason Code &amp; Policy</th>
                   <th className="py-3.5 px-4">Initiated By</th>
@@ -280,12 +280,12 @@ export const AdminTaxPoliciesView: React.FC = () => {
                   {canManage && <th className="py-3.5 px-4 text-right">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody className="divide-y divide-line">
                 {cancellationRules.map((r) => (
-                  <tr key={r.id} className="hover:bg-[#F8FAFC]/80">
+                  <tr key={r.id} className="hover:bg-page/80">
                     <td className="py-3.5 px-4">
-                      <p className="font-bold text-[#1F2937]">{r.label}</p>
-                      <p className="text-[11px] font-mono text-[#6B7280]">{r.code}</p>
+                      <p className="font-bold text-ink">{r.label}</p>
+                      <p className="text-[11px] font-mono text-ink-muted">{r.code}</p>
                     </td>
                     <td className="py-3.5 px-4">
                       <Badge
@@ -295,8 +295,8 @@ export const AdminTaxPoliciesView: React.FC = () => {
                         {r.actor.replace('_', ' ')}
                       </Badge>
                     </td>
-                    <td className="py-3.5 px-4 font-semibold text-[#1F2937]">{r.freeCancelWindowMins} mins</td>
-                    <td className="py-3.5 px-4 font-bold text-[#1F2937]">{r.penaltyPercent}%</td>
+                    <td className="py-3.5 px-4 font-semibold text-ink">{r.freeCancelWindowMins} mins</td>
+                    <td className="py-3.5 px-4 font-bold text-ink">{r.penaltyPercent}%</td>
                     <td className="py-3.5 px-4">
                       <Badge variant={r.autoRefundEligible ? 'success' : 'neutral'} size="sm">
                         {r.autoRefundEligible ? 'Auto-Refund' : 'Manual Review'}
@@ -317,7 +317,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
                             <Edit3 className="w-3.5 h-3.5" />
                           </Button>
                           <Button variant="ghost" size="sm" onClick={() => setDeleteRuleId(r.id)}>
-                            <Trash2 className="w-3.5 h-3.5 text-[#DC2626]" />
+                            <Trash2 className="w-3.5 h-3.5 text-error" />
                           </Button>
                         </div>
                       </td>
@@ -376,16 +376,16 @@ export const AdminTaxPoliciesView: React.FC = () => {
             value={taxForm.description}
             onChange={(e) => setTaxForm({ ...taxForm, description: e.target.value })}
           />
-          <label className="flex items-center justify-between p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs cursor-pointer">
-            <span className="font-semibold text-[#1F2937]">Price is GST Inclusive (MRP includes tax)</span>
+          <label className="flex items-center justify-between p-3 rounded-xl bg-page border border-line text-xs cursor-pointer">
+            <span className="font-semibold text-ink">Price is GST Inclusive (MRP includes tax)</span>
             <input
               type="checkbox"
               checked={taxForm.isInclusive}
               onChange={(e) => setTaxForm({ ...taxForm, isInclusive: e.target.checked })}
-              className="w-4 h-4 accent-[#218838]"
+              className="w-4 h-4 accent-brand"
             />
           </label>
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#E5E7EB]">
+          <div className="flex justify-end gap-2 pt-2 border-t border-line">
             <Button variant="secondary" size="sm" type="button" onClick={() => setTaxModalOpen(false)}>
               Cancel
             </Button>
@@ -449,16 +449,16 @@ export const AdminTaxPoliciesView: React.FC = () => {
               onChange={(e) => setRuleForm({ ...ruleForm, penaltyPercent: e.target.value })}
             />
           </div>
-          <label className="flex items-center justify-between p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs cursor-pointer">
-            <span className="font-semibold text-[#1F2937]">Eligible for Automatic Instant Refund</span>
+          <label className="flex items-center justify-between p-3 rounded-xl bg-page border border-line text-xs cursor-pointer">
+            <span className="font-semibold text-ink">Eligible for Automatic Instant Refund</span>
             <input
               type="checkbox"
               checked={ruleForm.autoRefundEligible}
               onChange={(e) => setRuleForm({ ...ruleForm, autoRefundEligible: e.target.checked })}
-              className="w-4 h-4 accent-[#218838]"
+              className="w-4 h-4 accent-brand"
             />
           </label>
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#E5E7EB]">
+          <div className="flex justify-end gap-2 pt-2 border-t border-line">
             <Button variant="secondary" size="sm" type="button" onClick={() => setRuleModalOpen(false)}>
               Cancel
             </Button>

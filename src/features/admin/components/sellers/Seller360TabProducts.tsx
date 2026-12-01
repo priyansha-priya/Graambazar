@@ -115,9 +115,9 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
   return (
     <div className="space-y-4 text-left text-xs">
       {/* Filters */}
-      <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-[#F8FAFC] p-3.5 rounded-2xl border border-[#E5E7EB]">
+      <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-page p-3.5 rounded-2xl border border-line">
         <div className="sm:col-span-5 relative">
-          <Search className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
@@ -126,7 +126,7 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
               setPage(1);
             }}
             placeholder="Search product name or SKU..."
-            className="w-full h-9 pl-9 pr-3 bg-white border border-[#E5E7EB] rounded-xl text-xs outline-none focus:border-[#218838]"
+            className="w-full h-9 pl-9 pr-3 bg-card border border-line rounded-xl text-xs outline-none focus:border-brand"
           />
         </div>
         <div className="sm:col-span-4">
@@ -136,7 +136,7 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
               setCategoryFilter(e.target.value);
               setPage(1);
             }}
-            className="w-full h-9 px-3 bg-white border border-[#E5E7EB] rounded-xl text-xs text-[#1F2937] outline-none focus:border-[#218838]"
+            className="w-full h-9 px-3 bg-card border border-line rounded-xl text-xs text-ink outline-none focus:border-brand"
           >
             <option value="ALL">All Categories</option>
             {sellerCategories.map((c) => (
@@ -153,7 +153,7 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="w-full h-9 px-3 bg-white border border-[#E5E7EB] rounded-xl text-xs text-[#1F2937] outline-none focus:border-[#218838]"
+            className="w-full h-9 px-3 bg-card border border-line rounded-xl text-xs text-ink outline-none focus:border-brand"
           >
             <option value="ALL">All Statuses</option>
             <option value="AVAILABLE">Available / Active</option>
@@ -189,10 +189,10 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden">
+          <div className="hidden md:block bg-card rounded-2xl border border-line overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase tracking-wider font-semibold border-b border-[#E5E7EB] text-[11px]">
+                <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-[11px]">
                   <tr>
                     <th className="py-3 px-3.5">Product</th>
                     <th className="py-3 px-3.5">Category</th>
@@ -204,14 +204,14 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
                     <th className="py-3 px-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E7EB]">
+                <tbody className="divide-y divide-line">
                   {paginated.map((p) => {
                     const modMeta = MODERATION_META[p.moderationStatus];
                     return (
-                      <tr key={p.id} className="hover:bg-[#F8FAFC]/80">
+                      <tr key={p.id} className="hover:bg-page/80">
                         <td className="py-3 px-3.5">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-9 h-9 rounded-xl bg-[#E8F5E9] text-[#218838] flex items-center justify-center shrink-0">
+                            <div className="w-9 h-9 rounded-xl bg-brand-soft text-brand-ink flex items-center justify-center shrink-0">
                               {p.vertical === 'FOOD' ? (
                                 <UtensilsCrossed className="w-4 h-4" />
                               ) : (
@@ -219,23 +219,23 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
                               )}
                             </div>
                             <div>
-                              <p className="font-bold text-[#1F2937]">{p.name}</p>
+                              <p className="font-bold text-ink">{p.name}</p>
                               {p.hindiName && (
-                                <p className="text-[10px] text-[#6B7280]">{p.hindiName}</p>
+                                <p className="text-[10px] text-ink-muted">{p.hindiName}</p>
                               )}
                             </div>
                           </div>
                         </td>
-                        <td className="py-3 px-3.5 text-[#475569]">
+                        <td className="py-3 px-3.5 text-ink-muted">
                           {catNameById.get(p.categoryId) || p.vertical}
                         </td>
-                        <td className="py-3 px-3.5 font-mono text-[11px] text-[#475569]">
+                        <td className="py-3 px-3.5 font-mono text-[11px] text-ink-muted">
                           {p.sku}
                         </td>
-                        <td className="py-3 px-3.5 text-right font-bold text-[#1F2937] whitespace-nowrap">
+                        <td className="py-3 px-3.5 text-right font-bold text-ink whitespace-nowrap">
                           {formatINR(p.pricePaise)}
                         </td>
-                        <td className="py-3 px-3.5 text-[#475569] whitespace-nowrap">
+                        <td className="py-3 px-3.5 text-ink-muted whitespace-nowrap">
                           {getStockLabel(p)}
                         </td>
                         <td className="py-3 px-3.5 whitespace-nowrap">
@@ -309,16 +309,16 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
               return (
                 <div
                   key={p.id}
-                  className="bg-white rounded-2xl border border-[#E5E7EB] p-3.5 space-y-2.5"
+                  className="bg-card rounded-2xl border border-line p-3.5 space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="font-bold text-[#1F2937]">{p.name}</p>
-                      <p className="font-mono text-[11px] text-[#6B7280]">
+                      <p className="font-bold text-ink">{p.name}</p>
+                      <p className="font-mono text-[11px] text-ink-muted">
                         {p.sku} • {catNameById.get(p.categoryId) || p.vertical}
                       </p>
                     </div>
-                    <p className="font-black text-[#1F2937]">{formatINR(p.pricePaise)}</p>
+                    <p className="font-black text-ink">{formatINR(p.pricePaise)}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge variant={p.isAvailable ? 'success' : 'neutral'} size="sm" dot>
@@ -327,7 +327,7 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
                     <Badge variant={modMeta.variant} size="sm">
                       {modMeta.label}
                     </Badge>
-                    <span className="text-[11px] text-[#6B7280]">• {getStockLabel(p)}</span>
+                    <span className="text-[11px] text-ink-muted">• {getStockLabel(p)}</span>
                   </div>
                   <div className="flex flex-wrap justify-end gap-1.5 pt-1">
                     <Button variant="ghost" size="sm" onClick={() => setViewingProduct(p)}>
@@ -384,46 +384,46 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
       >
         {viewingProduct && (
           <div className="space-y-3 text-left text-xs">
-            <div className="grid grid-cols-2 gap-3 p-3.5 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl">
+            <div className="grid grid-cols-2 gap-3 p-3.5 bg-page border border-line rounded-xl">
               <div>
-                <p className="text-[11px] text-[#6B7280]">Selling Price / MRP</p>
-                <p className="font-black text-[#1F2937]">
+                <p className="text-[11px] text-ink-muted">Selling Price / MRP</p>
+                <p className="font-black text-ink">
                   {formatINR(viewingProduct.pricePaise)}{' '}
-                  <span className="line-through text-[#6B7280] font-normal">
+                  <span className="line-through text-ink-muted font-normal">
                     {formatINR(viewingProduct.mrpPaise)}
                   </span>
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Inventory / Stock</p>
-                <p className="font-bold text-[#1F2937]">{getStockLabel(viewingProduct)}</p>
+                <p className="text-[11px] text-ink-muted">Inventory / Stock</p>
+                <p className="font-bold text-ink">{getStockLabel(viewingProduct)}</p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Category</p>
-                <p className="font-semibold text-[#1F2937]">
+                <p className="text-[11px] text-ink-muted">Category</p>
+                <p className="font-semibold text-ink">
                   {catNameById.get(viewingProduct.categoryId) || viewingProduct.categoryId}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Status</p>
+                <p className="text-[11px] text-ink-muted">Status</p>
                 <Badge variant={MODERATION_META[viewingProduct.moderationStatus].variant} size="sm">
                   {MODERATION_META[viewingProduct.moderationStatus].label}
                 </Badge>
               </div>
             </div>
             {viewingProduct.description && (
-              <p className="text-[#475569] leading-relaxed">{viewingProduct.description}</p>
+              <p className="text-ink-muted leading-relaxed">{viewingProduct.description}</p>
             )}
             {viewingProduct.variants.length > 0 && (
               <div className="space-y-1.5">
-                <p className="font-bold text-[#1F2937]">Variants ({viewingProduct.variants.length})</p>
-                <div className="divide-y divide-[#E5E7EB] border border-[#E5E7EB] rounded-xl">
+                <p className="font-bold text-ink">Variants ({viewingProduct.variants.length})</p>
+                <div className="divide-y divide-line border border-line rounded-xl">
                   {viewingProduct.variants.map((v) => (
                     <div key={v.id} className="px-3 py-2 flex justify-between">
-                      <span className="font-semibold text-[#1F2937]">
-                        {v.label} <span className="font-mono text-[#6B7280]">({v.sku})</span>
+                      <span className="font-semibold text-ink">
+                        {v.label} <span className="font-mono text-ink-muted">({v.sku})</span>
                       </span>
-                      <span className="font-bold text-[#1F2937]">
+                      <span className="font-bold text-ink">
                         {formatINR(v.pricePaise)} • Stock {v.stockQuantity}
                       </span>
                     </div>
@@ -467,7 +467,7 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
       >
         <div className="space-y-3 text-left text-xs">
           {rejectError && (
-            <p className="p-2 rounded-lg bg-[#FEE2E2] text-[#DC2626] font-semibold">{rejectError}</p>
+            <p className="p-2 rounded-lg bg-error-soft text-error font-semibold">{rejectError}</p>
           )}
           <textarea
             rows={3}
@@ -477,7 +477,7 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
               setRejectError('');
             }}
             placeholder="Reason for rejecting this product listing..."
-            className="w-full p-2.5 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#DC2626]"
+            className="w-full p-2.5 bg-page border border-line rounded-xl outline-none focus:border-error"
           />
         </div>
       </Modal>

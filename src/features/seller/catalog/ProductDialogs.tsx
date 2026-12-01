@@ -12,13 +12,13 @@ const toPaise = (rupees: string) => (rupees.trim() === '' ? undefined : Math.rou
 const toNumber = (value: string) => (value.trim() === '' ? undefined : Number(value));
 const rupees = (paise: number | undefined) => (paise === undefined ? '' : (paise / 100).toFixed(2));
 
-const inputClass = 'mt-1 w-full rounded-lg border border-[#E5E7EB] px-3 py-2 text-sm';
+const inputClass = 'mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm';
 
 const Field: React.FC<{ label: string; hint?: string; children: React.ReactNode }> = ({ label, hint, children }) => (
-  <label className="block text-sm font-medium text-[#374151]">
+  <label className="block text-sm font-medium text-ink">
     {label}
     {children}
-    {hint && <span className="mt-0.5 block text-xs font-normal text-[#6B7280]">{hint}</span>}
+    {hint && <span className="mt-0.5 block text-xs font-normal text-ink-muted">{hint}</span>}
   </label>
 );
 
@@ -143,7 +143,7 @@ export const EditProductDialog: React.FC<{
           </Field>
         )}
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-error-ink">
             {error}
           </p>
         )}
@@ -278,7 +278,7 @@ export const AddProductDialog: React.FC<{
             </Field>
           </div>
         )}
-        <label className="flex items-center gap-2 text-sm font-medium text-[#374151]">
+        <label className="flex items-center gap-2 text-sm font-medium text-ink">
           <input type="checkbox" checked={form.trackStock} onChange={(event) => setForm((f) => ({ ...f, trackStock: event.target.checked }))} />
           Track stock for this product
         </label>
@@ -296,7 +296,7 @@ export const AddProductDialog: React.FC<{
           <textarea className={inputClass} rows={2} maxLength={1000} value={form.description} onChange={set('description')} />
         </Field>
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-error-ink">
             {error}
           </p>
         )}
@@ -348,8 +348,8 @@ export const AddFromCatalogDialog: React.FC<{
     >
       {!chosen ? (
         <div className="space-y-3">
-          <label className="flex items-center gap-2 rounded-xl border border-[#E5E7EB] px-3 py-2">
-            <Search className="h-4 w-4 text-[#6B7280]" aria-hidden="true" />
+          <label className="flex items-center gap-2 rounded-xl border border-line px-3 py-2">
+            <Search className="h-4 w-4 text-ink-muted" aria-hidden="true" />
             <input
               autoFocus
               aria-label="Search the catalog"
@@ -360,9 +360,9 @@ export const AddFromCatalogDialog: React.FC<{
             />
           </label>
           {available.length === 0 ? (
-            <p className="text-sm text-[#6B7280]">No catalog items to add{search ? ` for “${search.trim()}”` : ''}.</p>
+            <p className="text-sm text-ink-muted">No catalog items to add{search ? ` for “${search.trim()}”` : ''}.</p>
           ) : (
-            <ul className="max-h-[50dvh] divide-y divide-[#F1F5F9] overflow-y-auto rounded-xl border border-[#E5E7EB]">
+            <ul className="max-h-[50dvh] divide-y divide-line overflow-y-auto rounded-xl border border-line">
               {available.map((item) => (
                 <li key={item.id}>
                   <button
@@ -371,13 +371,13 @@ export const AddFromCatalogDialog: React.FC<{
                       setChosenId(item.id);
                       setForm((f) => ({ ...f, mrp: rupees(item.mrpPaise) }));
                     }}
-                    className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm hover:bg-[#F8FAFC] cursor-pointer"
+                    className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm hover:bg-page cursor-pointer"
                   >
                     <span className="min-w-0">
-                      <span className="block font-semibold text-[#1F2937]">{item.name}</span>
-                      <span className="text-xs text-[#6B7280]">{item.sizeLabel}</span>
+                      <span className="block font-semibold text-ink">{item.name}</span>
+                      <span className="text-xs text-ink-muted">{item.sizeLabel}</span>
                     </span>
-                    <span className="shrink-0 text-xs text-[#6B7280]">MRP {formatINR(item.mrpPaise)}</span>
+                    <span className="shrink-0 text-xs text-ink-muted">MRP {formatINR(item.mrpPaise)}</span>
                   </button>
                 </li>
               ))}
@@ -386,12 +386,12 @@ export const AddFromCatalogDialog: React.FC<{
         </div>
       ) : (
         <div className="space-y-3">
-          <div className="flex items-center justify-between rounded-xl bg-[#F8FAFC] p-3 text-sm">
+          <div className="flex items-center justify-between rounded-xl bg-page p-3 text-sm">
             <span>
-              <span className="block font-semibold text-[#1F2937]">{chosen.name}</span>
-              <span className="text-xs text-[#6B7280]">{chosen.sizeLabel}</span>
+              <span className="block font-semibold text-ink">{chosen.name}</span>
+              <span className="text-xs text-ink-muted">{chosen.sizeLabel}</span>
             </span>
-            <button type="button" className="text-xs font-semibold text-[#176B2C] underline cursor-pointer" onClick={() => setChosenId('')}>
+            <button type="button" className="text-xs font-semibold text-brand-ink underline cursor-pointer" onClick={() => setChosenId('')}>
               Change
             </button>
           </div>
@@ -410,7 +410,7 @@ export const AddFromCatalogDialog: React.FC<{
             </Field>
           </div>
           {error && (
-            <p role="alert" className="text-sm text-red-700">
+            <p role="alert" className="text-sm text-error-ink">
               {error}
             </p>
           )}

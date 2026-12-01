@@ -400,11 +400,11 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   };
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#111827] text-slate-300 border-r border-slate-800">
+    <div className="flex flex-col h-full bg-gray-900 text-slate-300 border-r border-slate-800">
       {/* Sidebar Header */}
       <div className="h-16 px-4 flex items-center justify-between border-b border-slate-800/80 shrink-0">
         <div className="flex items-center gap-3 overflow-hidden">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#218838] to-[#16A34A] text-white flex items-center justify-center font-black text-sm shadow-md shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand to-brand-vivid text-on-brand flex items-center justify-center font-black text-sm shadow-md shrink-0">
             <Building2 className="w-5 h-5" />
           </div>
           {!isCollapsed && (
@@ -412,7 +412,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               <h2 className="font-extrabold text-white text-sm tracking-tight truncate">
                 Tazgo Admin
               </h2>
-              <span className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider block">
+              <span className="text-[10px] font-semibold text-brand-vivid uppercase tracking-wider block">
                 Universal Marketplace
               </span>
             </div>
@@ -452,11 +452,11 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                     title={isCollapsed ? 'Masters (8 Submenus)' : undefined}
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left ${
                       isAnyMasterActive
-                        ? 'bg-slate-800 text-white ring-1 ring-[#218838]/60 font-bold'
+                        ? 'bg-slate-800 text-white ring-1 ring-brand-vivid/60 font-bold'
                         : 'text-slate-200 hover:text-white hover:bg-slate-800/80'
                     } ${isCollapsed ? 'justify-center px-2' : ''}`}
                   >
-                    <span className={isAnyMasterActive ? 'text-emerald-400' : 'text-slate-400'}>
+                    <span className={isAnyMasterActive ? 'text-brand-vivid' : 'text-slate-400'}>
                       <Database className="w-4 h-4 shrink-0" />
                     </span>
 
@@ -489,7 +489,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                             }}
                             className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-medium transition-all cursor-pointer text-left ${
                               isActive
-                                ? 'bg-[#218838] text-white shadow-sm font-bold'
+                                ? 'bg-brand text-on-brand shadow-sm font-bold'
                                 : 'text-slate-400 hover:text-white hover:bg-slate-800/80'
                             }`}
                           >
@@ -519,7 +519,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                     title={isCollapsed ? item.label : undefined}
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left relative ${
                       isActive
-                        ? 'bg-[#218838] text-white shadow-md font-bold'
+                        ? 'bg-brand text-on-brand shadow-md font-bold'
                         : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
                     } ${isCollapsed ? 'justify-center px-2' : ''}`}
                   >
@@ -541,7 +541,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                             ? 'bg-rose-500 text-white'
                             : item.badgeVariant === 'warning'
                             ? 'bg-amber-500 text-slate-900'
-                            : 'bg-emerald-500 text-white'
+                            : 'bg-brand text-on-brand'
                         } ${isCollapsed ? 'absolute -top-1 -right-1 ring-2 ring-slate-900' : ''}`}
                       >
                         {item.badge}
@@ -569,14 +569,14 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               isCollapsed ? 'justify-center px-2' : ''
             }`}
           >
-            <LayoutGrid className="w-4 h-4 text-emerald-400 shrink-0" />
+            <LayoutGrid className="w-4 h-4 text-brand-vivid shrink-0" />
             {!isCollapsed && <span className="truncate">All Sections Menu</span>}
           </button>
         )}
 
         <div className={`flex items-center gap-3 ${isCollapsed ? 'justify-center' : 'px-2'}`}>
           <div
-            className="w-8 h-8 rounded-full bg-slate-700 text-white flex items-center justify-center font-bold text-xs ring-2 ring-emerald-500/40 shrink-0"
+            className="w-8 h-8 rounded-full bg-slate-700 text-white flex items-center justify-center font-bold text-xs ring-2 ring-brand-vivid/40 shrink-0"
             title={`${currentAdmin.name} (${roleLabel})`}
           >
             {initials}
@@ -585,7 +585,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
             <div className="flex-1 truncate text-left">
               <p className="text-xs font-bold text-white truncate">{currentAdmin.name}</p>
               <div className="flex items-center gap-1.5">
-                <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0" />
+                <ShieldCheck className="w-3 h-3 text-brand-vivid shrink-0" />
                 <span className="text-[10px] text-slate-400 truncate">{roleLabel}</span>
               </div>
             </div>

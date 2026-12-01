@@ -168,30 +168,30 @@ export const SellerSafetyQualityView: React.FC = () => {
     `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 
   const tierColors = {
-    GOLD_CERTIFIED: 'bg-[#E8F5E9] text-[#176B2C] border-[#218838]/30',
-    VERIFIED_SAFE: 'bg-[#DBEAFE] text-[#1D4ED8] border-[#2563EB]/25',
-    IN_PROGRESS: 'bg-[#FEF3C7] text-[#B45309] border-[#D97706]/25',
-    ACTION_REQUIRED: 'bg-[#FEE2E2] text-[#B91C1C] border-[#DC2626]/25',
+    GOLD_CERTIFIED: 'bg-success-soft text-success-ink border-success-line',
+    VERIFIED_SAFE: 'bg-info-soft text-info border-info/25',
+    IN_PROGRESS: 'bg-warning-soft text-warning border-warning/25',
+    ACTION_REQUIRED: 'bg-error-soft text-error-ink border-error/25',
   }[metrics.badgeLevel];
 
   return (
     <div className="space-y-5 text-left animate-fade-in">
       {/* Page Header & Active Seller Switcher */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-card rounded-2xl border border-line p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B7280]">
-            <span className="font-semibold text-[#176B2C]">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+            <span className="font-semibold text-brand-ink">
               {isFood ? 'Food Seller Safety Track' : 'Grocery & Kirana Quality Track'}
             </span>
             <span aria-hidden="true">·</span>
             <span>{activeSeller.villageName}</span>
             <span aria-hidden="true">·</span>
-            <span className="font-medium text-[#1F2937]">{metrics.badgeLabel}</span>
+            <span className="font-medium text-ink">{metrics.badgeLabel}</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-[#1F2937] tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-ink tracking-tight">
             Seller Safety, Quality &amp; Assessment Hub
           </h1>
-          <p className="text-xs sm:text-sm text-[#6B7280]">
+          <p className="text-xs sm:text-sm text-ink-muted">
             {isFood
               ? 'Hygiene training, daily kitchen checklist, and food-safety certification for restaurants, dhabas & food vendors.'
               : 'Storage standards, FIFO/FEFO stock rotation, expiry audit checklist, and quality certification for kirana & grocery stores.'}
@@ -200,13 +200,13 @@ export const SellerSafetyQualityView: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {/* Quick Switch Between Food & Grocery Shops */}
-          <div className="flex items-center gap-2 bg-[#F8FAFC] border border-[#E5E7EB] rounded-full px-3 h-10">
-            <Store className="w-4 h-4 text-[#218838] shrink-0" />
+          <div className="flex items-center gap-2 bg-page border border-line rounded-full px-3 h-10">
+            <Store className="w-4 h-4 text-brand-ink shrink-0" />
             <select
               aria-label="Switch active shop"
               value={activeSeller.id}
               onChange={(e) => setActiveSellerId(e.target.value)}
-              className="bg-transparent text-xs font-bold text-[#1F2937] outline-none pr-1 max-w-[200px] cursor-pointer"
+              className="bg-transparent text-xs font-bold text-ink outline-none pr-1 max-w-[200px] cursor-pointer"
             >
               {allSellers.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -231,15 +231,15 @@ export const SellerSafetyQualityView: React.FC = () => {
 
       {/* Feedback Banner */}
       {bannerMessage && (
-        <div className="px-4 py-3 rounded-xl bg-[#E8F5E9] border border-[#218838]/30 text-xs font-semibold text-[#176B2C] flex items-center justify-between gap-3">
+        <div className="px-4 py-3 rounded-xl bg-success-soft border border-success-line text-xs font-semibold text-success-ink flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-[#16A34A]" />
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-success" />
             <span>{bannerMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => setBannerMessage(null)}
-            className="text-[#176B2C] hover:underline font-bold cursor-pointer shrink-0"
+            className="text-brand-ink hover:underline font-bold cursor-pointer shrink-0"
           >
             Dismiss
           </button>
@@ -248,16 +248,16 @@ export const SellerSafetyQualityView: React.FC = () => {
 
       {/* Retraining / Safety Hold Alert */}
       {(profile.retrainingRequired || profile.suspendedForSafety) && (
-        <div className="p-4 rounded-xl bg-[#FEF2F2] border border-[#FECACA] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 rounded-xl bg-error-soft border border-error-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
-            <ShieldAlert className="w-5 h-5 text-[#DC2626] shrink-0 mt-0.5" />
+            <ShieldAlert className="w-5 h-5 text-error shrink-0 mt-0.5" />
             <div className="text-xs space-y-0.5">
-              <p className="font-bold text-[#991B1B]">
+              <p className="font-bold text-error-ink">
                 {profile.suspendedForSafety
                   ? 'Store Temporarily Paused Pending Safety Compliance'
                   : 'Mandatory Retraining & Re-Assessment Required'}
               </p>
-              <p className="text-[#7F1D1D]">
+              <p className="text-error-ink">
                 {profile.retrainingReason ||
                   'Complete all mandatory training modules and pass the certification exam with at least 80%.'}
               </p>
@@ -289,7 +289,7 @@ export const SellerSafetyQualityView: React.FC = () => {
       <div
         role="tablist"
         aria-label="Seller safety modules"
-        className="flex flex-wrap items-center gap-1.5 p-1.5 bg-white rounded-xl border border-[#E5E7EB]"
+        className="flex flex-wrap items-center gap-1.5 p-1.5 bg-card rounded-xl border border-line"
       >
         {(
           [
@@ -325,8 +325,8 @@ export const SellerSafetyQualityView: React.FC = () => {
               onClick={() => setActiveTab(tab.key)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 isActive
-                  ? 'bg-[#218838] text-white'
-                  : 'text-[#475569] hover:bg-[#F8FAFC] hover:text-[#1F2937]'
+                  ? 'bg-brand text-white'
+                  : 'text-ink-muted hover:bg-page hover:text-ink'
               }`}
             >
               {tab.icon}
@@ -343,12 +343,12 @@ export const SellerSafetyQualityView: React.FC = () => {
         <div className="space-y-5">
           {/* 4 KPI Summary Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 space-y-2">
-              <div className="flex items-center justify-between text-xs text-[#6B7280]">
+            <div className="bg-card rounded-2xl border border-line p-4 space-y-2">
+              <div className="flex items-center justify-between text-xs text-ink-muted">
                 <span className="font-semibold">Overall Compliance</span>
-                <ShieldCheck className="w-4 h-4 text-[#218838]" />
+                <ShieldCheck className="w-4 h-4 text-brand-ink" />
               </div>
-              <p className="text-2xl font-extrabold text-[#1F2937] tabular-nums">
+              <p className="text-2xl font-extrabold text-ink tabular-nums">
                 {metrics.overallComplianceScore}%
               </p>
               <div className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border text-[11px] font-bold ${tierColors}`}>
@@ -356,49 +356,49 @@ export const SellerSafetyQualityView: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 space-y-2">
-              <div className="flex items-center justify-between text-xs text-[#6B7280]">
+            <div className="bg-card rounded-2xl border border-line p-4 space-y-2">
+              <div className="flex items-center justify-between text-xs text-ink-muted">
                 <span className="font-semibold">Training Progress</span>
-                <BookOpen className="w-4 h-4 text-[#2563EB]" />
+                <BookOpen className="w-4 h-4 text-info" />
               </div>
-              <p className="text-2xl font-extrabold text-[#1F2937] tabular-nums">
+              <p className="text-2xl font-extrabold text-ink tabular-nums">
                 {metrics.completedModulesCount} / {metrics.totalModulesCount}
               </p>
-              <div className="w-full h-2 bg-[#F1F5F9] rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-surface-muted rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#218838] rounded-full transition-all duration-300"
+                  className="h-full bg-brand rounded-full transition-all duration-300"
                   style={{ width: `${metrics.trainingProgressPercent}%` }}
                 />
               </div>
-              <p className="text-[11px] text-[#6B7280] tabular-nums">
+              <p className="text-[11px] text-ink-muted tabular-nums">
                 {metrics.trainingProgressPercent}% mandatory lessons completed
               </p>
             </div>
 
-            <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 space-y-2">
-              <div className="flex items-center justify-between text-xs text-[#6B7280]">
+            <div className="bg-card rounded-2xl border border-line p-4 space-y-2">
+              <div className="flex items-center justify-between text-xs text-ink-muted">
                 <span className="font-semibold">Daily Hygiene Checklist</span>
-                <ClipboardCheck className="w-4 h-4 text-[#D97706]" />
+                <ClipboardCheck className="w-4 h-4 text-warning" />
               </div>
-              <p className="text-2xl font-extrabold text-[#1F2937] tabular-nums">
+              <p className="text-2xl font-extrabold text-ink tabular-nums">
                 {metrics.latestChecklistScore !== null ? `${metrics.latestChecklistScore}%` : 'Pending'}
               </p>
-              <p className="text-[11px] text-[#6B7280]">
+              <p className="text-[11px] text-ink-muted">
                 {metrics.completedTodayChecklist
                   ? 'Submitted today · Ready for service'
                   : 'Today’s opening self-audit is due'}
               </p>
             </div>
 
-            <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 space-y-2">
-              <div className="flex items-center justify-between text-xs text-[#6B7280]">
+            <div className="bg-card rounded-2xl border border-line p-4 space-y-2">
+              <div className="flex items-center justify-between text-xs text-ink-muted">
                 <span className="font-semibold">Certification Exam</span>
-                <GraduationCap className="w-4 h-4 text-[#16A34A]" />
+                <GraduationCap className="w-4 h-4 text-success" />
               </div>
-              <p className="text-2xl font-extrabold text-[#1F2937] tabular-nums">
+              <p className="text-2xl font-extrabold text-ink tabular-nums">
                 {metrics.bestExamScore !== null ? `${metrics.bestExamScore}%` : 'Not Taken'}
               </p>
-              <p className="text-[11px] text-[#6B7280]">
+              <p className="text-[11px] text-ink-muted">
                 {metrics.hasPassedExam
                   ? `Passed (Threshold ${PASSING_EXAM_SCORE_PERCENT}%)`
                   : `Pass mark: ${PASSING_EXAM_SCORE_PERCENT}% (${examQuestions.length} MCQs)`}
@@ -408,24 +408,24 @@ export const SellerSafetyQualityView: React.FC = () => {
 
           {/* 3-Step Certification Pathway + Recent Admin Inspections */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-7 bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4">
+            <div className="lg:col-span-7 bg-card rounded-2xl border border-line p-5 space-y-4">
               <div>
-                <h2 className="text-base font-bold text-[#1F2937]">
+                <h2 className="text-base font-bold text-ink">
                   Certification &amp; Customer Trust Pathway
                 </h2>
-                <p className="text-xs text-[#6B7280] mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   Complete all 3 pillars below to display the verified safety badge on your Tazgo storefront.
                 </p>
               </div>
 
-              <div className="divide-y divide-[#E5E7EB]">
+              <div className="divide-y divide-line">
                 {/* Step 1 */}
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-0.5">
-                    <p className="text-sm font-bold text-[#1F2937]">
+                    <p className="text-sm font-bold text-ink">
                       01. Complete {isFood ? 'Food Safety & Hygiene' : 'Grocery Quality & Storage'} Training
                     </p>
-                    <p className="text-xs text-[#6B7280]">
+                    <p className="text-xs text-ink-muted">
                       {metrics.completedModulesCount} of {metrics.totalModulesCount} lessons completed ({metrics.trainingProgressPercent}%)
                     </p>
                   </div>
@@ -441,10 +441,10 @@ export const SellerSafetyQualityView: React.FC = () => {
                 {/* Step 2 */}
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-0.5">
-                    <p className="text-sm font-bold text-[#1F2937]">
+                    <p className="text-sm font-bold text-ink">
                       02. Submit Daily Pre-Opening Self-Audit Checklist
                     </p>
-                    <p className="text-xs text-[#6B7280]">
+                    <p className="text-xs text-ink-muted">
                       {metrics.completedTodayChecklist
                         ? `Completed today with ${metrics.latestChecklistScore}% compliance score`
                         : 'Verify 10 daily critical hygiene, storage & expiry controls before accepting orders'}
@@ -462,10 +462,10 @@ export const SellerSafetyQualityView: React.FC = () => {
                 {/* Step 3 */}
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-0.5">
-                    <p className="text-sm font-bold text-[#1F2937]">
+                    <p className="text-sm font-bold text-ink">
                       03. Pass Seller Safety Assessment Exam ({PASSING_EXAM_SCORE_PERCENT}%+ Required)
                     </p>
-                    <p className="text-xs text-[#6B7280]">
+                    <p className="text-xs text-ink-muted">
                       {metrics.hasPassedExam
                         ? `Certified (${profile.certificateNumber || 'Active'}) · Best score ${metrics.bestExamScore}%`
                         : '10 scenario-based questions covering real village shop & delivery standards'}
@@ -483,56 +483,56 @@ export const SellerSafetyQualityView: React.FC = () => {
             </div>
 
             {/* Right Column: Inspection Audits & Certificate Status */}
-            <div className="lg:col-span-5 bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4">
+            <div className="lg:col-span-5 bg-card rounded-2xl border border-line p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-[#1F2937]">
+                <h2 className="text-base font-bold text-ink">
                   Field Inspection &amp; Audit History
                 </h2>
-                <span className="text-xs font-semibold text-[#6B7280] tabular-nums">
+                <span className="text-xs font-semibold text-ink-muted tabular-nums">
                   {profile.inspections.length} records
                 </span>
               </div>
 
               {profile.inspections.length === 0 ? (
-                <div className="py-8 text-center space-y-2 border border-dashed border-[#E5E7EB] rounded-xl">
-                  <FileCheck2 className="w-7 h-7 text-[#9CA3AF] mx-auto" />
-                  <p className="text-xs font-bold text-[#1F2937]">No Spot Inspection Logged Yet</p>
-                  <p className="text-[11px] text-[#6B7280] max-w-xs mx-auto">
+                <div className="py-8 text-center space-y-2 border border-dashed border-line rounded-xl">
+                  <FileCheck2 className="w-7 h-7 text-ink-subtle mx-auto" />
+                  <p className="text-xs font-bold text-ink">No Spot Inspection Logged Yet</p>
+                  <p className="text-[11px] text-ink-muted max-w-xs mx-auto">
                     Complete your training modules and exam to stay audit-ready for Block Quality Officer visits.
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-[#E5E7EB]">
+                <div className="divide-y divide-line">
                   {profile.inspections.map((insp) => (
                     <div key={insp.id} className="py-3 first:pt-0 space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-[#1F2937]">
+                        <span className="text-xs font-bold text-ink">
                           {insp.inspectorName}
                         </span>
                         <span
                           className={`text-xs font-extrabold tabular-nums ${
                             insp.outcome === 'PASSED'
-                              ? 'text-[#16A34A]'
+                              ? 'text-success'
                               : insp.outcome === 'WARNING_ISSUED'
-                              ? 'text-[#D97706]'
-                              : 'text-[#DC2626]'
+                              ? 'text-warning'
+                              : 'text-error'
                           }`}
                         >
                           {insp.scorePercent}% · {insp.outcome.replace(/_/g, ' ')}
                         </span>
                       </div>
-                      <p className="text-xs text-[#475569] leading-relaxed">{insp.remarks}</p>
+                      <p className="text-xs text-ink-muted leading-relaxed">{insp.remarks}</p>
                       {insp.findings.length > 0 && (
                         <ul className="space-y-1 pt-1">
                           {insp.findings.map((f, i) => (
-                            <li key={i} className="text-[11px] text-[#6B7280] flex items-start gap-1.5">
-                              <span className="text-[#218838] font-bold">•</span>
+                            <li key={i} className="text-[11px] text-ink-muted flex items-start gap-1.5">
+                              <span className="text-brand-ink font-bold">•</span>
                               <span>{f}</span>
                             </li>
                           ))}
                         </ul>
                       )}
-                      <p className="text-[11px] text-[#9CA3AF]">
+                      <p className="text-[11px] text-ink-subtle">
                         Inspected on {formatDateTime(insp.inspectedAt)}
                       </p>
                     </div>
@@ -550,22 +550,22 @@ export const SellerSafetyQualityView: React.FC = () => {
       {activeTab === 'TRAINING' && selectedModule && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left Module Curriculum List */}
-          <div className="lg:col-span-4 bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden">
-            <div className="p-4 border-b border-[#E5E7EB] flex items-center justify-between">
+          <div className="lg:col-span-4 bg-card rounded-2xl border border-line overflow-hidden">
+            <div className="p-4 border-b border-line flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold text-[#1F2937]">
+                <h2 className="text-sm font-bold text-ink">
                   {isFood ? 'Food Seller Curriculum' : 'Grocery Seller Curriculum'}
                 </h2>
-                <p className="text-[11px] text-[#6B7280] tabular-nums mt-0.5">
+                <p className="text-[11px] text-ink-muted tabular-nums mt-0.5">
                   {metrics.completedModulesCount} of {metrics.totalModulesCount} lessons completed
                 </p>
               </div>
-              <span className="text-xs font-extrabold text-[#176B2C] tabular-nums">
+              <span className="text-xs font-extrabold text-brand-ink tabular-nums">
                 {metrics.trainingProgressPercent}%
               </span>
             </div>
 
-            <div className="divide-y divide-[#F1F5F9] max-h-[640px] overflow-y-auto">
+            <div className="divide-y divide-line max-h-[640px] overflow-y-auto">
               {modules.map((mod) => {
                 const isDone = profile.completedModuleIds.includes(mod.id);
                 const isSelected = mod.id === selectedModule.id;
@@ -575,16 +575,16 @@ export const SellerSafetyQualityView: React.FC = () => {
                     type="button"
                     onClick={() => setSelectedModuleId(mod.id)}
                     className={`w-full px-4 py-3 text-left flex items-start gap-3 transition-colors cursor-pointer ${
-                      isSelected ? 'bg-[#E8F5E9]' : 'hover:bg-[#F8FAFC]'
+                      isSelected ? 'bg-brand-soft' : 'hover:bg-page'
                     }`}
                   >
                     <span
                       className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold ${
                         isDone
-                          ? 'bg-[#16A34A] text-white'
+                          ? 'bg-success-fill text-white'
                           : isSelected
-                          ? 'bg-[#218838] text-white'
-                          : 'bg-[#F1F5F9] text-[#6B7280]'
+                          ? 'bg-brand text-white'
+                          : 'bg-surface-muted text-ink-muted'
                       }`}
                     >
                       {isDone ? <Check className="w-3 h-3" /> : mod.moduleNumber}
@@ -592,15 +592,15 @@ export const SellerSafetyQualityView: React.FC = () => {
                     <div className="min-w-0 flex-1">
                       <p
                         className={`text-xs font-bold leading-snug ${
-                          isSelected ? 'text-[#176B2C]' : 'text-[#1F2937]'
+                          isSelected ? 'text-brand-ink' : 'text-ink'
                         }`}
                       >
                         {mod.title}
                       </p>
-                      <p className="text-[11px] text-[#6B7280] truncate mt-0.5">
+                      <p className="text-[11px] text-ink-muted truncate mt-0.5">
                         {mod.hindiTitle}
                       </p>
-                      <p className="text-[10px] text-[#9CA3AF] mt-1 tabular-nums">
+                      <p className="text-[10px] text-ink-subtle mt-1 tabular-nums">
                         {mod.durationMinutes} min · {isDone ? 'Completed' : 'Mandatory'}
                       </p>
                     </div>
@@ -611,11 +611,11 @@ export const SellerSafetyQualityView: React.FC = () => {
           </div>
 
           {/* Right Lesson Content Reader */}
-          <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
+          <div className="lg:col-span-8 bg-card rounded-2xl border border-line p-5 sm:p-6 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-line">
               <div className="space-y-1">
-                <div className="flex items-center gap-2 text-xs text-[#6B7280]">
-                  <span className="font-semibold text-[#176B2C]">
+                <div className="flex items-center gap-2 text-xs text-ink-muted">
+                  <span className="font-semibold text-brand-ink">
                     Module {String(selectedModule.moduleNumber).padStart(2, '0')} of {modules.length}
                   </span>
                   <span aria-hidden="true">·</span>
@@ -623,10 +623,10 @@ export const SellerSafetyQualityView: React.FC = () => {
                   <span aria-hidden="true">·</span>
                   <span>{isSelectedModuleDone ? 'Completed' : 'Pending'}</span>
                 </div>
-                <h2 className="text-lg sm:text-xl font-extrabold text-[#1F2937]">
+                <h2 className="text-lg sm:text-xl font-extrabold text-ink">
                   {selectedModule.title}
                 </h2>
-                <p className="text-sm font-medium text-[#475569]">{selectedModule.hindiTitle}</p>
+                <p className="text-sm font-medium text-ink-muted">{selectedModule.hindiTitle}</p>
               </div>
 
               <Button
@@ -646,20 +646,20 @@ export const SellerSafetyQualityView: React.FC = () => {
               </Button>
             </div>
 
-            <p className="text-sm text-[#374151] leading-relaxed">{selectedModule.summary}</p>
+            <p className="text-sm text-ink leading-relaxed">{selectedModule.summary}</p>
 
             {/* Core Standards */}
             <div className="space-y-2.5">
-              <h3 className="text-sm font-bold text-[#1F2937]">
+              <h3 className="text-sm font-bold text-ink">
                 Mandatory Marketplace Standards
               </h3>
               <ul className="space-y-2">
                 {selectedModule.keyStandards.map((std, i) => (
                   <li
                     key={i}
-                    className="flex items-start gap-2.5 text-xs sm:text-sm text-[#374151] leading-relaxed"
+                    className="flex items-start gap-2.5 text-xs sm:text-sm text-ink leading-relaxed"
                   >
-                    <CheckCircle2 className="w-4 h-4 text-[#218838] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-brand-ink shrink-0 mt-0.5" />
                     <span>{std}</span>
                   </li>
                 ))}
@@ -667,16 +667,16 @@ export const SellerSafetyQualityView: React.FC = () => {
             </div>
 
             {/* Do's vs Don'ts Comparison */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#E5E7EB]">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-line">
               <div className="space-y-2">
-                <h4 className="text-xs font-bold text-[#176B2C] flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#16A34A]" />
+                <h4 className="text-xs font-bold text-brand-ink flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-success" />
                   <span>Recommended Practices (Do)</span>
                 </h4>
                 <ul className="space-y-1.5">
                   {selectedModule.doPractices.map((d, i) => (
-                    <li key={i} className="text-xs text-[#374151] leading-relaxed pl-5 relative">
-                      <span className="absolute left-1.5 text-[#16A34A] font-bold">✓</span>
+                    <li key={i} className="text-xs text-ink leading-relaxed pl-5 relative">
+                      <span className="absolute left-1.5 text-success font-bold">✓</span>
                       {d}
                     </li>
                   ))}
@@ -684,14 +684,14 @@ export const SellerSafetyQualityView: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <h4 className="text-xs font-bold text-[#B91C1C] flex items-center gap-1.5">
-                  <XCircle className="w-4 h-4 text-[#DC2626]" />
+                <h4 className="text-xs font-bold text-error-ink flex items-center gap-1.5">
+                  <XCircle className="w-4 h-4 text-error" />
                   <span>Strictly Avoid (Don&apos;t)</span>
                 </h4>
                 <ul className="space-y-1.5">
                   {selectedModule.dontPractices.map((d, i) => (
-                    <li key={i} className="text-xs text-[#374151] leading-relaxed pl-5 relative">
-                      <span className="absolute left-1.5 text-[#DC2626] font-bold">×</span>
+                    <li key={i} className="text-xs text-ink leading-relaxed pl-5 relative">
+                      <span className="absolute left-1.5 text-error font-bold">×</span>
                       {d}
                     </li>
                   ))}
@@ -700,30 +700,30 @@ export const SellerSafetyQualityView: React.FC = () => {
             </div>
 
             {/* Critical Control Point & Village Practical Tip */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-[#E5E7EB]">
-              <div className="p-3.5 rounded-xl bg-[#FEF3C7]/60 border border-[#FDE68A] space-y-1">
-                <p className="text-xs font-bold text-[#92400E] flex items-center gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5 text-[#D97706]" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-line">
+              <div className="p-3.5 rounded-xl bg-warning-soft/60 border border-warning-line space-y-1">
+                <p className="text-xs font-bold text-warning-ink flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 text-warning" />
                   <span>Critical Control Point</span>
                 </p>
-                <p className="text-xs text-[#78350F] leading-relaxed">
+                <p className="text-xs text-warning-ink leading-relaxed">
                   {selectedModule.criticalControlPoint}
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#E8F5E9]/70 border border-[#BBF7D0] space-y-1">
-                <p className="text-xs font-bold text-[#176B2C] flex items-center gap-1.5">
-                  <Lightbulb className="w-3.5 h-3.5 text-[#218838]" />
+              <div className="p-3.5 rounded-xl bg-brand-soft/70 border border-brand-soft-line space-y-1">
+                <p className="text-xs font-bold text-brand-ink flex items-center gap-1.5">
+                  <Lightbulb className="w-3.5 h-3.5 text-brand-ink" />
                   <span>Village Shop Practical Tip</span>
                 </p>
-                <p className="text-xs text-[#14532D] leading-relaxed">
+                <p className="text-xs text-success-ink leading-relaxed">
                   {selectedModule.villagePracticalTip}
                 </p>
               </div>
             </div>
 
             {/* Bottom Prev / Complete & Next Controls */}
-            <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between gap-3">
+            <div className="pt-4 border-t border-line flex items-center justify-between gap-3">
               <Button
                 variant="secondary"
                 size="sm"
@@ -773,19 +773,19 @@ export const SellerSafetyQualityView: React.FC = () => {
        * ================================================================== */}
       {activeTab === 'CHECKLIST' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
+          <div className="lg:col-span-8 bg-card rounded-2xl border border-line p-5 sm:p-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-line">
               <div>
-                <h2 className="text-base sm:text-lg font-extrabold text-[#1F2937]">
+                <h2 className="text-base sm:text-lg font-extrabold text-ink">
                   Daily {isFood ? 'Food Hygiene & Kitchen' : 'Grocery Quality & Storage'} Checklist
                 </h2>
-                <p className="text-xs text-[#6B7280] mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   Verify each control before starting daily village orders. Critical checks are required for certification.
                 </p>
               </div>
               <div className="text-left sm:text-right shrink-0">
-                <p className="text-xs text-[#6B7280]">Current Score</p>
-                <p className="text-xl font-extrabold text-[#176B2C] tabular-nums">
+                <p className="text-xs text-ink-muted">Current Score</p>
+                <p className="text-xl font-extrabold text-brand-ink tabular-nums">
                   {liveChecklistPreviewScore}%
                 </p>
               </div>
@@ -794,38 +794,38 @@ export const SellerSafetyQualityView: React.FC = () => {
             <div className="space-y-5">
               {checklistSections.map((group) => (
                 <div key={group.section} className="space-y-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                     {group.section}
                   </h3>
-                  <div className="divide-y divide-[#F1F5F9] border border-[#E5E7EB] rounded-xl overflow-hidden">
+                  <div className="divide-y divide-line border border-line rounded-xl overflow-hidden">
                     {group.items.map((item) => {
                       const isChecked = checkedIds.includes(item.id);
                       return (
                         <label
                           key={item.id}
                           className={`flex items-start gap-3 p-3.5 cursor-pointer transition-colors ${
-                            isChecked ? 'bg-[#E8F5E9]/45' : 'bg-white hover:bg-[#F8FAFC]'
+                            isChecked ? 'bg-brand-soft/45' : 'bg-card hover:bg-page'
                           }`}
                         >
                           <input
                             type="checkbox"
                             checked={isChecked}
                             onChange={() => handleToggleChecklistItem(item.id)}
-                            className="mt-1 w-4 h-4 accent-[#218838] rounded cursor-pointer shrink-0"
+                            className="mt-1 w-4 h-4 accent-brand rounded cursor-pointer shrink-0"
                           />
                           <div className="flex-1 min-w-0">
-                            <p className="text-xs sm:text-sm font-semibold text-[#1F2937] leading-snug">
+                            <p className="text-xs sm:text-sm font-semibold text-ink leading-snug">
                               {item.title}
                             </p>
-                            <p className="text-[11px] text-[#6B7280] mt-0.5">{item.hindiTitle}</p>
+                            <p className="text-[11px] text-ink-muted mt-0.5">{item.hindiTitle}</p>
                           </div>
                           <div className="text-right shrink-0 text-[11px] tabular-nums">
                             {item.critical ? (
-                              <span className="font-bold text-[#DC2626]">Critical</span>
+                              <span className="font-bold text-error">Critical</span>
                             ) : (
-                              <span className="text-[#6B7280]">Standard</span>
+                              <span className="text-ink-muted">Standard</span>
                             )}
-                            <span className="block text-[10px] text-[#9CA3AF]">
+                            <span className="block text-[10px] text-ink-subtle">
                               {item.weight} pts
                             </span>
                           </div>
@@ -838,9 +838,9 @@ export const SellerSafetyQualityView: React.FC = () => {
             </div>
 
             {/* Inspector / Shopkeeper Notes & Submit */}
-            <div className="pt-4 border-t border-[#E5E7EB] space-y-3">
+            <div className="pt-4 border-t border-line space-y-3">
               <div>
-                <label className="block text-xs font-bold text-[#1F2937] mb-1.5">
+                <label className="block text-xs font-bold text-ink mb-1.5">
                   Daily Audit Notes (Optional)
                 </label>
                 <textarea
@@ -852,7 +852,7 @@ export const SellerSafetyQualityView: React.FC = () => {
                       ? 'e.g. Fresh paneer received 7 AM, fridge checked at 4°C, new frying oil filled...'
                       : 'e.g. Expiry audit completed on dairy & snacks, mustard oil batch verified...'
                   }
-                  className="w-full px-3.5 py-2.5 text-xs text-[#1F2937] bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838]"
+                  className="w-full px-3.5 py-2.5 text-xs text-ink bg-page border border-line rounded-xl outline-none focus:border-brand"
                 />
               </div>
 
@@ -866,7 +866,7 @@ export const SellerSafetyQualityView: React.FC = () => {
                         : checklistItems.map((i) => i.id)
                     )
                   }
-                  className="text-xs font-bold text-[#218838] hover:underline cursor-pointer"
+                  className="text-xs font-bold text-brand-ink hover:underline cursor-pointer"
                 >
                   {checkedIds.length === checklistItems.length
                     ? 'Clear All Checks'
@@ -886,39 +886,39 @@ export const SellerSafetyQualityView: React.FC = () => {
           </div>
 
           {/* Right: Recent Checklist Submissions */}
-          <div className="lg:col-span-4 bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4">
-            <h3 className="text-sm font-bold text-[#1F2937]">Recent Daily Submissions</h3>
+          <div className="lg:col-span-4 bg-card rounded-2xl border border-line p-5 space-y-4">
+            <h3 className="text-sm font-bold text-ink">Recent Daily Submissions</h3>
 
             {profile.checklistSubmissions.length === 0 ? (
-              <p className="text-xs text-[#6B7280] py-6 text-center border border-dashed border-[#E5E7EB] rounded-xl">
+              <p className="text-xs text-ink-muted py-6 text-center border border-dashed border-line rounded-xl">
                 No checklist submitted yet for {activeSeller.publicName}.
               </p>
             ) : (
-              <div className="divide-y divide-[#E5E7EB]">
+              <div className="divide-y divide-line">
                 {profile.checklistSubmissions.slice(0, 7).map((sub) => (
                   <div key={sub.id} className="py-3 first:pt-0 space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-bold text-[#1F2937]">
+                      <span className="font-mono text-xs font-bold text-ink">
                         {sub.dateKey}
                       </span>
                       <span
                         className={`text-xs font-extrabold tabular-nums ${
                           sub.scorePercent >= 85
-                            ? 'text-[#16A34A]'
+                            ? 'text-success'
                             : sub.scorePercent >= 70
-                            ? 'text-[#D97706]'
-                            : 'text-[#DC2626]'
+                            ? 'text-warning'
+                            : 'text-error'
                         }`}
                       >
                         {sub.scorePercent}%
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#6B7280] tabular-nums">
+                    <p className="text-[11px] text-ink-muted tabular-nums">
                       Critical checks: {sub.completedCriticalCount}/{sub.totalCriticalCount} ·{' '}
                       {sub.checkedItemIds.length}/{checklistItems.length} verified
                     </p>
                     {sub.notes && (
-                      <p className="text-[11px] text-[#475569] leading-snug">{sub.notes}</p>
+                      <p className="text-[11px] text-ink-muted leading-snug">{sub.notes}</p>
                     )}
                   </div>
                 ))}
@@ -936,15 +936,15 @@ export const SellerSafetyQualityView: React.FC = () => {
           {!examInProgress ? (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
               {/* Exam Overview / Start Card */}
-              <div className="lg:col-span-7 bg-white rounded-2xl border border-[#E5E7EB] p-6 space-y-5">
+              <div className="lg:col-span-7 bg-card rounded-2xl border border-line p-6 space-y-5">
                 <div className="space-y-1">
-                  <p className="text-xs font-semibold text-[#176B2C]">
+                  <p className="text-xs font-semibold text-brand-ink">
                     {isFood ? 'Food Safety Certification Test' : 'Grocery Quality & Storage Test'}
                   </p>
-                  <h2 className="text-xl font-extrabold text-[#1F2937]">
+                  <h2 className="text-xl font-extrabold text-ink">
                     Official Seller Competency Examination
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#6B7280] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
                     Answer {examQuestions.length} practical scenario questions tailored to{' '}
                     {isFood
                       ? 'village kitchens, dhabas, food handling, and delivery safety'
@@ -953,22 +953,22 @@ export const SellerSafetyQualityView: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 py-3 border-y border-[#E5E7EB] text-center">
+                <div className="grid grid-cols-3 gap-3 py-3 border-y border-line text-center">
                   <div>
-                    <p className="text-[11px] text-[#6B7280]">Questions</p>
-                    <p className="text-base font-extrabold text-[#1F2937] tabular-nums">
+                    <p className="text-[11px] text-ink-muted">Questions</p>
+                    <p className="text-base font-extrabold text-ink tabular-nums">
                       {examQuestions.length} MCQs
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] text-[#6B7280]">Passing Mark</p>
-                    <p className="text-base font-extrabold text-[#176B2C] tabular-nums">
+                    <p className="text-[11px] text-ink-muted">Passing Mark</p>
+                    <p className="text-base font-extrabold text-brand-ink tabular-nums">
                       {PASSING_EXAM_SCORE_PERCENT}%
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] text-[#6B7280]">Best Score</p>
-                    <p className="text-base font-extrabold text-[#1F2937] tabular-nums">
+                    <p className="text-[11px] text-ink-muted">Best Score</p>
+                    <p className="text-base font-extrabold text-ink tabular-nums">
                       {metrics.bestExamScore !== null ? `${metrics.bestExamScore}%` : '—'}
                     </p>
                   </div>
@@ -1000,13 +1000,13 @@ export const SellerSafetyQualityView: React.FC = () => {
 
                 {/* Detailed Review of Latest Submitted Attempt */}
                 {lastSubmittedAttempt && (
-                  <div className="pt-5 border-t border-[#E5E7EB] space-y-4">
+                  <div className="pt-5 border-t border-line space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-sm font-bold text-[#1F2937]">
+                        <h3 className="text-sm font-bold text-ink">
                           Latest Result Review ({lastSubmittedAttempt.scorePercent}%)
                         </h3>
-                        <p className="text-xs text-[#6B7280] tabular-nums">
+                        <p className="text-xs text-ink-muted tabular-nums">
                           {lastSubmittedAttempt.correctCount}/{lastSubmittedAttempt.totalQuestions} correct ·{' '}
                           {lastSubmittedAttempt.passed ? 'PASSED' : 'RETRY RECOMMENDED'} · Time:{' '}
                           {formatElapsed(lastSubmittedAttempt.timeTakenSeconds)}
@@ -1024,28 +1024,28 @@ export const SellerSafetyQualityView: React.FC = () => {
                     </div>
 
                     {Object.keys(lastSubmittedAttempt.answers).length > 0 && (
-                      <div className="divide-y divide-[#F1F5F9] border border-[#E5E7EB] rounded-xl overflow-hidden">
+                      <div className="divide-y divide-line border border-line rounded-xl overflow-hidden">
                         {examQuestions.map((q, idx) => {
                           const picked = lastSubmittedAttempt.answers[q.id];
                           const isCorrect = picked === q.correctIndex;
                           return (
-                            <div key={q.id} className="p-3.5 bg-white space-y-1">
+                            <div key={q.id} className="p-3.5 bg-card space-y-1">
                               <div className="flex items-start justify-between gap-2">
-                                <p className="text-xs font-bold text-[#1F2937]">
+                                <p className="text-xs font-bold text-ink">
                                   {idx + 1}. {q.question}
                                 </p>
                                 <span
                                   className={`text-[11px] font-bold shrink-0 ${
-                                    isCorrect ? 'text-[#16A34A]' : 'text-[#DC2626]'
+                                    isCorrect ? 'text-success' : 'text-error'
                                   }`}
                                 >
                                   {isCorrect ? 'Correct' : 'Incorrect'}
                                 </span>
                               </div>
-                              <p className="text-[11px] text-[#176B2C]">
+                              <p className="text-[11px] text-brand-ink">
                                 <strong>Correct Answer:</strong> {q.options[q.correctIndex]}
                               </p>
-                              <p className="text-[11px] text-[#6B7280] leading-relaxed">
+                              <p className="text-[11px] text-ink-muted leading-relaxed">
                                 {q.explanation}
                               </p>
                             </div>
@@ -1058,34 +1058,34 @@ export const SellerSafetyQualityView: React.FC = () => {
               </div>
 
               {/* Attempt History Sidebar */}
-              <div className="lg:col-span-5 bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4">
-                <h3 className="text-sm font-bold text-[#1F2937]">Examination Attempt History</h3>
+              <div className="lg:col-span-5 bg-card rounded-2xl border border-line p-5 space-y-4">
+                <h3 className="text-sm font-bold text-ink">Examination Attempt History</h3>
                 {profile.examAttempts.length === 0 ? (
-                  <p className="text-xs text-[#6B7280] py-6 text-center border border-dashed border-[#E5E7EB] rounded-xl">
+                  <p className="text-xs text-ink-muted py-6 text-center border border-dashed border-line rounded-xl">
                     No exam attempts recorded yet. Complete the training modules and start your assessment.
                   </p>
                 ) : (
-                  <div className="divide-y divide-[#E5E7EB]">
+                  <div className="divide-y divide-line">
                     {profile.examAttempts.map((att, index) => (
                       <div key={att.id} className="py-3 first:pt-0 space-y-1">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-[#1F2937]">
+                          <span className="text-xs font-bold text-ink">
                             Attempt #{profile.examAttempts.length - index}
                           </span>
                           <span
                             className={`text-xs font-extrabold tabular-nums ${
-                              att.passed ? 'text-[#16A34A]' : 'text-[#DC2626]'
+                              att.passed ? 'text-success' : 'text-error'
                             }`}
                           >
                             {att.scorePercent}% · {att.passed ? 'PASSED' : 'FAILED'}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#6B7280] tabular-nums">
+                        <p className="text-[11px] text-ink-muted tabular-nums">
                           {att.correctCount}/{att.totalQuestions} correct · Duration{' '}
                           {formatElapsed(att.timeTakenSeconds)} · {formatDateTime(att.submittedAt)}
                         </p>
                         {att.weakTopics.length > 0 && (
-                          <p className="text-[11px] text-[#D97706]">
+                          <p className="text-[11px] text-warning">
                             Focus areas: {att.weakTopics.join(', ')}
                           </p>
                         )}
@@ -1097,21 +1097,21 @@ export const SellerSafetyQualityView: React.FC = () => {
             </div>
           ) : (
             /* ACTIVE INTERACTIVE EXAM RUNNER */
-            <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5 max-w-4xl">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
+            <div className="bg-card rounded-2xl border border-line p-5 sm:p-6 space-y-5 max-w-4xl">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line">
                 <div>
-                  <p className="text-xs font-semibold text-[#176B2C]">
+                  <p className="text-xs font-semibold text-brand-ink">
                     Question {currentQuestionIdx + 1} of {examQuestions.length} ·{' '}
                     {examQuestions[currentQuestionIdx].topic}
                   </p>
-                  <p className="text-[11px] text-[#6B7280] mt-0.5 tabular-nums">
+                  <p className="text-[11px] text-ink-muted mt-0.5 tabular-nums">
                     Answered: {answeredCount} / {examQuestions.length}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#1F2937] bg-[#F8FAFC] border border-[#E5E7EB] px-3 py-1.5 rounded-lg tabular-nums">
-                    <Clock className="w-3.5 h-3.5 text-[#218838]" />
+                  <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-ink bg-page border border-line px-3 py-1.5 rounded-lg tabular-nums">
+                    <Clock className="w-3.5 h-3.5 text-brand-ink" />
                     {formatElapsed(examSecondsElapsed)}
                   </span>
                   <Button
@@ -1136,10 +1136,10 @@ export const SellerSafetyQualityView: React.FC = () => {
                       onClick={() => setCurrentQuestionIdx(idx)}
                       className={`w-8 h-8 rounded-lg text-xs font-bold tabular-nums transition-colors cursor-pointer ${
                         isCurrent
-                          ? 'bg-[#218838] text-white'
+                          ? 'bg-brand text-white'
                           : isAnswered
-                          ? 'bg-[#E8F5E9] text-[#176B2C] border border-[#218838]/30'
-                          : 'bg-[#F1F5F9] text-[#6B7280] hover:bg-[#E2E8F0]'
+                          ? 'bg-brand-soft text-brand-ink border border-brand/30'
+                          : 'bg-surface-muted text-ink-muted hover:bg-line'
                       }`}
                     >
                       {idx + 1}
@@ -1154,10 +1154,10 @@ export const SellerSafetyQualityView: React.FC = () => {
                 return (
                   <div className="space-y-4">
                     <div className="space-y-1">
-                      <h3 className="text-base sm:text-lg font-bold text-[#1F2937] leading-snug">
+                      <h3 className="text-base sm:text-lg font-bold text-ink leading-snug">
                         {q.question}
                       </h3>
-                      <p className="text-xs text-[#6B7280]">{q.hindiHint}</p>
+                      <p className="text-xs text-ink-muted">{q.hindiHint}</p>
                     </div>
 
                     <div className="space-y-2.5">
@@ -1172,15 +1172,15 @@ export const SellerSafetyQualityView: React.FC = () => {
                             }
                             className={`w-full p-3.5 rounded-xl border text-left text-xs sm:text-sm font-medium flex items-center gap-3 transition-colors cursor-pointer ${
                               isPicked
-                                ? 'bg-[#E8F5E9] border-[#218838] text-[#176B2C] font-bold'
-                                : 'bg-white border-[#E5E7EB] text-[#1F2937] hover:bg-[#F8FAFC]'
+                                ? 'bg-brand-soft border-brand text-brand-ink font-bold'
+                                : 'bg-card border-line text-ink hover:bg-page'
                             }`}
                           >
                             <span
                               className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
                                 isPicked
-                                  ? 'bg-[#218838] text-white'
-                                  : 'bg-[#F1F5F9] text-[#475569]'
+                                  ? 'bg-brand text-white'
+                                  : 'bg-surface-muted text-ink-muted'
                               }`}
                             >
                               {String.fromCharCode(65 + optIdx)}
@@ -1195,7 +1195,7 @@ export const SellerSafetyQualityView: React.FC = () => {
               })()}
 
               {/* Exam Navigation Footer */}
-              <div className="pt-4 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
+              <div className="pt-4 border-t border-line flex flex-wrap items-center justify-between gap-3">
                 <Button
                   variant="secondary"
                   size="sm"
@@ -1258,40 +1258,40 @@ export const SellerSafetyQualityView: React.FC = () => {
           </div>
         }
       >
-        <div className="border-2 border-[#218838] rounded-2xl p-6 sm:p-8 bg-[#F8FAFC] text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-[#218838] text-white flex items-center justify-center mx-auto">
+        <div className="border-2 border-brand rounded-2xl p-6 sm:p-8 bg-page text-center space-y-4">
+          <div className="w-12 h-12 rounded-full bg-brand text-white flex items-center justify-center mx-auto">
             {isFood ? <Utensils className="w-6 h-6" /> : <ShoppingBag className="w-6 h-6" />}
           </div>
           <div className="space-y-1">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#176B2C]">
+            <p className="text-xs font-bold uppercase tracking-widest text-brand-ink">
               Tazgo Village Marketplace · Quality Assurance Council
             </p>
-            <h3 className="text-2xl font-extrabold text-[#1F2937]">
+            <h3 className="text-2xl font-extrabold text-ink">
               Certificate of {isFood ? 'Food Safety & Hygiene' : 'Grocery Quality & Storage'} Compliance
             </h3>
           </div>
-          <p className="text-xs text-[#6B7280]">This certifies that</p>
-          <p className="text-xl font-extrabold text-[#176B2C]">{activeSeller.publicName}</p>
-          <p className="text-xs text-[#475569] max-w-lg mx-auto leading-relaxed">
+          <p className="text-xs text-ink-muted">This certifies that</p>
+          <p className="text-xl font-extrabold text-brand-ink">{activeSeller.publicName}</p>
+          <p className="text-xs text-ink-muted max-w-lg mx-auto leading-relaxed">
             located in <strong>{activeSeller.villageName}</strong>, has successfully completed the
             Tazgo {isFood ? 'Food Seller Hygiene & Safe Handling' : 'Kirana & Grocery Quality, Expiry & FIFO/FEFO'} Assessment Program with an examination score of{' '}
             <strong className="tabular-nums">{metrics.bestExamScore ?? 80}%</strong> and overall compliance rating of{' '}
             <strong className="tabular-nums">{metrics.overallComplianceScore}%</strong>.
           </p>
-          <div className="grid grid-cols-3 gap-4 pt-4 border-t border-[#E5E7EB] text-xs">
+          <div className="grid grid-cols-3 gap-4 pt-4 border-t border-line text-xs">
             <div>
-              <p className="text-[#6B7280]">Certificate ID</p>
-              <p className="font-mono font-bold text-[#1F2937] mt-0.5">
+              <p className="text-ink-muted">Certificate ID</p>
+              <p className="font-mono font-bold text-ink mt-0.5">
                 {profile.certificateNumber || 'GB-SAFE-2026'}
               </p>
             </div>
             <div>
-              <p className="text-[#6B7280]">Certification Tier</p>
-              <p className="font-bold text-[#176B2C] mt-0.5">{metrics.badgeLabel}</p>
+              <p className="text-ink-muted">Certification Tier</p>
+              <p className="font-bold text-brand-ink mt-0.5">{metrics.badgeLabel}</p>
             </div>
             <div>
-              <p className="text-[#6B7280]">Valid Until</p>
-              <p className="font-bold text-[#1F2937] mt-0.5 tabular-nums">
+              <p className="text-ink-muted">Valid Until</p>
+              <p className="font-bold text-ink mt-0.5 tabular-nums">
                 {profile.certificateValidUntil
                   ? new Date(profile.certificateValidUntil).toLocaleDateString('en-IN', {
                       day: 'numeric',

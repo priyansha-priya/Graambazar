@@ -261,13 +261,13 @@ export const AdminOrderTimeline: React.FC<AdminOrderTimelineProps> = ({ order })
   }
 
   return (
-    <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 sm:p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]">
+    <div className="bg-card border border-line rounded-2xl p-4 sm:p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-line">
         <div>
-          <h4 className="text-xs font-bold text-[#1F2937] uppercase tracking-wider">
+          <h4 className="text-xs font-bold text-ink uppercase tracking-wider">
             Order Fulfillment & Post-Order Timeline
           </h4>
-          <p className="text-[11px] text-[#6B7280] mt-0.5">
+          <p className="text-[11px] text-ink-muted mt-0.5">
             Chronological milestones derived from live order history & operational actions
           </p>
         </div>
@@ -283,23 +283,23 @@ export const AdminOrderTimeline: React.FC<AdminOrderTimelineProps> = ({ order })
 
           const circleClasses =
             node.state === 'completed'
-              ? 'bg-[#218838] text-white ring-4 ring-[#E8F5E9]'
+              ? 'bg-brand text-white ring-4 ring-brand-soft'
               : node.state === 'active'
-              ? 'bg-white border-2 border-[#218838] text-[#218838] ring-4 ring-[#E8F5E9]'
+              ? 'bg-card border-2 border-brand text-brand-ink ring-4 ring-brand-soft'
               : node.state === 'error'
-              ? 'bg-[#DC2626] text-white ring-4 ring-[#FEE2E2]'
+              ? 'bg-error-fill text-white ring-4 ring-error-soft'
               : node.state === 'warning'
-              ? 'bg-[#F59E0B] text-white ring-4 ring-[#FEF3C7]'
-              : 'bg-[#F1F5F9] border border-[#CBD5E1] text-[#94A3B8]';
+              ? 'bg-warning-fill text-white ring-4 ring-warning-soft'
+              : 'bg-surface-muted border border-line-strong text-ink-subtle';
 
           const lineClasses =
             node.state === 'completed'
-              ? 'bg-[#218838]/40'
+              ? 'bg-brand/40'
               : node.state === 'error'
-              ? 'bg-[#FCA5A5]'
+              ? 'bg-error-line'
               : node.state === 'warning'
-              ? 'bg-[#FCD34D]'
-              : 'bg-[#E5E7EB]';
+              ? 'bg-warning-line'
+              : 'bg-line';
 
           return (
             <div key={node.id} className="relative flex items-start gap-3.5 pb-5 last:pb-0">
@@ -326,12 +326,12 @@ export const AdminOrderTimeline: React.FC<AdminOrderTimelineProps> = ({ order })
                     <p
                       className={`text-xs font-bold ${
                         node.state === 'pending'
-                          ? 'text-[#94A3B8]'
+                          ? 'text-ink-subtle'
                           : node.state === 'error'
-                          ? 'text-[#991B1B]'
+                          ? 'text-error-ink'
                           : node.state === 'warning'
-                          ? 'text-[#92400E]'
-                          : 'text-[#1F2937]'
+                          ? 'text-warning-ink'
+                          : 'text-ink'
                       }`}
                     >
                       {node.label}
@@ -342,27 +342,27 @@ export const AdminOrderTimeline: React.FC<AdminOrderTimelineProps> = ({ order })
                       </Badge>
                     )}
                     {node.actorRole && node.state !== 'pending' && (
-                      <span className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#F1F5F9] text-[#475569]">
+                      <span className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-surface-muted text-ink-muted">
                         {node.actorRole}
                       </span>
                     )}
                   </div>
 
-                  <div className="text-[11px] font-mono text-[#6B7280] shrink-0">
+                  <div className="text-[11px] font-mono text-ink-muted shrink-0">
                     {node.timestamp ? (
                       <span title={formatDateTime(node.timestamp)}>
                         {formatDateTime(node.timestamp)}{' '}
-                        <span className="text-[#94A3B8]">({formatTimeAgo(node.timestamp)})</span>
+                        <span className="text-ink-subtle">({formatTimeAgo(node.timestamp)})</span>
                       </span>
                     ) : (
-                      <span className="text-[#94A3B8]">Pending</span>
+                      <span className="text-ink-subtle">Pending</span>
                     )}
                   </div>
                 </div>
 
-                <p className="text-[11px] text-[#6B7280] mt-0.5">{node.description}</p>
+                <p className="text-[11px] text-ink-muted mt-0.5">{node.description}</p>
                 {node.note && (
-                  <p className="text-[11px] text-[#475569] bg-[#F8FAFC] border border-[#E5E7EB] rounded-lg px-2.5 py-1.5 mt-1.5">
+                  <p className="text-[11px] text-ink-muted bg-page border border-line rounded-lg px-2.5 py-1.5 mt-1.5">
                     {node.note}
                   </p>
                 )}

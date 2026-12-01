@@ -107,13 +107,13 @@ export const AdminDeliveryFleetView: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in text-left">
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-[#1F2937]">Delivery Partners &amp; Fleet</h1>
+            <h1 className="text-xl font-black text-ink">Delivery Partners &amp; Fleet</h1>
             <Badge variant="primary">Hybrid Village Logistics</Badge>
           </div>
-          <p className="text-xs text-[#6B7280]">
+          <p className="text-xs text-ink-muted">
             Manage shared Tazgo village riders alongside seller-managed delivery for inter-village &amp; peak-hour fulfillment.
           </p>
         </div>
@@ -131,7 +131,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
       </div>
 
       {toastMsg && (
-        <div className="bg-[#E8F5E9] border border-[#218838]/30 text-[#176B2C] px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
+        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastMsg}</span>
         </div>
@@ -144,36 +144,36 @@ export const AdminDeliveryFleetView: React.FC = () => {
           value={deliveryPartners.length}
           helperText="Shared village fleet roster"
           icon={<Bike className="w-5 h-5" />}
-          iconBgClass="bg-[#E8F5E9] text-[#218838]"
+          iconBgClass="bg-brand-soft text-brand-ink"
         />
         <KPICard
           title="Online & Available"
           value={availableCount}
           helperText="Ready for instant dispatch"
           icon={<CheckCircle2 className="w-5 h-5" />}
-          iconBgClass="bg-[#EFF6FF] text-[#2563EB]"
+          iconBgClass="bg-info-soft text-info"
         />
         <KPICard
           title="Active On-Delivery"
           value={onDeliveryCount}
           helperText="En route to village landmarks"
           icon={<Truck className="w-5 h-5" />}
-          iconBgClass="bg-[#FEF3C7] text-[#D97706]"
+          iconBgClass="bg-warning-soft text-warning"
         />
         <KPICard
           title="Completed Deliveries"
           value={totalTrips}
           helperText="4.8 ★ avg rider rating"
           icon={<ShieldCheck className="w-5 h-5" />}
-          iconBgClass="bg-[#F3E8FF] text-[#7C3AED]"
+          iconBgClass="bg-purple-100 dark:bg-purple-500/15 dark:bg-purple-500/15 text-violet-600 dark:text-violet-300"
         />
       </div>
 
       {/* Fleet Table */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+      <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase font-semibold border-b border-[#E5E7EB]">
+            <thead className="bg-page text-ink-muted uppercase font-semibold border-b border-line">
               <tr>
                 <th className="py-3.5 px-4">Partner Details</th>
                 <th className="py-3.5 px-4">Base Village</th>
@@ -184,22 +184,22 @@ export const AdminDeliveryFleetView: React.FC = () => {
                 {canManage && <th className="py-3.5 px-4 text-right">Actions</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
+            <tbody className="divide-y divide-line">
               {deliveryPartners.map((d) => (
-                <tr key={d.id} className="hover:bg-[#F8FAFC]/80">
+                <tr key={d.id} className="hover:bg-page/80">
                   <td className="py-3.5 px-4">
-                    <p className="font-bold text-[#1F2937]">{d.name}</p>
-                    <p className="text-[11px] text-[#6B7280]">{d.phone}</p>
+                    <p className="font-bold text-ink">{d.name}</p>
+                    <p className="text-[11px] text-ink-muted">{d.phone}</p>
                   </td>
-                  <td className="py-3.5 px-4 font-semibold text-[#1F2937]">
+                  <td className="py-3.5 px-4 font-semibold text-ink">
                     <span className="inline-flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-[#218838]" />
+                      <MapPin className="w-3 h-3 text-brand-ink" />
                       {d.villageName}
                     </span>
                   </td>
                   <td className="py-3.5 px-4">
-                    <p className="font-semibold text-[#1F2937]">{d.vehicleType.replace('_', '-')}</p>
-                    <p className="text-[11px] text-[#6B7280] font-mono">{d.vehicleNumber || 'Non-motorized'}</p>
+                    <p className="font-semibold text-ink">{d.vehicleType.replace('_', '-')}</p>
+                    <p className="text-[11px] text-ink-muted font-mono">{d.vehicleNumber || 'Non-motorized'}</p>
                   </td>
                   <td className="py-3.5 px-4">
                     <Badge variant={d.kycVerified ? 'success' : 'warning'} size="sm">
@@ -207,7 +207,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
                     </Badge>
                   </td>
                   <td className="py-3.5 px-4">
-                    <span className="font-bold text-[#1F2937]">{d.completedDeliveries}</span> trips &middot; ★ {d.rating}
+                    <span className="font-bold text-ink">{d.completedDeliveries}</span> trips &middot; ★ {d.rating}
                   </td>
                   <td className="py-3.5 px-4">
                     <Badge
@@ -233,7 +233,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
                           <Edit3 className="w-3.5 h-3.5" />
                         </Button>
                         <Button variant="ghost" size="sm" onClick={() => setDeleteId(d.id)}>
-                          <Trash2 className="w-3.5 h-3.5 text-[#DC2626]" />
+                          <Trash2 className="w-3.5 h-3.5 text-error" />
                         </Button>
                       </div>
                     </td>
@@ -306,16 +306,16 @@ export const AdminDeliveryFleetView: React.FC = () => {
               ]}
             />
           </div>
-          <label className="flex items-center justify-between p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs cursor-pointer">
-            <span className="font-semibold text-[#1F2937]">Aadhaar &amp; Local Address KYC Verified</span>
+          <label className="flex items-center justify-between p-3 rounded-xl bg-page border border-line text-xs cursor-pointer">
+            <span className="font-semibold text-ink">Aadhaar &amp; Local Address KYC Verified</span>
             <input
               type="checkbox"
               checked={form.kycVerified}
               onChange={(e) => setForm({ ...form, kycVerified: e.target.checked })}
-              className="w-4 h-4 accent-[#218838]"
+              className="w-4 h-4 accent-brand"
             />
           </label>
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#E5E7EB]">
+          <div className="flex justify-end gap-2 pt-2 border-t border-line">
             <Button variant="secondary" size="sm" type="button" onClick={() => setModalOpen(false)}>
               Cancel
             </Button>

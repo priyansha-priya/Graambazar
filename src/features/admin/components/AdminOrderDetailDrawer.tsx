@@ -253,7 +253,7 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                 onClick={handleCopySlipText}
                 leftIcon={
                   copiedSlip ? (
-                    <Check className="w-3.5 h-3.5 text-[#218838]" />
+                    <Check className="w-3.5 h-3.5 text-brand-ink" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )
@@ -303,24 +303,24 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
       >
         <div className="space-y-5 text-left pb-4">
           {/* SECTION 1: ORDER OVERVIEW HEADER CARD */}
-          <div className="bg-[#F8FAFC] border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
+          <div className="bg-page border border-line rounded-2xl p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="font-mono font-black text-sm text-[#1F2937]">
+                <span className="font-mono font-black text-sm text-ink">
                   {order.orderNumber}
                 </span>
-                <span className="font-mono text-[11px] text-[#6B7280] hidden sm:inline">
+                <span className="font-mono text-[11px] text-ink-muted hidden sm:inline">
                   ({order.id})
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyOrderId}
-                  className="p-1 rounded-md text-[#6B7280] hover:text-[#1F2937] hover:bg-[#E5E7EB] transition-colors cursor-pointer"
+                  className="p-1 rounded-md text-ink-muted hover:text-ink hover:bg-line transition-colors cursor-pointer"
                   title="Copy Order Number"
                   aria-label="Copy Order Number"
                 >
                   {copiedId ? (
-                    <Check className="w-3.5 h-3.5 text-[#218838]" />
+                    <Check className="w-3.5 h-3.5 text-brand-ink" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
@@ -341,30 +341,30 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2.5 border-t border-[#E5E7EB] text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2.5 border-t border-line text-xs">
               <div>
-                <p className="text-[#6B7280] text-[11px]">Placed At</p>
-                <p className="font-semibold text-[#1F2937]">{formatDateTime(order.createdAt)}</p>
+                <p className="text-ink-muted text-[11px]">Placed At</p>
+                <p className="font-semibold text-ink">{formatDateTime(order.createdAt)}</p>
               </div>
               <div>
-                <p className="text-[#6B7280] text-[11px]">Village Territory</p>
-                <p className="font-semibold text-[#1F2937]">
+                <p className="text-ink-muted text-[11px]">Village Territory</p>
+                <p className="font-semibold text-ink">
                   {order.deliveryAddress?.villageName || 'Store Counter Pickup'}
                 </p>
               </div>
               <div>
-                <p className="text-[#6B7280] text-[11px]">Items & Quantity</p>
-                <p className="font-semibold text-[#1F2937]">
+                <p className="text-ink-muted text-[11px]">Items & Quantity</p>
+                <p className="font-semibold text-ink">
                   {financials.totalItemCount} SKU{financials.totalItemCount !== 1 ? 's' : ''} ({financials.totalQuantity} qty)
                 </p>
               </div>
               <div>
-                <p className="text-[#6B7280] text-[11px]">Total Paid</p>
-                <p className="font-black text-[#218838] text-sm">
+                <p className="text-ink-muted text-[11px]">Total Paid</p>
+                <p className="font-black text-brand-ink text-sm">
                   {formatINR(financials.totalPaidPaise)}
                 </p>
                 {order.refundInfo && (
-                  <p className="text-[10px] font-semibold text-[#D97706]">
+                  <p className="text-[10px] font-semibold text-warning">
                     Refund ({order.refundInfo.status}): {formatINR(order.refundInfo.amountPaise)}
                   </p>
                 )}
@@ -407,15 +407,15 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
             <div className="space-y-4">
               {/* Contextual Banners for Cancelled / Returned / Refunded */}
               {cancellationInfo && (
-                <div className="p-3.5 bg-[#FEF2F2] border border-[#FECACA] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div className="p-3.5 bg-error-soft border border-error-line rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                   <div className="flex items-start gap-2.5">
-                    <XCircle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+                    <XCircle className="w-4 h-4 text-error shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-bold text-[#991B1B]">
+                      <p className="font-bold text-error-ink">
                         Cancelled by {cancellationInfo.cancelledBy} •{' '}
                         {formatDateTime(cancellationInfo.cancelledAt)}
                       </p>
-                      <p className="text-[#B91C1C] mt-0.5">{cancellationInfo.reason}</p>
+                      <p className="text-error-ink mt-0.5">{cancellationInfo.reason}</p>
                     </div>
                   </div>
                   <Button
@@ -430,14 +430,14 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
               )}
 
               {(order.returnInfo || order.refundInfo) && (
-                <div className="p-3.5 bg-[#FEF3C7]/60 border border-[#FCD34D] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div className="p-3.5 bg-warning-soft/60 border border-warning-line rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                   <div className="flex items-start gap-2.5">
-                    <RotateCcw className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" />
+                    <RotateCcw className="w-4 h-4 text-warning shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-bold text-[#92400E]">
+                      <p className="font-bold text-warning-ink">
                         {order.returnInfo ? `Return ${order.returnInfo.returnId} (${RETURN_STATUS_META[order.returnInfo.status].label})` : 'Post-Order Refund Active'}
                       </p>
-                      <p className="text-[#92400E]/90 mt-0.5">
+                      <p className="text-warning-ink/90 mt-0.5">
                         {order.refundInfo
                           ? `Refund ${order.refundInfo.refundId}: ${formatINR(order.refundInfo.amountPaise)} — Status: ${REFUND_STATUS_META[order.refundInfo.status].label}`
                           : order.returnInfo?.reason}
@@ -458,25 +458,25 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
               {/* SECTIONS 2 & 3: CUSTOMER & SELLER CARDS */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Section 2: Customer Details */}
-                <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
-                  <div className="flex items-center gap-2 pb-2 border-b border-[#E5E7EB]">
-                    <User className="w-4 h-4 text-[#218838]" />
-                    <h4 className="text-xs font-bold text-[#1F2937]">Customer Details</h4>
+                <div className="bg-card border border-line rounded-2xl p-4 space-y-3">
+                  <div className="flex items-center gap-2 pb-2 border-b border-line">
+                    <User className="w-4 h-4 text-brand-ink" />
+                    <h4 className="text-xs font-bold text-ink">Customer Details</h4>
                   </div>
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between gap-2">
-                      <span className="text-[#6B7280]">Customer Name</span>
-                      <span className="font-bold text-[#1F2937] text-right">{order.customerName}</span>
+                      <span className="text-ink-muted">Customer Name</span>
+                      <span className="font-bold text-ink text-right">{order.customerName}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-[#6B7280]">Customer ID</span>
-                      <span className="font-mono text-[11px] text-[#475569]">{order.customerId}</span>
+                      <span className="text-ink-muted">Customer ID</span>
+                      <span className="font-mono text-[11px] text-ink-muted">{order.customerId}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-[#6B7280]">Phone</span>
+                      <span className="text-ink-muted">Phone</span>
                       <a
                         href={`tel:${order.customerPhone}`}
-                        className="font-semibold text-[#218838] hover:underline flex items-center gap-1"
+                        className="font-semibold text-brand-ink hover:underline flex items-center gap-1"
                       >
                         <Phone className="w-3.5 h-3.5" />
                         {order.customerPhone}
@@ -484,8 +484,8 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                     </div>
                     {order.deliveryAddress &&
                       order.deliveryAddress.recipientName !== order.customerName && (
-                        <div className="pt-2 border-t border-[#E5E7EB] text-[11px] text-[#6B7280]">
-                          <span className="font-semibold text-[#1F2937]">Alternate Recipient:</span>{' '}
+                        <div className="pt-2 border-t border-line text-[11px] text-ink-muted">
+                          <span className="font-semibold text-ink">Alternate Recipient:</span>{' '}
                           {order.deliveryAddress.recipientName} ({order.deliveryAddress.recipientPhone})
                         </div>
                       )}
@@ -493,33 +493,33 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                 </div>
 
                 {/* Section 3: Seller / Shop Details */}
-                <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
-                  <div className="flex items-center gap-2 pb-2 border-b border-[#E5E7EB]">
-                    <Store className="w-4 h-4 text-[#218838]" />
-                    <h4 className="text-xs font-bold text-[#1F2937]">Seller / Shop Details</h4>
+                <div className="bg-card border border-line rounded-2xl p-4 space-y-3">
+                  <div className="flex items-center gap-2 pb-2 border-b border-line">
+                    <Store className="w-4 h-4 text-brand-ink" />
+                    <h4 className="text-xs font-bold text-ink">Seller / Shop Details</h4>
                   </div>
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between gap-2">
-                      <span className="text-[#6B7280]">Shop Name</span>
-                      <span className="font-bold text-[#1F2937] text-right">{order.sellerName}</span>
+                      <span className="text-ink-muted">Shop Name</span>
+                      <span className="font-bold text-ink text-right">{order.sellerName}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-[#6B7280]">Seller ID</span>
-                      <span className="font-mono text-[11px] text-[#475569]">{order.sellerId}</span>
+                      <span className="text-ink-muted">Seller ID</span>
+                      <span className="font-mono text-[11px] text-ink-muted">{order.sellerId}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-[#6B7280]">Shop Phone</span>
+                      <span className="text-ink-muted">Shop Phone</span>
                       <a
                         href={`tel:${order.sellerPhone}`}
-                        className="font-semibold text-[#218838] hover:underline flex items-center gap-1"
+                        className="font-semibold text-brand-ink hover:underline flex items-center gap-1"
                       >
                         <Phone className="w-3.5 h-3.5" />
                         {order.sellerPhone}
                       </a>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-[#6B7280]">Village Zone</span>
-                      <span className="font-semibold text-[#1F2937] capitalize">{order.villageId}</span>
+                      <span className="text-ink-muted">Village Zone</span>
+                      <span className="font-semibold text-ink capitalize">{order.villageId}</span>
                     </div>
                   </div>
                 </div>
@@ -528,11 +528,11 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
               {/* SECTIONS 6 & 7: PAYMENT DETAILS + DELIVERY / PICKUP DETAILS */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Section 6: Payment Details */}
-                <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB]">
+                <div className="bg-card border border-line rounded-2xl p-4 space-y-3">
+                  <div className="flex items-center justify-between pb-2 border-b border-line">
                     <div className="flex items-center gap-2">
-                      <CreditCard className="w-4 h-4 text-[#218838]" />
-                      <h4 className="text-xs font-bold text-[#1F2937]">Payment Details</h4>
+                      <CreditCard className="w-4 h-4 text-brand-ink" />
+                      <h4 className="text-xs font-bold text-ink">Payment Details</h4>
                     </div>
                     <Badge variant={paymentStatusMeta.variant} size="sm">
                       {paymentStatusMeta.label}
@@ -540,30 +540,30 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                   </div>
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between gap-2">
-                      <span className="text-[#6B7280]">Method</span>
-                      <span className="font-bold text-[#1F2937]">
+                      <span className="text-ink-muted">Method</span>
+                      <span className="font-bold text-ink">
                         {PAYMENT_METHOD_LABELS[order.paymentMethod]}
                       </span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-[#6B7280]">Total Amount</span>
-                      <span className="font-black text-[#1F2937]">{formatINR(order.totalPaise)}</span>
+                      <span className="text-ink-muted">Total Amount</span>
+                      <span className="font-black text-ink">{formatINR(order.totalPaise)}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-[#6B7280]">Payment Ref / UTR</span>
-                      <span className="font-mono text-[11px] text-[#475569]">
+                      <span className="text-ink-muted">Payment Ref / UTR</span>
+                      <span className="font-mono text-[11px] text-ink-muted">
                         {order.paymentReferenceId || (order.paymentMethod === 'COD' ? 'Cash on Handover' : 'Pending Verification')}
                       </span>
                     </div>
                     {order.paidAt && (
                       <div className="flex justify-between gap-2">
-                        <span className="text-[#6B7280]">Paid At</span>
-                        <span className="text-[#1F2937] font-medium">{formatDateTime(order.paidAt)}</span>
+                        <span className="text-ink-muted">Paid At</span>
+                        <span className="text-ink font-medium">{formatDateTime(order.paidAt)}</span>
                       </div>
                     )}
                     {order.refundInfo && (
-                      <div className="pt-2 border-t border-[#E5E7EB] flex justify-between items-center gap-2">
-                        <span className="text-[#6B7280]">Refund Status</span>
+                      <div className="pt-2 border-t border-line flex justify-between items-center gap-2">
+                        <span className="text-ink-muted">Refund Status</span>
                         <Badge variant={REFUND_STATUS_META[order.refundInfo.status].variant} size="sm">
                           {REFUND_STATUS_META[order.refundInfo.status].label} ({formatINR(order.refundInfo.amountPaise)})
                         </Badge>
@@ -573,11 +573,11 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                 </div>
 
                 {/* Section 7: Delivery / Pickup Details */}
-                <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB]">
+                <div className="bg-card border border-line rounded-2xl p-4 space-y-3">
+                  <div className="flex items-center justify-between pb-2 border-b border-line">
                     <div className="flex items-center gap-2">
-                      <Truck className="w-4 h-4 text-[#218838]" />
-                      <h4 className="text-xs font-bold text-[#1F2937]">Delivery / Pickup Details</h4>
+                      <Truck className="w-4 h-4 text-brand-ink" />
+                      <h4 className="text-xs font-bold text-ink">Delivery / Pickup Details</h4>
                     </div>
                     <Badge variant="neutral" size="sm">
                       {order.fulfilmentMode === 'DELIVERY' ? 'Delivery' : 'Self-Pickup'}
@@ -585,15 +585,15 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                   </div>
                   <div className="space-y-2.5 text-xs">
                     {order.deliveryAddress ? (
-                      <div className="bg-[#E8F5E9]/50 border border-[#218838]/20 rounded-xl p-2.5">
-                        <div className="flex items-start gap-1.5 text-[#176B2C]">
+                      <div className="bg-brand-soft/50 border border-brand/20 rounded-xl p-2.5">
+                        <div className="flex items-start gap-1.5 text-brand-ink">
                           <MapPin className="w-4 h-4 shrink-0 mt-0.5" />
                           <div>
                             <p className="font-bold text-xs">{order.deliveryAddress.landmark}</p>
-                            <p className="text-[11px] text-[#1F2937] mt-0.5">
+                            <p className="text-[11px] text-ink mt-0.5">
                               {order.deliveryAddress.addressLine1}
                             </p>
-                            <p className="text-[10px] text-[#6B7280] mt-0.5">
+                            <p className="text-[10px] text-ink-muted mt-0.5">
                               Village: {order.deliveryAddress.villageName} • Label:{' '}
                               {order.deliveryAddress.addressLabel}
                             </p>
@@ -601,14 +601,14 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                         </div>
                       </div>
                     ) : (
-                      <div className="p-2.5 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-[11px] text-[#475569] flex items-center gap-2">
-                        <Store className="w-4 h-4 text-[#218838] shrink-0" />
+                      <div className="p-2.5 bg-page border border-line rounded-xl text-[11px] text-ink-muted flex items-center gap-2">
+                        <Store className="w-4 h-4 text-brand-ink shrink-0" />
                         <span>Customer will collect order directly at {order.sellerName} counter.</span>
                       </div>
                     )}
 
                     {order.assignedRunnerName ? (
-                      <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl p-2.5 text-xs text-[#1E40AF]">
+                      <div className="bg-info-soft border border-info-line rounded-xl p-2.5 text-xs text-info-ink">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-bold">Assigned Runner</span>
                           <span className="text-[11px] font-semibold">{order.assignedRunnerName}</span>
@@ -616,7 +616,7 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                         {order.assignedRunnerPhone && (
                           <a
                             href={`tel:${order.assignedRunnerPhone}`}
-                            className="text-[11px] text-[#2563EB] underline inline-flex items-center gap-1 mt-1"
+                            className="text-[11px] text-info underline inline-flex items-center gap-1 mt-1"
                           >
                             <Phone className="w-3 h-3" />
                             {order.assignedRunnerPhone}
@@ -624,7 +624,7 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                         )}
                       </div>
                     ) : (
-                      <p className="text-[11px] text-[#6B7280]">
+                      <p className="text-[11px] text-ink-muted">
                         {order.fulfilmentMode === 'PICKUP'
                           ? 'No delivery runner required for self-pickup.'
                           : 'Fulfillment handled directly by merchant or unassigned runner.'}
@@ -632,7 +632,7 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                     )}
 
                     {order.deliveryNote && (
-                      <div className="p-2 bg-[#FEF3C7]/60 border border-[#FCD34D] rounded-lg text-[11px] text-[#92400E]">
+                      <div className="p-2 bg-warning-soft/60 border border-warning-line rounded-lg text-[11px] text-warning-ink">
                         <strong>Note:</strong> {order.deliveryNote}
                       </div>
                     )}
@@ -650,35 +650,35 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
               {/* SECTIONS 4 & 5: ORDERED PRODUCTS, VARIANTS, QUANTITIES & ADD-ONS */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold text-[#6B7280] uppercase tracking-wider flex items-center gap-1.5">
-                    <Package className="w-3.5 h-3.5 text-[#218838]" />
+                  <h4 className="text-xs font-bold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
+                    <Package className="w-3.5 h-3.5 text-brand-ink" />
                     <span>
                       Ordered Products ({financials.totalItemCount} SKU
                       {financials.totalItemCount !== 1 ? 's' : ''} • {financials.totalQuantity} Total Qty)
                     </span>
                   </h4>
-                  <span className="text-[11px] text-[#6B7280]">
+                  <span className="text-[11px] text-ink-muted">
                     Subtotal:{' '}
-                    <strong className="text-[#1F2937]">{formatINR(financials.subtotalPaise)}</strong>
+                    <strong className="text-ink">{formatINR(financials.subtotalPaise)}</strong>
                   </span>
                 </div>
 
-                <div className="border border-[#E5E7EB] rounded-2xl overflow-hidden bg-white shadow-2xs divide-y divide-[#E5E7EB]">
+                <div className="border border-line rounded-2xl overflow-hidden bg-card shadow-2xs divide-y divide-line">
                   {order.items.map((item, index) => (
                     <div
                       key={item.id || index}
-                      className="p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-xs hover:bg-[#F8FAFC]/50 transition-colors"
+                      className="p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-xs hover:bg-page/50 transition-colors"
                     >
                       <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-[#E8F5E9] text-[#176B2C] flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+                        <div className="w-8 h-8 rounded-lg bg-brand-soft text-brand-ink flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
                           {index + 1}
                         </div>
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <p className="font-bold text-[#1F2937] text-sm">{item.productName}</p>
+                            <p className="font-bold text-ink text-sm">{item.productName}</p>
                             <VerticalBadge vertical={item.catalogueType} />
                             {item.sku && (
-                              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#F1F5F9] text-[#475569]">
+                              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-surface-muted text-ink-muted">
                                 SKU: {item.sku}
                               </span>
                             )}
@@ -695,7 +695,7 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                               Object.keys(item.variantAttributes).length > 0)) && (
                             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                               {item.variantLabel && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#DBEAFE] text-[#1E40AF]">
+                                <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-info-soft text-info-ink">
                                   <Tag className="w-2.5 h-2.5" />
                                   {item.variantLabel}
                                 </span>
@@ -704,7 +704,7 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                                 Object.entries(item.variantAttributes).map(([k, v]) => (
                                   <span
                                     key={k}
-                                    className="text-[10px] px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569]"
+                                    className="text-[10px] px-2 py-0.5 rounded-full bg-surface-muted text-ink-muted"
                                   >
                                     {k}: <strong>{v}</strong>
                                   </span>
@@ -718,11 +718,11 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                               {item.selectedOptions.map((opt, optIdx) => (
                                 <span
                                   key={`${opt.groupName}-${opt.optionLabel}-${optIdx}`}
-                                  className="text-[10px] px-2 py-0.5 rounded-md bg-[#E8F5E9] text-[#176B2C] border border-[#A7F3D0]"
+                                  className="text-[10px] px-2 py-0.5 rounded-md bg-brand-soft text-brand-ink border border-brand-soft-line"
                                 >
                                   {opt.groupName}: <strong>{opt.optionLabel}</strong>
                                   {opt.priceDeltaPaise > 0 && (
-                                    <span className="ml-1 text-[#218838] font-bold">
+                                    <span className="ml-1 text-brand-ink font-bold">
                                       (+{formatINR(opt.priceDeltaPaise)})
                                     </span>
                                   )}
@@ -731,25 +731,25 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                             </div>
                           )}
 
-                          <p className="text-[11px] text-[#6B7280]">
-                            Qty: <strong className="text-[#1F2937]">{item.requestedQuantity}</strong> ×{' '}
+                          <p className="text-[11px] text-ink-muted">
+                            Qty: <strong className="text-ink">{item.requestedQuantity}</strong> ×{' '}
                             {item.requestedUnitLabel}
                             <span className="mx-1.5">•</span>
                             Unit Price:{' '}
-                            <strong className="text-[#1F2937]">{formatINR(item.unitPricePaise)}</strong>
+                            <strong className="text-ink">{formatINR(item.unitPricePaise)}</strong>
                             {item.mrpUnitPricePaise && item.mrpUnitPricePaise > item.unitPricePaise && (
-                              <span className="ml-1.5 line-through text-[#94A3B8]">
+                              <span className="ml-1.5 line-through text-ink-subtle">
                                 {formatINR(item.mrpUnitPricePaise)}
                               </span>
                             )}
                           </p>
                           {item.itemDiscountPaise && item.itemDiscountPaise > 0 && (
-                            <p className="text-[11px] font-semibold text-[#16A34A]">
+                            <p className="text-[11px] font-semibold text-success">
                               Item Discount: -{formatINR(item.itemDiscountPaise)}
                             </p>
                           )}
                           {item.customerNote && (
-                            <p className="text-[11px] text-[#92400E] italic bg-[#FEF3C7]/60 px-2 py-0.5 rounded-md inline-block mt-1">
+                            <p className="text-[11px] text-warning-ink italic bg-warning-soft/60 px-2 py-0.5 rounded-md inline-block mt-1">
                               Note: "{item.customerNote}"
                             </p>
                           )}
@@ -757,10 +757,10 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                       </div>
 
                       <div className="sm:text-right shrink-0 pl-11 sm:pl-0">
-                        <p className="font-black text-sm text-[#1F2937]">
+                        <p className="font-black text-sm text-ink">
                           {formatINR(item.lineTotalPaise)}
                         </p>
-                        <p className="text-[10px] text-[#6B7280]">Line Total</p>
+                        <p className="text-[10px] text-ink-muted">Line Total</p>
                       </div>
                     </div>
                   ))}
@@ -769,27 +769,27 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
 
               {/* SECTION 8: FINANCIAL BREAKDOWN */}
               <div className="space-y-2.5">
-                <h4 className="text-xs font-bold text-[#6B7280] uppercase tracking-wider flex items-center gap-1.5">
-                  <Receipt className="w-3.5 h-3.5 text-[#218838]" />
+                <h4 className="text-xs font-bold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
+                  <Receipt className="w-3.5 h-3.5 text-brand-ink" />
                   <span>Complete Financial Breakdown</span>
                 </h4>
 
-                <div className="bg-[#F8FAFC] border border-[#E5E7EB] rounded-2xl p-4 space-y-2.5 text-xs">
-                  <div className="flex items-center justify-between text-[#6B7280]">
+                <div className="bg-page border border-line rounded-2xl p-4 space-y-2.5 text-xs">
+                  <div className="flex items-center justify-between text-ink-muted">
                     <span>
                       Items Subtotal ({financials.totalItemCount} item
                       {financials.totalItemCount !== 1 ? 's' : ''}, {financials.totalQuantity} qty)
                     </span>
-                    <span className="font-bold text-[#1F2937]">
+                    <span className="font-bold text-ink">
                       {formatINR(financials.subtotalPaise)}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between text-[#6B7280]">
+                  <div className="flex items-center justify-between text-ink-muted">
                     <span>Item Discounts</span>
                     <span
                       className={`font-bold ${
-                        financials.itemDiscountPaise > 0 ? 'text-[#16A34A]' : 'text-[#6B7280]'
+                        financials.itemDiscountPaise > 0 ? 'text-success' : 'text-ink-muted'
                       }`}
                     >
                       {financials.itemDiscountPaise > 0
@@ -798,18 +798,18 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between text-[#6B7280]">
+                  <div className="flex items-center justify-between text-ink-muted">
                     <div className="flex items-center gap-1.5">
                       <span>Coupon / Offer Discount</span>
                       {order.couponCode && (
-                        <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E8F5E9] text-[#176B2C] border border-[#A7F3D0]">
+                        <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-soft text-brand-ink border border-brand-soft-line">
                           {order.couponCode}
                         </span>
                       )}
                     </div>
                     <span
                       className={`font-bold ${
-                        financials.couponDiscountPaise > 0 ? 'text-[#16A34A]' : 'text-[#6B7280]'
+                        financials.couponDiscountPaise > 0 ? 'text-success' : 'text-ink-muted'
                       }`}
                     >
                       {financials.couponDiscountPaise > 0
@@ -818,9 +818,9 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between text-[#6B7280]">
+                  <div className="flex items-center justify-between text-ink-muted">
                     <span>Delivery Charge</span>
-                    <span className="font-bold text-[#1F2937]">
+                    <span className="font-bold text-ink">
                       {financials.deliveryFeePaise > 0
                         ? formatINR(financials.deliveryFeePaise)
                         : 'Free (₹0.00)'}
@@ -828,61 +828,61 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                   </div>
 
                   {financials.packagingFeePaise > 0 && (
-                    <div className="flex items-center justify-between text-[#6B7280]">
+                    <div className="flex items-center justify-between text-ink-muted">
                       <span>Packaging & Safe Bags</span>
-                      <span className="font-bold text-[#1F2937]">
+                      <span className="font-bold text-ink">
                         {formatINR(financials.packagingFeePaise)}
                       </span>
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between text-[#6B7280]">
+                  <div className="flex items-center justify-between text-ink-muted">
                     <span>{financials.taxLabel}</span>
-                    <span className="font-bold text-[#1F2937]">
+                    <span className="font-bold text-ink">
                       {formatINR(financials.taxPaise)}
                     </span>
                   </div>
 
                   {financials.platformFeePaise > 0 && (
-                    <div className="flex items-center justify-between text-[#6B7280]">
+                    <div className="flex items-center justify-between text-ink-muted">
                       <span>Platform Fee</span>
-                      <span className="font-bold text-[#1F2937]">
+                      <span className="font-bold text-ink">
                         {formatINR(financials.platformFeePaise)}
                       </span>
                     </div>
                   )}
 
                   {/* Total Paid */}
-                  <div className="pt-3 border-t border-[#E5E7EB] flex items-center justify-between">
+                  <div className="pt-3 border-t border-line flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-black text-[#1F2937]">Total Paid / Order Total</p>
-                      <p className="text-[11px] text-[#6B7280]">
-                        Via <strong className="text-[#1F2937]">{PAYMENT_METHOD_LABELS[order.paymentMethod]}</strong>{' '}
+                      <p className="text-sm font-black text-ink">Total Paid / Order Total</p>
+                      <p className="text-[11px] text-ink-muted">
+                        Via <strong className="text-ink">{PAYMENT_METHOD_LABELS[order.paymentMethod]}</strong>{' '}
                         ({paymentStatusMeta.label})
                       </p>
                     </div>
-                    <span className="text-xl font-black text-[#218838]">
+                    <span className="text-xl font-black text-brand-ink">
                       {formatINR(financials.totalPaidPaise)}
                     </span>
                   </div>
 
                   {/* Refund Summary inside Financial Breakdown (if applicable) */}
                   {order.refundInfo && (
-                    <div className="pt-3 border-t border-dashed border-[#CBD5E1] space-y-1.5">
+                    <div className="pt-3 border-t border-dashed border-line-strong space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-[#92400E] flex items-center gap-1.5">
+                        <span className="font-semibold text-warning-ink flex items-center gap-1.5">
                           <span>Refund Amount</span>
                           <Badge variant={REFUND_STATUS_META[order.refundInfo.status].variant} size="sm">
                             {REFUND_STATUS_META[order.refundInfo.status].label}
                           </Badge>
                         </span>
-                        <span className="font-black text-[#DC2626]">
+                        <span className="font-black text-error">
                           -{formatINR(financials.refundAmountPaise)}
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-[#6B7280]">Net Retained Order Value</span>
-                        <span className="font-bold text-[#1F2937]">
+                        <span className="text-ink-muted">Net Retained Order Value</span>
+                        <span className="font-bold text-ink">
                           {formatINR(financials.netRetainedPaise)}
                         </span>
                       </div>
@@ -899,11 +899,11 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
           {activeTab === 'RETURNS_REFUNDS' && (
             <div className="space-y-5">
               {/* SECTION 9: CANCELLATION DETAILS */}
-              <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E5E7EB]">
+              <div className="bg-card border border-line rounded-2xl p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-line">
                   <div className="flex items-center gap-2">
-                    <XCircle className="w-4 h-4 text-[#DC2626]" />
-                    <h4 className="text-xs font-bold text-[#1F2937]">Cancellation Details</h4>
+                    <XCircle className="w-4 h-4 text-error" />
+                    <h4 className="text-xs font-bold text-ink">Cancellation Details</h4>
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge variant={cancellationInfo ? 'error' : 'neutral'} size="sm">
@@ -924,29 +924,29 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
 
                 {cancellationInfo ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div className="p-3 bg-[#FEF2F2]/70 border border-[#FECACA] rounded-xl sm:col-span-2">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#991B1B]">
+                    <div className="p-3 bg-error-soft/70 border border-error-line rounded-xl sm:col-span-2">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-error-ink">
                         Cancellation Reason
                       </p>
-                      <p className="text-[#1F2937] font-medium mt-1">{cancellationInfo.reason}</p>
+                      <p className="text-ink font-medium mt-1">{cancellationInfo.reason}</p>
                       {cancellationInfo.notes && (
-                        <p className="text-[11px] text-[#6B7280] mt-1">
+                        <p className="text-[11px] text-ink-muted mt-1">
                           Note: {cancellationInfo.notes}
                         </p>
                       )}
                     </div>
-                    <div className="p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl">
-                      <p className="text-[11px] text-[#6B7280]">Cancelled By</p>
-                      <p className="font-bold text-[#1F2937] mt-0.5">{cancellationInfo.cancelledBy}</p>
+                    <div className="p-3 bg-page border border-line rounded-xl">
+                      <p className="text-[11px] text-ink-muted">Cancelled By</p>
+                      <p className="font-bold text-ink mt-0.5">{cancellationInfo.cancelledBy}</p>
                     </div>
-                    <div className="p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl">
-                      <p className="text-[11px] text-[#6B7280]">Cancellation Date & Time</p>
-                      <p className="font-semibold text-[#1F2937] mt-0.5">
+                    <div className="p-3 bg-page border border-line rounded-xl">
+                      <p className="text-[11px] text-ink-muted">Cancellation Date & Time</p>
+                      <p className="font-semibold text-ink mt-0.5">
                         {formatDateTime(cancellationInfo.cancelledAt)}
                       </p>
                     </div>
-                    <div className="p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl">
-                      <p className="text-[11px] text-[#6B7280]">Refund Eligibility</p>
+                    <div className="p-3 bg-page border border-line rounded-xl">
+                      <p className="text-[11px] text-ink-muted">Refund Eligibility</p>
                       <div className="mt-1">
                         <Badge
                           variant={cancellationInfo.refundEligible ? 'success' : 'neutral'}
@@ -958,8 +958,8 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                         </Badge>
                       </div>
                     </div>
-                    <div className="p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl">
-                      <p className="text-[11px] text-[#6B7280]">Linked Refund Status</p>
+                    <div className="p-3 bg-page border border-line rounded-xl">
+                      <p className="text-[11px] text-ink-muted">Linked Refund Status</p>
                       <div className="mt-1">
                         {order.refundInfo ? (
                           <Badge
@@ -969,7 +969,7 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                             {REFUND_STATUS_META[order.refundInfo.status].label}
                           </Badge>
                         ) : (
-                          <span className="text-[11px] font-semibold text-[#6B7280]">
+                          <span className="text-[11px] font-semibold text-ink-muted">
                             {cancellationInfo.refundEligible ? 'Not Yet Initiated' : 'N/A'}
                           </span>
                         )}
@@ -977,18 +977,18 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <p className="text-xs text-[#6B7280]">
+                  <p className="text-xs text-ink-muted">
                     This order has not been cancelled. Admins can cancel active orders with a mandatory compliance reason and actor attribution.
                   </p>
                 )}
               </div>
 
               {/* SECTION 10A: RETURN MANAGEMENT DETAILS */}
-              <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E5E7EB]">
+              <div className="bg-card border border-line rounded-2xl p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-line">
                   <div className="flex items-center gap-2">
-                    <RotateCcw className="w-4 h-4 text-[#D97706]" />
-                    <h4 className="text-xs font-bold text-[#1F2937]">Return Request & Items</h4>
+                    <RotateCcw className="w-4 h-4 text-warning" />
+                    <h4 className="text-xs font-bold text-ink">Return Request & Items</h4>
                   </div>
                   <div className="flex items-center gap-2">
                     {order.returnInfo && (
@@ -1012,64 +1012,64 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                 {order.returnInfo ? (
                   <div className="space-y-3 text-xs">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl">
-                        <p className="text-[11px] text-[#6B7280]">Return ID</p>
-                        <p className="font-mono font-bold text-[#1F2937] mt-0.5">
+                      <div className="p-3 bg-page border border-line rounded-xl">
+                        <p className="text-[11px] text-ink-muted">Return ID</p>
+                        <p className="font-mono font-bold text-ink mt-0.5">
                           {order.returnInfo.returnId}
                         </p>
                       </div>
-                      <div className="p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl">
-                        <p className="text-[11px] text-[#6B7280]">Return Requested Date</p>
-                        <p className="font-semibold text-[#1F2937] mt-0.5">
+                      <div className="p-3 bg-page border border-line rounded-xl">
+                        <p className="text-[11px] text-ink-muted">Return Requested Date</p>
+                        <p className="font-semibold text-ink mt-0.5">
                           {formatDateTime(order.returnInfo.requestedAt)}
                         </p>
                       </div>
-                      <div className="p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl">
-                        <p className="text-[11px] text-[#6B7280]">Last Updated</p>
-                        <p className="font-semibold text-[#1F2937] mt-0.5">
+                      <div className="p-3 bg-page border border-line rounded-xl">
+                        <p className="text-[11px] text-ink-muted">Last Updated</p>
+                        <p className="font-semibold text-ink mt-0.5">
                           {formatDateTime(order.returnInfo.updatedAt)}
                         </p>
                       </div>
                     </div>
 
-                    <div className="p-3 bg-[#FEF3C7]/50 border border-[#FCD34D] rounded-xl">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#92400E]">
+                    <div className="p-3 bg-warning-soft/50 border border-warning-line rounded-xl">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-warning-ink">
                         Return Reason
                       </p>
-                      <p className="text-[#1F2937] font-medium mt-0.5">{order.returnInfo.reason}</p>
+                      <p className="text-ink font-medium mt-0.5">{order.returnInfo.reason}</p>
                       {order.returnInfo.notes && (
-                        <p className="text-[11px] text-[#6B7280] mt-1">
+                        <p className="text-[11px] text-ink-muted mt-1">
                           Inspection Note: {order.returnInfo.notes}
                         </p>
                       )}
                     </div>
 
                     {/* Returned Items List */}
-                    <div className="border border-[#E5E7EB] rounded-xl overflow-hidden">
-                      <div className="px-3.5 py-2 bg-[#F8FAFC] border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                    <div className="border border-line rounded-xl overflow-hidden">
+                      <div className="px-3.5 py-2 bg-page border-b border-line text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                         Returned Items ({order.returnInfo.returnedItems.length})
                       </div>
-                      <div className="divide-y divide-[#E5E7EB]">
+                      <div className="divide-y divide-line">
                         {order.returnInfo.returnedItems.map((ri) => (
                           <div
                             key={ri.orderItemId}
-                            className="p-3 flex items-center justify-between gap-2 bg-white"
+                            className="p-3 flex items-center justify-between gap-2 bg-card"
                           >
                             <div>
-                              <p className="font-bold text-[#1F2937]">
+                              <p className="font-bold text-ink">
                                 {ri.productName}{' '}
                                 {ri.variantLabel && (
-                                  <span className="font-normal text-[#6B7280]">
+                                  <span className="font-normal text-ink-muted">
                                     ({ri.variantLabel})
                                   </span>
                                 )}
                               </p>
-                              <p className="text-[11px] text-[#6B7280]">
+                              <p className="text-[11px] text-ink-muted">
                                 Returned Qty: <strong>{ri.quantity}</strong> ({ri.unitLabel})
                                 {ri.conditionNote ? ` • ${ri.conditionNote}` : ''}
                               </p>
                             </div>
-                            <span className="font-bold text-[#1F2937] shrink-0">
+                            <span className="font-bold text-ink shrink-0">
                               {formatINR(ri.refundValuePaise)}
                             </span>
                           </div>
@@ -1078,7 +1078,7 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <p className="text-xs text-[#6B7280]">
+                  <p className="text-xs text-ink-muted">
                     {isReturnable
                       ? 'No return has been recorded for this order yet. Use "Record Return" to log returned items and condition details.'
                       : 'Return recording becomes available once an order is delivered or marked delivery failed.'}
@@ -1087,11 +1087,11 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
               </div>
 
               {/* SECTION 10B: REFUND DETAILS & PROCESS REFUND */}
-              <div className="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E5E7EB]">
+              <div className="bg-card border border-line rounded-2xl p-4 space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-line">
                   <div className="flex items-center gap-2">
-                    <RefreshCw className="w-4 h-4 text-[#218838]" />
-                    <h4 className="text-xs font-bold text-[#1F2937]">Refund Summary & Processing</h4>
+                    <RefreshCw className="w-4 h-4 text-brand-ink" />
+                    <h4 className="text-xs font-bold text-ink">Refund Summary & Processing</h4>
                   </div>
                   <div className="flex items-center gap-2">
                     {order.refundInfo && (
@@ -1122,13 +1122,13 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                         className={`px-2.5 py-2 rounded-xl border text-center font-semibold transition-colors ${
                           isCurrent
                             ? st === 'COMPLETED'
-                              ? 'bg-[#DCFCE7] border-[#86EFAC] text-[#166534]'
+                              ? 'bg-success-soft border-success-line text-success-ink'
                               : st === 'FAILED'
-                              ? 'bg-[#FEE2E2] border-[#FCA5A5] text-[#991B1B]'
+                              ? 'bg-error-soft border-error-line text-error-ink'
                               : st === 'PROCESSING'
-                              ? 'bg-[#DBEAFE] border-[#93C5FD] text-[#1E40AF]'
-                              : 'bg-[#FEF3C7] border-[#FCD34D] text-[#92400E]'
-                            : 'bg-[#F8FAFC] border-[#E5E7EB] text-[#94A3B8]'
+                              ? 'bg-info-soft border-info-line text-info-ink'
+                              : 'bg-warning-soft border-warning-line text-warning-ink'
+                            : 'bg-page border-line text-ink-subtle'
                         }`}
                       >
                         {REFUND_STATUS_META[st].label}
@@ -1140,8 +1140,8 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                 {order.refundInfo ? (
                   <div className="space-y-3 text-xs">
                     {order.refundInfo.status === 'FAILED' && order.refundInfo.failureReason && (
-                      <div className="p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-xl text-[#991B1B] flex items-start gap-2">
-                        <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+                      <div className="p-3 bg-error-soft border border-error-line rounded-xl text-error-ink flex items-start gap-2">
+                        <AlertTriangle className="w-4 h-4 text-error shrink-0 mt-0.5" />
                         <div>
                           <p className="font-bold">Refund Execution Failed</p>
                           <p className="mt-0.5">{order.refundInfo.failureReason}</p>
@@ -1150,55 +1150,55 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                     )}
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl">
-                        <p className="text-[11px] text-[#6B7280]">Refund Amount</p>
-                        <p className="text-base font-black text-[#218838] mt-0.5">
+                      <div className="p-3 bg-page border border-line rounded-xl">
+                        <p className="text-[11px] text-ink-muted">Refund Amount</p>
+                        <p className="text-base font-black text-brand-ink mt-0.5">
                           {formatINR(order.refundInfo.amountPaise)}{' '}
-                          <span className="text-[11px] font-semibold text-[#6B7280]">
+                          <span className="text-[11px] font-semibold text-ink-muted">
                             ({order.refundInfo.amountPaise >= order.totalPaise ? 'Full' : 'Partial'})
                           </span>
                         </p>
                       </div>
-                      <div className="p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl">
-                        <p className="text-[11px] text-[#6B7280]">Refund Method</p>
-                        <p className="font-bold text-[#1F2937] mt-0.5">
+                      <div className="p-3 bg-page border border-line rounded-xl">
+                        <p className="text-[11px] text-ink-muted">Refund Method</p>
+                        <p className="font-bold text-ink mt-0.5">
                           {REFUND_METHOD_LABELS[order.refundInfo.method]}
                         </p>
                       </div>
-                      <div className="p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl">
-                        <p className="text-[11px] text-[#6B7280]">Refund ID & Reference</p>
-                        <p className="font-mono font-bold text-[#1F2937] mt-0.5">
+                      <div className="p-3 bg-page border border-line rounded-xl">
+                        <p className="text-[11px] text-ink-muted">Refund ID & Reference</p>
+                        <p className="font-mono font-bold text-ink mt-0.5">
                           {order.refundInfo.refundId}
                         </p>
                         {order.refundInfo.referenceId && (
-                          <p className="font-mono text-[10px] text-[#6B7280] mt-0.5">
+                          <p className="font-mono text-[10px] text-ink-muted mt-0.5">
                             Ref: {order.refundInfo.referenceId}
                           </p>
                         )}
                       </div>
-                      <div className="p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl">
-                        <p className="text-[11px] text-[#6B7280]">Refund Date</p>
-                        <p className="font-semibold text-[#1F2937] mt-0.5">
+                      <div className="p-3 bg-page border border-line rounded-xl">
+                        <p className="text-[11px] text-ink-muted">Refund Date</p>
+                        <p className="font-semibold text-ink mt-0.5">
                           {order.refundInfo.completedAt
                             ? `Completed ${formatDateTime(order.refundInfo.completedAt)}`
                             : `Initiated ${formatDateTime(order.refundInfo.initiatedAt)}`}
                         </p>
-                        <p className="text-[10px] text-[#6B7280] mt-0.5">
+                        <p className="text-[10px] text-ink-muted mt-0.5">
                           By {order.refundInfo.initiatedBy}
                         </p>
                       </div>
                     </div>
 
-                    <div className="p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl space-y-1">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                    <div className="p-3 bg-page border border-line rounded-xl space-y-1">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                         Refund Reason
                       </p>
-                      <p className="text-[#1F2937] font-medium">{order.refundInfo.reason}</p>
+                      <p className="text-ink font-medium">{order.refundInfo.reason}</p>
                     </div>
 
                     {/* Original Payment Reference Summary */}
-                    <div className="p-3 bg-[#E8F5E9]/40 border border-[#A7F3D0] rounded-xl flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                      <div className="flex items-center gap-1.5 text-[#176B2C]">
+                    <div className="p-3 bg-brand-soft/40 border border-brand-soft-line rounded-xl flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <div className="flex items-center gap-1.5 text-brand-ink">
                         <CheckCircle2 className="w-4 h-4 shrink-0" />
                         <span>
                           Original Payment: <strong>{PAYMENT_METHOD_LABELS[order.paymentMethod]}</strong>{' '}
@@ -1206,14 +1206,14 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                           {order.paymentReferenceId ? ` • Ref ${order.paymentReferenceId}` : ''}
                         </span>
                       </div>
-                      <span className="font-bold text-[#176B2C]">
+                      <span className="font-bold text-brand-ink">
                         Net Retained: {formatINR(financials.netRetainedPaise)}
                       </span>
                     </div>
                   </div>
                 ) : (
-                  <div className="p-4 bg-[#F8FAFC] border border-dashed border-[#CBD5E1] rounded-xl text-xs text-[#6B7280] space-y-1">
-                    <p className="font-semibold text-[#1F2937]">No refund initiated for this order.</p>
+                  <div className="p-4 bg-page border border-dashed border-line-strong rounded-xl text-xs text-ink-muted space-y-1">
+                    <p className="font-semibold text-ink">No refund initiated for this order.</p>
                     <p>
                       Original payment: <strong>{PAYMENT_METHOD_LABELS[order.paymentMethod]}</strong> (
                       {paymentStatusMeta.label}) for <strong>{formatINR(order.totalPaise)}</strong>. Click{' '}
@@ -1232,23 +1232,23 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
             <div className="space-y-5">
               {/* Admin Status Override Panel (when toggled) */}
               {showStatusChanger && onStatusChange && (
-                <div className="p-4 bg-[#FEF3C7]/60 border border-[#FCD34D] rounded-2xl space-y-3 text-xs">
-                  <div className="flex items-center gap-2 text-[#92400E] font-bold">
-                    <ShieldCheck className="w-4 h-4 text-[#D97706]" />
+                <div className="p-4 bg-warning-soft/60 border border-warning-line rounded-2xl space-y-3 text-xs">
+                  <div className="flex items-center gap-2 text-warning-ink font-bold">
+                    <ShieldCheck className="w-4 h-4 text-warning" />
                     <span>Admin Order Status Override ({order.fulfilmentMode} Workflow)</span>
                   </div>
-                  <p className="text-[11px] text-[#92400E]">
+                  <p className="text-[11px] text-warning-ink">
                     Manually transition order status to resolve stuck orders, runner exceptions, or offline cash settlements. All overrides are written to the immutable audit log.
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-[#1F2937] mb-1">
+                      <label className="block text-[11px] font-bold text-ink mb-1">
                         Target Status
                       </label>
                       <select
                         value={selectedNextStatus}
                         onChange={(e) => setSelectedNextStatus(e.target.value as OrderStatus)}
-                        className="w-full h-9 px-3 bg-white border border-[#E5E7EB] rounded-lg text-xs font-semibold text-[#1F2937]"
+                        className="w-full h-9 px-3 bg-card border border-line rounded-lg text-xs font-semibold text-ink"
                       >
                         {workflowStatusOptions.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -1258,7 +1258,7 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-[#1F2937] mb-1">
+                      <label className="block text-[11px] font-bold text-ink mb-1">
                         Reason for Override
                       </label>
                       <input
@@ -1266,7 +1266,7 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                         placeholder="e.g., Verified handover with customer over phone"
                         value={statusChangeReason}
                         onChange={(e) => setStatusChangeReason(e.target.value)}
-                        className="w-full h-9 px-3 bg-white border border-[#E5E7EB] rounded-lg text-xs text-[#1F2937]"
+                        className="w-full h-9 px-3 bg-card border border-line rounded-lg text-xs text-ink"
                       />
                     </div>
                   </div>
@@ -1294,17 +1294,17 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
               <AdminOrderTimeline order={order} />
 
               {/* SECTION 12: STATUS HISTORY AUDIT TRAIL */}
-              <div className="border border-[#E5E7EB] rounded-2xl overflow-hidden bg-white">
-                <div className="px-4 py-3 bg-[#F8FAFC] border-b border-[#E5E7EB] flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#1F2937]">
-                    <FileText className="w-4 h-4 text-[#218838]" />
+              <div className="border border-line rounded-2xl overflow-hidden bg-card">
+                <div className="px-4 py-3 bg-page border-b border-line flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-xs font-bold text-ink">
+                    <FileText className="w-4 h-4 text-brand-ink" />
                     <span>Complete Status History ({order.statusHistory?.length || 0} events)</span>
                   </div>
-                  <Clock className="w-3.5 h-3.5 text-[#6B7280]" />
+                  <Clock className="w-3.5 h-3.5 text-ink-muted" />
                 </div>
 
                 {order.statusHistory && order.statusHistory.length > 0 ? (
-                  <div className="p-4 divide-y divide-[#E5E7EB] text-xs">
+                  <div className="p-4 divide-y divide-line text-xs">
                     {order.statusHistory
                       .slice()
                       .reverse()
@@ -1314,10 +1314,10 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                         return (
                           <div key={ev.id} className="py-2.5 first:pt-0 last:pb-0 space-y-1">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex flex-wrap items-center gap-1.5 font-bold text-[#1F2937]">
+                              <div className="flex flex-wrap items-center gap-1.5 font-bold text-ink">
                                 {ev.fromStatus !== ev.toStatus ? (
                                   <span>
-                                    <span className="text-[#6B7280] font-medium">{fromLabel}</span>{' '}
+                                    <span className="text-ink-muted font-medium">{fromLabel}</span>{' '}
                                     → <span>{toLabel}</span>
                                   </span>
                                 ) : (
@@ -1327,19 +1327,19 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                                   {ev.actorRole}
                                 </Badge>
                               </div>
-                              <span className="text-[11px] font-mono text-[#6B7280]">
+                              <span className="text-[11px] font-mono text-ink-muted">
                                 {formatDateTime(ev.timestamp)}
                               </span>
                             </div>
                             {ev.reason && (
-                              <p className="text-[11px] text-[#475569]">{ev.reason}</p>
+                              <p className="text-[11px] text-ink-muted">{ev.reason}</p>
                             )}
                           </div>
                         );
                       })}
                   </div>
                 ) : (
-                  <p className="p-4 text-xs text-[#6B7280]">No status history events recorded.</p>
+                  <p className="p-4 text-xs text-ink-muted">No status history events recorded.</p>
                 )}
               </div>
             </div>

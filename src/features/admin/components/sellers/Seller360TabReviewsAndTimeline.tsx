@@ -57,8 +57,8 @@ export const Seller360TabReviews: React.FC<Seller360TabReviewsProps> = ({
       {/* Customer Reviews Section */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h4 className="text-sm font-black text-[#1F2937] flex items-center gap-1.5">
-            <Star className="w-4 h-4 text-[#F59E0B]" /> Customer Reviews &amp; Ratings ({reviews.length})
+          <h4 className="text-sm font-black text-ink flex items-center gap-1.5">
+            <Star className="w-4 h-4 text-accent-ink" /> Customer Reviews &amp; Ratings ({reviews.length})
           </h4>
         </div>
 
@@ -73,18 +73,18 @@ export const Seller360TabReviews: React.FC<Seller360TabReviewsProps> = ({
             {reviews.map((rev) => (
               <div
                 key={rev.id}
-                className="bg-white rounded-2xl border border-[#E5E7EB] p-4 space-y-2.5"
+                className="bg-card rounded-2xl border border-line p-4 space-y-2.5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-bold text-[#1F2937]">{rev.customerName}</span>
-                      <span className="font-mono text-[11px] text-[#218838]">{rev.orderId}</span>
-                      <span className="inline-flex items-center gap-0.5 font-bold text-[#D97706] bg-[#FEF3C7] px-2 py-0.5 rounded-full text-[11px]">
+                      <span className="font-bold text-ink">{rev.customerName}</span>
+                      <span className="font-mono text-[11px] text-brand-ink">{rev.orderId}</span>
+                      <span className="inline-flex items-center gap-0.5 font-bold text-warning bg-warning-soft px-2 py-0.5 rounded-full text-[11px]">
                         ★ {rev.rating}.0
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#6B7280] mt-0.5">
+                    <p className="text-[11px] text-ink-muted mt-0.5">
                       {rev.villageName} • {formatDateTime(rev.createdAt)}
                     </p>
                   </div>
@@ -104,16 +104,16 @@ export const Seller360TabReviews: React.FC<Seller360TabReviewsProps> = ({
                   </Badge>
                 </div>
 
-                <p className="text-[#1F2937] leading-relaxed">{rev.comment}</p>
+                <p className="text-ink leading-relaxed">{rev.comment}</p>
 
                 {rev.flagReason && (
-                  <p className="text-[11px] text-[#92400E] bg-[#FEF3C7]/60 px-3 py-1.5 rounded-lg border border-[#FCD34D]">
+                  <p className="text-[11px] text-warning-ink bg-warning-soft/60 px-3 py-1.5 rounded-lg border border-warning-line">
                     <strong>Flagged Reason:</strong> {rev.flagReason}
                   </p>
                 )}
 
                 {canModerateReviews && (
-                  <div className="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-[#E5E7EB]">
+                  <div className="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-line">
                     {rev.status !== 'PUBLISHED' && (
                       <Button
                         variant="secondary"
@@ -161,8 +161,8 @@ export const Seller360TabReviews: React.FC<Seller360TabReviewsProps> = ({
       {/* Complaints, Disputes & Reported Issues Section */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h4 className="text-sm font-black text-[#1F2937] flex items-center gap-1.5">
-            <AlertTriangle className="w-4 h-4 text-[#DC2626]" /> Complaints, Disputes &amp; Reported Issues ({supportCases.length})
+          <h4 className="text-sm font-black text-ink flex items-center gap-1.5">
+            <AlertTriangle className="w-4 h-4 text-error" /> Complaints, Disputes &amp; Reported Issues ({supportCases.length})
           </h4>
         </div>
 
@@ -177,19 +177,19 @@ export const Seller360TabReviews: React.FC<Seller360TabReviewsProps> = ({
             {supportCases.map((c) => (
               <div
                 key={c.id}
-                className="bg-white rounded-2xl border border-[#E5E7EB] p-4 space-y-2"
+                className="bg-card rounded-2xl border border-line p-4 space-y-2"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono font-bold text-[#1F2937]">{c.id}</span>
-                      <span className="font-mono text-[11px] text-[#218838]">{c.orderId}</span>
+                      <span className="font-mono font-bold text-ink">{c.id}</span>
+                      <span className="font-mono text-[11px] text-brand-ink">{c.orderId}</span>
                       <Badge variant="error" size="sm">
                         {c.issueType.replace(/_/g, ' ')}
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-[#6B7280] mt-0.5">
-                      Customer: <strong className="text-[#1F2937]">{c.customerName}</strong> ({c.customerPhone}) •{' '}
+                    <p className="text-[11px] text-ink-muted mt-0.5">
+                      Customer: <strong className="text-ink">{c.customerName}</strong> ({c.customerPhone}) •{' '}
                       {formatDateTime(c.createdAt)}
                     </p>
                   </div>
@@ -207,12 +207,12 @@ export const Seller360TabReviews: React.FC<Seller360TabReviewsProps> = ({
                     >
                       {c.status.replace(/_/g, ' ')}
                     </Badge>
-                    <p className="font-bold text-[#1F2937] mt-1">{formatINR(c.amountPaise)}</p>
+                    <p className="font-bold text-ink mt-1">{formatINR(c.amountPaise)}</p>
                   </div>
                 </div>
-                <p className="text-[#475569] leading-relaxed">{c.description}</p>
+                <p className="text-ink-muted leading-relaxed">{c.description}</p>
                 {c.resolutionNotes && (
-                  <p className="text-[11px] text-[#176B2C] bg-[#E8F5E9]/60 px-3 py-1.5 rounded-lg border border-[#A7F3D0]">
+                  <p className="text-[11px] text-brand-ink bg-brand-soft/60 px-3 py-1.5 rounded-lg border border-brand-soft-line">
                     <strong>Resolution:</strong> {c.resolutionNotes}
                   </p>
                 )}
@@ -237,29 +237,29 @@ export const Seller360TabTimeline: React.FC<Seller360TabTimelineProps> = ({ even
   const getIconMeta = (type: SellerActivityEvent['type']) => {
     switch (type) {
       case 'REGISTRATION':
-        return { icon: <UserCheck className="w-4 h-4" />, cls: 'bg-[#EFF6FF] text-[#2563EB]' };
+        return { icon: <UserCheck className="w-4 h-4" />, cls: 'bg-info-soft text-info' };
       case 'KYC_SUBMITTED':
       case 'DOC_UPDATED':
-        return { icon: <FileCheck2 className="w-4 h-4" />, cls: 'bg-[#FEF3C7] text-[#D97706]' };
+        return { icon: <FileCheck2 className="w-4 h-4" />, cls: 'bg-warning-soft text-warning' };
       case 'KYC_APPROVED':
       case 'STORE_ACTIVATED':
       case 'STORE_UNSUSPENDED':
-        return { icon: <CheckCircle2 className="w-4 h-4" />, cls: 'bg-[#E8F5E9] text-[#218838]' };
+        return { icon: <CheckCircle2 className="w-4 h-4" />, cls: 'bg-success-soft text-success' };
       case 'KYC_REJECTED':
       case 'STORE_SUSPENDED':
-        return { icon: <ShieldAlert className="w-4 h-4" />, cls: 'bg-[#FEE2E2] text-[#DC2626]' };
+        return { icon: <ShieldAlert className="w-4 h-4" />, cls: 'bg-error-soft text-error' };
       case 'KYC_CHANGES_REQUESTED':
       case 'STORE_DEACTIVATED':
-        return { icon: <AlertTriangle className="w-4 h-4" />, cls: 'bg-[#FEF3C7] text-[#D97706]' };
+        return { icon: <AlertTriangle className="w-4 h-4" />, cls: 'bg-warning-soft text-warning' };
       case 'PRODUCT_ADDED':
       case 'PRODUCT_APPROVED':
-        return { icon: <Package className="w-4 h-4" />, cls: 'bg-purple-100 text-purple-700' };
+        return { icon: <Package className="w-4 h-4" />, cls: 'bg-purple-100 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300' };
       case 'ORDER_RECEIVED':
-        return { icon: <ShoppingBag className="w-4 h-4" />, cls: 'bg-[#E8F5E9] text-[#176B2C]' };
+        return { icon: <ShoppingBag className="w-4 h-4" />, cls: 'bg-brand-soft text-brand-ink' };
       case 'SETTLEMENT_PROCESSED':
-        return { icon: <Wallet className="w-4 h-4" />, cls: 'bg-[#EFF6FF] text-[#2563EB]' };
+        return { icon: <Wallet className="w-4 h-4" />, cls: 'bg-info-soft text-info' };
       default:
-        return { icon: <Store className="w-4 h-4" />, cls: 'bg-slate-100 text-slate-700' };
+        return { icon: <Store className="w-4 h-4" />, cls: 'bg-surface-muted text-ink-muted' };
     }
   };
 
@@ -276,15 +276,15 @@ export const Seller360TabTimeline: React.FC<Seller360TabTimelineProps> = ({ even
   return (
     <div className="space-y-4 text-left text-xs">
       <div className="flex items-center justify-between">
-        <h4 className="text-sm font-black text-[#1F2937] flex items-center gap-1.5">
-          <Clock className="w-4 h-4 text-[#218838]" /> Complete Seller Activity Timeline
+        <h4 className="text-sm font-black text-ink flex items-center gap-1.5">
+          <Clock className="w-4 h-4 text-brand-ink" /> Complete Seller Activity Timeline
         </h4>
         <Badge variant="neutral" size="sm">
           {events.length} Events
         </Badge>
       </div>
 
-      <div className="relative pl-6 space-y-3.5 before:content-[''] before:absolute before:left-[15px] before:top-3 before:bottom-3 before:w-0.5 before:bg-[#E5E7EB]">
+      <div className="relative pl-6 space-y-3.5 before:content-[''] before:absolute before:left-[15px] before:top-3 before:bottom-3 before:w-0.5 before:bg-line">
         {events.map((ev) => {
           const meta = getIconMeta(ev.type);
           return (
@@ -294,21 +294,21 @@ export const Seller360TabTimeline: React.FC<Seller360TabTimelineProps> = ({ even
               >
                 {meta.icon}
               </div>
-              <div className="ml-4 bg-white rounded-2xl border border-[#E5E7EB] p-3.5 shadow-2xs space-y-1">
+              <div className="ml-4 bg-card rounded-2xl border border-line p-3.5 shadow-2xs space-y-1">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <p className="font-bold text-[#1F2937]">{ev.title}</p>
-                  <span className="font-mono text-[10px] text-[#6B7280]">
+                  <p className="font-bold text-ink">{ev.title}</p>
+                  <span className="font-mono text-[10px] text-ink-muted">
                     {formatDateTime(ev.timestamp)}
                   </span>
                 </div>
-                <p className="text-[#475569] leading-relaxed">{ev.description}</p>
+                <p className="text-ink-muted leading-relaxed">{ev.description}</p>
                 {ev.reason && (
-                  <p className="text-[11px] font-semibold text-[#92400E] bg-[#FEF3C7]/50 px-2.5 py-1 rounded-lg inline-block mt-1">
+                  <p className="text-[11px] font-semibold text-warning-ink bg-warning-soft/50 px-2.5 py-1 rounded-lg inline-block mt-1">
                     Reason: {ev.reason}
                   </p>
                 )}
-                <p className="text-[10px] text-[#6B7280] pt-0.5">
-                  Actor: <strong className="text-[#475569]">{ev.actor}</strong>
+                <p className="text-[10px] text-ink-muted pt-0.5">
+                  Actor: <strong className="text-ink-muted">{ev.actor}</strong>
                 </p>
               </div>
             </div>
