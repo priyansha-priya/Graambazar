@@ -206,7 +206,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
     <div className="fixed inset-0 z-50 flex overflow-hidden" role="dialog" aria-modal="true" aria-label="Customer Menu and Order History">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs animate-fade-in"
+        className="fixed inset-0 bg-overlay backdrop-blur-xs animate-fade-in"
         onClick={onClose}
       />
 

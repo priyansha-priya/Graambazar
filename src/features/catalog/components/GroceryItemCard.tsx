@@ -36,10 +36,10 @@ export const GroceryItemCard: React.FC<GroceryItemCardProps> = ({
 
   return (
     <div
-      className={`w-full px-3 py-3 sm:px-4 sm:py-3.5 bg-white hover:bg-[#F8FAFC] transition-colors flex items-center gap-3 sm:gap-4 text-left ${className}`}
+      className={`w-full px-3 py-3 sm:px-4 sm:py-3.5 bg-card hover:bg-page transition-colors flex items-center gap-3 sm:gap-4 text-left ${className}`}
     >
       {/* Square Grocery Product Image */}
-      <div className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 border border-[#E5E7EB] bg-[#F8FAFC] flex items-center justify-center">
+      <div className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 border border-line bg-page flex items-center justify-center">
         {item.imageUrl && !imgError ? (
           <img
             src={item.imageUrl}
@@ -50,7 +50,7 @@ export const GroceryItemCard: React.FC<GroceryItemCardProps> = ({
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-full bg-[#DCFCE7] text-[#166534] flex items-center justify-center">
+          <div className="w-full h-full bg-success-soft text-success-ink flex items-center justify-center">
             <ShoppingBag className="w-5 h-5" />
           </div>
         )}
@@ -59,7 +59,7 @@ export const GroceryItemCard: React.FC<GroceryItemCardProps> = ({
       {/* Grocery Info */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <h4 className="font-bold text-sm sm:text-[15px] text-[#1F2937] leading-snug truncate max-w-full">
+          <h4 className="font-bold text-sm sm:text-[15px] text-ink leading-snug truncate max-w-full">
             {item.name}
           </h4>
 
@@ -71,22 +71,22 @@ export const GroceryItemCard: React.FC<GroceryItemCardProps> = ({
         </div>
 
         {item.description && (
-          <p className="text-xs text-[#6B7280] line-clamp-1 sm:line-clamp-2 mt-0.5">
+          <p className="text-xs text-ink-muted line-clamp-1 sm:line-clamp-2 mt-0.5">
             {item.description}
           </p>
         )}
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
-          <span className="text-sm font-extrabold text-[#1F2937] tabular-nums">
+          <span className="text-sm font-extrabold text-ink tabular-nums">
             {formatINR(displayPricePaise)}
-            <span className="text-[11px] font-normal text-[#6B7280]"> / {displayPackLabel}</span>
+            <span className="text-[11px] font-normal text-ink-muted"> / {displayPackLabel}</span>
           </span>
 
           {hasMultiplePacks && (
             <button
               type="button"
               onClick={() => onSelectQuantity(item)}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#218838] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-ink hover:underline cursor-pointer"
             >
               <Scale className="w-3 h-3" />
               {item.predefinedOptions && item.predefinedOptions.length > 1
@@ -101,14 +101,14 @@ export const GroceryItemCard: React.FC<GroceryItemCardProps> = ({
       <div className="shrink-0 flex flex-col items-end justify-center gap-1">
         {quantityInCart > 0 ? (
           <div
-            className="inline-flex items-center bg-[#218838] text-white rounded-xl shadow-xs overflow-hidden border border-[#176B2C]"
+            className="inline-flex items-center bg-brand text-white rounded-xl shadow-xs overflow-hidden border border-brand-hover"
             aria-label={`Quantity of ${item.name}`}
           >
             <button
               type="button"
               aria-label={`Decrease quantity of ${item.name}`}
               onClick={() => onDecrement?.(item)}
-              className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center hover:bg-[#176B2C] active:scale-95 transition-colors cursor-pointer"
+              className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center hover:bg-brand-hover active:scale-95 transition-colors cursor-pointer"
             >
               <Minus className="w-3.5 h-3.5 stroke-[2.75]" />
             </button>
@@ -121,7 +121,7 @@ export const GroceryItemCard: React.FC<GroceryItemCardProps> = ({
               type="button"
               aria-label={`Increase quantity of ${item.name}`}
               onClick={() => onIncrement?.(item)}
-              className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center hover:bg-[#176B2C] active:scale-95 transition-colors cursor-pointer"
+              className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center hover:bg-brand-hover active:scale-95 transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.75]" />
             </button>
@@ -130,7 +130,7 @@ export const GroceryItemCard: React.FC<GroceryItemCardProps> = ({
           <button
             type="button"
             onClick={() => onQuickAdd(item)}
-            className="inline-flex items-center justify-center gap-1.5 min-w-[82px] sm:min-w-[92px] h-8 sm:h-9 px-3 rounded-xl bg-white hover:bg-[#E8F5E9] text-[#218838] border border-[#218838] font-extrabold text-xs tracking-wide shadow-2xs transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 min-w-[82px] sm:min-w-[92px] h-8 sm:h-9 px-3 rounded-xl bg-card hover:bg-brand-soft text-brand-ink border border-brand font-extrabold text-xs tracking-wide shadow-2xs transition-colors cursor-pointer"
           >
             <span>ADD</span>
             <Plus className="w-3.5 h-3.5 stroke-[2.75]" />
@@ -138,7 +138,7 @@ export const GroceryItemCard: React.FC<GroceryItemCardProps> = ({
         )}
 
         {quantityInCart > 0 && (
-          <span className="text-[10px] font-semibold text-[#176B2C] tabular-nums">
+          <span className="text-[10px] font-semibold text-brand-ink tabular-nums">
             {displayPackLabel}
           </span>
         )}

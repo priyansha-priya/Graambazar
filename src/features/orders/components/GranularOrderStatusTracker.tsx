@@ -164,20 +164,20 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
 
     return (
       <div
-        className={`bg-[#FEF2F2] border border-[#FECACA] rounded-xl p-3.5 text-left text-xs ${className}`}
+        className={`bg-error-soft border border-error-line rounded-xl p-3.5 text-left text-xs ${className}`}
       >
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-start gap-2.5">
-            <XCircle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+            <XCircle className="w-4 h-4 text-error shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold text-[#991B1B]">
+              <p className="font-bold text-error-ink">
                 Order {order.status === 'rejected' ? 'Rejected by Seller' : 'Cancelled'}
               </p>
-              <p className="text-[#B91C1C] mt-0.5">
+              <p className="text-error-ink mt-0.5">
                 {cancelEvent?.reason || 'Order was stopped and will not be fulfilled.'}
               </p>
               {cancelEvent?.timestamp && (
-                <p className="text-[11px] text-[#DC2626]/80 mt-1">
+                <p className="text-[11px] text-error/80 mt-1">
                   Updated at {formatTimeOnly(cancelEvent.timestamp)}
                 </p>
               )}
@@ -196,16 +196,16 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
 
   return (
     <div
-      className={`bg-[#F8FAFC] rounded-xl border border-[#E5E7EB] p-3.5 sm:p-4 text-left transition-all ${className}`}
+      className={`bg-page rounded-xl border border-line p-3.5 sm:p-4 text-left transition-all ${className}`}
     >
       {/* Top Status Header */}
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-[#1F2937] flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#218838]" />
+          <span className="text-xs font-bold text-ink flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-brand-ink" />
             Live Milestones
           </span>
-          <span className="text-xs text-[#6B7280]">
+          <span className="text-xs text-ink-muted">
             · {progress === 100 ? 'Completed' : `${progress}% fulfilled`}
           </span>
         </div>
@@ -213,7 +213,7 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="text-[11px] font-semibold text-[#218838] hover:text-[#176B2C] flex items-center gap-1 transition-colors cursor-pointer"
+          className="text-[11px] font-semibold text-brand-ink hover:text-brand-ink flex items-center gap-1 transition-colors cursor-pointer"
         >
           {isExpanded ? (
             <>
@@ -232,9 +232,9 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
       {/* HORIZONTAL STEPPER PROGRESS BAR */}
       <div className="relative pt-1 pb-2">
         {/* Background Track Line */}
-        <div className="absolute top-[18px] left-[6%] right-[6%] h-1.5 bg-[#E2E8F0] rounded-full z-0 overflow-hidden">
+        <div className="absolute top-[18px] left-[6%] right-[6%] h-1.5 bg-line rounded-full z-0 overflow-hidden">
           <div
-            className="h-full bg-[#218838] transition-all duration-700 ease-in-out rounded-full"
+            className="h-full bg-brand transition-all duration-700 ease-in-out rounded-full"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -257,10 +257,10 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
                 <div
                   className={`w-8 h-8 rounded-full flex items-center justify-center transition-all shadow-xs ${
                     state === 'completed'
-                      ? 'bg-[#218838] text-white ring-3 ring-[#E8F5E9]'
+                      ? 'bg-brand text-white ring-3 ring-brand-soft-line'
                       : state === 'active'
-                      ? 'bg-white border-2 border-[#218838] text-[#218838] ring-3 ring-[#E8F5E9] animate-pulse'
-                      : 'bg-[#F1F5F9] border border-[#CBD5E1] text-[#94A3B8]'
+                      ? 'bg-card border-2 border-brand text-brand-ink ring-3 ring-brand-soft-line animate-pulse'
+                      : 'bg-surface-muted border border-line-strong text-ink-subtle'
                   }`}
                   title={`${milestone.label}: ${state}`}
                 >
@@ -275,17 +275,17 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
                 <p
                   className={`mt-1.5 text-[11px] sm:text-xs font-bold leading-tight ${
                     state === 'completed'
-                      ? 'text-[#1F2937]'
+                      ? 'text-ink'
                       : state === 'active'
-                      ? 'text-[#218838]'
-                      : 'text-[#94A3B8]'
+                      ? 'text-brand-ink'
+                      : 'text-ink-subtle'
                   }`}
                 >
                   {milestone.label}
                 </p>
 
                 {/* Micro Subtext / Time */}
-                <span className="text-[10px] text-[#6B7280] font-mono mt-0.5 truncate max-w-full">
+                <span className="text-[10px] text-ink-muted font-mono mt-0.5 truncate max-w-full">
                   {formattedTime || (state === 'active' ? 'Now' : '—')}
                 </span>
               </div>
@@ -296,13 +296,13 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
 
       {/* CONTEXTUAL LIVE ALERT CARD (When Order is in progress or out for delivery) */}
       {order.status !== 'completed' && (
-        <div className="mt-3 p-2.5 sm:p-3 bg-white rounded-lg border border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div className="mt-3 p-2.5 sm:p-3 bg-card rounded-lg border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#218838] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#218838]" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-brand" />
             </span>
-            <span className="text-[#1F2937] font-medium">
+            <span className="text-ink font-medium">
               {order.status === 'placed' && 'Awaiting shopkeeper order confirmation...'}
               {order.status === 'accepted' && 'Shopkeeper confirmed order! Cooking/Packing will begin soon.'}
               {order.status === 'preparing' &&
@@ -312,7 +312,7 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
               {order.status === 'out_for_delivery' && (
                 <>
                   Runner <strong>{order.assignedRunnerName || 'Shop Runner'}</strong> is on the way to{' '}
-                  <span className="text-[#218838] font-bold">
+                  <span className="text-brand-ink font-bold">
                     {order.deliveryAddress?.landmark || 'Village Landmark'}
                   </span>
                 </>
@@ -322,7 +322,7 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
 
           {/* Quick Handover PIN / OTP helper when out for delivery */}
           {['ready_for_delivery', 'out_for_delivery'].includes(order.status) && (
-            <div className="flex items-center gap-1.5 self-start sm:self-auto bg-[#E8F5E9] border border-[#86EFAC] px-2.5 py-1 rounded-full text-[11px] font-bold text-[#176B2C] whitespace-nowrap">
+            <div className="flex items-center gap-1.5 self-start sm:self-auto bg-brand-soft border border-success-line px-2.5 py-1 rounded-full text-[11px] font-bold text-brand-ink whitespace-nowrap">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Handover OTP: {order.orderNumber.slice(-4) || '4821'}</span>
             </div>
@@ -332,8 +332,8 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
 
       {/* EXPANDED GRANULAR AUDIT TRAIL */}
       {isExpanded && (
-        <div className="mt-3 pt-3 border-t border-[#E5E7EB] space-y-2 text-xs animate-fade-in">
-          <p className="font-bold text-[#1F2937] text-[11px] uppercase tracking-wider mb-2">
+        <div className="mt-3 pt-3 border-t border-line space-y-2 text-xs animate-fade-in">
+          <p className="font-bold text-ink text-[11px] uppercase tracking-wider mb-2">
             Detailed Milestone Log:
           </p>
 
@@ -348,10 +348,10 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
                   <div
                     className={`mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
                       state === 'completed'
-                        ? 'bg-[#218838] text-white'
+                        ? 'bg-brand text-white'
                         : state === 'active'
-                        ? 'border-2 border-[#218838] bg-white text-[#218838]'
-                        : 'bg-[#E2E8F0] text-[#94A3B8]'
+                        ? 'border-2 border-brand bg-card text-brand-ink'
+                        : 'bg-line text-ink-subtle'
                     }`}
                   >
                     {state === 'completed' ? (
@@ -366,27 +366,27 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
                       <span
                         className={`font-semibold ${
                           state === 'completed'
-                            ? 'text-[#1F2937]'
+                            ? 'text-ink'
                             : state === 'active'
-                            ? 'text-[#218838]'
-                            : 'text-[#94A3B8]'
+                            ? 'text-brand-ink'
+                            : 'text-ink-subtle'
                         }`}
                       >
                         {m.label} ({m.vernacularLabel})
                       </span>
-                      <p className="text-[11px] text-[#6B7280]">{m.description}</p>
+                      <p className="text-[11px] text-ink-muted">{m.description}</p>
                     </div>
 
-                    <div className="text-[11px] text-[#6B7280] font-mono shrink-0 sm:text-right">
+                    <div className="text-[11px] text-ink-muted font-mono shrink-0 sm:text-right">
                       {timestamp ? (
                         <>
                           <span>{formatTimeOnly(timestamp)}</span>
-                          <span className="text-[#94A3B8] block text-[10px]">
+                          <span className="text-ink-subtle block text-[10px]">
                             {formatTimeAgo(timestamp)}
                           </span>
                         </>
                       ) : (
-                        <span className="text-[#94A3B8]">
+                        <span className="text-ink-subtle">
                           {state === 'active' ? 'In Progress' : 'Pending'}
                         </span>
                       )}
@@ -398,12 +398,12 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
           </div>
 
           {/* Action Links */}
-          <div className="mt-3 pt-2.5 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-2">
-            <div className="text-[11px] text-[#6B7280]">
+          <div className="mt-3 pt-2.5 border-t border-line flex flex-wrap items-center justify-between gap-2">
+            <div className="text-[11px] text-ink-muted">
               Seller Contact:{' '}
               <a
                 href={`tel:${order.sellerPhone}`}
-                className="font-bold text-[#218838] hover:underline"
+                className="font-bold text-brand-ink hover:underline"
               >
                 +91 {order.sellerPhone}
               </a>
@@ -413,7 +413,7 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
               <button
                 type="button"
                 onClick={() => onTrackOrder(order.id)}
-                className="text-xs font-bold text-[#218838] hover:text-[#176B2C] hover:underline cursor-pointer"
+                className="text-xs font-bold text-brand-ink hover:text-brand-ink hover:underline cursor-pointer"
               >
                 Open Full Live Tracker →
               </button>

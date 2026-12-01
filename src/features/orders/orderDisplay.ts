@@ -2,10 +2,10 @@ import type { CustomerOrder } from '../../types/customerOrders';
 
 /** Badge colours for an order's status (display only; the wording comes from the server). */
 export function orderStatusTone(order: Pick<CustomerOrder, 'status' | 'progress'>): string {
-  if (order.progress.some((s) => s.state === 'stopped')) return 'bg-red-50 text-red-700';
-  if (order.status === 'completed') return 'bg-[#F1F5F9] text-[#475569]';
-  if (order.status === 'placed' || order.status === 'pending') return 'bg-amber-50 text-amber-800';
-  return 'bg-[#E8F5E9] text-[#176B2C]';
+  if (order.progress.some((s) => s.state === 'stopped')) return 'bg-error-soft text-error-ink';
+  if (order.status === 'completed') return 'bg-surface-muted text-ink-muted';
+  if (order.status === 'placed' || order.status === 'pending') return 'bg-warning-soft text-warning-ink';
+  return 'bg-brand-soft text-brand-ink';
 }
 
 /** "1 Dec, 7:42 pm" in Indian English. */

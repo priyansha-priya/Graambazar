@@ -40,7 +40,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
   if (!cart) {
     return (
       <main className="mx-auto max-w-xl px-4 py-10 text-center">
-        <h1 className="text-xl font-bold text-[#1F2937]">Your cart is empty</h1>
+        <h1 className="text-xl font-bold text-ink">Your cart is empty</h1>
         <Button variant="primary" className="mt-4" onClick={onBackToCart}>
           Back to cart
         </Button>
@@ -105,13 +105,13 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
       <Button variant="secondary" size="sm" leftIcon={<ArrowLeft className="h-4 w-4" />} onClick={onBackToCart}>
         Back to cart
       </Button>
-      <h1 className="mt-4 text-2xl font-bold text-[#1F2937]">Checkout</h1>
-      <p className="text-sm text-[#6B7280]">
+      <h1 className="mt-4 text-2xl font-bold text-ink">Checkout</h1>
+      <p className="text-sm text-ink-muted">
         {cart.vertical.name} order from <strong>{cart.shop.name}</strong>
       </p>
 
       {!authUser && !authLoading && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-warning-soft p-4 text-sm text-warning-ink">
           Sign in to place your order. Your cart will be kept.
           <Button variant="outline" size="sm" onClick={() => onRequireAuth()}>
             Sign in
@@ -119,7 +119,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
         </div>
       )}
       {authUser && needsPhoneVerification && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-warning-soft p-4 text-sm text-warning-ink">
           Verify your mobile number to place this order.
           <Button variant="outline" size="sm" onClick={() => onRequireAuth(true)}>
             Verify phone
@@ -127,11 +127,11 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
         </div>
       )}
 
-      <section className="mt-4 rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
+      <section className="mt-4 rounded-2xl border border-line bg-card p-4 sm:p-5">
         {delivery ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-bold text-[#1F2937]">Delivery address</h2>
+              <h2 className="font-bold text-ink">Delivery address</h2>
               <Button variant="outline" size="sm" leftIcon={<MapPin className="h-4 w-4" />} onClick={onChooseLocation}>
                 Add or change
               </Button>
@@ -139,72 +139,72 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
             {addressesLoading ? (
               <AddressSkeleton />
             ) : addressError ? (
-              <p role="alert" className="mt-3 text-sm text-red-700">
+              <p role="alert" className="mt-3 text-sm text-error-ink">
                 {addressError}
               </p>
             ) : selectedAddress ? (
-              <div className="mt-3 rounded-xl border border-[#218838] bg-[#E8F5E9] p-3 text-sm">
+              <div className="mt-3 rounded-xl border border-brand bg-brand-soft p-3 text-sm">
                 <p className="font-semibold">
                   {selectedAddress.recipientName} · {selectedAddress.addressLabel}
                 </p>
                 <p>
                   {selectedAddress.addressLine}, {selectedAddress.city} {selectedAddress.pincode}
                 </p>
-                <p className="text-xs text-[#6B7280]">+91 {selectedAddress.recipientPhone}</p>
+                <p className="text-xs text-ink-muted">+91 {selectedAddress.recipientPhone}</p>
               </div>
             ) : (
-              <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+              <p className="mt-3 rounded-lg bg-warning-soft p-3 text-sm text-warning-ink">
                 {authUser ? 'Add a delivery address to continue.' : 'Sign in and add a delivery address to continue.'}
               </p>
             )}
           </>
         ) : (
           <>
-            <h2 className="flex items-center gap-1.5 font-bold text-[#1F2937]">
-              <Store className="h-4 w-4 text-[#218838]" aria-hidden="true" /> Pickup from the shop
+            <h2 className="flex items-center gap-1.5 font-bold text-ink">
+              <Store className="h-4 w-4 text-brand-ink" aria-hidden="true" /> Pickup from the shop
             </h2>
-            <p className="mt-1 text-sm text-[#6B7280]">Collect your order from {cart.shop.name} when it is ready.</p>
+            <p className="mt-1 text-sm text-ink-muted">Collect your order from {cart.shop.name} when it is ready.</p>
           </>
         )}
-        <label className="mt-4 block text-sm font-medium text-[#374151]">
+        <label className="mt-4 block text-sm font-medium text-ink">
           {delivery ? 'Delivery note (optional)' : 'Note for the shop (optional)'}
           <input
             value={note}
             onChange={(event) => setNote(event.target.value)}
             maxLength={250}
-            className="mt-1 w-full rounded-lg border border-[#E5E7EB] px-3 py-2"
+            className="mt-1 w-full rounded-lg border border-line px-3 py-2"
             placeholder={delivery ? 'e.g. Call on arrival' : 'e.g. Less spicy please'}
           />
         </label>
       </section>
 
-      <section className="mt-4 rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-5" aria-label="Payment">
-        <h2 className="font-bold text-[#1F2937]">Payment</h2>
+      <section className="mt-4 rounded-2xl border border-line bg-card p-4 sm:p-5" aria-label="Payment">
+        <h2 className="font-bold text-ink">Payment</h2>
         <div className="mt-3 space-y-2" role="radiogroup" aria-label="Payment method">
-          <div role="radio" aria-checked="true" className="flex items-center gap-3 rounded-xl border border-[#218838] bg-[#E8F5E9] p-3">
-            <Banknote className="h-5 w-5 text-[#176B2C]" aria-hidden="true" />
+          <div role="radio" aria-checked="true" className="flex items-center gap-3 rounded-xl border border-brand bg-brand-soft p-3">
+            <Banknote className="h-5 w-5 text-brand-ink" aria-hidden="true" />
             <span className="text-sm font-semibold">Cash on {delivery ? 'delivery' : 'pickup'}</span>
           </div>
-          <div role="radio" aria-checked="false" aria-disabled="true" className="flex items-center gap-3 rounded-xl border border-[#E5E7EB] p-3 opacity-60">
-            <CreditCard className="h-5 w-5 text-[#6B7280]" aria-hidden="true" />
+          <div role="radio" aria-checked="false" aria-disabled="true" className="flex items-center gap-3 rounded-xl border border-line p-3 opacity-60">
+            <CreditCard className="h-5 w-5 text-ink-muted" aria-hidden="true" />
             <span className="text-sm font-semibold">Pay online (UPI, cards)</span>
-            <span className="ml-auto rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-bold text-[#475569]">Coming soon</span>
+            <span className="ml-auto rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-bold text-ink-muted">Coming soon</span>
           </div>
         </div>
       </section>
 
-      <section className="mt-4 rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-5" aria-label="Bill details">
-        <h2 className="font-bold text-[#1F2937]">Bill details</h2>
-        <ul className="mt-2 divide-y divide-[#F1F5F9] text-sm">
+      <section className="mt-4 rounded-2xl border border-line bg-card p-4 sm:p-5" aria-label="Bill details">
+        <h2 className="font-bold text-ink">Bill details</h2>
+        <ul className="mt-2 divide-y divide-line text-sm">
           {cart.lines.map((line) => {
             const priced = quote?.lines[line.key];
             return (
               <li key={line.key} className="flex justify-between gap-3 py-2">
                 <span className="min-w-0">
                   {line.name} × {line.quantity}
-                  {line.detail && <span className="block text-xs text-[#6B7280]">{line.detail}</span>}
+                  {line.detail && <span className="block text-xs text-ink-muted">{line.detail}</span>}
                   {priced?.problems.map((p) => (
-                    <span key={p} className="block text-xs text-red-700">
+                    <span key={p} className="block text-xs text-error-ink">
                       {p}
                     </span>
                   ))}
@@ -225,7 +225,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
           onChooseLocation={onChooseLocation}
         />
         {quote?.storeChanged && (
-          <div className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+          <div className="mt-3 rounded-lg bg-warning-soft p-3 text-sm text-warning-ink">
             Your address is now served by <strong>{quote.storeChanged.name}</strong>.
             <Button variant="outline" size="sm" className="mt-2 w-full" onClick={() => setShop(verticalId, quote.storeChanged!)}>
               Use {quote.storeChanged.name}
@@ -235,7 +235,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
       </section>
 
       {submitError && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">
+        <p role="alert" className="mt-4 rounded-lg bg-error-soft p-3 text-sm text-error-ink">
           {submitError}
         </p>
       )}

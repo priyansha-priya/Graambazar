@@ -78,18 +78,18 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
     >
       {isResetComplete ? (
         <div className="space-y-6 py-2 text-center animate-fade-in">
-          <div className="w-14 h-14 rounded-full bg-[#E8F5E9] text-[#218838] flex items-center justify-center mx-auto">
+          <div className="w-14 h-14 rounded-full bg-brand-soft text-brand-ink flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-7 h-7" />
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#218838]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink">
               All Set
             </p>
-            <h1 className="auth-display text-2xl font-extrabold text-[#1F2937] tracking-tight">
+            <h1 className="auth-display text-2xl font-extrabold text-ink tracking-tight">
               Password updated successfully
             </h1>
-            <p className="text-sm text-[#6B7280] leading-relaxed max-w-sm mx-auto">
+            <p className="text-sm text-ink-muted leading-relaxed max-w-sm mx-auto">
               Your Tazgo password has been changed. You can now sign in with your new credentials.
             </p>
           </div>
@@ -111,15 +111,15 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
         <div className="space-y-6">
           {/* Header */}
           <div className="space-y-3 text-left">
-            <div className="w-11 h-11 rounded-2xl bg-[#E8F5E9] text-[#218838] flex items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-brand-soft text-brand-ink flex items-center justify-center">
               <ShieldCheck className="w-5 h-5" />
             </div>
 
             <div className="space-y-1.5">
-              <h1 className="auth-display text-2xl sm:text-[1.75rem] font-extrabold text-[#1F2937] tracking-tight leading-tight">
+              <h1 className="auth-display text-2xl sm:text-[1.75rem] font-extrabold text-ink tracking-tight leading-tight">
                 Create a new password
               </h1>
-              <p className="text-sm text-[#6B7280] leading-relaxed">
+              <p className="text-sm text-ink-muted leading-relaxed">
                 Enter your new password below. Make sure it&apos;s easy for you to remember and hard for others to guess.
               </p>
             </div>
@@ -168,14 +168,14 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
                 <li
                   key={rule.label}
                   className={`flex items-center gap-2 transition-colors ${
-                    rule.met ? 'text-[#16A34A] font-medium' : 'text-[#6B7280]'
+                    rule.met ? 'text-success font-medium' : 'text-ink-muted'
                   }`}
                 >
                   <span
                     className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                       rule.met
-                        ? 'bg-[#E8F5E9] text-[#16A34A]'
-                        : 'bg-[#F1F5F9] text-[#9CA3AF]'
+                        ? 'bg-brand-soft text-success'
+                        : 'bg-surface-muted text-ink-subtle'
                     }`}
                   >
                     <Check className="w-2.5 h-2.5 stroke-[3]" />
@@ -199,11 +199,11 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
           </form>
 
           {/* Back to Login */}
-          <div className="pt-5 border-t border-[#E5E7EB] text-center">
+          <div className="pt-5 border-t border-line text-center">
             <button
               type="button"
               onClick={() => onChangeScreen('LOGIN')}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6B7280] hover:text-[#218838] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-brand-ink transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to Sign In</span>

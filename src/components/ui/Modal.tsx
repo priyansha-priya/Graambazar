@@ -58,7 +58,7 @@ export const Modal: React.FC<ModalProps> = ({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity duration-200"
+        className="fixed inset-0 bg-overlay backdrop-blur-xs transition-opacity duration-200"
         onClick={onClose}
       />
 

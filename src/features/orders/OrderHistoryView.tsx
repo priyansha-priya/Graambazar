@@ -35,14 +35,14 @@ export const OrderHistoryView: React.FC<OrderHistoryViewProps> = ({ onBackToHome
         Back to shopping
       </Button>
       <div className="mt-4 flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-[#1F2937]">My orders</h1>
+        <h1 className="text-2xl font-bold text-ink">My orders</h1>
         {authUser && (
           <button
             type="button"
             onClick={() => void reload()}
             disabled={refreshing}
             aria-label="Refresh orders"
-            className="flex min-h-[40px] items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-[#176B2C] cursor-pointer disabled:opacity-50"
+            className="flex min-h-[40px] items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-brand-ink cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" /> Refresh
           </button>
@@ -50,10 +50,10 @@ export const OrderHistoryView: React.FC<OrderHistoryViewProps> = ({ onBackToHome
       </div>
 
       {!authUser && !authLoading ? (
-        <section className="mt-6 rounded-2xl border border-[#E5E7EB] bg-white p-6 text-center">
-          <LogIn className="mx-auto h-8 w-8 text-[#218838]" aria-hidden="true" />
-          <h2 className="mt-2 font-bold text-[#1F2937]">Sign in to see your orders</h2>
-          <p className="mt-1 text-sm text-[#6B7280]">Your orders and their live status appear here.</p>
+        <section className="mt-6 rounded-2xl border border-line bg-card p-6 text-center">
+          <LogIn className="mx-auto h-8 w-8 text-brand-ink" aria-hidden="true" />
+          <h2 className="mt-2 font-bold text-ink">Sign in to see your orders</h2>
+          <p className="mt-1 text-sm text-ink-muted">Your orders and their live status appear here.</p>
           <Button variant="primary" className="mt-4" onClick={onRequireAuth}>
             Sign in
           </Button>
@@ -72,7 +72,7 @@ export const OrderHistoryView: React.FC<OrderHistoryViewProps> = ({ onBackToHome
                 aria-selected={tab === key}
                 onClick={() => setTab(key)}
                 className={`min-h-[44px] rounded-xl border text-sm font-bold cursor-pointer ${
-                  tab === key ? 'border-[#218838] bg-[#E8F5E9] text-[#176B2C]' : 'border-[#E5E7EB] bg-white text-[#374151]'
+                  tab === key ? 'border-brand bg-brand-soft text-brand-ink' : 'border-line bg-card text-ink'
                 }`}
               >
                 {label}
@@ -84,16 +84,16 @@ export const OrderHistoryView: React.FC<OrderHistoryViewProps> = ({ onBackToHome
             {loading || authLoading ? (
               <OrderListSkeleton />
             ) : error && !shown.length ? (
-              <div role="alert" className="rounded-2xl bg-red-50 p-4 text-sm text-red-800">
+              <div role="alert" className="rounded-2xl bg-error-soft p-4 text-sm text-error-ink">
                 {error}
                 <button type="button" className="ml-2 font-semibold underline cursor-pointer" onClick={() => void reload()}>
                   Retry
                 </button>
               </div>
             ) : shown.length === 0 ? (
-              <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 text-center">
-                <Package className="mx-auto h-8 w-8 text-[#9CA3AF]" aria-hidden="true" />
-                <p className="mt-2 font-semibold text-[#1F2937]">{tab === 'ACTIVE' ? 'No active orders' : 'No past orders yet'}</p>
+              <div className="rounded-2xl border border-line bg-card p-6 text-center">
+                <Package className="mx-auto h-8 w-8 text-ink-subtle" aria-hidden="true" />
+                <p className="mt-2 font-semibold text-ink">{tab === 'ACTIVE' ? 'No active orders' : 'No past orders yet'}</p>
                 <Button variant="outline" className="mt-3" onClick={onBackToHome}>
                   Start shopping
                 </Button>
@@ -124,25 +124,25 @@ const OrderCard: React.FC<{ order: CustomerOrder; onOpen: () => void }> = ({ ord
     <button
       type="button"
       onClick={onOpen}
-      className="flex w-full items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4 text-left shadow-xs cursor-pointer hover:border-[#218838]/50"
+      className="flex w-full items-center gap-3 rounded-2xl border border-line bg-card p-4 text-left shadow-xs cursor-pointer hover:border-brand/50"
     >
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="truncate font-bold text-[#1F2937]">{order.sellerName}</p>
-            <p className="text-xs text-[#6B7280]">
+            <p className="truncate font-bold text-ink">{order.sellerName}</p>
+            <p className="text-xs text-ink-muted">
               {order.orderNumber} · {formatOrderTime(order.createdAt)}
             </p>
           </div>
           <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${orderStatusTone(order)}`}>{order.statusLabel}</span>
         </div>
-        <p className="mt-2 line-clamp-1 text-sm text-[#374151]">
+        <p className="mt-2 line-clamp-1 text-sm text-ink">
           {preview}
           {itemCount > 2 ? ` +${itemCount - 2} more` : ''}
         </p>
         <div className="mt-2 flex items-center justify-between text-sm">
-          <span className="font-bold tabular-nums text-[#1F2937]">{formatINR(order.totalPaise)}</span>
-          <span className="flex items-center gap-0.5 font-semibold text-[#176B2C]">
+          <span className="font-bold tabular-nums text-ink">{formatINR(order.totalPaise)}</span>
+          <span className="flex items-center gap-0.5 font-semibold text-brand-ink">
             {isActiveOrder(order) ? 'Track order' : 'View details'} <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </span>
         </div>

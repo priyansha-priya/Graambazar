@@ -64,7 +64,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         setErrors({});
       }}
       className={`flex-1 h-9 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-        mode === value ? 'bg-white text-[#1F2937] shadow-sm' : 'text-[#6B7280] hover:text-[#1F2937]'
+        mode === value ? 'bg-card text-ink shadow-sm' : 'text-ink-muted hover:text-ink'
       }`}
       aria-pressed={mode === value}
     >
@@ -86,13 +86,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       <div className="space-y-6">
         {/* Card Header */}
         <div className="space-y-2 text-left">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#218838]">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink">
             Welcome Back
           </p>
-          <h1 className="auth-display text-2xl sm:text-[1.75rem] font-extrabold text-[#1F2937] tracking-tight leading-tight">
+          <h1 className="auth-display text-2xl sm:text-[1.75rem] font-extrabold text-ink tracking-tight leading-tight">
             Sign in to Tazgo
           </h1>
-          <p className="text-sm text-[#6B7280] leading-relaxed">
+          <p className="text-sm text-ink-muted leading-relaxed">
             Use your mobile number or email to continue shopping from your nearby village stores.
           </p>
         </div>
@@ -100,14 +100,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         <GoogleSignInButton />
 
         <div className="relative flex items-center">
-          <div className="flex-grow border-t border-[#E5E7EB]" />
-          <span className="px-3 text-[11px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+          <div className="flex-grow border-t border-line" />
+          <span className="px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
             or sign in with mobile / email
           </span>
-          <div className="flex-grow border-t border-[#E5E7EB]" />
+          <div className="flex-grow border-t border-line" />
         </div>
 
-        <div className="flex gap-1 p-1 rounded-xl bg-[#F1F5F9]">
+        <div className="flex gap-1 p-1 rounded-xl bg-surface-muted">
           {modeButton('MOBILE', 'Mobile OTP', <Smartphone className="w-3.5 h-3.5" />)}
           {modeButton('EMAIL', 'Email & Password', <Mail className="w-3.5 h-3.5" />)}
         </div>
@@ -151,12 +151,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
             {/* Remember Me & Forgot Password Row */}
             <div className="flex items-center justify-between gap-3 pt-0.5">
-              <label className="inline-flex items-center gap-2.5 text-xs font-medium text-[#4B5563] cursor-pointer select-none">
+              <label className="inline-flex items-center gap-2.5 text-xs font-medium text-ink-muted cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded border-[#CBD5E1] text-[#218838] accent-[#218838] cursor-pointer"
+                  className="w-4 h-4 rounded border-line-strong text-brand-ink accent-brand cursor-pointer"
                 />
                 <span>Remember me on this device</span>
               </label>
@@ -164,13 +164,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               <button
                 type="button"
                 onClick={() => onChangeScreen('FORGOT_PASSWORD')}
-                className="text-xs font-semibold text-[#218838] hover:text-[#176B2C] hover:underline transition-colors cursor-pointer shrink-0"
+                className="text-xs font-semibold text-brand-ink hover:text-brand-ink hover:underline transition-colors cursor-pointer shrink-0"
               >
                 Forgot Password?
               </button>
             </div>
 
-            {errors.form && <p className="text-xs font-medium text-[#DC2626]">{errors.form}</p>}
+            {errors.form && <p className="text-xs font-medium text-error">{errors.form}</p>}
 
             <div className="pt-2">
               <Button
@@ -188,13 +188,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         )}
 
         {/* Bottom Switch Link */}
-        <div className="pt-5 border-t border-[#E5E7EB] text-center">
-          <p className="text-sm text-[#6B7280]">
+        <div className="pt-5 border-t border-line text-center">
+          <p className="text-sm text-ink-muted">
             New to Tazgo?{' '}
             <button
               type="button"
               onClick={() => onChangeScreen('SIGNUP')}
-              className="font-semibold text-[#218838] hover:text-[#176B2C] hover:underline transition-colors cursor-pointer"
+              className="font-semibold text-brand-ink hover:text-brand-ink hover:underline transition-colors cursor-pointer"
             >
               Create an account
             </button>

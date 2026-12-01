@@ -11,7 +11,7 @@ export interface AuthPasswordFieldProps
 
 /**
  * Password field tailored to Tazgo's centralized Input tokens
- * (h-11, rounded-xl, #E5E7EB border, #218838 focus ring) with an
+ * (h-11, rounded-xl, `line` border, `brand` focus ring) with an
  * accessible interactive Show/Hide password toggle button.
  */
 export const AuthPasswordField: React.FC<AuthPasswordFieldProps> = ({
@@ -34,17 +34,17 @@ export const AuthPasswordField: React.FC<AuthPasswordFieldProps> = ({
       {label && (
         <label
           htmlFor={inputId}
-          className="text-xs font-semibold uppercase tracking-wider text-[#1F2937] flex items-center gap-1"
+          className="text-xs font-semibold uppercase tracking-wider text-ink flex items-center gap-1"
         >
           {label}
-          {required && <span className="text-[#DC2626] font-bold">*</span>}
+          {required && <span className="text-error font-bold">*</span>}
         </label>
       )}
 
       <div className="relative flex items-center w-full">
         {showLeftIcon && (
           <span
-            className="absolute left-3.5 flex items-center pointer-events-none text-[#6B7280]"
+            className="absolute left-3.5 flex items-center pointer-events-none text-ink-muted"
             aria-hidden="true"
           >
             <Lock className="w-4 h-4" />
@@ -56,14 +56,14 @@ export const AuthPasswordField: React.FC<AuthPasswordFieldProps> = ({
           type={isVisible ? 'text' : 'password'}
           disabled={disabled}
           required={required}
-          className={`auth-password-input w-full h-11 pr-12 text-sm text-[#1F2937] bg-white border rounded-xl placeholder-[#9CA3AF] transition-colors outline-none
+          className={`auth-password-input w-full h-11 pr-12 text-sm text-ink bg-card border rounded-xl placeholder-ink-subtle transition-colors outline-none
             ${showLeftIcon ? 'pl-10' : 'pl-3.5'}
             ${
               error
-                ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
-                : 'border-[#E5E7EB] focus:border-[#218838] focus:ring-1 focus:ring-[#218838]'
+                ? 'border-error focus:border-error focus:ring-1 focus:ring-error'
+                : 'border-line focus:border-brand focus:ring-1 focus:ring-brand'
             }
-            ${disabled ? 'bg-[#F8FAFC] text-[#9CA3AF] cursor-not-allowed' : ''}
+            ${disabled ? 'bg-page text-ink-subtle cursor-not-allowed' : ''}
             ${className}`}
           {...props}
         />
@@ -78,8 +78,8 @@ export const AuthPasswordField: React.FC<AuthPasswordFieldProps> = ({
           title={isVisible ? 'Hide password' : 'Show password'}
           className={`absolute right-1.5 z-10 w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
             isVisible
-              ? 'text-[#218838] bg-[#E8F5E9] hover:bg-[#DCFCE7]'
-              : 'text-[#4B5563] hover:text-[#218838] hover:bg-[#F1F5F9]'
+              ? 'text-brand-ink bg-brand-soft hover:bg-brand-soft/70'
+              : 'text-ink-muted hover:text-brand-ink hover:bg-surface-muted'
           }`}
         >
           {isVisible ? (
@@ -90,9 +90,9 @@ export const AuthPasswordField: React.FC<AuthPasswordFieldProps> = ({
         </button>
       </div>
 
-      {error && <p className="text-xs text-[#DC2626] font-medium">{error}</p>}
+      {error && <p className="text-xs text-error font-medium">{error}</p>}
       {!error && helperText && (
-        <p className="text-xs text-[#6B7280]">{helperText}</p>
+        <p className="text-xs text-ink-muted">{helperText}</p>
       )}
     </div>
   );

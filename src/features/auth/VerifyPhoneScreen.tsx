@@ -33,16 +33,16 @@ export const VerifyPhoneScreen: React.FC<VerifyPhoneScreenProps> = ({
     >
       <div className="space-y-6">
         <div className="space-y-2 text-left">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#218838]">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink">
             One last step
           </p>
-          <h1 className="auth-display text-2xl sm:text-[1.75rem] font-extrabold text-[#1F2937] tracking-tight leading-tight">
+          <h1 className="auth-display text-2xl sm:text-[1.75rem] font-extrabold text-ink tracking-tight leading-tight">
             Verify your mobile number
           </h1>
-          <p className="text-sm text-[#6B7280] leading-relaxed">
+          <p className="text-sm text-ink-muted leading-relaxed">
             {authUser?.email ? (
               <>
-                Signed in as <span className="font-semibold text-[#1F2937]">{authUser.email}</span>.{' '}
+                Signed in as <span className="font-semibold text-ink">{authUser.email}</span>.{' '}
               </>
             ) : null}
             Add your mobile number to place orders and manage your account.
@@ -54,11 +54,11 @@ export const VerifyPhoneScreen: React.FC<VerifyPhoneScreenProps> = ({
           onVerified={() => onAuthComplete('Mobile number verified. Welcome to Tazgo!')}
         />
 
-        <div className="pt-5 border-t border-[#E5E7EB] flex items-center justify-between text-xs">
+        <div className="pt-5 border-t border-line flex items-center justify-between text-xs">
           <button
             type="button"
             onClick={onReturnToMarketplace}
-            className="font-semibold text-[#6B7280] hover:text-[#1F2937] cursor-pointer"
+            className="font-semibold text-ink-muted hover:text-ink cursor-pointer"
           >
             Do this later
           </button>
@@ -68,7 +68,7 @@ export const VerifyPhoneScreen: React.FC<VerifyPhoneScreenProps> = ({
               void signOutUser();
               onChangeScreen('LOGIN');
             }}
-            className="font-semibold text-[#218838] hover:underline cursor-pointer"
+            className="font-semibold text-brand-ink hover:underline cursor-pointer"
           >
             Use a different account
           </button>

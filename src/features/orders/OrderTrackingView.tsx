@@ -43,7 +43,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({ orderKey, 
   if (!authUser && !authLoading) {
     return (
       <main className="mx-auto max-w-xl px-4 py-10 text-center">
-        <h1 className="text-xl font-bold text-[#1F2937]">Sign in to track your order</h1>
+        <h1 className="text-xl font-bold text-ink">Sign in to track your order</h1>
         <Button variant="primary" className="mt-4" onClick={onRequireAuth}>
           Sign in
         </Button>
@@ -59,8 +59,8 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({ orderKey, 
           {loading || authLoading ? (
             <OrderTrackingSkeleton />
           ) : (
-            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 text-center">
-              <p className="font-semibold text-[#1F2937]">{error || 'We could not find this order.'}</p>
+            <div className="rounded-2xl border border-line bg-card p-6 text-center">
+              <p className="font-semibold text-ink">{error || 'We could not find this order.'}</p>
               <div className="mt-3 flex justify-center gap-2">
                 <Button variant="outline" onClick={() => void refresh()}>
                   Retry
@@ -89,11 +89,11 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({ orderKey, 
 };
 
 const OrderHeader: React.FC<{ order: CustomerOrder }> = ({ order }) => (
-  <section className="mt-4 rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
+  <section className="mt-4 rounded-2xl border border-line bg-card p-4 sm:p-5">
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div className="min-w-0">
-        <h1 className="text-xl font-bold text-[#1F2937]">{order.sellerName}</h1>
-        <p className="text-sm text-[#6B7280]">
+        <h1 className="text-xl font-bold text-ink">{order.sellerName}</h1>
+        <p className="text-sm text-ink-muted">
           {order.orderNumber} · {formatOrderTime(order.createdAt)}
         </p>
       </div>
@@ -105,7 +105,7 @@ const OrderHeader: React.FC<{ order: CustomerOrder }> = ({ order }) => (
     {order.sellerPhone && (
       <a
         href={`tel:${order.sellerPhone}`}
-        className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#E5E7EB] px-3 text-sm font-semibold text-[#176B2C] hover:bg-[#E8F5E9]"
+        className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-semibold text-brand-ink hover:bg-brand-soft"
       >
         <Phone className="h-4 w-4" aria-hidden="true" /> Call shop
       </a>
@@ -127,7 +127,7 @@ const AcceptCountdown: React.FC<{ order: CustomerOrder }> = ({ order }) => {
   const minutes = Math.floor(left / 60000);
   const seconds = Math.floor((left % 60000) / 1000);
   return (
-    <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-amber-50 p-2.5 text-sm text-amber-900">
+    <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-warning-soft p-2.5 text-sm text-warning-ink">
       <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
       {left > 0
         ? `Waiting for the shop to accept · ${minutes}:${String(seconds).padStart(2, '0')} left`
@@ -137,38 +137,38 @@ const AcceptCountdown: React.FC<{ order: CustomerOrder }> = ({ order }) => {
 };
 
 const ProgressSteps: React.FC<{ order: CustomerOrder }> = ({ order }) => (
-  <section className="mt-4 rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-5" aria-label="Order progress">
+  <section className="mt-4 rounded-2xl border border-line bg-card p-4 sm:p-5" aria-label="Order progress">
     <ol className="relative">
       {order.progress.map((step, i) => {
         const last = i === order.progress.length - 1;
         const dot =
           step.state === 'done'
-            ? 'bg-[#218838] text-white'
+            ? 'bg-brand text-white'
             : step.state === 'current'
-              ? 'bg-white text-[#218838] ring-4 ring-[#218838]/20 border-2 border-[#218838]'
+              ? 'bg-card text-brand-ink ring-4 ring-brand/20 border-2 border-brand'
               : step.state === 'stopped'
                 ? 'bg-red-600 text-white'
-                : 'bg-white border-2 border-[#E5E7EB] text-transparent';
+                : 'bg-card border-2 border-line text-transparent';
         return (
           <li key={`${step.status}-${i}`} className="relative flex gap-3 pb-5 last:pb-0" aria-current={step.state === 'current' ? 'step' : undefined}>
             {!last && (
               <span
                 aria-hidden="true"
-                className={`absolute left-[13px] top-7 h-[calc(100%-24px)] w-0.5 ${step.state === 'done' ? 'bg-[#218838]' : 'bg-[#E5E7EB]'}`}
+                className={`absolute left-[13px] top-7 h-[calc(100%-24px)] w-0.5 ${step.state === 'done' ? 'bg-brand' : 'bg-line'}`}
               />
             )}
             <span className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${dot}`}>
               {step.state === 'done' && <Check className="h-4 w-4" aria-hidden="true" />}
-              {step.state === 'current' && <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#218838]" />}
+              {step.state === 'current' && <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-brand" />}
               {step.state === 'stopped' && <X className="h-4 w-4" aria-hidden="true" />}
             </span>
             <div className="min-w-0 pt-0.5">
-              <p className={`text-sm font-semibold ${step.state === 'upcoming' ? 'text-[#9CA3AF]' : step.state === 'stopped' ? 'text-red-700' : 'text-[#1F2937]'}`}>
+              <p className={`text-sm font-semibold ${step.state === 'upcoming' ? 'text-ink-subtle' : step.state === 'stopped' ? 'text-error-ink' : 'text-ink'}`}>
                 {step.label}
                 <span className="sr-only"> ({step.state})</span>
               </p>
-              {step.at && <p className="text-xs text-[#6B7280]">{formatOrderTime(step.at)}</p>}
-              {step.reason && <p className="mt-0.5 text-xs text-[#6B7280]">“{step.reason}”</p>}
+              {step.at && <p className="text-xs text-ink-muted">{formatOrderTime(step.at)}</p>}
+              {step.reason && <p className="mt-0.5 text-xs text-ink-muted">“{step.reason}”</p>}
             </div>
           </li>
         );
@@ -187,24 +187,24 @@ const OrderItems: React.FC<{ order: CustomerOrder }> = ({ order }) => {
     ['Taxes', order.taxPaise || null],
   ] as const;
   return (
-    <section className="mt-4 rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-5" aria-label="Items and bill">
-      <h2 className="font-bold text-[#1F2937]">Items</h2>
-      <ul className="mt-2 divide-y divide-[#F1F5F9] text-sm">
+    <section className="mt-4 rounded-2xl border border-line bg-card p-4 sm:p-5" aria-label="Items and bill">
+      <h2 className="font-bold text-ink">Items</h2>
+      <ul className="mt-2 divide-y divide-line text-sm">
         {order.items.map((item) => {
           const detail = [item.variantLabel, ...item.selectedOptions.map((o) => o.optionLabel)].filter(Boolean).join(', ');
           return (
             <li key={item.id} className="flex justify-between gap-3 py-2.5">
               <span className="min-w-0">
                 {item.productName} × {item.requestedQuantity}
-                {detail && <span className="block text-xs text-[#6B7280]">{detail}</span>}
-                {item.customerNote && <span className="block text-xs italic text-[#6B7280]">“{item.customerNote}”</span>}
+                {detail && <span className="block text-xs text-ink-muted">{detail}</span>}
+                {item.customerNote && <span className="block text-xs italic text-ink-muted">“{item.customerNote}”</span>}
               </span>
               <span className="shrink-0 tabular-nums">{formatINR(item.lineTotalPaise)}</span>
             </li>
           );
         })}
       </ul>
-      <dl className="mt-2 space-y-1.5 border-t border-[#E5E7EB] pt-3 text-sm">
+      <dl className="mt-2 space-y-1.5 border-t border-line pt-3 text-sm">
         <div className="flex justify-between">
           <dt>Items</dt>
           <dd className="tabular-nums">{formatINR(order.itemSubtotalPaise)}</dd>
@@ -217,7 +217,7 @@ const OrderItems: React.FC<{ order: CustomerOrder }> = ({ order }) => {
             </div>
           )
         )}
-        <div className="flex justify-between border-t border-[#E5E7EB] pt-2 text-base font-bold">
+        <div className="flex justify-between border-t border-line pt-2 text-base font-bold">
           <dt>Total</dt>
           <dd className="tabular-nums">{formatINR(order.totalPaise)}</dd>
         </div>
@@ -229,33 +229,33 @@ const OrderItems: React.FC<{ order: CustomerOrder }> = ({ order }) => {
 const OrderDetails: React.FC<{ order: CustomerOrder }> = ({ order }) => {
   const address = order.deliveryAddress;
   return (
-    <section className="mt-4 space-y-3 rounded-2xl border border-[#E5E7EB] bg-white p-4 text-sm sm:p-5">
+    <section className="mt-4 space-y-3 rounded-2xl border border-line bg-card p-4 text-sm sm:p-5">
       {order.fulfilmentMode === 'DELIVERY' ? (
         <div className="flex gap-2">
-          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#218838]" aria-hidden="true" />
+          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" aria-hidden="true" />
           <div>
-            <p className="font-semibold text-[#1F2937]">Delivering to</p>
-            <p className="text-[#374151]">
+            <p className="font-semibold text-ink">Delivering to</p>
+            <p className="text-ink">
               {[address?.addressLine, address?.landmark, address?.city, address?.pincode].filter(Boolean).join(', ')}
             </p>
-            {order.deliveryNote && <p className="text-xs text-[#6B7280]">Note: {order.deliveryNote}</p>}
+            {order.deliveryNote && <p className="text-xs text-ink-muted">Note: {order.deliveryNote}</p>}
           </div>
         </div>
       ) : (
         <div className="flex gap-2">
-          <Store className="mt-0.5 h-4 w-4 shrink-0 text-[#218838]" aria-hidden="true" />
+          <Store className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" aria-hidden="true" />
           <div>
-            <p className="font-semibold text-[#1F2937]">Pickup from {order.sellerName}</p>
-            {order.deliveryNote && <p className="text-xs text-[#6B7280]">Note: {order.deliveryNote}</p>}
+            <p className="font-semibold text-ink">Pickup from {order.sellerName}</p>
+            {order.deliveryNote && <p className="text-xs text-ink-muted">Note: {order.deliveryNote}</p>}
           </div>
         </div>
       )}
-      <p className="text-[#374151]">
-        <span className="font-semibold text-[#1F2937]">Payment:</span> {paymentMethodLabel(order.paymentMethod)}
+      <p className="text-ink">
+        <span className="font-semibold text-ink">Payment:</span> {paymentMethodLabel(order.paymentMethod)}
         {order.paymentStatus === 'CAPTURED' ? ' · Paid' : ''}
       </p>
       {order.cancellation && (
-        <p className="rounded-lg bg-red-50 p-2.5 text-red-800">
+        <p className="rounded-lg bg-error-soft p-2.5 text-error-ink">
           Cancelled {formatOrderTime(order.cancellation.cancelledAt)}
           {order.cancellation.reason ? ` · “${order.cancellation.reason}”` : ''}
         </p>
@@ -287,7 +287,7 @@ const CancelOrder: React.FC<{ order: CustomerOrder }> = ({ order }) => {
 
   return (
     <>
-      <Button variant="outline" fullWidth className="mt-4 border-red-300 text-red-700" onClick={() => setOpen(true)}>
+      <Button variant="outline" fullWidth className="mt-4 border-error-line text-error-ink" onClick={() => setOpen(true)}>
         Cancel order
       </Button>
       <Modal
@@ -306,19 +306,19 @@ const CancelOrder: React.FC<{ order: CustomerOrder }> = ({ order }) => {
           </div>
         }
       >
-        <label className="block text-sm font-medium text-[#374151]">
+        <label className="block text-sm font-medium text-ink">
           Reason (optional)
           <textarea
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             maxLength={300}
             rows={3}
-            className="mt-1 w-full rounded-lg border border-[#E5E7EB] px-3 py-2"
+            className="mt-1 w-full rounded-lg border border-line px-3 py-2"
             placeholder="e.g. Ordered by mistake"
           />
         </label>
         {error && (
-          <p role="alert" className="mt-2 text-sm text-red-700">
+          <p role="alert" className="mt-2 text-sm text-error-ink">
             {error}
           </p>
         )}

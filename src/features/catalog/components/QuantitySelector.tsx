@@ -110,16 +110,16 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
   return (
     <div className={`flex flex-col gap-4 text-left ${className}`}>
       {/* Price basis headline */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+      <div className="flex items-center justify-between pb-3 border-b border-line">
         <div>
-          <span className="text-xs uppercase font-semibold text-[#6B7280]">Price Basis</span>
-          <p className="text-base font-bold text-[#1F2937]">
+          <span className="text-xs uppercase font-semibold text-ink-muted">Price Basis</span>
+          <p className="text-base font-bold text-ink">
             {formatINR(basePricePaise)} / {unitBasis}
           </p>
         </div>
         <div className="text-right">
-          <span className="text-xs uppercase font-semibold text-[#6B7280]">Estimated Total</span>
-          <p className="text-lg font-bold text-[#218838]">
+          <span className="text-xs uppercase font-semibold text-ink-muted">Estimated Total</span>
+          <p className="text-lg font-bold text-brand-ink">
             {formatINR(estimatedPricePaise)}
           </p>
         </div>
@@ -127,7 +127,7 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
 
       {/* Predefined Chips & Local Unit Chips */}
       <div>
-        <label className="text-xs font-semibold uppercase tracking-wider text-[#1F2937] block mb-2">
+        <label className="text-xs font-semibold uppercase tracking-wider text-ink block mb-2">
           Choose Quantity / Pack Size
         </label>
         <div className="flex flex-wrap gap-2">
@@ -141,8 +141,8 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
               }}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                 !isCustomMode && selectedOption === opt.label
-                  ? 'bg-[#E8F5E9] text-[#176B2C] border-[#218838] shadow-xs ring-1 ring-[#218838]'
-                  : 'bg-white text-[#1F2937] border-[#E5E7EB] hover:bg-[#F8FAFC]'
+                  ? 'bg-brand-soft text-brand-ink border-brand shadow-xs ring-1 ring-brand'
+                  : 'bg-card text-ink border-line hover:bg-page'
               }`}
             >
               {opt.label} • {formatINR(opt.pricePaise)}
@@ -159,12 +159,12 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
               }}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
                 !isCustomMode && selectedOption === sellerLocalUnit.label
-                  ? 'bg-[#E8F5E9] text-[#176B2C] border-[#218838] shadow-xs ring-1 ring-[#218838]'
-                  : 'bg-[#FEF3C7] text-[#92400E] border-[#FCD34D] hover:bg-[#FDE68A]'
+                  ? 'bg-brand-soft text-brand-ink border-brand shadow-xs ring-1 ring-brand'
+                  : 'bg-warning-soft text-warning-ink border-warning-line hover:bg-warning-soft'
               }`}
             >
               <span>1 {sellerLocalUnit.label}</span>
-              <span className="text-[10px] font-normal text-[#92400E]">
+              <span className="text-[10px] font-normal text-warning-ink">
                 ({sellerLocalUnit.conversionGrams}g)
               </span>
             </button>
@@ -177,8 +177,8 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
               onClick={() => setIsCustomMode(true)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                 isCustomMode
-                  ? 'bg-[#E8F5E9] text-[#176B2C] border-[#218838] shadow-xs ring-1 ring-[#218838]'
-                  : 'bg-white text-[#1F2937] border-dashed border-[#CBD5E1] hover:bg-[#F8FAFC]'
+                  ? 'bg-brand-soft text-brand-ink border-brand shadow-xs ring-1 ring-brand'
+                  : 'bg-card text-ink border-dashed border-line-strong hover:bg-page'
               }`}
             >
               + Custom Quantity
@@ -188,8 +188,8 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
 
         {/* Local unit explanatory banner */}
         {sellerLocalUnit && !isCustomMode && selectedOption === sellerLocalUnit.label && (
-          <div className="flex items-center gap-2 mt-2.5 p-2.5 bg-[#FEF3C7] border border-[#FCD34D] rounded-xl text-xs text-[#92400E]">
-            <Info className="w-4 h-4 shrink-0 text-[#D97706]" />
+          <div className="flex items-center gap-2 mt-2.5 p-2.5 bg-warning-soft border border-warning-line rounded-xl text-xs text-warning-ink">
+            <Info className="w-4 h-4 shrink-0 text-warning" />
             <span>
               <strong>Dukandar ki paribhasha:</strong> {sellerLocalUnit.definitionNote}
             </span>
@@ -199,20 +199,20 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
 
       {/* Custom Quantity Stepper & Input */}
       {isCustomMode && (
-        <div className="p-4 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl flex flex-col gap-3">
+        <div className="p-4 bg-page border border-line rounded-xl flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#1F2937]">Enter Quantity</span>
-            <span className="text-xs text-[#6B7280]">
+            <span className="text-xs font-semibold text-ink">Enter Quantity</span>
+            <span className="text-xs text-ink-muted">
               Step size: {quantityStep} {customUnit}
             </span>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex items-center border border-[#E5E7EB] bg-white rounded-xl overflow-hidden shadow-xs">
+            <div className="flex items-center border border-line bg-card rounded-xl overflow-hidden shadow-xs">
               <button
                 type="button"
                 onClick={() => handleCustomStep(-quantityStep)}
-                className="p-2.5 hover:bg-[#F1F5F9] text-[#1F2937] cursor-pointer"
+                className="p-2.5 hover:bg-surface-muted text-ink cursor-pointer"
                 disabled={customQty <= minQuantity}
               >
                 <Minus className="w-4 h-4" />
@@ -223,12 +223,12 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
                 onChange={(e) => setCustomQty(Math.max(minQuantity, parseFloat(e.target.value) || minQuantity))}
                 step={quantityStep}
                 min={minQuantity}
-                className="w-20 text-center font-bold text-sm text-[#1F2937] outline-none"
+                className="w-20 text-center font-bold text-sm text-ink outline-none"
               />
               <button
                 type="button"
                 onClick={() => handleCustomStep(quantityStep)}
-                className="p-2.5 hover:bg-[#F1F5F9] text-[#1F2937] cursor-pointer"
+                className="p-2.5 hover:bg-surface-muted text-ink cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -237,7 +237,7 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
             <select
               value={customUnit}
               onChange={(e) => setCustomUnit(e.target.value)}
-              className="h-10 px-3 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none"
+              className="h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none"
             >
               <option value="kg">Kilogram (kg)</option>
               <option value="g">Gram (g)</option>
@@ -249,7 +249,7 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
 
       {/* Special instruction / customer note */}
       <div>
-        <label className="text-xs font-semibold uppercase tracking-wider text-[#1F2937] block mb-1.5">
+        <label className="text-xs font-semibold uppercase tracking-wider text-ink block mb-1.5">
           Special Note / Khash Hidayat (Optional)
         </label>
         <input
@@ -258,7 +258,7 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
           onChange={(e) => setCustomerNote(e.target.value)}
           placeholder="e.g. Zyada pake huye tamatar mat dena / kam mirchi"
           maxLength={100}
-          className="w-full h-10 px-3.5 text-xs text-[#1F2937] bg-white border border-[#E5E7EB] rounded-xl outline-none focus:border-[#218838] focus:ring-1 focus:ring-[#218838]"
+          className="w-full h-10 px-3.5 text-xs text-ink bg-card border border-line rounded-xl outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         />
       </div>
 

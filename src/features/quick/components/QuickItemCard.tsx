@@ -32,7 +32,7 @@ export const QuickQuantityControl: React.FC<{
         disabled={cannotAdd}
         className="mt-auto pt-2"
       >
-        <span className={`block rounded-lg border px-3 py-2 text-sm font-bold ${item.inStock ? 'border-green-700 text-success-ink hover:bg-success-soft' : 'border-line text-ink-subtle'}`}>
+        <span className={`block rounded-lg border px-3 py-2 text-sm font-bold ${item.inStock ? 'border-brand text-brand-ink hover:bg-brand-soft' : 'border-line text-ink-subtle'}`}>
           {!item.inStock ? 'Out of stock' : cannotAdd ? 'Unavailable' : 'Add to cart'}
         </span>
       </button>
@@ -49,14 +49,14 @@ export const QuickQuantityControl: React.FC<{
 
   return (
     <div className="mt-auto pt-2">
-      <div className="flex items-center justify-between rounded-lg border border-green-700 px-2 py-1.5">
-        <button type="button" onClick={onDecrease} aria-label={`Decrease ${item.name}`} className="rounded p-1 text-success-ink hover:bg-success-soft">
+      <div className="flex items-center justify-between rounded-lg border border-brand px-2 py-1.5">
+        <button type="button" onClick={onDecrease} aria-label={`Decrease ${item.name}`} className="rounded p-1 text-brand-ink hover:bg-brand-soft">
           <Minus className="h-4 w-4" />
         </button>
         <span aria-live="polite" className="min-w-10 text-center text-sm font-bold">
           {quantity.toLocaleString('en-IN', { maximumFractionDigits: precision })}
         </span>
-        <button type="button" onClick={onIncrease} disabled={cannotIncrease} aria-label={`Increase ${item.name}`} className="rounded p-1 text-success-ink hover:bg-success-soft disabled:cursor-not-allowed disabled:opacity-40">
+        <button type="button" onClick={onIncrease} disabled={cannotIncrease} aria-label={`Increase ${item.name}`} className="rounded p-1 text-brand-ink hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-40">
           <Plus className="h-4 w-4" />
         </button>
       </div>
@@ -79,8 +79,8 @@ export const QuickItemCard: React.FC<{
         {item.imageUrls[0] ? (
           <img src={item.imageUrls[0]} alt={item.name} className="h-full w-full object-contain" loading="lazy" />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-green-50 to-amber-50 text-ink-subtle">
-            <Package aria-hidden="true" className="h-8 w-8 text-success-ink/60" />
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-brand-soft to-accent-soft text-ink-subtle">
+            <Package aria-hidden="true" className="h-8 w-8 text-brand-ink/60" />
             <span className="text-xs">Image coming soon</span>
           </div>
         )}

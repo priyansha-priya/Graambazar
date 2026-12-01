@@ -134,7 +134,7 @@ export const PhoneOtpForm: React.FC<PhoneOtpFormProps> = ({
                 setStep('MOBILE');
                 setError(undefined);
               }}
-              className="font-semibold text-[#6B7280] hover:text-[#1F2937] cursor-pointer"
+              className="font-semibold text-ink-muted hover:text-ink cursor-pointer"
             >
               Change number
             </button>
@@ -142,7 +142,7 @@ export const PhoneOtpForm: React.FC<PhoneOtpFormProps> = ({
               type="button"
               disabled={resendIn > 0 || busy}
               onClick={() => void sendCode()}
-              className="font-semibold text-[#218838] hover:underline disabled:text-[#9CA3AF] disabled:no-underline cursor-pointer disabled:cursor-default"
+              className="font-semibold text-brand-ink hover:underline disabled:text-ink-subtle disabled:no-underline cursor-pointer disabled:cursor-default"
             >
               {resendIn > 0 ? `Resend code in ${resendIn}s` : 'Resend code'}
             </button>

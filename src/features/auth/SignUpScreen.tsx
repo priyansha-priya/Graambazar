@@ -125,13 +125,13 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
       {step === 'VERIFY' ? (
         <div className="space-y-5">
           <div className="space-y-1.5 text-left">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#218838]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink">
               One last step
             </p>
-            <h1 className="auth-display text-2xl sm:text-[1.7rem] font-extrabold text-[#1F2937] tracking-tight leading-tight">
+            <h1 className="auth-display text-2xl sm:text-[1.7rem] font-extrabold text-ink tracking-tight leading-tight">
               Verify your mobile number
             </h1>
-            <p className="text-sm text-[#6B7280] leading-relaxed">
+            <p className="text-sm text-ink-muted leading-relaxed">
               We sent a code by SMS. Shops use this number to reach you about your orders.
             </p>
           </div>
@@ -144,17 +144,17 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
         </div>
       ) : step === 'DONE' ? (
         <div className="space-y-6 py-2 text-center animate-fade-in">
-          <div className="w-14 h-14 rounded-full bg-[#E8F5E9] text-[#218838] flex items-center justify-center mx-auto">
+          <div className="w-14 h-14 rounded-full bg-brand-soft text-brand-ink flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-7 h-7" />
           </div>
 
           <div className="space-y-2">
-            <h1 className="auth-display text-2xl font-extrabold text-[#1F2937] tracking-tight">
+            <h1 className="auth-display text-2xl font-extrabold text-ink tracking-tight">
               Account created, {fullName.trim().split(' ')[0]}!
             </h1>
-            <p className="text-sm text-[#6B7280] leading-relaxed max-w-sm mx-auto">
+            <p className="text-sm text-ink-muted leading-relaxed max-w-sm mx-auto">
               Your Tazgo profile for{' '}
-              <span className="font-semibold text-[#1F2937]">+91 {mobile}</span>{' '}
+              <span className="font-semibold text-ink">+91 {mobile}</span>{' '}
               is ready to explore local shops and kitchens.
             </p>
           </div>
@@ -176,13 +176,13 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
         <div className="space-y-5">
           {/* Card Header */}
           <div className="space-y-1.5 text-left">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#218838]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink">
               Create Account
             </p>
-            <h1 className="auth-display text-2xl sm:text-[1.7rem] font-extrabold text-[#1F2937] tracking-tight leading-tight">
+            <h1 className="auth-display text-2xl sm:text-[1.7rem] font-extrabold text-ink tracking-tight leading-tight">
               Join Tazgo
             </h1>
-            <p className="text-sm text-[#6B7280] leading-relaxed">
+            <p className="text-sm text-ink-muted leading-relaxed">
               Set up your account in under a minute to order from local stores.
             </p>
           </div>
@@ -267,16 +267,16 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                         className={`h-1 rounded-full transition-colors ${
                           strength.score >= level
                             ? strength.score <= 1
-                              ? 'bg-[#DC2626]'
+                              ? 'bg-error-fill'
                               : strength.score === 2
-                              ? 'bg-[#D97706]'
-                              : 'bg-[#218838]'
-                            : 'bg-[#E5E7EB]'
+                              ? 'bg-warning-fill'
+                              : 'bg-brand'
+                            : 'bg-line'
                         }`}
                       />
                     ))}
                   </div>
-                  <span className="text-[11px] font-semibold text-[#6B7280] min-w-[44px] text-right">
+                  <span className="text-[11px] font-semibold text-ink-muted min-w-[44px] text-right">
                     {strength.label}
                   </span>
                 </div>
@@ -299,7 +299,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
 
             {/* Terms & Conditions */}
             <div className="space-y-1.5 pt-0.5">
-              <label className="flex items-start gap-2.5 text-xs text-[#4B5563] cursor-pointer select-none leading-relaxed">
+              <label className="flex items-start gap-2.5 text-xs text-ink-muted cursor-pointer select-none leading-relaxed">
                 <input
                   type="checkbox"
                   checked={acceptedTerms}
@@ -307,28 +307,28 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                     setAcceptedTerms(e.target.checked);
                     clearFieldError('terms');
                   }}
-                  className="mt-0.5 w-4 h-4 rounded border-[#CBD5E1] text-[#218838] accent-[#218838] cursor-pointer shrink-0"
+                  className="mt-0.5 w-4 h-4 rounded border-line-strong text-brand-ink accent-brand cursor-pointer shrink-0"
                 />
                 <span>
                   I agree to the Tazgo{' '}
-                  <span className="font-semibold text-[#218838]">
+                  <span className="font-semibold text-brand-ink">
                     Terms &amp; Conditions
                   </span>{' '}
                   and{' '}
-                  <span className="font-semibold text-[#218838]">
+                  <span className="font-semibold text-brand-ink">
                     Privacy Policy
                   </span>
                   .
                 </span>
               </label>
               {errors.terms && (
-                <p className="text-xs text-[#DC2626] font-medium">
+                <p className="text-xs text-error font-medium">
                   {errors.terms}
                 </p>
               )}
             </div>
 
-            {errors.form && <p className="text-xs font-medium text-[#DC2626]">{errors.form}</p>}
+            {errors.form && <p className="text-xs font-medium text-error">{errors.form}</p>}
 
             <div className="pt-1">
               <Button
@@ -345,13 +345,13 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
           </form>
 
           {/* Bottom Switch Link */}
-          <div className="pt-4 border-t border-[#E5E7EB] text-center">
-            <p className="text-sm text-[#6B7280]">
+          <div className="pt-4 border-t border-line text-center">
+            <p className="text-sm text-ink-muted">
               Already have an account?{' '}
               <button
                 type="button"
                 onClick={() => onChangeScreen('LOGIN')}
-                className="font-semibold text-[#218838] hover:text-[#176B2C] hover:underline transition-colors cursor-pointer"
+                className="font-semibold text-brand-ink hover:text-brand-ink hover:underline transition-colors cursor-pointer"
               >
                 Sign in
               </button>

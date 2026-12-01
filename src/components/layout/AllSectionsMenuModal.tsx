@@ -821,7 +821,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+        className="fixed inset-0 bg-overlay backdrop-blur-xs"
         onClick={onClose}
       />
 
