@@ -1,0 +1,347 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { LogIn, Package, Pencil, Plus, Search, Store, X } from 'lucide-react';
+import { useAuth } from '../../../contexts/AuthContext';
+import { useAdmin } from '../../../contexts/AdminContext';
+import { useSellerOrders } from '../../../contexts/SellerOrdersContext';
+import { Button } from '../../../components/ui/Button';
+import { OrderListSkeleton } from '../../../components/feedback/Skeletons';
+import { formatINR } from '../../../utils/currency';
+import { stockState, type StockState, type StoreProduct } from '../../../types/storeProducts';
+import { StorePicker } from '../StorePicker';
+import { useStoreProducts } from './useStoreProducts';
+import { AddFromCatalogDialog, AddProductDialog, EditProductDialog } from './ProductDialogs';
+
+type Mode = 'CATALOG' | 'INVENTORY';
+type ApprovalFilter = 'ALL' | 'APPROVED' | 'PENDING_REVIEW' | 'REJECTED';
+
+const APPROVAL: Record<string, { label: string; tone: string }> = {
+  APPROVED: { label: 'Approved', tone: 'bg-[#E8F5E9] text-[#176B2C]' },
+  PENDING_REVIEW: { label: 'Pending review', tone: 'bg-amber-50 text-amber-800' },
+  REJECTED: { label: 'Rejected', tone: 'bg-red-50 text-red-700' },
+};
+const STOCK: Record<StockState, { label: string; tone: string }> = {
+  IN: { label: 'In stock', tone: 'text-[#176B2C]' },
+  LOW: { label: 'Low stock', tone: 'text-amber-700' },
+  OUT: { label: 'Out of stock', tone: 'text-red-700' },
+  UNTRACKED: { label: 'Stock not tracked', tone: 'text-[#6B7280]' },
+};
+
+/** The seller's real products ("Menu & Products") or stock ("Inventory & Stock") for the chosen store. */
+export const SellerStoreProductsView: React.FC<{ mode: Mode; onRequireAuth?: () => void }> = ({ mode, onRequireAuth }) => {
+  const { authUser, authLoading } = useAuth();
+  const { store, storesLoading } = useSellerOrders();
+  const { categories } = useAdmin();
+  const { products, loading, error, reload, update, setStock, toggleAvailability, create, addFromCatalog } = useStoreProducts(store);
+  const [search, setSearch] = useState('');
+  const [approval, setApproval] = useState<ApprovalFilter>('ALL');
+  const [stockFilter, setStockFilter] = useState<StockState | 'ALL'>('ALL');
+  const [editing, setEditing] = useState<StoreProduct | null>(null);
+  const [adding, setAdding] = useState<'PRODUCT' | 'CATALOG' | null>(null);
+
+  const categoryName = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
+  const shown = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return products.filter(
+      (p) =>
+        (!q || [p.name, p.hindiName, p.sku, categoryName.get(p.categoryId)].some((t) => t?.toLowerCase().includes(q))) &&
+        (mode !== 'CATALOG' || approval === 'ALL' || p.moderationStatus === approval) &&
+        (mode !== 'INVENTORY' || stockFilter === 'ALL' || stockState(p) === stockFilter)
+    );
+  }, [products, search, approval, stockFilter, mode, categoryName]);
+
+  if (!authUser && !authLoading) {
+    return (
+      <section className="mx-auto max-w-lg rounded-2xl border border-[#E5E7EB] bg-white p-6 text-center">
+        <LogIn className="mx-auto h-8 w-8 text-[#218838]" aria-hidden="true" />
+        <h1 className="mt-2 text-lg font-bold text-[#1F2937]">Sign in as the shop owner</h1>
+        {onRequireAuth && (
+          <Button variant="primary" className="mt-4" onClick={onRequireAuth}>
+            Sign in
+          </Button>
+        )}
+      </section>
+    );
+  }
+  if (storesLoading || authLoading) return <OrderListSkeleton />;
+  if (!store) {
+    return (
+      <section className="mx-auto max-w-lg rounded-2xl border border-[#E5E7EB] bg-white p-6 text-center">
+        <Store className="mx-auto h-8 w-8 text-[#9CA3AF]" aria-hidden="true" />
+        <h1 className="mt-2 text-lg font-bold text-[#1F2937]">No store on this account</h1>
+      </section>
+    );
+  }
+
+  const shopVerticals = store.verticals.filter((v) => v !== 'QUICK');
+  const counts = (state: StockState) => products.filter((p) => stockState(p) === state).length;
+
+  return (
+    <section className="space-y-4 text-left" aria-label={mode === 'CATALOG' ? 'Menu and products' : 'Inventory and stock'}>
+      <header className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4">
+        <StorePicker caption={mode === 'CATALOG' ? 'Menu & products' : 'Inventory & stock'} />
+        {mode === 'CATALOG' && (
+          <div className="flex flex-wrap gap-2">
+            {shopVerticals.length > 0 && (
+              <Button variant="primary" leftIcon={<Plus className="h-4 w-4" />} onClick={() => setAdding('PRODUCT')}>
+                Add product
+              </Button>
+            )}
+            {store.verticals.includes('QUICK') && (
+              <Button variant="outline" leftIcon={<Plus className="h-4 w-4" />} onClick={() => setAdding('CATALOG')}>
+                Add from catalog
+              </Button>
+            )}
+          </div>
+        )}
+      </header>
+
+      <div className="flex flex-wrap gap-2">
+        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 sm:max-w-sm">
+          <Search className="h-4 w-4 text-[#6B7280]" aria-hidden="true" />
+          <input
+            aria-label="Search products"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search name, SKU or category"
+            className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+          />
+          {search && (
+            <button type="button" aria-label="Clear search" onClick={() => setSearch('')} className="cursor-pointer">
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </label>
+        <div role="group" aria-label="Filter" className="flex flex-wrap gap-1.5">
+          {mode === 'CATALOG'
+            ? (['ALL', 'APPROVED', 'PENDING_REVIEW', 'REJECTED'] as ApprovalFilter[]).map((key) => (
+                <FilterChip key={key} active={approval === key} onClick={() => setApproval(key)}>
+                  {key === 'ALL' ? `All (${products.length})` : `${APPROVAL[key].label} (${products.filter((p) => p.moderationStatus === key).length})`}
+                </FilterChip>
+              ))
+            : (['ALL', 'IN', 'LOW', 'OUT', 'UNTRACKED'] as const).map((key) => (
+                <FilterChip key={key} active={stockFilter === key} onClick={() => setStockFilter(key)}>
+                  {key === 'ALL' ? `All (${products.length})` : `${STOCK[key].label} (${counts(key)})`}
+                </FilterChip>
+              ))}
+        </div>
+      </div>
+
+      {loading ? (
+        <OrderListSkeleton count={4} />
+      ) : error && !products.length ? (
+        <div role="alert" className="rounded-2xl bg-red-50 p-4 text-sm text-red-800">
+          {error}
+          <button type="button" className="ml-2 font-semibold underline cursor-pointer" onClick={() => void reload()}>
+            Retry
+          </button>
+        </div>
+      ) : shown.length === 0 ? (
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 text-center">
+          <Package className="mx-auto h-8 w-8 text-[#9CA3AF]" aria-hidden="true" />
+          <p className="mt-2 text-sm text-[#6B7280]">{products.length ? 'No products match these filters.' : 'No products yet.'}</p>
+        </div>
+      ) : (
+        <ul className="grid gap-3 lg:grid-cols-2">
+          {shown.map((product) => (
+            <li key={product.id}>
+              {mode === 'CATALOG' ? (
+                <ProductCard
+                  product={product}
+                  category={categoryName.get(product.categoryId) ?? product.categoryId}
+                  onEdit={() => setEditing(product)}
+                  onToggle={() => toggleAvailability(product)}
+                />
+              ) : (
+                <StockRow product={product} onSave={(qty) => setStock(product, qty)} onToggle={() => toggleAvailability(product)} />
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {editing && <EditProductDialog product={editing} onClose={() => setEditing(null)} onSave={(edit) => update(editing, edit)} />}
+      {adding === 'PRODUCT' && (
+        <AddProductDialog verticals={shopVerticals} onClose={() => setAdding(null)} onCreate={create} />
+      )}
+      {adding === 'CATALOG' && (
+        <AddFromCatalogDialog
+          listedCatalogItemIds={new Set(products.flatMap((p) => (p.listing ? [p.listing.catalogItemId] : [])))}
+          onClose={() => setAdding(null)}
+          onAdd={addFromCatalog}
+        />
+      )}
+    </section>
+  );
+};
+
+const FilterChip: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({ active, onClick, children }) => (
+  <button
+    type="button"
+    aria-pressed={active}
+    onClick={onClick}
+    className={`min-h-[40px] rounded-full border px-3 text-xs font-bold cursor-pointer ${
+      active ? 'border-[#218838] bg-[#E8F5E9] text-[#176B2C]' : 'border-[#E5E7EB] bg-white text-[#374151]'
+    }`}
+  >
+    {children}
+  </button>
+);
+
+/** On / off switch for "customers can order this now". */
+const AvailabilitySwitch: React.FC<{ product: StoreProduct; onToggle: () => Promise<void> }> = ({ product, onToggle }) => {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  return (
+    <div className="flex flex-col items-end">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={product.isAvailable}
+        aria-label={`${product.name} available to order`}
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          setError('');
+          try {
+            await onToggle();
+          } catch (err) {
+            setError(err instanceof Error ? err.message : 'Could not change availability.');
+          } finally {
+            setBusy(false);
+          }
+        }}
+        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors cursor-pointer disabled:opacity-60 ${
+          product.isAvailable ? 'bg-[#218838]' : 'bg-[#CBD5E1]'
+        }`}
+      >
+        <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${product.isAvailable ? 'left-6' : 'left-1'}`} />
+      </button>
+      <span className="mt-0.5 text-[10px] font-semibold text-[#6B7280]">{product.isAvailable ? 'Available' : 'Hidden'}</span>
+      {error && <span className="mt-0.5 max-w-[140px] text-right text-[10px] text-red-700">{error}</span>}
+    </div>
+  );
+};
+
+const ProductCard: React.FC<{ product: StoreProduct; category: string; onEdit: () => void; onToggle: () => Promise<void> }> = ({
+  product,
+  category,
+  onEdit,
+  onToggle,
+}) => {
+  const approval = APPROVAL[product.moderationStatus] ?? { label: product.moderationStatus, tone: 'bg-[#F1F5F9] text-[#475569]' };
+  const stock = STOCK[stockState(product)];
+  return (
+    <article className="flex h-full flex-col gap-2 rounded-2xl border border-[#E5E7EB] bg-white p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-bold text-[#1F2937]">{product.name}</p>
+          {product.hindiName && <p className="text-xs text-[#6B7280]">{product.hindiName}</p>}
+          <p className="mt-0.5 text-xs text-[#6B7280]">
+            {category}
+            {product.listing?.packSizeLabel ? ` · ${product.listing.packSizeLabel}` : ''}
+            {product.sku ? ` · ${product.sku}` : ''}
+          </p>
+        </div>
+        <AvailabilitySwitch product={product} onToggle={onToggle} />
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <span className="font-bold tabular-nums">{formatINR(product.pricePaise)}</span>
+        {product.mrpPaise > product.pricePaise && <span className="text-xs text-[#9CA3AF] line-through tabular-nums">{formatINR(product.mrpPaise)}</span>}
+        <span className={`text-xs font-semibold ${stock.tone}`}>
+          {product.stockQuantity !== undefined ? `${product.stockQuantity} ${product.quantityRules.unitSymbol} · ` : ''}
+          {stock.label}
+        </span>
+        {product.listing?.maxQtyPerOrder ? <span className="text-xs text-[#6B7280]">Max {product.listing.maxQtyPerOrder} per order</span> : null}
+      </div>
+      <div className="mt-auto flex items-center justify-between gap-2 pt-1">
+        <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${approval.tone}`}>{approval.label}</span>
+        <Button variant="secondary" size="sm" leftIcon={<Pencil className="h-3.5 w-3.5" />} onClick={onEdit}>
+          Edit
+        </Button>
+      </div>
+      {product.moderationStatus === 'REJECTED' && product.moderationNotes && (
+        <p className="rounded-lg bg-red-50 p-2 text-xs text-red-800">Admin note: {product.moderationNotes}</p>
+      )}
+      {product.moderationStatus === 'PENDING_REVIEW' && (
+        <p className="text-xs text-[#6B7280]">Customers see this product after an admin approves it.</p>
+      )}
+    </article>
+  );
+};
+
+const StockRow: React.FC<{ product: StoreProduct; onSave: (qty: number) => Promise<void>; onToggle: () => Promise<void> }> = ({
+  product,
+  onSave,
+  onToggle,
+}) => {
+  const tracked = product.stockQuantity !== undefined;
+  const [value, setValue] = useState(tracked ? String(product.stockQuantity) : '');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const stock = STOCK[stockState(product)];
+  const changed = tracked && value.trim() !== '' && Number(value) !== product.stockQuantity;
+
+  // Show the server's value whenever it changes (after a save or someone else's update).
+  useEffect(() => {
+    if (product.stockQuantity !== undefined) setValue(String(product.stockQuantity));
+  }, [product.stockQuantity]);
+
+  const save = async () => {
+    if (!changed || busy) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      await onSave(Number(value));
+      setMessage({ ok: true, text: 'Saved' });
+    } catch (err) {
+      setMessage({ ok: false, text: err instanceof Error ? err.message : 'Could not save stock.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <article className="flex items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4">
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-bold text-[#1F2937]">{product.name}</p>
+        <p className={`text-xs font-semibold ${stock.tone}`}>
+          {stock.label}
+          {product.lowStockThreshold !== undefined && tracked ? ` · alert at ${product.lowStockThreshold}` : ''}
+        </p>
+        {message && <p className={`text-xs ${message.ok ? 'text-[#176B2C]' : 'text-red-700'}`}>{message.text}</p>}
+      </div>
+      {tracked ? (
+        <form
+          className="flex items-center gap-1.5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void save();
+          }}
+        >
+          <label>
+            <span className="sr-only">Stock for {product.name}</span>
+            <input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step={product.quantityRules.quantityPrecision > 0 ? 0.001 : 1}
+              value={value}
+              onChange={(event) => {
+                setValue(event.target.value);
+                setMessage(null);
+              }}
+              className="h-10 w-20 rounded-lg border border-[#E5E7EB] px-2 text-right tabular-nums"
+            />
+          </label>
+          <span className="text-xs text-[#6B7280]">{product.quantityRules.unitSymbol}</span>
+          <Button type="submit" variant="primary" size="sm" isLoading={busy} disabled={!changed}>
+            Save
+          </Button>
+        </form>
+      ) : (
+        <span className="text-xs text-[#6B7280]">Made to order</span>
+      )}
+      <AvailabilitySwitch product={product} onToggle={onToggle} />
+    </article>
+  );
+};

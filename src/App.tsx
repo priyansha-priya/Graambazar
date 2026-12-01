@@ -59,7 +59,7 @@ const SellerDashboardView = lazy(() => import('./features/seller/SellerDashboard
 const SellerOrdersTerminal = lazy(() => import('./features/seller/SellerOrdersTerminal').then((module) => ({ default: module.SellerOrdersTerminal })));
 const SellerDispatchView = lazy(() => import('./features/seller/SellerDispatchView').then((module) => ({ default: module.SellerDispatchView })));
 const SellerUdhariView = lazy(() => import('./features/udhari/SellerUdhariView').then((module) => ({ default: module.SellerUdhariView })));
-const SellerCatalogView = lazy(() => import('./features/seller/SellerCatalogView').then((module) => ({ default: module.SellerCatalogView })));
+const SellerStoreProductsView = lazy(() => import('./features/seller/catalog/SellerStoreProductsView').then((module) => ({ default: module.SellerStoreProductsView })));
 const SellerSettingsView = lazy(() => import('./features/seller/SellerSettingsView').then((module) => ({ default: module.SellerSettingsView })));
 const SellerAnalyticsView = lazy(() => import('./features/seller/SellerAnalyticsView').then((module) => ({ default: module.SellerAnalyticsView })));
 const SellerSafetyQualityView = lazy(() => import('./features/seller/SellerSafetyQualityView').then((module) => ({ default: module.SellerSafetyQualityView })));
@@ -850,8 +850,6 @@ function MainMarketplaceApp() {
                         ? 'Delivery Fleet & Dispatch'
                         : sellerView === 'CATALOG'
                         ? 'Menu & Products'
-                        : sellerView === 'MASTERS'
-                        ? 'Product Masters (8)'
                         : sellerView === 'INVENTORY'
                         ? 'Inventory & Stock'
                         : sellerView === 'UDHARI'
@@ -874,9 +872,8 @@ function MainMarketplaceApp() {
               {sellerView === 'ANALYTICS' && <SellerAnalyticsView />}
               {sellerView === 'TERMINAL' && <SellerOrdersTerminal onRequireAuth={() => setAuthScreen('LOGIN')} />}
               {sellerView === 'DISPATCH' && <SellerDispatchView />}
-              {sellerView === 'CATALOG' && (isAdminDataLoading ? <PortalPageSkeleton /> : <SellerCatalogView initialTab="CATALOG" />)}
-              {sellerView === 'MASTERS' && (isAdminDataLoading ? <PortalPageSkeleton /> : <SellerCatalogView initialTab="MASTERS" />)}
-              {sellerView === 'INVENTORY' && (isAdminDataLoading ? <PortalPageSkeleton /> : <SellerCatalogView initialTab="INVENTORY" />)}
+              {sellerView === 'CATALOG' && <SellerStoreProductsView mode="CATALOG" onRequireAuth={() => setAuthScreen('LOGIN')} />}
+              {sellerView === 'INVENTORY' && <SellerStoreProductsView mode="INVENTORY" onRequireAuth={() => setAuthScreen('LOGIN')} />}
               {sellerView === 'UDHARI' && <SellerUdhariView />}
               {sellerView === 'SAFETY_QUALITY' && <SellerSafetyQualityView />}
               {sellerView === 'SETTINGS' && <SellerSettingsView />}

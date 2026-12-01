@@ -124,7 +124,8 @@ town or village. This repo is the React app; the API lives in the separate `back
   public fallback (`withPublicDefaults`).
 - `GET /api/catalog/inventory/:sellerCode` needs the store owner or an admin (401 / 404 otherwise).
 - New `GET /api/seller/:sellerCode/products`: the store's own products in every moderation state;
-  `SellerCatalogView` loads it through `AdminContext.loadSellerProducts`.
+  the seller products and stock screens load it through `useStoreProducts`
+  (`src/features/seller/catalog/`).
 - Known gap: `getAuthHeaders()` never returns `Authorization`, so `AdminContext` calls that check
   `hasAuth` / `sellerRequest` are skipped. Fix this in the admin / seller screen phases by calling the
   guarded endpoints with the session cookie.

@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Bike, Clock, LogIn, MapPin, PauseCircle, Phone, RefreshCw, Store } from 'lucide-react';
+import { Bike, Clock, LogIn, MapPin, Phone, RefreshCw, Store } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSellerOrders } from '../../contexts/SellerOrdersContext';
 import { Button } from '../../components/ui/Button';
+import { StorePicker } from './StorePicker';
 import { Modal } from '../../components/ui/Modal';
 import { OrderListSkeleton } from '../../components/feedback/Skeletons';
 import { formatINR } from '../../utils/currency';
@@ -20,7 +21,7 @@ const TABS: Array<{ key: SellerOrderGroup; label: string }> = [
 /** Live orders queue for the shop's real orders. Buttons come from the server (`nextActions`). */
 export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({ onRequireAuth }) => {
   const { authUser, authLoading } = useAuth();
-  const { stores, storesLoading, store, selectStore, orders, ordersLoading, error, lastUpdated, refresh } = useSellerOrders();
+  const { storesLoading, store, orders, ordersLoading, error, lastUpdated, refresh } = useSellerOrders();
   const [tab, setTab] = useState<SellerOrderGroup>('NEW');
   const [refreshing, setRefreshing] = useState(false);
 
@@ -69,32 +70,7 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
   return (
     <section className="space-y-4 text-left" aria-label="Live orders">
       <header className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4">
-        <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#6B7280]">Live orders</p>
-          {stores.length > 1 ? (
-            <label className="mt-1 block">
-              <span className="sr-only">Store</span>
-              <select
-                value={store.id}
-                onChange={(event) => selectStore(event.target.value)}
-                className="max-w-full rounded-lg border border-[#E5E7EB] bg-white px-2 py-1.5 text-base font-bold text-[#1F2937]"
-              >
-                {stores.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name} · {s.city}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : (
-            <h1 className="truncate text-lg font-bold text-[#1F2937]">{store.name}</h1>
-          )}
-          {store.isPaused && (
-            <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-amber-800">
-              <PauseCircle className="h-3.5 w-3.5" aria-hidden="true" /> Paused: customers cannot order right now
-            </p>
-          )}
-        </div>
+        <StorePicker caption="Live orders" />
         <div className="flex items-center gap-2 text-xs text-[#6B7280]">
           {lastUpdated && <span>Updated {lastUpdated.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', second: '2-digit' })}</span>}
           <button

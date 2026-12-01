@@ -21,7 +21,6 @@ import {
   VolumeX,
   BarChart3,
   ShieldCheck,
-  Database,
   LayoutGrid,
 } from 'lucide-react';
 import { useSeller } from '../../contexts/SellerContext';
@@ -35,7 +34,6 @@ export type SellerViewType =
   | 'TERMINAL'
   | 'DISPATCH'
   | 'CATALOG'
-  | 'MASTERS'
   | 'INVENTORY'
   | 'UDHARI'
   | 'SAFETY_QUALITY'
@@ -131,12 +129,6 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
           label: 'Menu & Products',
           hindiLabel: 'मेन्यू व प्रोडक्ट जोड़ें',
           icon: <UtensilsCrossed className="w-4 h-4 shrink-0" />,
-        },
-        {
-          id: 'MASTERS',
-          label: 'Product Masters (8)',
-          hindiLabel: 'कैटेगरी, ब्रांड, यूनिट व पैकिंग मास्टर',
-          icon: <Database className="w-4 h-4 shrink-0" />,
         },
         {
           id: 'INVENTORY',
