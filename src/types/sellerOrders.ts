@@ -49,6 +49,8 @@ export interface SellerOrder {
     customerNote?: string;
   }>;
   nextActions: SellerAction[];
+  /** The steps the customer sees; a stopped step carries the cancel / reject reason. */
+  progress: Array<{ status: string; label: string; state: 'done' | 'current' | 'upcoming' | 'stopped'; at?: string; reason?: string }>;
   createdAt: string;
   updatedAt: string;
 }

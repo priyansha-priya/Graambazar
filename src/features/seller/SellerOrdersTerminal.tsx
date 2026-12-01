@@ -179,6 +179,7 @@ const SellerOrderCard: React.FC<{ order: SellerOrder }> = ({ order }) => {
     }
   };
 
+  const stopped = order.progress?.find((s) => s.state === 'stopped');
   const primary = order.nextActions.filter((a) => a.tone === 'primary');
   const danger = order.nextActions.filter((a) => a.tone === 'danger');
 
@@ -245,10 +246,10 @@ const SellerOrderCard: React.FC<{ order: SellerOrder }> = ({ order }) => {
         <span className="font-bold tabular-nums text-[#1F2937]">{formatINR(order.totalPaise)}</span>
       </p>
 
-      {order.cancellation && (
+      {stopped && (
         <p className="mt-2 rounded-lg bg-red-50 p-2 text-xs text-red-800">
-          {order.cancellation.cancelledBy === 'CUSTOMER' ? 'Cancelled by the customer' : 'Cancelled'}
-          {order.cancellation.reason ? ` · “${order.cancellation.reason}”` : ''}
+          {order.cancellation?.cancelledBy === 'CUSTOMER' ? 'Cancelled by the customer' : stopped.label}
+          {stopped.reason ? ` · “${stopped.reason}”` : ''}
         </p>
       )}
 

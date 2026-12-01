@@ -167,7 +167,7 @@ function MainMarketplaceApp() {
     activeOrders: customerActiveOrders,
     refresh: refreshCustomerOrders,
   } = useCustomerOrders();
-  const { orders: sellerOrders, newOrderCount: sellerNewOrderCount } = useSellerOrders();
+  const { orders: sellerOrders, newOrderCount: sellerNewOrderCount, store: sellerStore } = useSellerOrders();
   const { activeSeller, setActiveSellerId } = useSeller();
   const { getCustomerLedgersGrouped } = useUdhari();
   const {
@@ -224,7 +224,8 @@ function MainMarketplaceApp() {
   });
   // Below lg (1024px) the customer header is too wide with every control, so the role switcher and
   // the All Sections button live only in the customer drawer there (it offers both).
-  const phoneHiddenInCustomer = activePortalRole === 'CUSTOMER' ? 'hidden lg:flex' : 'flex';
+  // The seller and admin sidebars have their own "All Sections Menu", so the header button can go too.
+  const phoneHiddenInCustomer = 'hidden lg:flex';
   // The header cart shows the active tab's cart only; every vertical keeps its own cart.
   const activeCartCount = itemCount(activeVerticalId ?? QUICK_VERTICAL_ID);
   const [isVillageModalOpen, setIsVillageModalOpen] = useState(false);
@@ -273,6 +274,10 @@ function MainMarketplaceApp() {
     return group === 'NEW' || group === 'IN_PROGRESS';
   }).length;
   const incomingOrdersCount = sellerNewOrderCount;
+  // The Live Orders Queue runs on the real store; the other seller screens still show the demo
+  // store until they move to the real endpoints.
+  const sellerScreenStoreName =
+    sellerView === 'TERMINAL' && sellerStore ? sellerStore.name : activeSeller.publicName;
 
   const unreadSellerNotifs = sellerNotifications.filter((n) => !n.read);
   const sellerHeaderBadgeCount = Math.max(sellerPendingCount, incomingOrdersCount);
@@ -549,7 +554,7 @@ function MainMarketplaceApp() {
               /* Seller Portal Header Controls */
               <>
                 <span className="hidden lg:inline-block text-xs font-bold text-[#1F2937] max-w-[180px] truncate">
-                  {activeSeller.publicName}
+                  {sellerScreenStoreName}
                 </span>
 
                 {/* Seller Order Notification Bell + Dropdown */}
@@ -832,7 +837,7 @@ function MainMarketplaceApp() {
             <div className="space-y-4">
               <Breadcrumbs
                 items={[
-                  { label: activeSeller.publicName, onClick: () => setSellerView('DASHBOARD') },
+                  { label: sellerScreenStoreName, onClick: () => setSellerView('DASHBOARD') },
                   {
                     label:
                       sellerView === 'DASHBOARD'

@@ -76,7 +76,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-label="Open account menu"
-        className={`flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full border transition-all cursor-pointer ${
+        className={`flex items-center gap-2 pl-1.5 pr-1.5 sm:pr-2.5 py-1 rounded-full border transition-all cursor-pointer ${
           isOpen
             ? 'bg-[#F8FAFC] border-[#218838] ring-2 ring-[#E8F5E9]'
             : 'bg-white border-[#E5E7EB] hover:bg-[#F8FAFC] hover:border-[#CBD5E1]'
@@ -97,8 +97,9 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
           </span>
         </span>
 
+        {/* Hidden on phones so the seller / admin header fits; the avatar still opens the menu. */}
         <ChevronDown
-          className={`w-3.5 h-3.5 text-[#6B7280] transition-transform duration-150 ${
+          className={`hidden sm:block w-3.5 h-3.5 text-[#6B7280] transition-transform duration-150 ${
             isOpen ? 'rotate-180 text-[#218838]' : ''
           }`}
         />
