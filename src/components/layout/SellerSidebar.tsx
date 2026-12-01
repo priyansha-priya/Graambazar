@@ -25,7 +25,8 @@ import {
   LayoutGrid,
 } from 'lucide-react';
 import { useSeller } from '../../contexts/SellerContext';
-import { useOrders } from '../../contexts/OrderContext';
+import { useSellerOrders } from '../../contexts/SellerOrdersContext';
+import { sellerOrderGroup } from '../../types/sellerOrders';
 import { useSafety } from '../../contexts/SafetyContext';
 
 export type SellerViewType =
@@ -76,15 +77,14 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
     return lockBodyScroll();
   }, [isMobileOpen]);
   const { activeSeller, toggleShopOpenState, isBuzzerEnabled, toggleBuzzer } = useSeller();
-  const { orders } = useOrders();
+  const { orders: storeOrders } = useSellerOrders();
   const { getSellerMetrics } = useSafety();
 
   const isStoreOpen = activeSeller.isOpenNow && !activeSeller.isPaused;
   const safetyMetrics = getSellerMetrics(activeSeller.id);
 
-  const pendingCount = orders.filter(
-    (o) => o.sellerId === activeSeller.id && ['placed', 'accepted', 'preparing'].includes(o.status)
-  ).length;
+  // The real store's new and in-progress orders.
+  const pendingCount = storeOrders.filter((o) => ['NEW', 'IN_PROGRESS'].includes(sellerOrderGroup(o.status))).length;
 
   const menuGroups: SellerMenuGroup[] = [
     {

@@ -28,6 +28,8 @@ import { LocationProvider, useLocation } from './contexts/LocationContext';
 import { CartProvider, useCart } from './contexts/CartContext';
 import { OrderProvider, useOrders } from './contexts/OrderContext';
 import { CustomerOrdersProvider, useCustomerOrders } from './contexts/CustomerOrdersContext';
+import { SellerOrdersProvider, useSellerOrders } from './contexts/SellerOrdersContext';
+import { sellerOrderGroup } from './types/sellerOrders';
 import { SellerProvider, useSeller } from './contexts/SellerContext';
 import { UdhariProvider, useUdhari } from './contexts/UdhariContext';
 import { AdminProvider, useAdmin } from './contexts/AdminContext';
@@ -165,6 +167,7 @@ function MainMarketplaceApp() {
     activeOrders: customerActiveOrders,
     refresh: refreshCustomerOrders,
   } = useCustomerOrders();
+  const { orders: sellerOrders, newOrderCount: sellerNewOrderCount } = useSellerOrders();
   const { activeSeller, setActiveSellerId } = useSeller();
   const { getCustomerLedgersGrouped } = useUdhari();
   const {
@@ -264,15 +267,12 @@ function MainMarketplaceApp() {
   const handleSwitchVertical = (legacyVertical: 'FOOD' | 'GROCERY') =>
     handleSelectVertical(legacyVertical === 'FOOD' ? 'FOOD' : QUICK_VERTICAL_ID);
 
-  const sellerPendingCount = orders.filter(
-    (o) =>
-      o.sellerId === activeSeller.id &&
-      ['placed', 'pending', 'accepted', 'preparing'].includes(o.status)
-  ).length;
-
-  const incomingOrdersCount = orders.filter(
-    (o) => o.status === 'placed' || o.status === 'pending'
-  ).length;
+  // The seller's real queue: new + in-progress orders, and new orders waiting to be accepted.
+  const sellerPendingCount = sellerOrders.filter((o) => {
+    const group = sellerOrderGroup(o.status);
+    return group === 'NEW' || group === 'IN_PROGRESS';
+  }).length;
+  const incomingOrdersCount = sellerNewOrderCount;
 
   const unreadSellerNotifs = sellerNotifications.filter((n) => !n.read);
   const sellerHeaderBadgeCount = Math.max(sellerPendingCount, incomingOrdersCount);
@@ -867,7 +867,7 @@ function MainMarketplaceApp() {
                 />
               )}
               {sellerView === 'ANALYTICS' && <SellerAnalyticsView />}
-              {sellerView === 'TERMINAL' && <SellerOrdersTerminal />}
+              {sellerView === 'TERMINAL' && <SellerOrdersTerminal onRequireAuth={() => setAuthScreen('LOGIN')} />}
               {sellerView === 'DISPATCH' && <SellerDispatchView />}
               {sellerView === 'CATALOG' && (isAdminDataLoading ? <PortalPageSkeleton /> : <SellerCatalogView initialTab="CATALOG" />)}
               {sellerView === 'MASTERS' && (isAdminDataLoading ? <PortalPageSkeleton /> : <SellerCatalogView initialTab="MASTERS" />)}
@@ -1122,6 +1122,7 @@ export default function App() {
         <CustomerOrdersProvider>
         <LocationProvider>
           <SellerProvider>
+          <SellerOrdersProvider>
             <SafetyProvider>
               <UdhariProvider>
                 <CartProvider>
@@ -1133,6 +1134,7 @@ export default function App() {
                 </CartProvider>
               </UdhariProvider>
             </SafetyProvider>
+          </SellerOrdersProvider>
           </SellerProvider>
         </LocationProvider>
         </CustomerOrdersProvider>
