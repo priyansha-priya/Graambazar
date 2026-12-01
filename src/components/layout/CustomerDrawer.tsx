@@ -164,7 +164,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
       hindiLabel: 'मेरे आर्डर व लाइव ट्रैकिंग',
       icon: <ClipboardList className="w-4 h-4 text-brand-ink" />,
       badge: activeOrders.length > 0 ? `${activeOrders.length} active` : undefined,
-      badgeColor: 'bg-accent text-white',
+      badgeColor: 'bg-accent text-on-accent',
       action: () => onNavigate('ORDER_HISTORY'),
     },
     {
@@ -175,7 +175,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
       badgeColor:
         totalCustomerUdharOwed > 0
           ? 'bg-error-soft text-error font-bold'
-          : 'bg-brand-soft text-success font-bold',
+          : 'bg-success-soft text-success-ink font-bold',
       action: () => onNavigate('MY_UDHAR'),
     },
   ];
@@ -316,7 +316,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                   onClose();
                   onOpenAllSections();
                 }}
-                className="w-full flex items-center justify-between p-3 rounded-xl bg-brand-soft hover:bg-success-soft border border-brand/30 transition-colors cursor-pointer text-left"
+                className="w-full flex items-center justify-between p-3 rounded-xl bg-brand-soft hover:bg-brand-soft/70 border border-brand/30 transition-colors cursor-pointer text-left"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-lg bg-brand text-white flex items-center justify-center shrink-0">
@@ -324,7 +324,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                   </div>
                   <div>
                     <p className="text-xs font-bold text-brand-ink">All Sections Menu</p>
-                    <p className="text-[10px] text-success-ink">
+                    <p className="text-[10px] text-ink-muted">
                       Customer, Seller, Admin &amp; Product Masters
                     </p>
                   </div>
@@ -391,7 +391,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                     {item.badge && (
                       <span
                         className={`text-[10px] px-2 py-0.5 rounded-full font-semibold tabular-nums ${
-                          item.badgeColor || 'bg-brand-soft text-success'
+                          item.badgeColor || 'bg-brand-soft text-brand-ink'
                         }`}
                       >
                         {item.badge}
@@ -557,7 +557,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                     onNavigate('ORDER_HISTORY');
                     onClose();
                   }}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-ink hover:text-brand-ink hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-ink hover:opacity-80 hover:underline cursor-pointer"
                 >
                   <span>Full Order Page</span>
                   <ArrowRight className="w-3 h-3" />

@@ -96,7 +96,7 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
               <button
                 type="button"
                 onClick={handleResend}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-ink hover:text-brand-ink transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-ink hover:opacity-80 transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Resend Link</span>
@@ -123,7 +123,7 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
             <button
               type="button"
               onClick={() => onChangeScreen('LOGIN')}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-ink hover:text-brand-ink transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-ink hover:opacity-80 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to Sign In</span>

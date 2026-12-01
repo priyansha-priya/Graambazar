@@ -174,7 +174,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
                   <span
                     className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                       rule.met
-                        ? 'bg-brand-soft text-success'
+                        ? 'bg-success-soft text-success-ink'
                         : 'bg-surface-muted text-ink-subtle'
                     }`}
                   >

@@ -160,7 +160,7 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
                 !isCustomMode && selectedOption === sellerLocalUnit.label
                   ? 'bg-brand-soft text-brand-ink border-brand shadow-xs ring-1 ring-brand'
-                  : 'bg-warning-soft text-warning-ink border-warning-line hover:bg-warning-soft'
+                  : 'bg-warning-soft text-warning-ink border-warning-line hover:brightness-95'
               }`}
             >
               <span>1 {sellerLocalUnit.label}</span>

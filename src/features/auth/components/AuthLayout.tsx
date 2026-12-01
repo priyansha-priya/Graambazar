@@ -105,7 +105,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
         {/* Bottom Editorial Copy & Village Trust Highlights */}
         <div className="relative z-10 px-6 pb-6 pt-8 sm:px-8 sm:pb-8 lg:px-10 lg:pb-12 space-y-5">
           <div className="space-y-2.5 max-w-md">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-warning-ink">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-turmeric-500">
               {editorialEyebrow}
             </p>
             <h2 className="auth-display text-2xl sm:text-3xl lg:text-[2.15rem] font-extrabold tracking-tight text-white leading-[1.15]">

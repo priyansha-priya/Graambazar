@@ -213,7 +213,7 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="text-[11px] font-semibold text-brand-ink hover:text-brand-ink flex items-center gap-1 transition-colors cursor-pointer"
+          className="text-[11px] font-semibold text-brand-ink hover:opacity-80 flex items-center gap-1 transition-colors cursor-pointer"
         >
           {isExpanded ? (
             <>
@@ -322,7 +322,7 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
 
           {/* Quick Handover PIN / OTP helper when out for delivery */}
           {['ready_for_delivery', 'out_for_delivery'].includes(order.status) && (
-            <div className="flex items-center gap-1.5 self-start sm:self-auto bg-brand-soft border border-success-line px-2.5 py-1 rounded-full text-[11px] font-bold text-brand-ink whitespace-nowrap">
+            <div className="flex items-center gap-1.5 self-start sm:self-auto bg-brand-soft border border-brand-soft-line px-2.5 py-1 rounded-full text-[11px] font-bold text-brand-ink whitespace-nowrap">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Handover OTP: {order.orderNumber.slice(-4) || '4821'}</span>
             </div>
@@ -413,7 +413,7 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
               <button
                 type="button"
                 onClick={() => onTrackOrder(order.id)}
-                className="text-xs font-bold text-brand-ink hover:text-brand-ink hover:underline cursor-pointer"
+                className="text-xs font-bold text-brand-ink hover:opacity-80 hover:underline cursor-pointer"
               >
                 Open Full Live Tracker →
               </button>

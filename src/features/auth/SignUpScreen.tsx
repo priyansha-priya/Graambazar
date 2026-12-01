@@ -351,7 +351,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
               <button
                 type="button"
                 onClick={() => onChangeScreen('LOGIN')}
-                className="font-semibold text-brand-ink hover:text-brand-ink hover:underline transition-colors cursor-pointer"
+                className="font-semibold text-brand-ink hover:opacity-80 hover:underline transition-colors cursor-pointer"
               >
                 Sign in
               </button>

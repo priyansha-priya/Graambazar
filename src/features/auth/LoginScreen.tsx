@@ -164,7 +164,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               <button
                 type="button"
                 onClick={() => onChangeScreen('FORGOT_PASSWORD')}
-                className="text-xs font-semibold text-brand-ink hover:text-brand-ink hover:underline transition-colors cursor-pointer shrink-0"
+                className="text-xs font-semibold text-brand-ink hover:opacity-80 hover:underline transition-colors cursor-pointer shrink-0"
               >
                 Forgot Password?
               </button>
@@ -194,7 +194,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             <button
               type="button"
               onClick={() => onChangeScreen('SIGNUP')}
-              className="font-semibold text-brand-ink hover:text-brand-ink hover:underline transition-colors cursor-pointer"
+              className="font-semibold text-brand-ink hover:opacity-80 hover:underline transition-colors cursor-pointer"
             >
               Create an account
             </button>

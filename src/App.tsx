@@ -538,7 +538,7 @@ function MainMarketplaceApp() {
                   <ClipboardList className="w-3.5 h-3.5" />
                   <span className="hidden lg:inline">Orders</span>
                   {customerActiveOrders.length > 0 && (
-                    <span className="w-4 h-4 rounded-full bg-accent text-white text-[10px] font-bold flex items-center justify-center">
+                    <span className="w-4 h-4 rounded-full bg-accent text-on-accent text-[10px] font-bold flex items-center justify-center">
                       {customerActiveOrders.length}
                     </span>
                   )}
@@ -1044,7 +1044,7 @@ function MainMarketplaceApp() {
         <div className="fixed top-20 right-4 left-4 sm:left-auto sm:w-[400px] z-50 bg-card rounded-2xl border-2 border-accent shadow-2xl overflow-hidden animate-slide-up text-left">
           <div className="px-4 py-2.5 bg-warning-soft border-b border-warning-line flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center shrink-0 animate-pulse">
+              <span className="w-7 h-7 rounded-full bg-accent text-on-accent flex items-center justify-center shrink-0 animate-pulse">
                 <Bell className="w-3.5 h-3.5" />
               </span>
               <div className="min-w-0">
