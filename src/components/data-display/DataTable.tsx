@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { Spinner } from '../feedback/Loader';
+import { TableSkeleton } from '../feedback/Skeletons';
 import { EmptyState } from '../feedback/EmptyState';
 
 export interface Column<T> {
@@ -32,11 +32,7 @@ export function DataTable<T>({
   className = '',
 }: DataTableProps<T>) {
   if (isLoading) {
-    return (
-      <div className="bg-white rounded-xl border border-[#E5E7EB] p-12 flex justify-center">
-        <Spinner size="lg" message="Loading records..." />
-      </div>
-    );
+    return <TableSkeleton columns={Math.max(2, Math.min(columns.length, 7))} />;
   }
 
   if (data.length === 0) {

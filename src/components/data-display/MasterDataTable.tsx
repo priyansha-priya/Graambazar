@@ -21,7 +21,7 @@ import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { Pagination } from './Pagination';
 import { EmptyState } from '../feedback/EmptyState';
-import { Spinner } from '../feedback/Loader';
+import { TableSkeleton } from '../feedback/Skeletons';
 
 export interface MasterTableColumn<T> {
   key: string;
@@ -401,9 +401,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
 
       {/* Loading, Empty, or Data Table View */}
       {isLoading ? (
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-12 flex justify-center shadow-xs">
-          <Spinner size="lg" message="Loading master records..." />
-        </div>
+        <TableSkeleton label="Loading master records…" columns={Math.max(2, Math.min(columns.length, 7))} />
       ) : paginatedRows.length === 0 ? (
         <EmptyState
           icon={emptyIcon}

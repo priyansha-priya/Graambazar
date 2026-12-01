@@ -332,6 +332,8 @@ interface AdminContextType {
   adminOrders: Order[];
   refreshAdminOrders: () => Promise<void>;
   lastApiError: string | null;
+  /** True until the first load from the database finishes: screens show shimmer loaders. */
+  isInitialLoading: boolean;
   clearApiError: () => void;
 }
 
@@ -648,6 +650,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
   const [adminOrders, setAdminOrders] = useState<Order[]>([]);
   const [lastApiError, setLastApiError] = useState<string | null>(null);
+  /** True until the first load from the database finishes (later refreshes keep showing data). */
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
 
   const clearApiError = useCallback(() => setLastApiError(null), []);
 
@@ -1011,6 +1015,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     } catch (error) {
       console.error('Failed to hydrate admin catalog from PostgreSQL:', error);
+    } finally {
+      setIsInitialLoading(false);
     }
   }, [getAuthHeaders, mapDbAdminOrder]);
 
@@ -3590,6 +3596,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         adminOrders,
         refreshAdminOrders,
         lastApiError,
+        isInitialLoading,
         clearApiError,
       }}
     >

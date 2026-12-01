@@ -175,6 +175,66 @@ export const AddressSkeleton: React.FC = () => (
   </LoadingRegion>
 );
 
+/** A data table (admin / seller lists): header row plus rows; the first column has an avatar. */
+export const TableSkeleton: React.FC<{ rows?: number; columns?: number; label?: string; announce?: boolean }> = ({
+  rows = 6,
+  columns = 5,
+  label = 'Loading records…',
+  announce,
+}) => (
+  <LoadingRegion label={label} announce={announce} className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
+    <div className="flex items-center gap-4 border-b border-[#E5E7EB] bg-[#F8FAFC] px-4 py-3">
+      {repeat(columns).map((c) => (
+        <Skeleton key={c} className={`h-3 rounded-md ${c === 0 ? 'w-1/4' : 'hidden flex-1 sm:block'}`} />
+      ))}
+    </div>
+    <div className="divide-y divide-[#F1F5F9]">
+      {repeat(rows).map((r) => (
+        <div key={r} className="flex items-center gap-4 px-4 py-3.5">
+          <div className="flex w-full items-center gap-3 sm:w-1/4">
+            <Skeleton className="h-9 w-9 shrink-0" />
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <Skeleton className="h-3.5 w-4/5 rounded-md" />
+              <Skeleton className="h-3 w-1/2 rounded-md" />
+            </div>
+          </div>
+          {repeat(columns - 1).map((c) => (
+            <Skeleton key={c} className={`hidden h-3.5 flex-1 rounded-md sm:block ${c === columns - 2 ? 'max-w-[72px]' : ''}`} />
+          ))}
+        </div>
+      ))}
+    </div>
+  </LoadingRegion>
+);
+
+/** Admin / seller portal page: title, stat cards, filter bar and a table. */
+export const PortalPageSkeleton: React.FC = () => (
+  <LoadingRegion label="Loading…" className="space-y-5">
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="w-full max-w-md space-y-2 sm:w-2/3">
+        <Skeleton className="h-7 w-2/3 rounded-lg" />
+        <Skeleton className="h-4 w-full rounded-md" />
+      </div>
+      <Skeleton className="h-10 w-36" />
+    </div>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {repeat(4).map((i) => (
+        <div key={i} className="space-y-2.5 rounded-2xl border border-[#E5E7EB] bg-white p-4">
+          <Skeleton className="h-3 w-2/3 rounded-md" />
+          <Skeleton className="h-7 w-1/2 rounded-lg" />
+          <Skeleton className="h-3 w-4/5 rounded-md" />
+        </div>
+      ))}
+    </div>
+    <div className="flex flex-wrap gap-2">
+      <Skeleton className="h-10 w-full max-w-sm" />
+      <Skeleton className="h-10 w-28" />
+      <Skeleton className="h-10 w-28" />
+    </div>
+    <TableSkeleton announce={false} />
+  </LoadingRegion>
+);
+
 /** Whole page while a screen's code is loading (App Suspense fallback). */
 export const PageSkeleton: React.FC = () => (
   <LoadingRegion label="Loading…" className="mx-auto max-w-6xl space-y-4 px-4 py-5">

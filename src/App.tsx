@@ -44,7 +44,7 @@ import { AllSectionsMenuModal } from './components/layout/AllSectionsMenuModal';
 // Customer Feature Views
 import { VillageSelectorModal } from './features/customer/components/VillageSelectorModal';
 import { CustomerHome } from './features/verticals/CustomerHome';
-import { PageSkeleton } from './components/feedback/Skeletons';
+import { PageSkeleton, PortalPageSkeleton } from './components/feedback/Skeletons';
 const CartView = lazy(() => import('./features/cart/CartView').then((module) => ({ default: module.CartView })));
 const CheckoutView = lazy(() => import('./features/checkout/CheckoutView').then((module) => ({ default: module.CheckoutView })));
 const OrderTrackingView = lazy(() => import('./features/orders/OrderTrackingView').then((module) => ({ default: module.OrderTrackingView })));
@@ -170,6 +170,7 @@ function MainMarketplaceApp() {
     units: adminUnits,
     lastApiError,
     clearApiError,
+    isInitialLoading: isAdminDataLoading,
   } = useAdmin();
 
   // Master Portal Mode (Customer vs Seller vs Admin)
@@ -779,6 +780,10 @@ function MainMarketplaceApp() {
                 </div>
               )}
 
+              {isAdminDataLoading ? (
+                <PortalPageSkeleton />
+              ) : (
+                <Suspense fallback={<PortalPageSkeleton />}>
               {adminView === 'DASHBOARD' && (
                 <AdminDashboardView onNavigate={setAdminView} />
               )}
@@ -812,6 +817,8 @@ function MainMarketplaceApp() {
               {adminView === 'ROLES' && <AdminRolesView />}
               {adminView === 'SETTINGS' && <AdminSettingsView />}
               {adminView === 'AUDIT_LOGS' && <AdminAuditLogsView />}
+                </Suspense>
+              )}
             </div>
           ) : activePortalRole === 'SELLER' ? (
             /* SELLER MANAGEMENT PORTAL VIEWS */
@@ -844,6 +851,7 @@ function MainMarketplaceApp() {
                 ]}
               />
 
+              <Suspense fallback={<PortalPageSkeleton />}>
               {sellerView === 'DASHBOARD' && (
                 <SellerDashboardView
                   onOpenTerminal={() => setSellerView('TERMINAL')}
@@ -854,12 +862,13 @@ function MainMarketplaceApp() {
               {sellerView === 'ANALYTICS' && <SellerAnalyticsView />}
               {sellerView === 'TERMINAL' && <SellerOrdersTerminal />}
               {sellerView === 'DISPATCH' && <SellerDispatchView />}
-              {sellerView === 'CATALOG' && <SellerCatalogView initialTab="CATALOG" />}
-              {sellerView === 'MASTERS' && <SellerCatalogView initialTab="MASTERS" />}
-              {sellerView === 'INVENTORY' && <SellerCatalogView initialTab="INVENTORY" />}
+              {sellerView === 'CATALOG' && (isAdminDataLoading ? <PortalPageSkeleton /> : <SellerCatalogView initialTab="CATALOG" />)}
+              {sellerView === 'MASTERS' && (isAdminDataLoading ? <PortalPageSkeleton /> : <SellerCatalogView initialTab="MASTERS" />)}
+              {sellerView === 'INVENTORY' && (isAdminDataLoading ? <PortalPageSkeleton /> : <SellerCatalogView initialTab="INVENTORY" />)}
               {sellerView === 'UDHARI' && <SellerUdhariView />}
               {sellerView === 'SAFETY_QUALITY' && <SellerSafetyQualityView />}
               {sellerView === 'SETTINGS' && <SellerSettingsView />}
+              </Suspense>
             </div>
           ) : (
             /* CUSTOMER MARKETPLACE VIEWS */
