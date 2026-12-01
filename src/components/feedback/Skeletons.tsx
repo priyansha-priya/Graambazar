@@ -176,8 +176,8 @@ export const AddressSkeleton: React.FC = () => (
 );
 
 /** Customer order cards (My Orders). */
-export const OrderListSkeleton: React.FC<{ count?: number }> = ({ count = 4 }) => (
-  <LoadingRegion label="Loading your orders…" className="space-y-3">
+export const OrderListSkeleton: React.FC<{ count?: number; label?: string }> = ({ count = 4, label = 'Loading your orders…' }) => (
+  <LoadingRegion label={label} className="space-y-3">
     {repeat(count).map((i) => (
       <div key={i} className="space-y-2.5 rounded-2xl border border-[#E5E7EB] bg-white p-4">
         <div className="flex items-start justify-between gap-3">

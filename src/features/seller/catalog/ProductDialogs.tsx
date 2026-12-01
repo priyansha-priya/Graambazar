@@ -122,7 +122,7 @@ export const EditProductDialog: React.FC<{
         </div>
         {tracked && (
           <div className="grid grid-cols-2 gap-3">
-            <Field label={`Stock (${product.quantityRules.unitSymbol})`}>
+            <Field label={`Stock (${listing ? 'packs' : product.quantityRules.unitSymbol})`}>
               <input className={inputClass} type="number" inputMode="decimal" min={0} value={form.stock} onChange={set('stock')} />
             </Field>
             {!listing && (

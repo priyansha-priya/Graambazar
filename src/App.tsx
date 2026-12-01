@@ -274,10 +274,10 @@ function MainMarketplaceApp() {
     return group === 'NEW' || group === 'IN_PROGRESS';
   }).length;
   const incomingOrdersCount = sellerNewOrderCount;
-  // The Live Orders Queue runs on the real store; the other seller screens still show the demo
-  // store until they move to the real endpoints.
+  // The orders, products and stock screens run on the real store; the other seller screens still
+  // show the demo store until they move to the real endpoints.
   const sellerScreenStoreName =
-    sellerView === 'TERMINAL' && sellerStore ? sellerStore.name : activeSeller.publicName;
+    ['TERMINAL', 'CATALOG', 'INVENTORY'].includes(sellerView) && sellerStore ? sellerStore.name : activeSeller.publicName;
 
   const unreadSellerNotifs = sellerNotifications.filter((n) => !n.read);
   const sellerHeaderBadgeCount = Math.max(sellerPendingCount, incomingOrdersCount);
@@ -557,8 +557,9 @@ function MainMarketplaceApp() {
                   {sellerScreenStoreName}
                 </span>
 
-                {/* Seller Order Notification Bell + Dropdown */}
-                <div className="relative">
+                {/* Seller Order Notification Bell + Dropdown (still demo notifications; hidden on
+                    phones so the header fits — the Live Queue badge shows new orders there) */}
+                <div className="relative hidden sm:block">
                   <button
                     type="button"
                     onClick={() => setIsSellerNotifOpen((prev) => !prev)}

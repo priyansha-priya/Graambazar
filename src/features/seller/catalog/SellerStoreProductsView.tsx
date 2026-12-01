@@ -26,6 +26,9 @@ const STOCK: Record<StockState, { label: string; tone: string }> = {
   UNTRACKED: { label: 'Stock not tracked', tone: 'text-[#6B7280]' },
 };
 
+/** Catalog listings count whole packs; other products use their unit (kg, plate, …). */
+export const stockUnit = (product: StoreProduct) => (product.listing ? 'packs' : product.quantityRules.unitSymbol);
+
 /** The seller's real products ("Menu & Products") or stock ("Inventory & Stock") for the chosen store. */
 export const SellerStoreProductsView: React.FC<{ mode: Mode; onRequireAuth?: () => void }> = ({ mode, onRequireAuth }) => {
   const { authUser, authLoading } = useAuth();
@@ -62,7 +65,7 @@ export const SellerStoreProductsView: React.FC<{ mode: Mode; onRequireAuth?: () 
       </section>
     );
   }
-  if (storesLoading || authLoading) return <OrderListSkeleton />;
+  if (storesLoading || authLoading) return <OrderListSkeleton label="Loading products…" />;
   if (!store) {
     return (
       <section className="mx-auto max-w-lg rounded-2xl border border-[#E5E7EB] bg-white p-6 text-center">
@@ -127,7 +130,7 @@ export const SellerStoreProductsView: React.FC<{ mode: Mode; onRequireAuth?: () 
       </div>
 
       {loading ? (
-        <OrderListSkeleton count={4} />
+        <OrderListSkeleton count={4} label="Loading products…" />
       ) : error && !products.length ? (
         <div role="alert" className="rounded-2xl bg-red-50 p-4 text-sm text-red-800">
           {error}
@@ -143,7 +146,7 @@ export const SellerStoreProductsView: React.FC<{ mode: Mode; onRequireAuth?: () 
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
           {shown.map((product) => (
-            <li key={product.id}>
+            <li key={product.id} className="min-w-0">
               {mode === 'CATALOG' ? (
                 <ProductCard
                   product={product}
@@ -236,10 +239,11 @@ const ProductCard: React.FC<{ product: StoreProduct; category: string; onEdit: (
         <div className="min-w-0">
           <p className="font-bold text-[#1F2937]">{product.name}</p>
           {product.hindiName && <p className="text-xs text-[#6B7280]">{product.hindiName}</p>}
-          <p className="mt-0.5 text-xs text-[#6B7280]">
+          <p className="mt-0.5 truncate text-xs text-[#6B7280]">
             {category}
             {product.listing?.packSizeLabel ? ` · ${product.listing.packSizeLabel}` : ''}
-            {product.sku ? ` · ${product.sku}` : ''}
+            {/* Catalog listings get long generated SKUs; shop products show theirs. */}
+            {product.sku && !product.listing ? ` · ${product.sku}` : ''}
           </p>
         </div>
         <AvailabilitySwitch product={product} onToggle={onToggle} />
@@ -248,7 +252,7 @@ const ProductCard: React.FC<{ product: StoreProduct; category: string; onEdit: (
         <span className="font-bold tabular-nums">{formatINR(product.pricePaise)}</span>
         {product.mrpPaise > product.pricePaise && <span className="text-xs text-[#9CA3AF] line-through tabular-nums">{formatINR(product.mrpPaise)}</span>}
         <span className={`text-xs font-semibold ${stock.tone}`}>
-          {product.stockQuantity !== undefined ? `${product.stockQuantity} ${product.quantityRules.unitSymbol} · ` : ''}
+          {product.stockQuantity !== undefined ? `${product.stockQuantity} ${stockUnit(product)} · ` : ''}
           {stock.label}
         </span>
         {product.listing?.maxQtyPerOrder ? <span className="text-xs text-[#6B7280]">Max {product.listing.maxQtyPerOrder} per order</span> : null}
@@ -301,8 +305,8 @@ const StockRow: React.FC<{ product: StoreProduct; onSave: (qty: number) => Promi
   };
 
   return (
-    <article className="flex items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4">
-      <div className="min-w-0 flex-1">
+    <article className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4">
+      <div className="min-w-0 flex-1 basis-40">
         <p className="truncate font-bold text-[#1F2937]">{product.name}</p>
         <p className={`text-xs font-semibold ${stock.tone}`}>
           {stock.label}
@@ -333,7 +337,7 @@ const StockRow: React.FC<{ product: StoreProduct; onSave: (qty: number) => Promi
               className="h-10 w-20 rounded-lg border border-[#E5E7EB] px-2 text-right tabular-nums"
             />
           </label>
-          <span className="text-xs text-[#6B7280]">{product.quantityRules.unitSymbol}</span>
+          <span className="text-xs text-[#6B7280]">{stockUnit(product)}</span>
           <Button type="submit" variant="primary" size="sm" isLoading={busy} disabled={!changed}>
             Save
           </Button>

@@ -78,11 +78,15 @@ town or village. This repo is the React app; the API lives in the separate `back
 - [x] **Order tracking**: My Orders and tracking from `/api/orders` with the server's `progress` /
       `canCancel`, cancel with reason, acceptance countdown, 20 s refresh while active, checkout
       opens the new order
-- [ ] **Seller orders** (built on `feat/seller-orders`, awaiting owner review): Live Orders Queue
+- [x] **Seller orders**: Live Orders Queue
       on `GET /api/seller/my-stores` + `/api/seller/:sellerCode/orders` (`SellerOrdersContext`,
       15 s refresh, new-order sound when the buzzer is on), buttons from `nextActions`, reason
       prompt for reject / cancel. Dashboard, analytics, dispatch and settings still use demo data
-- [ ] **Seller stock screen** on the new seller endpoints (after backend Phase 4)
+- [ ] **Seller stock & menu** (built on `feat/seller-catalog`, awaiting owner review): Menu &
+      Products and Inventory & Stock on `/api/seller/:sellerCode/products` (+ `catalog-listings` for
+      quick stores) via `useStoreProducts`; edit price / MRP / stock / prep time / max per order,
+      availability switch, add product (pending review), add from catalog. Sizes and add-ons are not
+      editable here yet; "Product Masters" was removed from the seller portal
 - [ ] Admin screens on the new admin endpoints (after backend Phases 5–6)
 - [ ] Udhari screens — **skipped until the owner decides**
 

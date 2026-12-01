@@ -48,7 +48,7 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
     );
   }
 
-  if (storesLoading || authLoading) return <OrderListSkeleton />;
+  if (storesLoading || authLoading) return <OrderListSkeleton label="Loading orders…" />;
 
   if (!store) {
     return (
@@ -109,7 +109,7 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
       </div>
 
       {ordersLoading ? (
-        <OrderListSkeleton count={3} />
+        <OrderListSkeleton count={3} label="Loading orders…" />
       ) : error && !orders.length ? (
         <div role="alert" className="rounded-2xl bg-red-50 p-4 text-sm text-red-800">
           {error}
