@@ -70,10 +70,11 @@ town or village. This repo is the React app; the API lives in the separate `back
       per vertical (Quick included) priced by the server quotes, COD checkout (online payment
       "coming soon"). Never build customer menus from
       `/api/catalog/inventory/:sellerCode` or `/api/catalog/products`
-- [ ] **Quick commerce storefront UI**: home (store + ETA banner, departments, rails), category
+- [x] **Quick commerce storefront UI**: home (store + ETA banner, departments, rails), category
       list, search, item page with pack sizes, a not-serviceable state, "Only N left" and the
-      max-per-order limit
-- [ ] **Cart + checkout**: one store per order, fees from the checkout quote (delivery, handling,
+      max-per-order limit; cart quantity steppers on cards and pack sizes, stock states, and
+      search/category navigation
+- [x] **Cart + checkout**: one store per order, fees from the checkout quote (delivery, handling,
       small-cart, "add ₹X for free delivery"), real `productId`s instead of the demo product ids
 - [x] **Order tracking**: My Orders and tracking from `/api/orders` with the server's `progress` /
       `canCancel`, cancel with reason, acceptance countdown, 20 s refresh while active, checkout

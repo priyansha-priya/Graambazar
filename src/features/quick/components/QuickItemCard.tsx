@@ -1,12 +1,89 @@
 import React from 'react';
+import { Minus, Package, Plus } from 'lucide-react';
 import { QuickItem } from '../../../types/quick';
 import { formatINR } from '../../../utils/currency';
 
-export const QuickItemCard: React.FC<{ item: QuickItem; onOpen: () => void; onAdd: () => void }> = ({ item, onOpen, onAdd }) => (
+export const QuickItemStockStatus: React.FC<{ item: QuickItem }> = ({ item }) => (
+  <>
+    {!item.inStock ? (
+      <p className="mt-1 text-xs font-medium text-red-700">Out of stock</p>
+    ) : item.lowStockCount !== undefined ? (
+      <p className="mt-1 text-xs font-medium text-amber-700">Only {item.lowStockCount} left</p>
+    ) : null}
+  </>
+);
+
+export const QuickQuantityControl: React.FC<{
+  item: QuickItem;
+  quantity: number;
+  onAdd: () => void;
+  onDecrease: () => void;
+  onIncrease: () => void;
+}> = ({ item, quantity, onAdd, onDecrease, onIncrease }) => {
+  const min = item.quantityRules?.minQuantity ?? 1;
+  if (quantity <= 0) {
+    const cannotAdd = !item.inStock
+      || (item.maxQtyPerOrder !== undefined && min > item.maxQtyPerOrder + 1e-9)
+      || (item.lowStockCount !== undefined && min > item.lowStockCount + 1e-9);
+    return (
+      <button
+        type="button"
+        onClick={onAdd}
+        disabled={cannotAdd}
+        className="mt-auto pt-2"
+      >
+        <span className={`block rounded-lg border px-3 py-2 text-sm font-bold ${item.inStock ? 'border-green-700 text-green-800 hover:bg-green-50' : 'border-slate-200 text-slate-400'}`}>
+          {!item.inStock ? 'Out of stock' : cannotAdd ? 'Unavailable' : 'Add to cart'}
+        </span>
+      </button>
+    );
+  }
+
+  const step = item.quantityRules?.quantityStep ?? 1;
+  const max = item.maxQtyPerOrder;
+  const cannotIncrease = !item.inStock
+    || (max !== undefined && quantity + step > max + 1e-9)
+    || (item.lowStockCount !== undefined && quantity + step > item.lowStockCount + 1e-9);
+  const atMax = max !== undefined && quantity + step > max + 1e-9 && item.inStock;
+  const precision = item.quantityRules?.quantityPrecision ?? 0;
+
+  return (
+    <div className="mt-auto pt-2">
+      <div className="flex items-center justify-between rounded-lg border border-green-700 px-2 py-1.5">
+        <button type="button" onClick={onDecrease} aria-label={`Decrease ${item.name}`} className="rounded p-1 text-green-800 hover:bg-green-50">
+          <Minus className="h-4 w-4" />
+        </button>
+        <span aria-live="polite" className="min-w-10 text-center text-sm font-bold">
+          {quantity.toLocaleString('en-IN', { maximumFractionDigits: precision })}
+        </span>
+        <button type="button" onClick={onIncrease} disabled={cannotIncrease} aria-label={`Increase ${item.name}`} className="rounded p-1 text-green-800 hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-40">
+          <Plus className="h-4 w-4" />
+        </button>
+      </div>
+      {atMax && <p className="mt-1 text-center text-xs font-medium text-slate-600">Max {max} per order</p>}
+    </div>
+  );
+};
+
+export const QuickItemCard: React.FC<{
+  item: QuickItem;
+  quantity: number;
+  onOpen: () => void;
+  onAdd: () => void;
+  onDecrease: () => void;
+  onIncrease: () => void;
+}> = ({ item, quantity, onOpen, onAdd, onDecrease, onIncrease }) => (
   <article className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm flex flex-col">
     <button type="button" onClick={onOpen} className="text-left">
       <div className="h-32 rounded-xl bg-slate-50 flex items-center justify-center overflow-hidden">
-        {item.imageUrls[0] ? <img src={item.imageUrls[0]} alt={item.name} className="h-full w-full object-contain" loading="lazy" /> : <span className="text-sm text-slate-400">No image</span>}
+        {item.imageUrls[0] ? (
+          <img src={item.imageUrls[0]} alt={item.name} className="h-full w-full object-contain" loading="lazy" />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-green-50 to-amber-50 text-slate-400">
+            <Package aria-hidden="true" className="h-8 w-8 text-green-700/60" />
+            <span className="text-xs">Image coming soon</span>
+          </div>
+        )}
       </div>
       <p className="mt-2 text-sm font-semibold text-slate-900 line-clamp-2">{item.name}</p>
       <p className="text-xs text-slate-500">{item.brand ? `${item.brand} · ` : ''}{item.packSize}</p>
@@ -15,10 +92,7 @@ export const QuickItemCard: React.FC<{ item: QuickItem; onOpen: () => void; onAd
       <span className="font-bold">{formatINR(item.pricePaise)}</span>
       {item.mrpPaise > item.pricePaise && <><span className="text-xs text-slate-400 line-through">{formatINR(item.mrpPaise)}</span><span className="text-xs text-green-700">{item.discountPercent}% off</span></>}
     </div>
-    {item.lowStockCount !== undefined && <p className="mt-1 text-xs font-medium text-amber-700">Only {item.lowStockCount} left</p>}
-    {item.maxQtyPerOrder && <p className="text-xs text-slate-500">Max {item.maxQtyPerOrder} per order</p>}
-    <button type="button" onClick={onAdd} disabled={!item.inStock} className="mt-auto pt-2">
-      <span className={`block rounded-lg border px-3 py-2 text-sm font-bold ${item.inStock ? 'border-green-700 text-green-800 hover:bg-green-50' : 'border-slate-200 text-slate-400'}`}>{item.inStock ? 'Add to cart' : 'Out of stock'}</span>
-    </button>
+    <QuickItemStockStatus item={item} />
+    <QuickQuantityControl item={item} quantity={quantity} onAdd={onAdd} onDecrease={onDecrease} onIncrease={onIncrease} />
   </article>
 );
