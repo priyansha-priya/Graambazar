@@ -21,7 +21,7 @@ import { VerticalBadge } from './components/VerticalBadge';
 import { brandScales } from '../../config/theme';
 
 /** Banner fill when none is chosen: Tangerine 700 keeps white banner text at WCAG AA. */
-const DEFAULT_BANNER_COLOR = brandScales.tangerine[700];
+const DEFAULT_BANNER_COLOR: string = brandScales.tangerine[700];
 
 export const AdminCmsBannersView: React.FC = () => {
   const {
