@@ -1,6 +1,6 @@
-# GramBazaar — Image & Media Guidelines (Sub-Phase 1.7)
+# Tazgo — Image & Media Guidelines (Sub-Phase 1.7)
 
-This document establishes the **Image and Media Architecture** for GramBazaar. It defines exact dimensions, aspect ratios, allowed formats, proposed file size limits, compression pipelines, and fallback strategies.
+This document establishes the **Image and Media Architecture** for Tazgo. It defines exact dimensions, aspect ratios, allowed formats, proposed file size limits, compression pipelines, and fallback strategies.
 
 ---
 

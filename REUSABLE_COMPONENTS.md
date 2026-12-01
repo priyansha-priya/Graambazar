@@ -1,6 +1,6 @@
-# GramBazaar — Reusable Component Catalogue (Sub-Phase 1.9)
+# Tazgo — Reusable Component Catalogue (Sub-Phase 1.9)
 
-This document details the **20 Reusable Design System Components** that ensure visual consistency, accessibility, and zero-code duplication across the entire GramBazaar codebase.
+This document details the **20 Reusable Design System Components** that ensure visual consistency, accessibility, and zero-code duplication across the entire Tazgo codebase.
 
 ---
 

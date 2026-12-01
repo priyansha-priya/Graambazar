@@ -48,7 +48,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     setSubmitting(true);
     try {
       await signInWithEmail(email, password, rememberMe);
-      onAuthComplete('Welcome back to GramBazaar!');
+      onAuthComplete('Welcome back to Tazgo!');
     } catch (e) {
       setErrors({ form: e instanceof Error ? e.message : 'Unable to sign in right now.' });
     } finally {
@@ -90,7 +90,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             Welcome Back
           </p>
           <h1 className="auth-display text-2xl sm:text-[1.75rem] font-extrabold text-[#1F2937] tracking-tight leading-tight">
-            Sign in to GramBazaar
+            Sign in to Tazgo
           </h1>
           <p className="text-sm text-[#6B7280] leading-relaxed">
             Use your mobile number or email to continue shopping from your nearby village stores.
@@ -115,7 +115,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         {mode === 'MOBILE' ? (
           <PhoneOtpForm
             verifyLabel="Verify & Sign In"
-            onVerified={() => onAuthComplete('Welcome to GramBazaar!')}
+            onVerified={() => onAuthComplete('Welcome to Tazgo!')}
           />
         ) : (
           <form onSubmit={handleEmailSubmit} noValidate className="space-y-4">
@@ -190,7 +190,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         {/* Bottom Switch Link */}
         <div className="pt-5 border-t border-[#E5E7EB] text-center">
           <p className="text-sm text-[#6B7280]">
-            New to GramBazaar?{' '}
+            New to Tazgo?{' '}
             <button
               type="button"
               onClick={() => onChangeScreen('SIGNUP')}

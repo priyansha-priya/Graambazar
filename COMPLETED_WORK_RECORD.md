@@ -1,4 +1,4 @@
-# GramBazaar – Completed Work Record
+# Tazgo – Completed Work Record
 
 **Audit Timestamp:** November 2, 2026  
 **Auditor:** Lead Systems Engineer  

@@ -1,5 +1,5 @@
 -- ============================================================================
--- GramBazaar Marketplace — Complete PostgreSQL Database Schema Export
+-- Tazgo Marketplace — Complete PostgreSQL Database Schema Export
 -- Target Database: PostgreSQL 16+ / Neon PostgreSQL (Serverless Postgres)
 -- Source Audit: docs/database/ (er-diagram.dbml, database-design.md,
 --               data-dictionary.md, table-relationships.md,

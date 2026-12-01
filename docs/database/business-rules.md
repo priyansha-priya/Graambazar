@@ -1,6 +1,6 @@
-# GramBazaar Database Business Rules
+# Tazgo Database Business Rules
 
-This document defines the strict **database-enforced** and **transactional application-layer** business rules across every GramBazaar workflow. Every rule maps directly to the PostgreSQL schema and Prisma transaction boundaries.
+This document defines the strict **database-enforced** and **transactional application-layer** business rules across every Tazgo workflow. Every rule maps directly to the PostgreSQL schema and Prisma transaction boundaries.
 
 ---
 
@@ -176,7 +176,7 @@ Valid forward & terminal transitions enforced by application state machine and l
 ---
 
 ## 18. Seller-Managed Udhari (Ownership & Policy Gate)
-- **Strict Seller Ownership:** Udhari is a direct trust relationship between a specific village shop (`seller_id`) and a specific customer (`customer_id`). GramBazaar does NOT underwrite, lend, or bear default liability.
+- **Strict Seller Ownership:** Udhari is a direct trust relationship between a specific village shop (`seller_id`) and a specific customer (`customer_id`). Tazgo does NOT underwrite, lend, or bear default liability.
 - A seller MUST explicitly enable Udhari and acknowledge the credit risk policy (`sellers.udhari_enabled = true AND sellers.udhari_policy_acknowledged_at IS NOT NULL`) before creating `customer_credit_profiles` or accepting `UDHAR` checkout orders.
 - Admin users can view Udhari exposure and mediate disputes (`AdminUdhariView`), but CANNOT create credit limits or post sales on a seller's behalf.
 

@@ -410,7 +410,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           {!isCollapsed && (
             <div className="truncate text-left">
               <h2 className="font-extrabold text-white text-sm tracking-tight truncate">
-                GramBazaar Admin
+                Tazgo Admin
               </h2>
               <span className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider block">
                 Universal Marketplace

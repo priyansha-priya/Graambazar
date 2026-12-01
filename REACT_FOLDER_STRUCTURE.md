@@ -1,6 +1,6 @@
-# GramBazaar — React Folder & File Architecture (Sub-Phase 1.10)
+# Tazgo — React Folder & File Architecture (Sub-Phase 1.10)
 
-This document establishes the **Feature-Based React Architecture** for GramBazaar. It defines the folder tree and explains the role, responsibilities, imports, and exports of each key file.
+This document establishes the **Feature-Based React Architecture** for Tazgo. It defines the folder tree and explains the role, responsibilities, imports, and exports of each key file.
 
 ---
 

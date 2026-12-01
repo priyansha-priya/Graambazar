@@ -204,11 +204,11 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
         <div className="p-4 bg-gradient-to-r from-[#218838] to-[#176B2C] text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-xs flex items-center justify-center font-black text-lg">
-              GB
+              TZ
             </div>
             <div>
               <h3 className="font-extrabold text-base tracking-tight leading-none">
-                GramBazaar
+                Tazgo
               </h3>
               <p className="text-[11px] text-white/80 mt-1">Village Food &amp; Grocery</p>
             </div>
@@ -658,7 +658,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
             <Globe className="w-3.5 h-3.5 text-[#218838]" />
             <span className="font-semibold text-[#1F2937]">हिन्दी / English</span>
           </div>
-          <span className="font-mono text-[10px]">GramBazaar</span>
+          <span className="font-mono text-[10px]">Tazgo</span>
         </div>
       </div>
     </div>

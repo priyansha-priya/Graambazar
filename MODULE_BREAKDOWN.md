@@ -1,4 +1,4 @@
-# GramBazaar — Module Breakdown (Sub-Phase 1.2)
+# Tazgo — Module Breakdown (Sub-Phase 1.2)
 
 This document provides the exhaustive breakdown of all modules across the **Customer Surface**, **Seller Portal**, **Admin Portal**, and **Core Platform Services**, including dependencies, MVP classification, and ownership.
 

@@ -1,15 +1,15 @@
-# GramBazaar – Project Progress Tracker
+# Tazgo – Project Progress Tracker
 
 **Document Version:** 1.0.0  
 **Last Updated:** November 2, 2026  
-**Project Identifier:** GramBazaar Rural Commerce Ecosystem  
+**Project Identifier:** Tazgo Rural Commerce Ecosystem\
 **Target Architecture:** Multi-Village Hyperlocal Dual-Catalog (Food/Kirana) Platform (Customer Web App + Seller Terminal + Super Admin Control Suite)
 
 ---
 
 ## 1. Executive Summary & Phase Status Overview
 
-GramBazaar is currently in active development. Phase 1 through Phase 6 are fully implemented and verified on the React/TypeScript frontend. Phase 7 (Super Admin Suite) has completed all 10 core administrative view modules, administrative navigation, and mock state management; backend persistence and live database syncing remain pending. Phase 8 (Relational Cloud SQL / Firebase Backend, Real OTP SMS Authentication, Live Payment Gateway, Physical ESC/POS Bluetooth Printing) has not been started.
+Tazgo is currently in active development. Phase 1 through Phase 6 are fully implemented and verified on the React/TypeScript frontend. Phase 7 (Super Admin Suite) has completed all 10 core administrative view modules, administrative navigation, and mock state management; backend persistence and live database syncing remain pending. Phase 8 (Relational Cloud SQL / Firebase Backend, Real OTP SMS Authentication, Live Payment Gateway, Physical ESC/POS Bluetooth Printing) has not been started.
 
 | Phase | Description | Status | Completion % | Pending Scope |
 |---|---|---|:---:|---|

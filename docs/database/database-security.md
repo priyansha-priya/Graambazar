@@ -1,4 +1,4 @@
-# GramBazaar Database Security, Privacy & Compliance Architecture
+# Tazgo Database Security, Privacy & Compliance Architecture
 
 This document defines the security controls required to protect customer PII, seller KYC/bank data, financial ledgers, Udhari balances, and administrative actions in a production PostgreSQL + Node.js/Express + Prisma deployment.
 

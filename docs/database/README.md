@@ -1,6 +1,6 @@
-# GramBazaar Database Architecture & Blueprint
+# Tazgo Database Architecture & Blueprint
 
-This folder contains the complete, production-oriented **PostgreSQL + Prisma ORM** database design for **GramBazaar** — a rural/local-area Food (Restaurants, Hotels, Dhabas, Bakeries — strictly excluding tiffin services) and Grocery (Kirana & General Stores) multi-village marketplace, designed for extensibility across Hardware, Apparel, Electronics, Furniture, and Agriculture verticals.
+This folder contains the complete, production-oriented **PostgreSQL + Prisma ORM** database design for **Tazgo** — a rural/local-area Food (Restaurants, Hotels, Dhabas, Bakeries — strictly excluding tiffin services) and Grocery (Kirana & General Stores) multi-village marketplace, designed for extensibility across Hardware, Apparel, Electronics, Furniture, and Agriculture verticals.
 
 > **Scope Notice:** This folder is a **Database Design Blueprint only**. No live database connection, backend service, Prisma package installation, or frontend code changes have been made.
 
@@ -27,7 +27,7 @@ Review these files in the exact numbered sequence below to move from architectur
 
 | Order | File | Purpose | Audience |
 |---|---|---|---|
-| **1** | [`README.md`](./README.md) | Orientation, stack conventions, domain map, and audit summary of existing GramBazaar UI modules. | Everyone |
+| **1** | [`README.md`](./README.md) | Orientation, stack conventions, domain map, and audit summary of existing Tazgo UI modules. | Everyone |
 | **2** | [`database-design.md`](./database-design.md) | Master architectural blueprint covering all **13 domains (74 tables)**, columns, data types, keys, status state machines, design rationale, and **Open Business Decisions**. | Architects, Backend & Product Leads |
 | **3** | [`er-diagram.dbml`](./er-diagram.dbml) | Complete, syntactically valid **DBML** schema ready to paste directly into [dbdiagram.io](https://dbdiagram.io) to visualize all 74 tables, table groups, enums, and foreign-key relationships. | Architects, Engineers, Stakeholders |
 | **4** | [`table-relationships.md`](./table-relationships.md) | Explicit catalog of all **1:1**, **1:N**, **M:N**, and **self-referencing** relationships, foreign-key delete/update rules, and cross-module dependency flows. | Backend & Database Engineers |
@@ -39,9 +39,9 @@ Review these files in the exact numbered sequence below to move from architectur
 
 ---
 
-## Existing GramBazaar Project Audit Summary
+## Existing Tazgo Project Audit Summary
 
-Every table in this blueprint was derived directly from auditing the existing GramBazaar frontend codebase (`src/types/*`, `src/contexts/*`, and `src/features/*`):
+Every table in this blueprint was derived directly from auditing the existing Tazgo frontend codebase (`src/types/*`, `src/contexts/*`, and `src/features/*`):
 
 | Portal / Module | Existing UI Screens Audited | Core Database Tables Mapped |
 |---|---|---|

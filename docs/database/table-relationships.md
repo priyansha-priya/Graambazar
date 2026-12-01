@@ -1,6 +1,6 @@
-# GramBazaar Table Relationships & Foreign Key Architecture
+# Tazgo Table Relationships & Foreign Key Architecture
 
-This document catalogs every relationship across the **74 tables** in the GramBazaar PostgreSQL schema — organized by cardinality (**1:1**, **1:N**, **M:N**, and **Self-Referencing**), foreign key delete/update semantics, and cross-module dependency flows.
+This document catalogs every relationship across the **74 tables** in the Tazgo PostgreSQL schema — organized by cardinality (**1:1**, **1:N**, **M:N**, and **Self-Referencing**), foreign key delete/update semantics, and cross-module dependency flows.
 
 ---
 
@@ -76,7 +76,7 @@ Enforced in PostgreSQL via a `UNIQUE` constraint (or shared `PRIMARY KEY`) on th
 | `order_returns` | `order_return_items` | `order_return_items.order_return_id` | Specific line items returned and their refund values. |
 | `order_items` | `order_return_items` | `order_return_items.order_item_id` | Enforces returned qty ≤ ordered qty. |
 | `seller_staff_members` | `order_deliveries` | `order_deliveries.seller_staff_id` | Orders dispatched via shop's in-house runner. |
-| `delivery_partners` | `order_deliveries` | `order_deliveries.delivery_partner_id` | Orders dispatched via GramBazaar village fleet rider. |
+| `delivery_partners` | `order_deliveries` | `order_deliveries.delivery_partner_id` | Orders dispatched via Tazgo village fleet rider. |
 | `orders` | `payment_transactions` | `payment_transactions.order_id` | Supports multiple payment attempts (e.g., 1 failed UPI + 1 captured UPI retry). |
 | `orders` | `refunds` | `refunds.order_id` | Supports full or multiple partial refunds on an order. |
 | `payment_transactions` | `refunds` | `refunds.payment_transaction_id` | Traces refund back to original captured payment. |

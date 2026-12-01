@@ -1,8 +1,8 @@
-# GramBazaar Complete Database Design (PostgreSQL + Prisma)
+# Tazgo Complete Database Design (PostgreSQL + Prisma)
 
 ## 1. Database Architecture Overview
 
-GramBazaar is a **multi-village, multi-seller local commerce platform** supporting:
+Tazgo is a **multi-village, multi-seller local commerce platform** supporting:
 - **Grocery & Kirana Stores** (weight-based staples, local rural units like `pav`, packaged FMCG, rack/shelf & expiry tracking, low-stock reorder alerts).
 - **Food Establishments** (**Restaurants, Hotels, Dhabas, and Bakeries strictly** — tiffin/subscription meal services are explicitly prohibited).
 - **Future & Non-Food Rural Retail Verticals** (Hardware, Apparel, Electronics, Furniture, Agriculture) using a single universal catalog architecture without creating separate product tables per category.
@@ -269,7 +269,7 @@ All status and categorical fields use strongly-typed PostgreSQL `ENUM`s (mapped 
 ### Domain 6: Shopping Cart
 
 #### 6.1 `carts`
-**Purpose:** Active customer cart strictly bound to **one seller** at a time (enforcing GramBazaar's single-seller cart guard).
+**Purpose:** Active customer cart strictly bound to **one seller** at a time (enforcing Tazgo's single-seller cart guard).
 - **Columns:** `id` (UUID PK), `customer_id` (`UUID` FK → `users.id` UNIQUE NOT NULL), `seller_id` (`UUID` FK → `sellers.id` NULL), `village_id` (`UUID` FK → `villages.id` NULL), `fulfilment_mode` (`fulfilment_mode` DEFAULT `'DELIVERY'`), `coupon_id` (`UUID` FK → `offers_coupons.id` NULL), `created_at`, `updated_at`.
 
 #### 6.2 `cart_items`
@@ -378,7 +378,7 @@ All status and categorical fields use strongly-typed PostgreSQL `ENUM`s (mapped 
 
 ### Domain 12: Food & Grocery Seller Safety, Quality & Assessment System
 
-Supports the complete `SellerSafetyQualityView` & `AdminSafetyQualityView` framework already built in GramBazaar:
+Supports the complete `SellerSafetyQualityView` & `AdminSafetyQualityView` framework already built in Tazgo:
 
 - **12.1 `safety_training_modules`**: Curriculum for `FOOD` (hygiene, kitchen sanitation, raw/cooked separation, temperature, pest control) and `GROCERY` (authenticity, expiry/batch checks, FIFO/FEFO, contamination prevention, grains/spices handling).
 - **12.2 `seller_training_completions`**: M:N `(seller_id, module_id)` with `completed_at`.
@@ -436,7 +436,7 @@ The following business rules were either ambiguous or had minor discrepancies in
    - For Kirana Grocery orders, should inventory be **reserved** (`reserved_quantity += qty`) on `PLACED` and permanently deducted on `ACCEPTED`, or deducted immediately on `PLACED` and restored on `REJECTED`/`CANCELLED`?
 5. **Multi-Seller Orders vs. Single-Seller Cart:**
    - `CartContext` enforces 1 seller per cart/order.
-   - *Decision Needed:* Will GramBazaar ever allow a single checkout spanning a Kirana store and a Restaurant (requiring a parent `order_groups` table), or will single-seller orders remain permanent?
+   - *Decision Needed:* Will Tazgo ever allow a single checkout spanning a Kirana store and a Restaurant (requiring a parent `order_groups` table), or will single-seller orders remain permanent?
 6. **Product-Level vs. Seller-Level Reviews:**
    - `AdminReviewsView` currently models one review per order tied to a seller (`reviews.order_id` UNIQUE).
    - *Decision Needed:* Do you also want individual product-level star ratings (especially for Hardware/Apparel/Grocery items) in Phase 1, or keep order/seller-level reviews only?

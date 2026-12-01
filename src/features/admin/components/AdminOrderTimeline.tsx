@@ -105,7 +105,7 @@ export const AdminOrderTimeline: React.FC<AdminOrderTimelineProps> = ({ order })
     {
       id: 'placed',
       label: 'Order Placed',
-      description: 'Customer submitted order via GramBazaar checkout',
+      description: 'Customer submitted order via Tazgo checkout',
       state: resolveStepState(1, true),
       timestamp: placedEv?.timestamp || order.createdAt,
       actorRole: placedEv?.actorRole || 'CUSTOMER',

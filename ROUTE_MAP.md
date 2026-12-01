@@ -1,4 +1,4 @@
-# GramBazaar — Routing & Navigation Map (Sub-Phase 1.11)
+# Tazgo — Routing & Navigation Map (Sub-Phase 1.11)
 
 This document maps all application routes, layout wrappers, allowed roles, menu labels, and authorization statuses.
 

@@ -67,7 +67,7 @@ const ACTION_CONFIG: Record<
     requireReason: false,
     bannerTone: 'success',
     description: (s) =>
-      `Approving ${s.name} marks KYC as verified and qualifies the store to go live on GramBazaar.`,
+      `Approving ${s.name} marks KYC as verified and qualifies the store to go live on Tazgo.`,
     presets: ['All KYC documents verified and field check passed', 'Approved for initial village pilot'],
     placeholder: 'Optional approval remarks for the seller audit trail...',
   },

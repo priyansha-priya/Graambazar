@@ -424,7 +424,7 @@ export const SellerAddProductModal: React.FC<SellerAddProductModalProps> = ({
       moderationStatus: editingProduct ? editingProduct.moderationStatus : 'PENDING_REVIEW',
       moderationNotes: editingProduct
         ? editingProduct.moderationNotes
-        : 'Submitted by verified seller using centralized GramBazaar Masters.',
+        : 'Submitted by verified seller using centralized Tazgo Masters.',
       isActive: true,
       isAvailable: true,
     };

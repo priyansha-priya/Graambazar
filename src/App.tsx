@@ -293,7 +293,7 @@ function MainMarketplaceApp() {
       .filter(Boolean)
       .slice(0, 2)
       .map((part) => part[0]?.toUpperCase() || '')
-      .join('') || 'GB';
+      .join('') || 'TZ';
 
   const activeAccountSummary: AuthAccountSummary =
     activePortalRole === 'ADMIN'
@@ -390,11 +390,11 @@ function MainMarketplaceApp() {
               className="flex items-center gap-2.5 cursor-pointer text-left"
             >
               <div className="w-9 h-9 rounded-full bg-[#218838] text-white flex items-center justify-center font-black text-base shadow-xs">
-                GB
+                TZ
               </div>
               <div className="hidden xs:block">
                 <span className="font-extrabold text-base sm:text-lg text-[#1F2937] tracking-tight">
-                  GramBazaar
+                  Tazgo
                 </span>
               </div>
             </button>
@@ -1012,7 +1012,7 @@ function MainMarketplaceApp() {
           void signOutUser();
           setIsLogoutModalOpen(false);
           setAuthScreen('LOGIN');
-          showToast('Signed out of GramBazaar.');
+          showToast('Signed out of Tazgo.');
         }}
       />
 

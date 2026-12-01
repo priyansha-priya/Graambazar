@@ -1,5 +1,5 @@
 /**
- * GramBazaar Centralized Theme System
+ * Tazgo Centralized Theme System
  * Single Source of Truth for design tokens, colors, spacing, typography, and breakpoints.
  */
 

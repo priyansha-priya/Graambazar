@@ -1,4 +1,4 @@
-# GramBazaar – File Change Log & Repository Inventory
+# Tazgo – File Change Log & Repository Inventory
 
 **Audit Date:** November 2, 2026  
 **Repository Branch:** main  

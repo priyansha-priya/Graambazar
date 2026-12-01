@@ -90,7 +90,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
               Password updated successfully
             </h1>
             <p className="text-sm text-[#6B7280] leading-relaxed max-w-sm mx-auto">
-              Your GramBazaar password has been changed. You can now sign in with your new credentials.
+              Your Tazgo password has been changed. You can now sign in with your new credentials.
             </p>
           </div>
 
@@ -103,7 +103,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
               rightIcon={<ArrowRight className="w-4 h-4" />}
               onClick={() => onChangeScreen('LOGIN')}
             >
-              Sign In to GramBazaar
+              Sign In to Tazgo
             </Button>
           </div>
         </div>

@@ -1,4 +1,4 @@
-# GramBazaar — Page-Wise Table & Listing Specification (Sub-Phase 1.6)
+# Tazgo — Page-Wise Table & Listing Specification (Sub-Phase 1.6)
 
 This document specifies **every single table, data listing, and queue** across the Customer, Seller, and Admin surfaces, with exact columns, ordering, filters, formatting, row actions, status badges, and responsive treatments.
 

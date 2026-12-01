@@ -507,7 +507,7 @@ export function buildCustomerActivityTimeline(params: {
       id: `reg_${customer.id}`,
       type: 'REGISTERED',
       title: 'Customer Account Registered',
-      description: `Joined GramBazaar in ${customer.villageName} (${customer.landmark})`,
+      description: `Joined Tazgo in ${customer.villageName} (${customer.landmark})`,
       timestamp: customer.joinedAt,
       sortTs: new Date(customer.joinedAt).getTime() || 0,
     });

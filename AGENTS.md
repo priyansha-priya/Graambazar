@@ -1,6 +1,6 @@
-# GramBazar frontend – agent guide
+# Tazgo frontend – agent guide
 
-GramBazar is a local marketplace (food, quick commerce, apparel, furniture, …) that works in any
+Tazgo is a local marketplace (food, quick commerce, apparel, furniture, …) that works in any
 town or village. This repo is the React app; the API lives in the separate `backend` repo
 (read `../backend/AGENTS.md` for the API, data rules and backend roadmap).
 

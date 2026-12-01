@@ -1,6 +1,6 @@
-# GramBazaar Indexes, Constraints & Query Optimization
+# Tazgo Indexes, Constraints & Query Optimization
 
-This guide documents every **Unique Constraint**, **Check / Integrity Constraint**, **Foreign Key Index**, **Composite B-Tree / Partial / GIN Index**, and **PostgreSQL Query Optimization strategy** for the GramBazaar database.
+This guide documents every **Unique Constraint**, **Check / Integrity Constraint**, **Foreign Key Index**, **Composite B-Tree / Partial / GIN Index**, and **PostgreSQL Query Optimization strategy** for the Tazgo database.
 
 > **PostgreSQL Rule of Thumb:** Unlike Primary Keys and Unique Constraints, PostgreSQL does **NOT** automatically create indexes on `FOREIGN KEY` columns. Every frequently joined or filtered FK column is explicitly indexed below to prevent full-table scans on joins and parent-row deletes.
 

@@ -570,7 +570,7 @@ export const AdminCustomersView: React.FC = () => {
             <p className="text-xs text-[#6B7280] leading-relaxed">
               {blockTarget.status === 'ACTIVE'
                 ? 'Blocked customers cannot place new COD or online orders until restored by an Admin.'
-                : 'Restoring this account immediately re-enables ordering across GramBazaar villages.'}
+                : 'Restoring this account immediately re-enables ordering across Tazgo villages.'}
             </p>
             {blockTarget.status === 'ACTIVE' && (
               <div>

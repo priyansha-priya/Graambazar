@@ -51,7 +51,7 @@ export const VerifyPhoneScreen: React.FC<VerifyPhoneScreenProps> = ({
 
         <PhoneOtpForm
           verifyLabel="Verify Mobile Number"
-          onVerified={() => onAuthComplete('Mobile number verified. Welcome to GramBazaar!')}
+          onVerified={() => onAuthComplete('Mobile number verified. Welcome to Tazgo!')}
         />
 
         <div className="pt-5 border-t border-[#E5E7EB] flex items-center justify-between text-xs">

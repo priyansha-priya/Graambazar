@@ -194,7 +194,7 @@ const getInitialMockOrders = (): Order[] => {
           fromStatus: 'placed',
           toStatus: 'placed',
           actorRole: 'CUSTOMER',
-          reason: 'Order placed by customer via GramBazaar Checkout',
+          reason: 'Order placed by customer via Tazgo Checkout',
           timestamp: secsAgo(45),
         },
       ],

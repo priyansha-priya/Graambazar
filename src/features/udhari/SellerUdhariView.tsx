@@ -631,7 +631,7 @@ export const SellerUdhariView: React.FC = () => {
             Important Compliance Notice:
           </div>
           <p>
-            "Credit is offered by my shop at my own risk; the GramBazaar platform does not guarantee repayment, act as a debt collector, or lend money."
+            "Credit is offered by my shop at my own risk; the Tazgo platform does not guarantee repayment, act as a debt collector, or lend money."
           </p>
           <p>
             By enabling this digital khata, you acknowledge that you independently assess customer creditworthiness, set limits, and collect repayments. The platform provides transparent ledger records and reminders only.

@@ -1,6 +1,6 @@
-# GramBazaar — Centralized Design System & Theme Specification (Sub-Phase 1.8)
+# Tazgo — Centralized Design System & Theme Specification (Sub-Phase 1.8)
 
-This document establishes the **Single Source of Truth** for GramBazaar’s design system, design tokens, color palette, typography, spacing, shadows, and component states.
+This document establishes the **Single Source of Truth** for Tazgo’s design system, design tokens, color palette, typography, spacing, shadows, and component states.
 
 ---
 
@@ -8,7 +8,7 @@ This document establishes the **Single Source of Truth** for GramBazaar’s desi
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                       GRAMBAZAAR COLOR TOKENS                               │
+│                       TAZGO COLOR TOKENS                               │
 ├──────────────────────┬──────────────────────┬───────────────────────────────┤
 │ Primary Green        │ #218838              │ Brand primary, checkout CTA   │
 │ Primary Green Dark   │ #176B2C              │ Hover state, active borders   │

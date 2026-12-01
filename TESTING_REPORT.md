@@ -1,4 +1,4 @@
-# GramBazaar – Testing & Verification Report
+# Tazgo – Testing & Verification Report
 
 **Audit Date:** November 2, 2026  
 **Auditor:** Quality Assurance & Systems Engineering  

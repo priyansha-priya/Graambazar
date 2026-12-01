@@ -1,6 +1,6 @@
-# GramBazaar — Implementation Roadmap & Execution Gates (Sub-Phase 1.13)
+# Tazgo — Implementation Roadmap & Execution Gates (Sub-Phase 1.13)
 
-This document outlines the **Phased Implementation Roadmap**, component dependencies, exit criteria, and release gates for GramBazaar.
+This document outlines the **Phased Implementation Roadmap**, component dependencies, exit criteria, and release gates for Tazgo.
 
 ---
 

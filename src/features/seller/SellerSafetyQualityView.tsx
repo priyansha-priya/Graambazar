@@ -158,7 +158,7 @@ export const SellerSafetyQualityView: React.FC = () => {
     setExamInProgress(false);
     showFeedback(
       attempt.passed
-        ? `Congratulations! You passed with ${attempt.scorePercent}% (${attempt.correctCount}/${attempt.totalQuestions}) and earned your GramBazaar Safety Certificate.`
+        ? `Congratulations! You passed with ${attempt.scorePercent}% (${attempt.correctCount}/${attempt.totalQuestions}) and earned your Tazgo Safety Certificate.`
         : `Assessment completed: ${attempt.scorePercent}%. Minimum ${PASSING_EXAM_SCORE_PERCENT}% is required to earn certification — review weak topics and retry.`
     );
   };
@@ -414,7 +414,7 @@ export const SellerSafetyQualityView: React.FC = () => {
                   Certification &amp; Customer Trust Pathway
                 </h2>
                 <p className="text-xs text-[#6B7280] mt-0.5">
-                  Complete all 3 pillars below to display the verified safety badge on your GramBazaar storefront.
+                  Complete all 3 pillars below to display the verified safety badge on your Tazgo storefront.
                 </p>
               </div>
 
@@ -949,7 +949,7 @@ export const SellerSafetyQualityView: React.FC = () => {
                     {isFood
                       ? 'village kitchens, dhabas, food handling, and delivery safety'
                       : 'kirana stores, expiry audits, FIFO/FEFO rotation, and contamination prevention'}
-                    . Score at least <strong>{PASSING_EXAM_SCORE_PERCENT}%</strong> to earn your GramBazaar Certified Safe Seller badge.
+                    . Score at least <strong>{PASSING_EXAM_SCORE_PERCENT}%</strong> to earn your Tazgo Certified Safe Seller badge.
                   </p>
                 </div>
 
@@ -1240,7 +1240,7 @@ export const SellerSafetyQualityView: React.FC = () => {
       <Modal
         isOpen={isCertificateOpen}
         onClose={() => setIsCertificateOpen(false)}
-        title="GramBazaar Certified Safe Seller"
+        title="Tazgo Certified Safe Seller"
         size="lg"
         footer={
           <div className="flex items-center justify-end gap-2">
@@ -1264,7 +1264,7 @@ export const SellerSafetyQualityView: React.FC = () => {
           </div>
           <div className="space-y-1">
             <p className="text-xs font-bold uppercase tracking-widest text-[#176B2C]">
-              GramBazaar Village Marketplace · Quality Assurance Council
+              Tazgo Village Marketplace · Quality Assurance Council
             </p>
             <h3 className="text-2xl font-extrabold text-[#1F2937]">
               Certificate of {isFood ? 'Food Safety & Hygiene' : 'Grocery Quality & Storage'} Compliance
@@ -1274,7 +1274,7 @@ export const SellerSafetyQualityView: React.FC = () => {
           <p className="text-xl font-extrabold text-[#176B2C]">{activeSeller.publicName}</p>
           <p className="text-xs text-[#475569] max-w-lg mx-auto leading-relaxed">
             located in <strong>{activeSeller.villageName}</strong>, has successfully completed the
-            GramBazaar {isFood ? 'Food Seller Hygiene & Safe Handling' : 'Kirana & Grocery Quality, Expiry & FIFO/FEFO'} Assessment Program with an examination score of{' '}
+            Tazgo {isFood ? 'Food Seller Hygiene & Safe Handling' : 'Kirana & Grocery Quality, Expiry & FIFO/FEFO'} Assessment Program with an examination score of{' '}
             <strong className="tabular-nums">{metrics.bestExamScore ?? 80}%</strong> and overall compliance rating of{' '}
             <strong className="tabular-nums">{metrics.overallComplianceScore}%</strong>.
           </p>

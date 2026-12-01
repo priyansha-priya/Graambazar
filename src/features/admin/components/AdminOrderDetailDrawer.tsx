@@ -169,7 +169,7 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
       .join('\n');
 
     const slipLines = [
-      `*GRAMBAZAAR ORDER SLIP*`,
+      `*TAZGO ORDER SLIP*`,
       `Order No: ${order.orderNumber} (${order.id})`,
       `Store: ${order.sellerName} (${order.sellerPhone})`,
       `Customer: ${order.customerName} (${order.customerPhone})`,

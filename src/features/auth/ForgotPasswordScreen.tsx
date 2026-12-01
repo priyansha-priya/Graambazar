@@ -143,7 +143,7 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
                 Forgot your password?
               </h1>
               <p className="text-sm text-[#6B7280] leading-relaxed">
-                No worries. Enter the mobile number or email linked to your GramBazaar account and we&apos;ll send you a reset link.
+                No worries. Enter the mobile number or email linked to your Tazgo account and we&apos;ll send you a reset link.
               </p>
             </div>
           </div>

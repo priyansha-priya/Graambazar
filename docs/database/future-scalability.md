@@ -1,4 +1,4 @@
-# GramBazaar Future Scalability & Evolution Roadmap
+# Tazgo Future Scalability & Evolution Roadmap
 
 This document explains how the current **74-table PostgreSQL + Prisma** architecture scales smoothly from a single-block rural pilot (3–5 villages) to a multi-state regional marketplace serving **10,000+ villages, 50,000+ sellers, and millions of monthly orders** without schema rewrites.
 

@@ -912,7 +912,7 @@ export const SellerCatalogView: React.FC<SellerCatalogViewProps> = ({
                 {filteredItems.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-10 text-center text-[#6B7280]">
-                      No matching products found. Click <strong>Add Product</strong> to create one using GramBazaar Masters.
+                      No matching products found. Click <strong>Add Product</strong> to create one using Tazgo Masters.
                     </td>
                   </tr>
                 ) : (
@@ -1032,7 +1032,7 @@ export const SellerCatalogView: React.FC<SellerCatalogViewProps> = ({
                 Product Masters ({isFood ? 'Food' : 'Grocery'})
               </h2>
               <p className="text-[11px] text-[#6B7280] mt-0.5">
-                Standardized master values synced from GramBazaar Admin for fast error-free product listing.
+                Standardized master values synced from Tazgo Admin for fast error-free product listing.
               </p>
             </div>
             <div className="divide-y divide-[#F1F5F9]">

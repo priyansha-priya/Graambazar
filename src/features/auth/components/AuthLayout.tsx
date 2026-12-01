@@ -79,14 +79,14 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
             className="flex items-center gap-3 text-left group cursor-pointer"
           >
             <div className="w-10 h-10 rounded-full bg-[#218838] border border-white/25 text-white flex items-center justify-center font-extrabold text-base shadow-sm transition-transform group-hover:scale-105">
-              GB
+              TZ
             </div>
             <div>
               <span className="auth-display block text-lg font-extrabold tracking-tight text-white leading-tight">
-                GramBazaar
+                Tazgo
               </span>
               <span className="block text-[11px] font-medium tracking-wide text-emerald-100/85">
-                Gaon Ka Apna Bazaar
+                Fresh food. Fast essentials.
               </span>
             </div>
           </button>
@@ -161,7 +161,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
             className="hidden lg:inline-flex items-center gap-2 text-xs font-semibold text-[#6B7280] hover:text-[#218838] transition-colors py-1.5 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to GramBazaar Marketplace</span>
+            <span>Back to Tazgo Marketplace</span>
           </button>
 
           <p className="text-[11px] font-medium text-[#6B7280] tracking-wide ml-auto">
@@ -205,7 +205,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
           </nav>
 
           <span className="text-[11px] text-[#9CA3AF]">
-            &copy; {new Date().getFullYear()} GramBazaar
+            &copy; {new Date().getFullYear()} Tazgo
           </span>
         </footer>
       </main>

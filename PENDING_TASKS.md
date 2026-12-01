@@ -1,4 +1,4 @@
-# GramBazaar – Pending Tasks & Unstarted Scope
+# Tazgo – Pending Tasks & Unstarted Scope
 
 **Document Version:** 1.0.0  
 **Audit Date:** November 2, 2026  

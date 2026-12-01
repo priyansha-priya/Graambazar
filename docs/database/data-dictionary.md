@@ -1,6 +1,6 @@
-# GramBazaar Data Dictionary
+# Tazgo Data Dictionary
 
-Complete column-level specification for all **74 tables** across the 13 GramBazaar domains (PostgreSQL 16+ / Prisma ORM).
+Complete column-level specification for all **74 tables** across the 13 Tazgo domains (PostgreSQL 16+ / Prisma ORM).
 
 **Legend:** `PK` = Primary Key · `FK` = Foreign Key · `UQ` = Unique · `NN` = NOT NULL · `NULL` = Nullable
 

@@ -170,7 +170,7 @@ export const StoreCard: React.FC<StoreCardProps> = ({
             {safetyMetrics.isCertified && (
               <span
                 className="inline-flex items-center gap-1 font-semibold text-[#176B2C]"
-                title={`GramBazaar Certified (${safetyMetrics.overallComplianceScore}% compliance)`}
+                title={`Tazgo Certified (${safetyMetrics.overallComplianceScore}% compliance)`}
               >
                 <ShieldCheck className="w-3 h-3 text-[#218838]" />
                 {safetyMetrics.badgeLabel}

@@ -1,10 +1,10 @@
-// GramBazaar Marketplace — Production PostgreSQL ER Diagram (DBML)
+// Tazgo Marketplace — Production PostgreSQL ER Diagram (DBML)
 // Compatible with https://dbdiagram.io
 // Technology Target: PostgreSQL 16+ | Node.js | Express | TypeScript | Prisma ORM
 // Total Domains: 13 | Total Tables: 74
 // Monetary Standard: numeric(12,2) in INR | Quantities: numeric(10,3) | Timestamps: timestamptz
 
-Project GramBazaar {
+Project Tazgo {
   database_type: 'PostgreSQL'
   Note: 'Multi-village Food (Restaurants/Hotels/Dhabas/Bakeries only — no tiffin services) and Grocery (Kirana) Marketplace with Universal Catalog, Seller Inventory, Udhari Credit, Settlements, and Safety Assessment.'
 }

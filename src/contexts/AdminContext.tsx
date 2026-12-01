@@ -486,7 +486,7 @@ const INITIAL_ADMIN_USERS: AdminUser[] = [
   {
     id: 'admin_super_01',
     name: 'Vikram Singh',
-    email: 'vikram@grambazaar.local',
+    email: 'vikram@tazgo.local',
     phone: '+91 98111 22233',
     role: 'SUPER_ADMIN',
     status: 'ACTIVE',
@@ -496,7 +496,7 @@ const INITIAL_ADMIN_USERS: AdminUser[] = [
   {
     id: 'admin_ops_01',
     name: 'Meena Verma',
-    email: 'meena.ops@grambazaar.local',
+    email: 'meena.ops@tazgo.local',
     phone: '+91 98111 22244',
     role: 'ADMIN_OPS',
     status: 'ACTIVE',
@@ -506,7 +506,7 @@ const INITIAL_ADMIN_USERS: AdminUser[] = [
   {
     id: 'admin_fin_01',
     name: 'Rajesh Tiwari',
-    email: 'rajesh.fin@grambazaar.local',
+    email: 'rajesh.fin@tazgo.local',
     phone: '+91 98111 22255',
     role: 'ADMIN_FINANCE',
     status: 'ACTIVE',
@@ -516,7 +516,7 @@ const INITIAL_ADMIN_USERS: AdminUser[] = [
   {
     id: 'admin_sup_01',
     name: 'Pooja Yadav',
-    email: 'pooja.support@grambazaar.local',
+    email: 'pooja.support@tazgo.local',
     phone: '+91 98111 22266',
     role: 'ADMIN_SUPPORT',
     status: 'ACTIVE',
@@ -530,8 +530,8 @@ const INITIAL_ADMIN_USERS: AdminUser[] = [
 // are hydrated directly from PostgreSQL.
 
 const DEFAULT_PLATFORM_SETTINGS: PlatformSettingsRecord = {
-  platformName: 'GramBazaar',
-  tagline: 'Apne Gaon Ka Apna Universal Bazaar',
+  platformName: 'Tazgo',
+  tagline: 'Fresh food. Fast essentials.',
   supportPhone: '+91 1800-120-4455',
   whatsappSupport: '+91 98111 22200',
   defaultDeliveryEnabled: true,
@@ -694,7 +694,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       customerName: String(raw.customerName || 'Customer'),
       customerPhone: String(raw.customerPhone || ''),
       sellerId: String(raw.sellerId || ''),
-      sellerName: String(raw.sellerName || 'GramBazaar Store'),
+      sellerName: String(raw.sellerName || 'Tazgo Store'),
       sellerPhone: '',
       villageId: String(raw.villageId || 'rampur'),
       fulfilmentMode: raw.fulfilmentMode === 'PICKUP' ? 'PICKUP' : 'DELIVERY',

@@ -1,7 +1,7 @@
-# GramBazaar — Project Overview & Master Foundation (Phase 1)
+# Tazgo — Project Overview & Master Foundation (Phase 1)
 
 ## 1. Executive Summary & Vision
-**GramBazaar** is a hyper-local, village-first food and grocery marketplace engineered to bridge the commerce divide for rural and semi-rural ecosystems. It provides a reliable, transparent, and low-bandwidth-friendly platform connecting local residents (village buyers) with village merchants (kirana stores, dhabas, local eateries, bakeries, and daily essentials vendors).
+**Tazgo** is a hyper-local, village-first food and grocery marketplace engineered to bridge the commerce divide for rural and semi-rural ecosystems. It provides a reliable, transparent, and low-bandwidth-friendly platform connecting local residents (village buyers) with village merchants (kirana stores, dhabas, local eateries, bakeries, and daily essentials vendors).
 
 ### Core Principles
 1. **Trust Before Scale**: Sellers must be thoroughly verified and approved by administrators before listing products or accepting live public orders.

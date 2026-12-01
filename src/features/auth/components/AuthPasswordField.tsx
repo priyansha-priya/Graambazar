@@ -10,7 +10,7 @@ export interface AuthPasswordFieldProps
 }
 
 /**
- * Password field tailored to GramBazaar's centralized Input tokens
+ * Password field tailored to Tazgo's centralized Input tokens
  * (h-11, rounded-xl, #E5E7EB border, #218838 focus ring) with an
  * accessible interactive Show/Hide password toggle button.
  */

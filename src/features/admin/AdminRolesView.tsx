@@ -387,7 +387,7 @@ export const AdminRolesView: React.FC = () => {
               label="Work Email"
               required
               type="email"
-              placeholder="name@grambazaar.local"
+              placeholder="name@tazgo.local"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
             />

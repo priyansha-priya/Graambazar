@@ -475,10 +475,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             </span>
           </div>
           <h1 className="text-2xl font-black tracking-tight text-white">
-            GramBazaar Operations Control Center
+            Tazgo Operations Control Center
           </h1>
           <p className="text-xs text-slate-300 mt-1 max-w-2xl">
-            Real-time overview of orders, sellers, customers, village coverage, multi-vertical sales, and platform revenue across GramBazaar.
+            Real-time overview of orders, sellers, customers, village coverage, multi-vertical sales, and platform revenue across Tazgo.
           </p>
         </div>
 

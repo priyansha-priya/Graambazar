@@ -1,8 +1,8 @@
-# GramBazaar (frontend)
+# Tazgo (frontend)
 
 Rural hyperlocal marketplace: React + Vite frontend (Customer, Seller, Admin portals).
 
-The API lives in a separate project, `GramBazar/backend` (Express + Drizzle + Neon Postgres +
+The API lives in a separate project, `Tazgo/backend` (Express + Drizzle + Neon Postgres +
 Better Auth). In development the Vite server forwards every `/api` request to it, so the
 browser talks to one origin and the login cookie works without extra setup.
 

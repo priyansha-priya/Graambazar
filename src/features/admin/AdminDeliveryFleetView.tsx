@@ -114,7 +114,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
             <Badge variant="primary">Hybrid Village Logistics</Badge>
           </div>
           <p className="text-xs text-[#6B7280]">
-            Manage shared GramBazaar village riders alongside seller-managed delivery for inter-village &amp; peak-hour fulfillment.
+            Manage shared Tazgo village riders alongside seller-managed delivery for inter-village &amp; peak-hour fulfillment.
           </p>
         </div>
 
@@ -337,7 +337,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
           setDeleteId(null);
         }}
         title="Remove Delivery Partner?"
-        message="This removes the rider from the active GramBazaar village fleet directory."
+        message="This removes the rider from the active Tazgo village fleet directory."
         confirmText="Remove"
         isDestructive
       />

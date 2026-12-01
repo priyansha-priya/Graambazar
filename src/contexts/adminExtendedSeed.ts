@@ -793,7 +793,7 @@ export const INITIAL_CMS_POLICIES: CmsPolicyPageRecord[] = [
     version: 'v1.4',
     summary: 'Marketplace usage rules for buyers, local stores, and delivery fulfillment.',
     content:
-      'GramBazaar connects village households with verified local shops and restaurants. Product pricing, preparation, and doorstep delivery are fulfilled directly by participating merchants under GramBazaar service standards.',
+      'Tazgo connects village households with verified local shops and restaurants. Product pricing, preparation, and doorstep delivery are fulfilled directly by participating merchants under Tazgo service standards.',
     updatedAt: '2026-11-10',
     updatedBy: 'Vikram Singh',
   },
@@ -893,7 +893,7 @@ export const INITIAL_BROADCASTS: BroadcastMessageRecord[] = [
   {
     id: 'brd_01',
     title: 'Chandpur Village Launch Announcement',
-    message: 'GramBazaar ab Chandpur me bhi shuru ho gaya hai! Apne pasandida kirana aur dhaba se ghar baithe order karein.',
+    message: 'Tazgo ab Chandpur me bhi shuru ho gaya hai! Apne pasandida kirana aur dhaba se ghar baithe order karein.',
     channel: 'WHATSAPP',
     audience: 'VILLAGE_CUSTOMERS',
     targetVillage: 'Chandpur',

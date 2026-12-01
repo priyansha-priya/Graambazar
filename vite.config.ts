@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-// The API runs separately (GramBazar/backend, port 4000 by default). The dev server forwards
+// The API runs separately (the ../backend repo, port 4000 by default). The dev server forwards
 // /api there, so the browser sees one origin and the Better Auth session cookie just works.
 const apiTarget = process.env.API_PROXY_TARGET || 'http://localhost:4000';
 

@@ -112,7 +112,7 @@ export const AdminUdhariView: React.FC = () => {
       <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-2xl p-4 flex items-start gap-3">
         <ShieldCheck className="w-5 h-5 text-[#2563EB] shrink-0 mt-0.5" />
         <div className="text-xs text-[#1E40AF] leading-relaxed">
-          <strong className="font-bold">Strict Seller-Owned Risk Policy:</strong> Every customer khata is isolated per seller store. Individual shopkeepers set limits, accept repayments, and own 100% of credit risk. GramBazaar provides digital ledger transparency and dispute audit logs only — no cross-seller credit pooling.
+          <strong className="font-bold">Strict Seller-Owned Risk Policy:</strong> Every customer khata is isolated per seller store. Individual shopkeepers set limits, accept repayments, and own 100% of credit risk. Tazgo provides digital ledger transparency and dispute audit logs only — no cross-seller credit pooling.
         </div>
       </div>
 

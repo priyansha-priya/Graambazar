@@ -1,11 +1,11 @@
-# GramBazaar — Project Context & Persistent Knowledge Base
+# Tazgo — Project Context & Persistent Knowledge Base
 
-This file serves as the **Persistent Knowledge Base** for GramBazaar across all development sessions. Any future engineering turn or AI model must inspect and adhere to the guidelines, decisions, and constraints recorded here.
+This file serves as the **Persistent Knowledge Base** for Tazgo across all development sessions. Any future engineering turn or AI model must inspect and adhere to the guidelines, decisions, and constraints recorded here.
 
 ---
 
 ## 1. Project Mission & Identity
-- **Name**: GramBazaar
+- **Name**: Tazgo
 - **Tagline**: *Aapke Gaon Ki Apni Dukaan* (Your Village's Own Marketplace)
 - **Primary Mission**: Hyper-local food and grocery marketplace for rural and semi-rural village clusters, starting with two pilot villages (**Rampur** and **Madhopur**), supporting seller-managed deliveries, customer credit (*Udhari*), and extensible multi-vertical commerce.
 

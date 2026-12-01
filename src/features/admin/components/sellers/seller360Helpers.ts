@@ -533,7 +533,7 @@ export function buildSellerTimeline(
       id: `derived_reg_${seller.id}`,
       type: 'REGISTRATION',
       title: 'Seller Registered',
-      description: `${seller.name} joined GramBazaar in ${seller.villageName}.`,
+      description: `${seller.name} joined Tazgo in ${seller.villageName}.`,
       actor: seller.ownerName,
       timestamp: `${seller.joinedAt}T08:00:00Z`,
     });

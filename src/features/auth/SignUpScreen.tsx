@@ -153,7 +153,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
               Account created, {fullName.trim().split(' ')[0]}!
             </h1>
             <p className="text-sm text-[#6B7280] leading-relaxed max-w-sm mx-auto">
-              Your GramBazaar profile for{' '}
+              Your Tazgo profile for{' '}
               <span className="font-semibold text-[#1F2937]">+91 {mobile}</span>{' '}
               is ready to explore local shops and kitchens.
             </p>
@@ -166,9 +166,9 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
               size="lg"
               fullWidth
               rightIcon={<ArrowRight className="w-4 h-4" />}
-              onClick={() => onAuthComplete(`Welcome to GramBazaar, ${fullName.trim()}!`)}
+              onClick={() => onAuthComplete(`Welcome to Tazgo, ${fullName.trim()}!`)}
             >
-              Explore GramBazaar
+              Explore Tazgo
             </Button>
           </div>
         </div>
@@ -180,7 +180,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
               Create Account
             </p>
             <h1 className="auth-display text-2xl sm:text-[1.7rem] font-extrabold text-[#1F2937] tracking-tight leading-tight">
-              Join GramBazaar
+              Join Tazgo
             </h1>
             <p className="text-sm text-[#6B7280] leading-relaxed">
               Set up your account in under a minute to order from local stores.
@@ -310,7 +310,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                   className="mt-0.5 w-4 h-4 rounded border-[#CBD5E1] text-[#218838] accent-[#218838] cursor-pointer shrink-0"
                 />
                 <span>
-                  I agree to the GramBazaar{' '}
+                  I agree to the Tazgo{' '}
                   <span className="font-semibold text-[#218838]">
                     Terms &amp; Conditions
                   </span>{' '}

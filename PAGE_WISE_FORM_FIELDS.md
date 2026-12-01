@@ -1,4 +1,4 @@
-# GramBazaar — Page-Wise Form Fields Specification (Sub-Phase 1.5)
+# Tazgo — Page-Wise Form Fields Specification (Sub-Phase 1.5)
 
 This document specifies **every single form, modal, and drawer input field** in the application, including validation rules, field behavior, and conditional visibility.
 

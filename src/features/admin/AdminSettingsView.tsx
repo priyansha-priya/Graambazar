@@ -55,7 +55,7 @@ export const AdminSettingsView: React.FC = () => {
             Platform Settings & Global Policies
           </h2>
           <p className="text-sm text-[#6B7280] mt-0.5">
-            Configure GramBazaar marketplace identity, support helplines, fulfillment SLAs, and maintenance controls.
+            Configure Tazgo marketplace identity, support helplines, fulfillment SLAs, and maintenance controls.
           </p>
         </div>
 

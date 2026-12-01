@@ -1,4 +1,4 @@
-# GramBazaar – Requirement Coverage Matrix
+# Tazgo – Requirement Coverage Matrix
 
 **Specification Baseline:** Master Document v5  
 **Audit Date:** November 2, 2026  

@@ -1,6 +1,6 @@
-# GramBazaar — Page-Wise UI Specification (Sub-Phases 1.3 & 1.4)
+# Tazgo — Page-Wise UI Specification (Sub-Phases 1.3 & 1.4)
 
-This specification details the **Complete Page Inventory** and **In-Depth UI Specification** for every single Customer, Seller, and Admin page across the GramBazaar platform.
+This specification details the **Complete Page Inventory** and **In-Depth UI Specification** for every single Customer, Seller, and Admin page across the Tazgo platform.
 
 ---
 
@@ -55,7 +55,7 @@ This specification details the **Complete Page Inventory** and **In-Depth UI Spe
 - **Layout**: Centered, distraction-free branding view with progressive loading spinner.
 - **Header Actions**: None.
 - **Sections**:
-  1. Brand Mark: GramBazaar village emblem + tagline (*"Aapke Gaon Ki Apni Dukaan"*).
+  1. Brand Mark: Tazgo village emblem + tagline (*"Aapke Gaon Ki Apni Dukaan"*).
   2. Status Spinner: Smooth CSS pulsing loader with network connectivity status.
   3. Action Fallback: "Tap to retry" button if offline or backend cold-start occurs.
 - **States**: Loading, Network Offline, Service Maintenance.
