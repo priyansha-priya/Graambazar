@@ -170,7 +170,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
       {/* Sidebar Header */}
       <div className="h-16 px-4 flex items-center justify-between border-b border-slate-800 shrink-0">
         <div className="flex items-center gap-3 overflow-hidden">
-          <div className="w-9 h-9 rounded-xl bg-[#218838] text-white flex items-center justify-center font-black text-sm shadow-md shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-brand text-on-brand flex items-center justify-center font-black text-sm shadow-md shrink-0">
             <Store className="w-5 h-5" />
           </div>
           {!isCollapsed && (
@@ -178,7 +178,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
               <h2 className="font-extrabold text-white text-xs truncate">
                 {activeSeller.publicName}
               </h2>
-              <span className="text-[10px] font-semibold text-[#86EFAC] block">
+              <span className="text-[10px] font-semibold text-brand-vivid block">
                 {activeSeller.primaryVertical === 'FOOD' ? 'Restaurant & Dhaba' : 'Kirana & Essentials'}
               </span>
             </div>
@@ -201,7 +201,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
             <div className="flex items-center gap-2">
               <span
                 className={`w-2.5 h-2.5 rounded-full ${
-                  isStoreOpen ? 'bg-[#16A34A] animate-pulse' : 'bg-red-500'
+                  isStoreOpen ? 'bg-green-600 animate-pulse' : 'bg-red-500'
                 }`}
               />
               <span className="text-xs font-bold text-white">
@@ -265,7 +265,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
                   title={isCollapsed ? item.label : undefined}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left relative ${
                     isActive
-                      ? 'bg-[#218838] text-white shadow-md font-bold'
+                      ? 'bg-brand text-on-brand shadow-md font-bold'
                       : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
                   } ${isCollapsed ? 'justify-center px-2' : ''}`}
                 >
@@ -291,7 +291,9 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
                       className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 tabular-nums ${
                         item.badgeVariant === 'danger'
                           ? 'bg-rose-500 text-white'
-                          : 'bg-emerald-500 text-white'
+                          : isActive
+                          ? 'bg-white/20 text-white'
+                          : 'bg-brand text-on-brand'
                       } ${isCollapsed ? 'absolute -top-1 -right-1 ring-2 ring-slate-900' : ''}`}
                     >
                       {item.badge}
@@ -318,7 +320,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
               isCollapsed ? 'justify-center px-2' : ''
             }`}
           >
-            <LayoutGrid className="w-4 h-4 text-emerald-400 shrink-0" />
+            <LayoutGrid className="w-4 h-4 text-brand-vivid shrink-0" />
             {!isCollapsed && <span className="truncate">All Sections Menu</span>}
           </button>
         )}

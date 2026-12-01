@@ -40,7 +40,7 @@ export const Tabs: React.FC<TabsProps> = ({
                 ${
                   isActive
                     ? 'bg-brand text-white shadow-sm'
-                    : 'text-ink-muted hover:text-ink hover:bg-white/50'
+                    : 'text-ink-muted hover:text-ink hover:bg-card/50'
                 }`}
             >
               {tab.icon && (

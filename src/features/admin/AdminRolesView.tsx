@@ -164,11 +164,11 @@ export const AdminRolesView: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#1F2937] flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-[#218838]" />
+          <h2 className="text-xl font-bold text-ink flex items-center gap-2">
+            <ShieldCheck className="w-6 h-6 text-brand-ink" />
             Admin Users & Role Permissions (RBAC)
           </h2>
-          <p className="text-sm text-[#6B7280] mt-0.5">
+          <p className="text-sm text-ink-muted mt-0.5">
             Manage platform operator accounts, village scopes, and module-level View / Manage / Approve / Export privileges.
           </p>
         </div>
@@ -179,21 +179,21 @@ export const AdminRolesView: React.FC = () => {
       </div>
 
       {toastMsg && (
-        <div className="bg-[#E8F5E9] border border-[#218838]/30 text-[#176B2C] px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
+        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* Active Operator Banner */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+      <div className="bg-card rounded-2xl border border-line p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#E8F5E9] text-[#176B2C] font-bold flex items-center justify-center text-sm">
+          <div className="w-10 h-10 rounded-full bg-brand-soft text-brand-ink font-bold flex items-center justify-center text-sm">
             {currentAdmin.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
           </div>
           <div>
-            <p className="text-xs text-[#6B7280] font-medium">Currently Logged In As</p>
-            <p className="text-sm font-bold text-[#1F2937]">
+            <p className="text-xs text-ink-muted font-medium">Currently Logged In As</p>
+            <p className="text-sm font-bold text-ink">
               {currentAdmin.name}{' '}
               <span className="ml-1.5">
                 <Badge variant={getRoleBadgeVariant(currentAdmin.role)} size="sm">
@@ -203,12 +203,12 @@ export const AdminRolesView: React.FC = () => {
             </p>
           </div>
         </div>
-        <p className="text-xs text-[#6B7280] max-w-md">
+        <p className="text-xs text-ink-muted max-w-md">
           Tip: Click <strong>Impersonate / Switch</strong> on any active admin below to test live RBAC sidebar filtering and action controls.
         </p>
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs">
+      <div className="bg-card rounded-2xl border border-line p-4 shadow-xs">
         <Tabs
           variant="underline"
           activeTab={activeTab}
@@ -221,11 +221,11 @@ export const AdminRolesView: React.FC = () => {
       </div>
 
       {activeTab === 'USERS' && (
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden shadow-xs">
+        <div className="bg-card rounded-2xl border border-line overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#F8FAFC] border-b border-[#E5E7EB] text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+                <tr className="bg-page border-b border-line text-xs font-bold uppercase tracking-wider text-ink-muted">
                   <th className="py-3.5 px-5">Admin Profile</th>
                   <th className="py-3.5 px-5">Assigned Role</th>
                   <th className="py-3.5 px-5">Village Scope</th>
@@ -233,7 +233,7 @@ export const AdminRolesView: React.FC = () => {
                   <th className="py-3.5 px-5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB] text-sm">
+              <tbody className="divide-y divide-line text-sm">
                 {adminUsers.map((user) => {
                   const isCurrent = user.id === currentAdmin.id;
                   const scopeLabel =
@@ -243,25 +243,25 @@ export const AdminRolesView: React.FC = () => {
                           .map((vid) => serviceAreas.find((v) => v.id === vid)?.name || vid)
                           .join(', ');
                   return (
-                    <tr key={user.id} className="hover:bg-[#F8FAFC] transition-colors">
+                    <tr key={user.id} className="hover:bg-page transition-colors">
                       <td className="py-3.5 px-5">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-[#F1F5F9] text-[#1F2937] font-bold flex items-center justify-center text-xs">
+                          <div className="w-9 h-9 rounded-full bg-surface-muted text-ink font-bold flex items-center justify-center text-xs">
                             {user.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
                           </div>
                           <div>
-                            <p className="font-bold text-[#1F2937] flex items-center gap-2">
+                            <p className="font-bold text-ink flex items-center gap-2">
                               {user.name}
                               {isCurrent && <Badge variant="success" size="sm">Active Session</Badge>}
                             </p>
-                            <p className="text-xs text-[#6B7280]">{user.email} • {user.phone}</p>
+                            <p className="text-xs text-ink-muted">{user.email} • {user.phone}</p>
                           </div>
                         </div>
                       </td>
                       <td className="py-3.5 px-5">
                         <Badge variant={getRoleBadgeVariant(user.role)}>{ROLE_LABELS[user.role]}</Badge>
                       </td>
-                      <td className="py-3.5 px-5 text-xs font-medium text-[#475569]">{scopeLabel}</td>
+                      <td className="py-3.5 px-5 text-xs font-medium text-ink-muted">{scopeLabel}</td>
                       <td className="py-3.5 px-5">
                         <Badge variant={(user.status || 'ACTIVE') === 'ACTIVE' ? 'success' : 'error'} dot>
                           {user.status || 'ACTIVE'}
@@ -297,7 +297,7 @@ export const AdminRolesView: React.FC = () => {
       )}
 
       {activeTab === 'MATRIX' && (
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-5 shadow-xs">
+        <div className="bg-card rounded-2xl border border-line p-5 space-y-5 shadow-xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
               {(['SUPER_ADMIN', 'ADMIN_OPS', 'ADMIN_FINANCE', 'ADMIN_SUPPORT'] as AdminRole[]).map((role) => (
@@ -307,8 +307,8 @@ export const AdminRolesView: React.FC = () => {
                   onClick={() => setSelectedRole(role)}
                   className={`px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                     selectedRole === role
-                      ? 'bg-[#218838] text-white shadow-xs'
-                      : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0]'
+                      ? 'bg-brand text-white shadow-xs'
+                      : 'bg-surface-muted text-ink-muted hover:bg-line'
                   }`}
                 >
                   {ROLE_LABELS[role]}
@@ -316,16 +316,16 @@ export const AdminRolesView: React.FC = () => {
               ))}
             </div>
             {selectedRole === 'SUPER_ADMIN' && (
-              <span className="text-xs font-semibold text-[#176B2C] bg-[#E8F5E9] px-3 py-1.5 rounded-full inline-flex items-center gap-1.5">
+              <span className="text-xs font-semibold text-brand-ink bg-brand-soft px-3 py-1.5 rounded-full inline-flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5" /> Super Admin has immutable full access
               </span>
             )}
           </div>
 
-          <div className="overflow-x-auto border border-[#E5E7EB] rounded-xl">
+          <div className="overflow-x-auto border border-line rounded-xl">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#F8FAFC] border-b border-[#E5E7EB] text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+                <tr className="bg-page border-b border-line text-xs font-bold uppercase tracking-wider text-ink-muted">
                   <th className="py-3 px-4">Admin Module</th>
                   <th className="py-3 px-4 text-center">View</th>
                   <th className="py-3 px-4 text-center">Create / Edit</th>
@@ -333,13 +333,13 @@ export const AdminRolesView: React.FC = () => {
                   <th className="py-3 px-4 text-center">Export CSV</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB] text-sm">
+              <tbody className="divide-y divide-line text-sm">
                 {MODULE_LABELS.map((mod) => {
                   const perms = rolePermissions[selectedRole][mod.key];
                   const isSuper = selectedRole === 'SUPER_ADMIN';
                   return (
-                    <tr key={mod.key} className="hover:bg-[#F8FAFC]">
-                      <td className="py-3 px-4 font-semibold text-[#1F2937]">{mod.label}</td>
+                    <tr key={mod.key} className="hover:bg-page">
+                      <td className="py-3 px-4 font-semibold text-ink">{mod.label}</td>
                       {(['view', 'manage', 'approve', 'export'] as const).map((permKey) => (
                         <td key={permKey} className="py-3 px-4 text-center">
                           <input
@@ -347,7 +347,7 @@ export const AdminRolesView: React.FC = () => {
                             disabled={isSuper}
                             checked={Boolean(perms?.[permKey])}
                             onChange={(e) => updateRolePermission(selectedRole, mod.key, permKey, e.target.checked)}
-                            className="w-4 h-4 accent-[#218838] cursor-pointer disabled:cursor-not-allowed"
+                            className="w-4 h-4 accent-brand cursor-pointer disabled:cursor-not-allowed"
                           />
                         </td>
                       ))}
@@ -374,7 +374,7 @@ export const AdminRolesView: React.FC = () => {
         }
       >
         <div className="space-y-4">
-          {formError && <div className="p-3 rounded-xl bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">{formError}</div>}
+          {formError && <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{formError}</div>}
           <Input
             label="Full Name"
             required

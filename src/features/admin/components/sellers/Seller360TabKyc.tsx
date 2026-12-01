@@ -67,29 +67,29 @@ export const Seller360TabKyc: React.FC<Seller360TabKycProps> = ({
   return (
     <div className="space-y-5 text-left text-xs">
       {/* KYC Compliance Progress Header */}
-      <div className="bg-[#F8FAFC] rounded-2xl border border-[#E5E7EB] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-page rounded-2xl border border-line p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <ShieldCheck className="w-4 h-4 text-[#218838]" />
-            <h3 className="text-sm font-black text-[#1F2937]">KYC &amp; Compliance Dossier</h3>
+            <ShieldCheck className="w-4 h-4 text-brand-ink" />
+            <h3 className="text-sm font-black text-ink">KYC &amp; Compliance Dossier</h3>
             <Badge variant={kycMeta.variant} size="sm" dot>
               {kycMeta.label}
             </Badge>
           </div>
-          <p className="text-[#6B7280]">
+          <p className="text-ink-muted">
             {approvedCount} of {docs.length} document(s) approved • {pendingCount} pending/changes •{' '}
             {rejectedCount} rejected
           </p>
         </div>
 
         <div className="w-full sm:w-48">
-          <div className="flex justify-between text-[11px] font-semibold text-[#475569] mb-1">
+          <div className="flex justify-between text-[11px] font-semibold text-ink-muted mb-1">
             <span>Verification Progress</span>
             <span>{docs.length > 0 ? Math.round((approvedCount / docs.length) * 100) : 0}%</span>
           </div>
-          <div className="h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
+          <div className="h-2 bg-line rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#218838] rounded-full transition-all duration-300"
+              className="h-full bg-brand rounded-full transition-all duration-300"
               style={{
                 width: `${docs.length > 0 ? Math.round((approvedCount / docs.length) * 100) : 0}%`,
               }}
@@ -112,37 +112,37 @@ export const Seller360TabKyc: React.FC<Seller360TabKycProps> = ({
             return (
               <div
                 key={doc.id}
-                className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs space-y-3"
+                className="bg-card rounded-2xl border border-line p-4 shadow-xs space-y-3"
               >
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
                     <div
                       className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                         doc.status === 'APPROVED'
-                          ? 'bg-[#E8F5E9] text-[#218838]'
+                          ? 'bg-success-soft text-success'
                           : doc.status === 'REJECTED'
-                          ? 'bg-[#FEE2E2] text-[#DC2626]'
-                          : 'bg-[#FEF3C7] text-[#D97706]'
+                          ? 'bg-error-soft text-error'
+                          : 'bg-warning-soft text-warning'
                       }`}
                     >
                       <FileText className="w-5 h-5" />
                     </div>
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h4 className="font-bold text-sm text-[#1F2937]">{doc.label}</h4>
+                        <h4 className="font-bold text-sm text-ink">{doc.label}</h4>
                         <Badge variant={meta.variant} size="sm" dot>
                           {meta.label}
                         </Badge>
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#6B7280]">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-muted">
                         <span>
                           Document No:{' '}
-                          <strong className="font-mono text-[#1F2937]">
+                          <strong className="font-mono text-ink">
                             {doc.documentNumberMasked}
                           </strong>
                         </span>
                         <span>
-                          File: <strong className="font-mono text-[#475569]">{doc.fileName}</strong>
+                          File: <strong className="font-mono text-ink-muted">{doc.fileName}</strong>
                         </span>
                         <span className="flex items-center gap-1">
                           <Clock className="w-3 h-3" /> Uploaded {formatDateTime(doc.uploadedAt)}
@@ -196,8 +196,8 @@ export const Seller360TabKyc: React.FC<Seller360TabKycProps> = ({
 
                 {/* Rejection / Changes Requested Reason */}
                 {doc.rejectionReason && (
-                  <div className="p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] flex items-start gap-2 text-[#991B1B]">
-                    <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+                  <div className="p-3 rounded-xl bg-error-soft border border-error-line flex items-start gap-2 text-error-ink">
+                    <AlertTriangle className="w-4 h-4 text-error shrink-0 mt-0.5" />
                     <div>
                       <p className="font-bold">
                         {doc.status === 'REJECTED' ? 'Rejection Reason' : 'Requested Changes'}
@@ -208,8 +208,8 @@ export const Seller360TabKyc: React.FC<Seller360TabKycProps> = ({
                 )}
 
                 {/* Verification History */}
-                <div className="pt-2.5 border-t border-[#E5E7EB] space-y-2">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] flex items-center gap-1">
+                <div className="pt-2.5 border-t border-line space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted flex items-center gap-1">
                     <History className="w-3.5 h-3.5" /> Verification History ({doc.history.length})
                   </p>
                   <div className="space-y-1.5">
@@ -219,16 +219,16 @@ export const Seller360TabKyc: React.FC<Seller360TabKycProps> = ({
                       .map((ev, idx) => (
                         <div
                           key={`${ev.timestamp}-${idx}`}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] bg-[#F8FAFC] px-3 py-2 rounded-lg border border-[#E5E7EB]"
+                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] bg-page px-3 py-2 rounded-lg border border-line"
                         >
                           <div className="flex items-center gap-2 flex-wrap">
                             <Badge variant={DOC_STATUS_META[ev.status].variant} size="sm">
                               {DOC_STATUS_META[ev.status].label}
                             </Badge>
-                            <span className="font-semibold text-[#1F2937]">{ev.actor}:</span>
-                            <span className="text-[#475569]">{ev.note}</span>
+                            <span className="font-semibold text-ink">{ev.actor}:</span>
+                            <span className="text-ink-muted">{ev.note}</span>
                           </div>
-                          <span className="font-mono text-[10px] text-[#6B7280] shrink-0">
+                          <span className="font-mono text-[10px] text-ink-muted shrink-0">
                             {formatDateTime(ev.timestamp)}
                           </span>
                         </div>

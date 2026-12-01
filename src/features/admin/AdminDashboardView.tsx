@@ -242,7 +242,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           value: formatINR(kpis.totalGmvPaise),
           helper: 'Settlement ledger gross sales',
           icon: IndianRupee,
-          iconBg: 'bg-[#E8F5E9] text-[#218838]',
+          iconBg: 'bg-brand-soft text-brand-ink',
           targetView: 'PAYOUTS',
           actionLabel: 'Finance',
         },
@@ -251,7 +251,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           value: kpis.totalOrders.toLocaleString('en-IN'),
           helper: `${kpis.returnedOrRefundedOrders} returned / refunded`,
           icon: ShoppingBag,
-          iconBg: 'bg-[#EFF6FF] text-[#2563EB]',
+          iconBg: 'bg-info-soft text-info',
           targetView: 'ORDERS',
           actionLabel: 'Orders',
         },
@@ -260,7 +260,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           value: kpis.todaysOrders.toLocaleString('en-IN'),
           helper: 'Placed on current calendar day',
           icon: CalendarClock,
-          iconBg: 'bg-indigo-50 text-indigo-600',
+          iconBg: 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300',
           targetView: 'ORDERS',
           actionLabel: 'Orders',
         },
@@ -269,7 +269,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           value: kpis.completedOrders.toLocaleString('en-IN'),
           helper: 'Delivered & fulfilled',
           icon: CheckCircle2,
-          iconBg: 'bg-emerald-50 text-[#16A34A]',
+          iconBg: 'bg-success-soft text-success',
           targetView: 'ORDERS',
           actionLabel: 'Orders',
         },
@@ -278,7 +278,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           value: kpis.pendingOrders.toLocaleString('en-IN'),
           helper: 'Active fulfillment pipeline',
           icon: Clock,
-          iconBg: 'bg-amber-50 text-[#D97706]',
+          iconBg: 'bg-warning-soft text-warning',
           targetView: 'ORDERS',
           actionLabel: 'Orders',
         },
@@ -287,7 +287,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           value: kpis.cancelledOrders.toLocaleString('en-IN'),
           helper: 'Cancelled, rejected & failed',
           icon: Ban,
-          iconBg: 'bg-red-50 text-[#DC2626]',
+          iconBg: 'bg-error-soft text-error',
           targetView: 'ORDERS',
           actionLabel: 'Orders',
         },
@@ -301,7 +301,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           value: kpis.totalCustomers.toLocaleString('en-IN'),
           helper: 'Registered village buyers',
           icon: Users,
-          iconBg: 'bg-blue-50 text-[#2563EB]',
+          iconBg: 'bg-info-soft text-info',
           targetView: 'CUSTOMERS',
           actionLabel: 'Customers',
         },
@@ -310,7 +310,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           value: kpis.activeCustomers.toLocaleString('en-IN'),
           helper: `${kpis.totalCustomers - kpis.activeCustomers} blocked / inactive`,
           icon: UserCheck,
-          iconBg: 'bg-emerald-50 text-[#16A34A]',
+          iconBg: 'bg-success-soft text-success',
           targetView: 'CUSTOMERS',
           actionLabel: 'Customers',
         },
@@ -319,7 +319,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           value: kpis.totalSellers.toLocaleString('en-IN'),
           helper: 'Registered village stores',
           icon: Store,
-          iconBg: 'bg-slate-100 text-[#475569]',
+          iconBg: 'bg-surface-muted text-ink-muted',
           targetView: 'SELLERS',
           actionLabel: 'Sellers',
         },
@@ -329,7 +329,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           badgeText: `${activeSellerPct}% live`,
           helper: `Live across ${activeVerticalsCount} verticals`,
           icon: ShieldCheck,
-          iconBg: 'bg-[#E8F5E9] text-[#218838]',
+          iconBg: 'bg-brand-soft text-brand-ink',
           targetView: 'SELLERS',
           actionLabel: 'Sellers',
         },
@@ -338,7 +338,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           value: kpis.pendingSellerKyc.toLocaleString('en-IN'),
           helper: `${kpis.pendingApplicationsCount} onboarding app(s)`,
           icon: FileWarning,
-          iconBg: 'bg-amber-50 text-[#D97706]',
+          iconBg: 'bg-warning-soft text-warning',
           targetView:
             kpis.pendingSellerKyc > 0 ? 'SELLERS' : 'APPLICATIONS',
           actionLabel: 'Review KYC',
@@ -348,7 +348,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           value: kpis.totalVillages.toLocaleString('en-IN'),
           helper: `${kpis.activeVillages} active service areas`,
           icon: MapPin,
-          iconBg: 'bg-purple-50 text-purple-700',
+          iconBg: 'bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300',
           targetView: 'SERVICE_AREAS',
           actionLabel: 'Villages',
         },
@@ -362,7 +362,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           value: kpis.totalProducts.toLocaleString('en-IN'),
           helper: `${pendingProductsCount} pending moderation`,
           icon: Package,
-          iconBg: 'bg-purple-50 text-purple-700',
+          iconBg: 'bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300',
           targetView: 'PRODUCTS',
           actionLabel: 'Products',
         },
@@ -372,7 +372,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           badgeText: `${activeProductPct}% live`,
           helper: 'Visible in customer storefront',
           icon: PackageCheck,
-          iconBg: 'bg-emerald-50 text-[#16A34A]',
+          iconBg: 'bg-success-soft text-success',
           targetView: 'PRODUCTS',
           actionLabel: 'Products',
         },
@@ -381,7 +381,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           value: kpis.inactiveProducts.toLocaleString('en-IN'),
           helper: 'Hidden or disabled SKUs',
           icon: PackageX,
-          iconBg: 'bg-slate-100 text-[#6B7280]',
+          iconBg: 'bg-surface-muted text-ink-muted',
           targetView: 'PRODUCTS',
           actionLabel: 'Products',
         },
@@ -390,7 +390,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           value: formatINR(kpis.finance.totalCommissionPaise),
           helper: `Net earnings ${formatINR(kpis.finance.netPlatformEarningsPaise)}`,
           icon: Receipt,
-          iconBg: 'bg-[#E8F5E9] text-[#218838]',
+          iconBg: 'bg-brand-soft text-brand-ink',
           targetView: 'PAYOUTS',
           actionLabel: 'Finance',
         },
@@ -399,7 +399,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           value: formatINR(kpis.finance.pendingPaymentsPaise),
           helper: `${kpis.finance.pendingPaymentsCount} pending transaction(s)`,
           icon: Clock,
-          iconBg: 'bg-amber-50 text-[#D97706]',
+          iconBg: 'bg-warning-soft text-warning',
           targetView: 'PAYOUTS',
           actionLabel: 'Payments',
         },
@@ -408,7 +408,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           value: formatINR(kpis.finance.pendingSellerSettlementsPaise),
           helper: `${kpis.finance.pendingSellerSettlementsCount} batch(es) pending`,
           icon: Wallet,
-          iconBg: 'bg-orange-50 text-[#D97706]',
+          iconBg: 'bg-orange-50 dark:bg-orange-500/15 text-warning',
           targetView: 'PAYOUTS',
           actionLabel: 'Settlements',
         },
@@ -463,7 +463,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
       />
 
       {/* Preserved Top Operations Banner */}
-      <div className="p-6 bg-gradient-to-r from-slate-900 via-slate-800 to-[#176B2C] text-white rounded-2xl shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="p-6 bg-gradient-to-r from-slate-900 via-slate-800 to-brand-hover text-white rounded-2xl shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-2 flex-wrap">
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
@@ -506,15 +506,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
       {/* Feedback Banner */}
       {feedback && (
-        <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold rounded-xl flex items-center justify-between gap-2">
+        <div className="p-3.5 bg-success-soft border border-success-line text-success-ink text-xs font-semibold rounded-xl flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <CheckCircle className="w-4 h-4 text-[#16A34A] shrink-0" />
+            <CheckCircle className="w-4 h-4 text-success shrink-0" />
             <span>{feedback}</span>
           </div>
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="text-emerald-700 hover:text-emerald-900 text-[11px] font-bold cursor-pointer"
+            className="text-success hover:text-success-ink text-[11px] font-bold cursor-pointer"
           >
             Dismiss
           </button>
@@ -525,7 +525,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
       <div className="space-y-4">
         {kpiGroups.map((group) => (
           <div key={group.title} className="space-y-2">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#6B7280] px-0.5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-ink-muted px-0.5">
               {group.title}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3">
@@ -567,11 +567,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
       {/* ROW 3 — Seller Performance + Top Selling Products */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <section className="xl:col-span-7 bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs space-y-4">
+        <section className="xl:col-span-7 bg-card rounded-2xl border border-line p-5 shadow-xs space-y-4">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
-              <h2 className="text-sm font-bold text-[#1F2937]">Top Sellers Performance</h2>
-              <p className="text-xs text-[#6B7280]">
+              <h2 className="text-sm font-bold text-ink">Top Sellers Performance</h2>
+              <p className="text-xs text-ink-muted">
                 Ranked by total sales &amp; orders — click any seller to open their Seller 360° profile
               </p>
             </div>
@@ -588,7 +588,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           {/* Desktop Table */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase tracking-wider font-semibold border-y border-[#E5E7EB]">
+              <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-y border-line">
                 <tr>
                   <th className="py-3 px-3">Seller Name</th>
                   <th className="py-3 px-2.5 text-right">Orders</th>
@@ -599,7 +599,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   <th className="py-3 px-3 text-right">Profile</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody className="divide-y divide-line">
                 {topSellers.slice(0, 6).map((row) => {
                   const { seller } = row;
                   const statusMeta = SELLER_STATUS_META[seller.status] || {
@@ -610,35 +610,35 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                     <tr
                       key={seller.id}
                       onClick={() => setSelectedSellerId(seller.id)}
-                      className="hover:bg-[#F8FAFC] transition-colors cursor-pointer group"
+                      className="hover:bg-page transition-colors cursor-pointer group"
                     >
                       <td className="py-3 px-3">
-                        <p className="font-bold text-[#1F2937] group-hover:text-[#218838] transition-colors">
+                        <p className="font-bold text-ink group-hover:text-brand-ink transition-colors">
                           {seller.name}
                         </p>
-                        <p className="text-[11px] text-[#6B7280]">
+                        <p className="text-[11px] text-ink-muted">
                           {seller.villageName} • {seller.ownerName}
                         </p>
                       </td>
-                      <td className="py-3 px-2.5 text-right font-bold text-[#1F2937] tabular-nums">
+                      <td className="py-3 px-2.5 text-right font-bold text-ink tabular-nums">
                         {row.totalOrders}
                       </td>
-                      <td className="py-3 px-2.5 text-right font-bold text-[#1F2937] tabular-nums whitespace-nowrap">
+                      <td className="py-3 px-2.5 text-right font-bold text-ink tabular-nums whitespace-nowrap">
                         {formatINR(row.totalSalesPaise)}
                       </td>
                       <td className="py-3 px-2.5 text-center whitespace-nowrap">
                         {row.avgRating > 0 ? (
-                          <span className="inline-flex items-center gap-1 font-bold text-[#1F2937] bg-amber-50 border border-amber-200/70 px-2 py-0.5 rounded-full text-[11px]">
-                            <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
+                          <span className="inline-flex items-center gap-1 font-bold text-ink bg-warning-soft border border-warning-line/70 px-2 py-0.5 rounded-full text-[11px]">
+                            <Star className="w-3 h-3 fill-accent text-accent-ink" />
                             {row.avgRating.toFixed(1)}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-[#6B7280]">New</span>
+                          <span className="text-[11px] text-ink-muted">New</span>
                         )}
                       </td>
                       <td className="py-3 px-2.5 text-right tabular-nums whitespace-nowrap">
-                        <span className="font-bold text-[#1F2937]">{row.activeProductCount}</span>
-                        <span className="text-[#6B7280]"> / {row.totalProductCount}</span>
+                        <span className="font-bold text-ink">{row.activeProductCount}</span>
+                        <span className="text-ink-muted"> / {row.totalProductCount}</span>
                       </td>
                       <td className="py-3 px-2.5 whitespace-nowrap">
                         <Badge variant={statusMeta.variant} size="sm" dot>
@@ -678,12 +678,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   key={seller.id}
                   type="button"
                   onClick={() => setSelectedSellerId(seller.id)}
-                  className="w-full text-left p-3.5 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] hover:border-[#218838]/60 transition-colors space-y-2 cursor-pointer"
+                  className="w-full text-left p-3.5 rounded-xl border border-line bg-page hover:border-brand/60 transition-colors space-y-2 cursor-pointer"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-[#1F2937] truncate">{seller.name}</p>
-                      <p className="text-[11px] text-[#6B7280]">
+                      <p className="text-xs font-bold text-ink truncate">{seller.name}</p>
+                      <p className="text-[11px] text-ink-muted">
                         {seller.villageName} • {seller.ownerName}
                       </p>
                     </div>
@@ -691,26 +691,26 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                       {statusMeta.label}
                     </Badge>
                   </div>
-                  <div className="grid grid-cols-4 gap-2 pt-2 border-t border-[#E5E7EB] text-center">
+                  <div className="grid grid-cols-4 gap-2 pt-2 border-t border-line text-center">
                     <div>
-                      <p className="text-[10px] text-[#6B7280]">Orders</p>
-                      <p className="text-xs font-bold text-[#1F2937]">{row.totalOrders}</p>
+                      <p className="text-[10px] text-ink-muted">Orders</p>
+                      <p className="text-xs font-bold text-ink">{row.totalOrders}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-[#6B7280]">Sales</p>
-                      <p className="text-xs font-bold text-[#1F2937]">
+                      <p className="text-[10px] text-ink-muted">Sales</p>
+                      <p className="text-xs font-bold text-ink">
                         {formatINR(row.totalSalesPaise)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-[#6B7280]">Rating</p>
-                      <p className="text-xs font-bold text-[#1F2937]">
+                      <p className="text-[10px] text-ink-muted">Rating</p>
+                      <p className="text-xs font-bold text-ink">
                         {row.avgRating > 0 ? `★ ${row.avgRating.toFixed(1)}` : 'New'}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-[#6B7280]">Active SKUs</p>
-                      <p className="text-xs font-bold text-[#1F2937]">{row.activeProductCount}</p>
+                      <p className="text-[10px] text-ink-muted">Active SKUs</p>
+                      <p className="text-xs font-bold text-ink">{row.activeProductCount}</p>
                     </div>
                   </div>
                 </button>
@@ -751,11 +751,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           onNavigate={onNavigate}
         />
 
-        <section className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs space-y-4">
+        <section className="bg-card rounded-2xl border border-line p-5 shadow-xs space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h2 className="text-sm font-bold text-[#1F2937]">Business Vertical Overview</h2>
-              <p className="text-xs text-[#6B7280]">
+              <h2 className="text-sm font-bold text-ink">Business Vertical Overview</h2>
+              <p className="text-xs text-ink-muted">
                 Orders, GMV, products, and active sellers across configured marketplace verticals
               </p>
             </div>
@@ -768,38 +768,38 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             {verticalOverview.map((v) => (
               <div
                 key={v.id}
-                className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] space-y-2"
+                className="p-3.5 rounded-xl bg-page border border-line space-y-2"
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 flex-wrap">
                     <VerticalBadge vertical={v.id} />
-                    <span className="font-bold text-[#1F2937]">{v.name}</span>
+                    <span className="font-bold text-ink">{v.name}</span>
                     {!v.isEnabled && (
                       <Badge variant="neutral" size="sm">
                         Coming Soon
                       </Badge>
                     )}
                   </div>
-                  <div className="text-right font-bold text-[#1F2937] tabular-nums">
+                  <div className="text-right font-bold text-ink tabular-nums">
                     {formatINR(v.gmvPaise)}{' '}
-                    <span className="text-[11px] font-semibold text-[#6B7280]">
+                    <span className="text-[11px] font-semibold text-ink-muted">
                       ({v.pct}%)
                     </span>
                   </div>
                 </div>
-                <div className="w-full bg-[#E2E8F0] rounded-full h-2 overflow-hidden">
+                <div className="w-full bg-line rounded-full h-2 overflow-hidden">
                   <div
-                    className="bg-[#218838] h-2 rounded-full transition-all"
+                    className="bg-brand h-2 rounded-full transition-all"
                     style={{ width: `${Math.max(v.pct, v.activeSellersCount > 0 ? 4 : 0)}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-between flex-wrap gap-2 text-[11px] text-[#6B7280]">
+                <div className="flex items-center justify-between flex-wrap gap-2 text-[11px] text-ink-muted">
                   <span>
-                    <strong className="text-[#1F2937]">{v.ordersCount}</strong> orders •{' '}
-                    <strong className="text-[#1F2937]">{v.productCount}</strong> products
+                    <strong className="text-ink">{v.ordersCount}</strong> orders •{' '}
+                    <strong className="text-ink">{v.productCount}</strong> products
                   </span>
                   <span>
-                    <strong className="text-[#1F2937]">{v.activeSellersCount}</strong> active of{' '}
+                    <strong className="text-ink">{v.activeSellersCount}</strong> active of{' '}
                     {v.totalSellersCount} seller(s)
                   </span>
                 </div>
@@ -808,9 +808,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           </div>
 
           {/* Preserved Compliance Strip */}
-          <div className="pt-3 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 text-[#475569]">
-              <ShieldCheck className="w-4 h-4 text-[#218838]" />
+          <div className="pt-3 border-t border-line flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2 text-ink-muted">
+              <ShieldCheck className="w-4 h-4 text-brand-ink" />
               <span>
                 Food FSSAI verification rate: <strong>{foodFssaiRate}% of food sellers</strong>
               </span>
@@ -819,7 +819,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               <button
                 type="button"
                 onClick={() => onNavigate('SUPPORT')}
-                className="text-amber-700 font-semibold bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200 cursor-pointer hover:bg-amber-100"
+                className="text-warning font-semibold bg-warning-soft px-2.5 py-1 rounded-full border border-warning-line cursor-pointer hover:bg-warning-line/40"
               >
                 {openSupportCasesCount} Open Support Dispute(s)
               </button>
@@ -840,8 +840,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         </div>
 
         {/* Preserved Dynamic Governance Shortcuts */}
-        <section className="xl:col-span-4 bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs space-y-4">
-          <h2 className="text-sm font-bold text-[#1F2937]">Universal Master Shortcuts</h2>
+        <section className="xl:col-span-4 bg-card rounded-2xl border border-line p-5 shadow-xs space-y-4">
+          <h2 className="text-sm font-bold text-ink">Universal Master Shortcuts</h2>
 
           <div className="space-y-2">
             {[
@@ -882,20 +882,20 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 key={item.view}
                 type="button"
                 onClick={() => onNavigate(item.view)}
-                className="w-full flex items-center justify-between p-3 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E5E7EB] transition-colors cursor-pointer text-left group"
+                className="w-full flex items-center justify-between p-3 rounded-xl bg-page hover:bg-surface-muted border border-line transition-colors cursor-pointer text-left group"
               >
                 <div>
-                  <p className="text-xs font-bold text-[#1F2937] group-hover:text-[#218838] transition-colors">
+                  <p className="text-xs font-bold text-ink group-hover:text-brand-ink transition-colors">
                     {item.title}
                   </p>
-                  <p className="text-[11px] text-[#6B7280]">{item.subtitle}</p>
+                  <p className="text-[11px] text-ink-muted">{item.subtitle}</p>
                 </div>
                 {item.badge ? (
                   <Badge variant={item.badgeVariant || 'primary'} size="sm">
                     {item.badge}
                   </Badge>
                 ) : (
-                  <ArrowUpRight className="w-4 h-4 text-[#9CA3AF]" />
+                  <ArrowUpRight className="w-4 h-4 text-ink-subtle" />
                 )}
               </button>
             ))}

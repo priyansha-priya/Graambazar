@@ -88,7 +88,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
       title: `${pendingApplicationsCount} Seller KYC Application(s) Pending`,
       subtitle: 'Review documents & approve new local shops',
       view: 'APPLICATIONS' as AdminViewType,
-      icon: <UserCheck className="w-4 h-4 text-[#DC2626]" />,
+      icon: <UserCheck className="w-4 h-4 text-error" />,
     },
     {
       id: 'products',
@@ -96,7 +96,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
       title: `${pendingProductsCount} Product SKU(s) Awaiting Moderation`,
       subtitle: 'Verify pricing, attributes & catalog quality',
       view: 'PRODUCTS' as AdminViewType,
-      icon: <Package className="w-4 h-4 text-[#D97706]" />,
+      icon: <Package className="w-4 h-4 text-warning" />,
     },
     {
       id: 'support',
@@ -104,7 +104,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
       title: `${openSupportCasesCount} Open Support Dispute(s)`,
       subtitle: 'Resolve buyer complaints & refund requests',
       view: 'SUPPORT' as AdminViewType,
-      icon: <Headphones className="w-4 h-4 text-[#D97706]" />,
+      icon: <Headphones className="w-4 h-4 text-warning" />,
     },
     {
       id: 'payouts',
@@ -112,7 +112,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
       title: `${pendingPayoutsCount} Seller Payout Batch(es) Due`,
       subtitle: 'Verify settlements and record bank UTRs',
       view: 'PAYOUTS' as AdminViewType,
-      icon: <Wallet className="w-4 h-4 text-[#2563EB]" />,
+      icon: <Wallet className="w-4 h-4 text-info" />,
     },
     {
       id: 'reviews',
@@ -120,7 +120,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
       title: `${flaggedReviewsCount} Flagged Customer Review(s)`,
       subtitle: 'Moderate spam or low-rating quality alerts',
       view: 'REVIEWS' as AdminViewType,
-      icon: <Star className="w-4 h-4 text-[#D97706]" />,
+      icon: <Star className="w-4 h-4 text-warning" />,
     },
   ].filter((a) => a.count > 0 && hasPermission(a.view, 'view'));
 
@@ -209,12 +209,12 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
       <button
         type="button"
         onClick={() => setIsSearchOpen(true)}
-        className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#475569] border border-[#E5E7EB] transition-colors cursor-pointer"
+        className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium bg-page hover:bg-surface-muted text-ink-muted border border-line transition-colors cursor-pointer"
         title="Global Admin Search (Ctrl+K)"
       >
-        <Search className="w-3.5 h-3.5 text-[#218838]" />
+        <Search className="w-3.5 h-3.5 text-brand-ink" />
         <span className="hidden lg:inline">Quick Search...</span>
-        <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-semibold bg-white border border-[#E5E7EB] rounded text-[#6B7280]">
+        <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-semibold bg-card border border-line rounded text-ink-muted">
           ⌘K
         </kbd>
       </button>
@@ -225,29 +225,29 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
           type="button"
           onClick={() => setIsBellOpen((prev) => !prev)}
           aria-label="Admin notifications"
-          className="relative w-9 h-9 rounded-full bg-white hover:bg-[#F8FAFC] border border-[#E5E7EB] flex items-center justify-center text-[#475569] transition-colors cursor-pointer"
+          className="relative w-9 h-9 rounded-full bg-card hover:bg-page border border-line flex items-center justify-center text-ink-muted transition-colors cursor-pointer"
         >
           <Bell className="w-4 h-4" />
           {totalAlerts > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-bold flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-error-fill text-white text-[10px] font-bold flex items-center justify-center">
               {totalAlerts}
             </span>
           )}
         </button>
 
         {isBellOpen && (
-          <div className="absolute right-0 mt-2 w-80 bg-white border border-[#E5E7EB] rounded-2xl shadow-xl overflow-hidden z-50 animate-fade-in text-left">
-            <div className="px-4 py-3 bg-[#F8FAFC] border-b border-[#E5E7EB] flex items-center justify-between">
+          <div className="absolute right-0 mt-2 w-80 bg-card border border-line rounded-2xl shadow-xl overflow-hidden z-50 animate-fade-in text-left">
+            <div className="px-4 py-3 bg-page border-b border-line flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-[#D97706]" />
-                <span className="text-xs font-bold text-[#1F2937]">Admin Action Queue</span>
+                <AlertTriangle className="w-4 h-4 text-warning" />
+                <span className="text-xs font-bold text-ink">Admin Action Queue</span>
               </div>
-              <span className="text-[11px] font-semibold text-[#6B7280]">{totalAlerts} pending</span>
+              <span className="text-[11px] font-semibold text-ink-muted">{totalAlerts} pending</span>
             </div>
 
-            <div className="p-2 max-h-80 overflow-y-auto divide-y divide-[#F1F5F9]">
+            <div className="p-2 max-h-80 overflow-y-auto divide-y divide-line">
               {alerts.length === 0 ? (
-                <p className="p-4 text-xs text-center text-[#6B7280]">
+                <p className="p-4 text-xs text-center text-ink-muted">
                   All clear — no pending operational alerts.
                 </p>
               ) : (
@@ -259,16 +259,16 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
                       setIsBellOpen(false);
                       onSelectView(alert.view);
                     }}
-                    className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#F8FAFC] transition-colors cursor-pointer text-left"
+                    className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-page transition-colors cursor-pointer text-left"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-page border border-line flex items-center justify-center shrink-0">
                       {alert.icon}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-[#1F2937]">{alert.title}</p>
-                      <p className="text-[11px] text-[#6B7280]">{alert.subtitle}</p>
+                      <p className="text-xs font-bold text-ink">{alert.title}</p>
+                      <p className="text-[11px] text-ink-muted">{alert.subtitle}</p>
                     </div>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#9CA3AF] mt-1 shrink-0" />
+                    <ArrowRight className="w-3.5 h-3.5 text-ink-subtle mt-1 shrink-0" />
                   </button>
                 ))
               )}
@@ -282,30 +282,30 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 pb-6 bg-slate-900/50 backdrop-blur-xs overflow-hidden"
+            className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 pb-6 bg-overlay backdrop-blur-xs overflow-hidden"
             onClick={() => setIsSearchOpen(false)}
             role="dialog"
             aria-modal="true"
             aria-label="Global Admin Search"
           >
             <div
-              className="w-full max-w-lg max-h-[calc(100dvh-5.5rem)] bg-white rounded-2xl border border-[#E5E7EB] shadow-2xl flex flex-col overflow-hidden text-left"
+              className="w-full max-w-lg max-h-[calc(100dvh-5.5rem)] bg-card rounded-2xl border border-line shadow-2xl flex flex-col overflow-hidden text-left"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="shrink-0 flex items-center gap-2.5 px-4 py-3 border-b border-[#E5E7EB]">
-                <Search className="w-4 h-4 text-[#218838] shrink-0" />
+              <div className="shrink-0 flex items-center gap-2.5 px-4 py-3 border-b border-line">
+                <Search className="w-4 h-4 text-brand-ink shrink-0" />
                 <input
                   type="text"
                   autoFocus
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search sellers, customers, order IDs, products, or villages..."
-                  className="flex-1 text-sm text-[#1F2937] placeholder-[#9CA3AF] outline-none bg-transparent"
+                  className="flex-1 text-sm text-ink placeholder-ink-subtle outline-none bg-transparent"
                 />
                 <button
                   type="button"
                   onClick={() => setIsSearchOpen(false)}
-                  className="p-1 text-[#6B7280] hover:text-[#1F2937] rounded-lg cursor-pointer"
+                  className="p-1 text-ink-muted hover:text-ink rounded-lg cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -313,7 +313,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
 
               <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain modal-scroll p-2 space-y-1">
                 {searchResults.length === 0 ? (
-                  <p className="p-6 text-xs text-center text-[#6B7280]">
+                  <p className="p-6 text-xs text-center text-ink-muted">
                     No matching sellers, customers, orders, or products found for &ldquo;{query}&rdquo;.
                   </p>
                 ) : (
@@ -326,10 +326,10 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
                         setQuery('');
                         onSelectView(res.targetView);
                       }}
-                      className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F8FAFC] transition-colors cursor-pointer text-left"
+                      className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-page transition-colors cursor-pointer text-left"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-7 h-7 rounded-lg bg-[#E8F5E9] text-[#176B2C] flex items-center justify-center shrink-0">
+                        <span className="w-7 h-7 rounded-lg bg-brand-soft text-brand-ink flex items-center justify-center shrink-0">
                           {res.category === 'Seller' ? (
                             <Store className="w-3.5 h-3.5" />
                           ) : res.category === 'Customer' ? (
@@ -339,11 +339,11 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
                           )}
                         </span>
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-[#1F2937] truncate">{res.title}</p>
-                          <p className="text-[11px] text-[#6B7280] truncate">{res.subtitle}</p>
+                          <p className="text-xs font-bold text-ink truncate">{res.title}</p>
+                          <p className="text-[11px] text-ink-muted truncate">{res.subtitle}</p>
                         </div>
                       </div>
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] shrink-0">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted shrink-0">
                         {res.category}
                       </span>
                     </button>

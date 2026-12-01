@@ -91,18 +91,18 @@ export const OrderStatusWorkflowDropdown: React.FC<OrderStatusWorkflowDropdownPr
           role="listbox"
           className={`absolute left-0 sm:right-0 sm:left-auto ${
             openUpward ? 'bottom-full mb-1.5' : 'mt-1.5'
-          } w-60 bg-white border border-[#E5E7EB] rounded-2xl shadow-xl py-1.5 z-50 animate-fade-in`}
+          } w-60 bg-card border border-line rounded-2xl shadow-xl py-1.5 z-50 animate-fade-in`}
         >
-          <div className="px-3 py-1.5 border-b border-[#E5E7EB] flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">
+          <div className="px-3 py-1.5 border-b border-line flex items-center justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
               Status Workflow
             </span>
-            <span className="text-[10px] font-semibold text-[#94A3B8]">
+            <span className="text-[10px] font-semibold text-ink-subtle">
               {fulfilmentMode === 'PICKUP' ? 'Pickup' : 'Delivery'}
             </span>
           </div>
 
-          <div className="max-h-72 overflow-y-auto py-1 divide-y divide-[#F1F5F9]">
+          <div className="max-h-72 overflow-y-auto py-1 divide-y divide-line">
             {WORKFLOW_STATUS_OPTIONS.map((opt) => {
               const isSelected = currentKey === opt.key && currentStatus !== 'delivery_failed';
               const displayLabel =
@@ -125,7 +125,7 @@ export const OrderStatusWorkflowDropdown: React.FC<OrderStatusWorkflowDropdownPr
                     }
                   }}
                   className={`w-full px-3 py-2 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
-                    isSelected ? `${opt.bgClass}/60` : 'hover:bg-[#F8FAFC]'
+                    isSelected ? `${opt.bgClass}/60` : 'hover:bg-page'
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
@@ -137,7 +137,7 @@ export const OrderStatusWorkflowDropdown: React.FC<OrderStatusWorkflowDropdownPr
                     </span>
                     {opt.requiresConfirmation && !isSelected && (
                       <span title="Requires confirmation modal">
-                        <ShieldAlert className="w-3 h-3 text-[#94A3B8] shrink-0" />
+                        <ShieldAlert className="w-3 h-3 text-ink-subtle shrink-0" />
                       </span>
                     )}
                   </div>
@@ -204,7 +204,7 @@ export const OrderStatusFilterDropdown: React.FC<OrderStatusFilterDropdownProps>
         className={`w-full h-9 px-3 rounded-xl border text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
           selectedOption
             ? `${selectedOption.bgClass} ${selectedOption.textClass} ${selectedOption.borderClass}`
-            : 'bg-[#F8FAFC] text-[#1F2937] border-[#E5E7EB] hover:border-[#218838]'
+            : 'bg-page text-ink border-line hover:border-brand'
         }`}
       >
         <span className="flex items-center gap-2 truncate">
@@ -227,7 +227,7 @@ export const OrderStatusFilterDropdown: React.FC<OrderStatusFilterDropdownProps>
       {isOpen && (
         <div
           role="listbox"
-          className="absolute left-0 right-0 mt-1.5 min-w-[230px] bg-white border border-[#E5E7EB] rounded-2xl shadow-xl py-1.5 z-40 animate-fade-in"
+          className="absolute left-0 right-0 mt-1.5 min-w-[230px] bg-card border border-line rounded-2xl shadow-xl py-1.5 z-40 animate-fade-in"
         >
           <button
             type="button"
@@ -238,16 +238,16 @@ export const OrderStatusFilterDropdown: React.FC<OrderStatusFilterDropdownProps>
               setIsOpen(false);
             }}
             className={`w-full px-3 py-2 flex items-center justify-between text-xs font-semibold transition-colors cursor-pointer ${
-              value === 'ALL' ? 'bg-[#E8F5E9] text-[#176B2C]' : 'text-[#1F2937] hover:bg-[#F8FAFC]'
+              value === 'ALL' ? 'bg-brand-soft text-brand-ink' : 'text-ink hover:bg-page'
             }`}
           >
             <span>All Workflow Statuses</span>
-            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569]">
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface-muted text-ink-muted">
               {totalCount}
             </span>
           </button>
 
-          <div className="my-1 border-t border-[#E5E7EB]" />
+          <div className="my-1 border-t border-line" />
 
           <div className="max-h-72 overflow-y-auto">
             {WORKFLOW_STATUS_OPTIONS.map((opt) => {
@@ -264,7 +264,7 @@ export const OrderStatusFilterDropdown: React.FC<OrderStatusFilterDropdownProps>
                     setIsOpen(false);
                   }}
                   className={`w-full px-3 py-2 flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                    isSelected ? `${opt.bgClass}/60` : 'hover:bg-[#F8FAFC]'
+                    isSelected ? `${opt.bgClass}/60` : 'hover:bg-page'
                   }`}
                 >
                   <span
@@ -274,7 +274,7 @@ export const OrderStatusFilterDropdown: React.FC<OrderStatusFilterDropdownProps>
                     {opt.label}
                   </span>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-bold text-[#6B7280]">{count}</span>
+                    <span className="text-[11px] font-bold text-ink-muted">{count}</span>
                     {isSelected && <Check className={`w-3.5 h-3.5 ${opt.textClass}`} />}
                   </div>
                 </button>

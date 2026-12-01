@@ -58,20 +58,20 @@ export const AdminReviewsView: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in text-left">
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-[#1F2937]">Reviews &amp; Ratings Moderation</h1>
+            <h1 className="text-xl font-black text-ink">Reviews &amp; Ratings Moderation</h1>
             <Badge variant="primary">Quality &amp; Trust</Badge>
           </div>
-          <p className="text-xs text-[#6B7280]">
+          <p className="text-xs text-ink-muted">
             Moderate customer ratings, filter spam or abusive comments, and catch low-rating alerts early.
           </p>
         </div>
       </div>
 
       {toastMsg && (
-        <div className="bg-[#E8F5E9] border border-[#218838]/30 text-[#176B2C] px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
+        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastMsg}</span>
         </div>
@@ -84,47 +84,47 @@ export const AdminReviewsView: React.FC = () => {
           value={`${avgRating} ★`}
           helperText={`Across ${reviews.length} customer reviews`}
           icon={<Star className="w-5 h-5" />}
-          iconBgClass="bg-[#FEF3C7] text-[#D97706]"
+          iconBgClass="bg-warning-soft text-warning"
         />
         <KPICard
           title="Published Reviews"
           value={reviews.filter((r) => r.status === 'PUBLISHED').length}
           helperText="Visible on buyer storefronts"
           icon={<MessageSquare className="w-5 h-5" />}
-          iconBgClass="bg-[#E8F5E9] text-[#218838]"
+          iconBgClass="bg-brand-soft text-brand-ink"
         />
         <KPICard
           title="Flagged for Review"
           value={flaggedCount}
           helperText="Low rating or spam alerts"
           icon={<AlertTriangle className="w-5 h-5" />}
-          iconBgClass="bg-[#FEE2E2] text-[#DC2626]"
+          iconBgClass="bg-error-soft text-error"
         />
         <KPICard
           title="Hidden by Admin"
           value={hiddenCount}
           helperText="Suppressed from public view"
           icon={<EyeOff className="w-5 h-5" />}
-          iconBgClass="bg-[#F1F5F9] text-[#475569]"
+          iconBgClass="bg-surface-muted text-ink-muted"
         />
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs flex flex-col md:flex-row gap-3">
+      <div className="bg-card rounded-2xl border border-line p-4 shadow-xs flex flex-col md:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by buyer, shop name, order ID, or review text..."
-            className="w-full h-10 pl-10 pr-4 text-xs border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838]"
+            className="w-full h-10 pl-10 pr-4 text-xs border border-line rounded-xl focus:outline-none focus:border-brand"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as 'ALL' | CustomerReviewRecord['status'])}
-          className="h-10 px-3 text-xs font-semibold text-[#1F2937] bg-white border border-[#E5E7EB] rounded-xl"
+          className="h-10 px-3 text-xs font-semibold text-ink bg-card border border-line rounded-xl"
         >
           <option value="ALL">All Statuses</option>
           <option value="PUBLISHED">Published</option>
@@ -134,7 +134,7 @@ export const AdminReviewsView: React.FC = () => {
         <select
           value={ratingFilter}
           onChange={(e) => setRatingFilter(e.target.value as 'ALL' | 'LOW' | 'HIGH')}
-          className="h-10 px-3 text-xs font-semibold text-[#1F2937] bg-white border border-[#E5E7EB] rounded-xl"
+          className="h-10 px-3 text-xs font-semibold text-ink bg-card border border-line rounded-xl"
         >
           <option value="ALL">All Ratings</option>
           <option value="LOW">Low (1–2 ★)</option>
@@ -154,14 +154,14 @@ export const AdminReviewsView: React.FC = () => {
           {filteredReviews.map((rev) => (
             <div
               key={rev.id}
-              className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+              className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4"
             >
               <div className="space-y-2 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-black px-2 py-0.5 rounded-lg bg-[#FEF3C7] text-[#B45309]">
+                  <span className="text-xs font-black px-2 py-0.5 rounded-lg bg-warning-soft text-warning">
                     {rev.rating}.0 ★
                   </span>
-                  <span className="text-sm font-bold text-[#1F2937]">{rev.sellerName}</span>
+                  <span className="text-sm font-bold text-ink">{rev.sellerName}</span>
                   <VerticalBadge vertical={rev.vertical} />
                   <Badge
                     variant={
@@ -178,15 +178,15 @@ export const AdminReviewsView: React.FC = () => {
                   </Badge>
                 </div>
 
-                <p className="text-xs text-[#1F2937] leading-relaxed">{rev.comment}</p>
+                <p className="text-xs text-ink leading-relaxed">{rev.comment}</p>
 
                 {rev.flagReason && (
-                  <p className="text-[11px] font-semibold text-[#DC2626]">
+                  <p className="text-[11px] font-semibold text-error">
                     Alert: {rev.flagReason}
                   </p>
                 )}
 
-                <p className="text-[11px] text-[#6B7280]">
+                <p className="text-[11px] text-ink-muted">
                   By <strong>{rev.customerName}</strong> &middot; Order {rev.orderId} &middot;{' '}
                   {rev.villageName}
                 </p>
@@ -224,7 +224,7 @@ export const AdminReviewsView: React.FC = () => {
                     size="sm"
                     onClick={() => setDeleteId(rev.id)}
                   >
-                    <Trash2 className="w-3.5 h-3.5 text-[#DC2626]" />
+                    <Trash2 className="w-3.5 h-3.5 text-error" />
                   </Button>
                 </div>
               )}

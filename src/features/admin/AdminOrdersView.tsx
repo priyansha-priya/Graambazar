@@ -426,19 +426,19 @@ export const AdminOrdersView: React.FC = () => {
   return (
     <div className="space-y-5 animate-fade-in text-left">
       {/* Breadcrumb + Header */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs space-y-4">
-        <div className="flex items-center gap-1.5 text-xs text-[#6B7280] font-medium">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs space-y-4">
+        <div className="flex items-center gap-1.5 text-xs text-ink-muted font-medium">
           <span>Admin Panel</span>
           <ChevronRight className="w-3.5 h-3.5" />
           <span>Operations</span>
           <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-[#1F2937] font-semibold">Order Management</span>
+          <span className="text-ink font-semibold">Order Management</span>
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <h1 className="text-xl font-black text-[#1F2937]">Order Management & Oversight</h1>
+              <h1 className="text-xl font-black text-ink">Order Management & Oversight</h1>
               <Badge variant="primary">{orders.length} Total</Badge>
               {(workflowCounts.returned || 0) > 0 && (
                 <Badge variant="warning" size="sm">
@@ -459,7 +459,7 @@ export const AdminOrdersView: React.FC = () => {
                 </Badge>
               )}
             </div>
-            <p className="text-xs text-[#6B7280]">
+            <p className="text-xs text-ink-muted">
               Track full order lifecycles, food prep SLAs ({platformSettings.foodPrepSlaMins}m), inline status workflows, cancellations, returns, and customer refunds.
             </p>
           </div>
@@ -467,7 +467,7 @@ export const AdminOrdersView: React.FC = () => {
           {/* Search & Export */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <div className="relative min-w-[240px] sm:w-72">
-              <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
@@ -476,7 +476,7 @@ export const AdminOrdersView: React.FC = () => {
                   setCurrentPage(1);
                 }}
                 placeholder="Search Order ID, customer, shop, phone..."
-                className="w-full h-10 pl-10 pr-4 bg-[#F8FAFC] border border-[#E5E7EB] rounded-full text-xs text-[#1F2937] outline-none focus:border-[#218838] focus:bg-white"
+                className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-full text-xs text-ink outline-none focus:border-brand focus:bg-card"
               />
             </div>
             {canExport && (
@@ -498,16 +498,16 @@ export const AdminOrdersView: React.FC = () => {
       {toast && (
         <div
           role="status"
-          className="bg-[#E8F5E9] border border-[#A7F3D0] text-[#176B2C] px-4 py-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 shadow-2xs"
+          className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 shadow-2xs"
         >
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#218838] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
             <span>{toast.message}</span>
           </div>
           <button
             type="button"
             onClick={() => setToast(null)}
-            className="text-[#176B2C]/70 hover:text-[#176B2C] text-xs font-bold cursor-pointer"
+            className="text-brand-ink/70 hover:text-brand-ink text-xs font-bold cursor-pointer"
           >
             Dismiss
           </button>
@@ -521,42 +521,42 @@ export const AdminOrdersView: React.FC = () => {
             label: 'All Orders',
             value: orders.length,
             icon: ClipboardList,
-            accent: 'text-[#1F2937] bg-[#F1F5F9]',
+            accent: 'text-ink bg-surface-muted',
             targetStatus: 'ALL' as const,
           },
           {
             label: 'Active In-Flight',
             value: activeInFlightCount,
             icon: Clock,
-            accent: 'text-[#4F46E5] bg-[#EEF2FF]',
+            accent: 'text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15',
             targetStatus: 'new' as const,
           },
           {
             label: 'Delivered',
             value: workflowCounts.delivered || 0,
             icon: CheckCircle2,
-            accent: 'text-[#16A34A] bg-[#DCFCE7]',
+            accent: 'text-success bg-success-soft',
             targetStatus: 'delivered' as const,
           },
           {
             label: 'Returned Orders',
             value: workflowCounts.returned || 0,
             icon: RotateCcw,
-            accent: 'text-[#E11D48] bg-[#FFE4E6]',
+            accent: 'text-error bg-rose-100 dark:bg-rose-500/15',
             targetStatus: 'returned' as const,
           },
           {
             label: 'Refunded Orders',
             value: workflowCounts.refunded || 0,
             icon: RefreshCw,
-            accent: 'text-[#218838] bg-[#E8F5E9]',
+            accent: 'text-brand-ink bg-brand-soft',
             targetStatus: 'refunded' as const,
           },
           {
             label: 'Cancelled',
             value: workflowCounts.cancelled || 0,
             icon: XCircle,
-            accent: 'text-[#DC2626] bg-[#FEE2E2]',
+            accent: 'text-error bg-error-soft',
             targetStatus: 'cancelled' as const,
           },
         ].map((card) => {
@@ -570,28 +570,28 @@ export const AdminOrdersView: React.FC = () => {
                 setStatusFilter(card.targetStatus);
                 setCurrentPage(1);
               }}
-              className={`bg-white rounded-xl border p-3.5 text-left transition-all cursor-pointer hover:border-[#218838] ${
-                isSelected ? 'border-[#218838] ring-2 ring-[#E8F5E9]' : 'border-[#E5E7EB]'
+              className={`bg-card rounded-xl border p-3.5 text-left transition-all cursor-pointer hover:border-brand ${
+                isSelected ? 'border-brand ring-2 ring-brand-soft' : 'border-line'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-[#6B7280]">{card.label}</span>
+                <span className="text-[11px] font-semibold text-ink-muted">{card.label}</span>
                 <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${card.accent}`}>
                   <Icon className="w-3.5 h-3.5" />
                 </span>
               </div>
-              <p className="text-xl font-black text-[#1F2937] mt-1.5">{card.value}</p>
+              <p className="text-xl font-black text-ink mt-1.5">{card.value}</p>
             </button>
           );
         })}
       </div>
 
       {/* Multi-Dimensional Filter Bar */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs space-y-3.5">
+      <div className="bg-card rounded-2xl border border-line p-4 shadow-xs space-y-3.5">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
           {/* Status Workflow Dropdown Filter */}
           <div>
-            <label className="block text-[11px] font-bold text-[#6B7280] mb-1">
+            <label className="block text-[11px] font-bold text-ink-muted mb-1">
               Status Workflow
             </label>
             <OrderStatusFilterDropdown
@@ -606,14 +606,14 @@ export const AdminOrdersView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-[#6B7280] mb-1">Vertical</label>
+            <label className="block text-[11px] font-bold text-ink-muted mb-1">Vertical</label>
             <select
               value={verticalFilter}
               onChange={(e) => {
                 setVerticalFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full h-9 px-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+              className="w-full h-9 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
             >
               <option value="ALL">All Verticals</option>
               {verticalConfigs.map((v) => (
@@ -625,7 +625,7 @@ export const AdminOrdersView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-[#6B7280] mb-1">
+            <label className="block text-[11px] font-bold text-ink-muted mb-1">
               Village Territory
             </label>
             <select
@@ -634,7 +634,7 @@ export const AdminOrdersView: React.FC = () => {
                 setVillageFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full h-9 px-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+              className="w-full h-9 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
             >
               <option value="ALL">All Villages</option>
               {villageOptions.map((name) => (
@@ -646,7 +646,7 @@ export const AdminOrdersView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-[#6B7280] mb-1">
+            <label className="block text-[11px] font-bold text-ink-muted mb-1">
               Payment Method
             </label>
             <select
@@ -655,7 +655,7 @@ export const AdminOrdersView: React.FC = () => {
                 setPaymentFilter(e.target.value as 'ALL' | PaymentMethod);
                 setCurrentPage(1);
               }}
-              className="w-full h-9 px-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+              className="w-full h-9 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
             >
               <option value="ALL">All Methods</option>
               <option value="COD">Cash on Delivery (COD)</option>
@@ -665,7 +665,7 @@ export const AdminOrdersView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-[#6B7280] mb-1">
+            <label className="block text-[11px] font-bold text-ink-muted mb-1">
               Payment Status
             </label>
             <select
@@ -674,7 +674,7 @@ export const AdminOrdersView: React.FC = () => {
                 setPaymentStatusFilter(e.target.value as 'ALL' | PaymentStatus);
                 setCurrentPage(1);
               }}
-              className="w-full h-9 px-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+              className="w-full h-9 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
             >
               <option value="ALL">All Payment Statuses</option>
               <option value="pending">Pending</option>
@@ -688,7 +688,7 @@ export const AdminOrdersView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-[#6B7280] mb-1">
+            <label className="block text-[11px] font-bold text-ink-muted mb-1">
               Fulfillment Type
             </label>
             <select
@@ -697,7 +697,7 @@ export const AdminOrdersView: React.FC = () => {
                 setFulfilmentFilter(e.target.value as 'ALL' | 'DELIVERY' | 'PICKUP');
                 setCurrentPage(1);
               }}
-              className="w-full h-9 px-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+              className="w-full h-9 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
             >
               <option value="ALL">All Modes</option>
               <option value="DELIVERY">Doorstep Delivery</option>
@@ -706,14 +706,14 @@ export const AdminOrdersView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-[#6B7280] mb-1">Date Filter</label>
+            <label className="block text-[11px] font-bold text-ink-muted mb-1">Date Filter</label>
             <select
               value={dateRange}
               onChange={(e) => {
                 setDateRange(e.target.value as DateRangeFilter);
                 setCurrentPage(1);
               }}
-              className="w-full h-9 px-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+              className="w-full h-9 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
             >
               <option value="ALL">All Dates</option>
               <option value="TODAY">Today</option>
@@ -726,13 +726,13 @@ export const AdminOrdersView: React.FC = () => {
 
         {/* Custom Date Range Pickers */}
         {dateRange === 'CUSTOM' && (
-          <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs">
-            <div className="flex items-center gap-1.5 font-semibold text-[#475569]">
-              <Calendar className="w-3.5 h-3.5 text-[#218838]" />
+          <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-page border border-line text-xs">
+            <div className="flex items-center gap-1.5 font-semibold text-ink-muted">
+              <Calendar className="w-3.5 h-3.5 text-brand-ink" />
               <span>Date Range:</span>
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-[11px] text-[#6B7280]">From</label>
+              <label className="text-[11px] text-ink-muted">From</label>
               <input
                 type="date"
                 value={customFromDate}
@@ -740,11 +740,11 @@ export const AdminOrdersView: React.FC = () => {
                   setCustomFromDate(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="h-8 px-2.5 bg-white border border-[#E5E7EB] rounded-lg text-xs text-[#1F2937]"
+                className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs text-ink"
               />
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-[11px] text-[#6B7280]">To</label>
+              <label className="text-[11px] text-ink-muted">To</label>
               <input
                 type="date"
                 value={customToDate}
@@ -752,14 +752,14 @@ export const AdminOrdersView: React.FC = () => {
                   setCustomToDate(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="h-8 px-2.5 bg-white border border-[#E5E7EB] rounded-lg text-xs text-[#1F2937]"
+                className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs text-ink"
               />
             </div>
           </div>
         )}
 
         {/* Status-Specific Colored Workflow Filter Chips */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2.5 border-t border-[#E5E7EB]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2.5 border-t border-line">
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             <button
               type="button"
@@ -769,14 +769,14 @@ export const AdminOrdersView: React.FC = () => {
               }}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                 statusFilter === 'ALL'
-                  ? 'bg-[#218838] text-white'
-                  : 'bg-[#F8FAFC] text-[#475569] border border-[#E5E7EB] hover:bg-slate-100'
+                  ? 'bg-brand text-white'
+                  : 'bg-page text-ink-muted border border-line hover:bg-surface-muted'
               }`}
             >
               <span>All Orders</span>
               <span
                 className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                  statusFilter === 'ALL' ? 'bg-white/20 text-white' : 'bg-[#E2E8F0] text-[#475569]'
+                  statusFilter === 'ALL' ? 'bg-white/20 text-white' : 'bg-line text-ink-muted'
                 }`}
               >
                 {orders.length}
@@ -796,15 +796,15 @@ export const AdminOrdersView: React.FC = () => {
                   }}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer border transition-all ${
                     isSelected
-                      ? `${opt.bgClass} ${opt.textClass} ${opt.borderClass} ring-2 ring-offset-1 ring-[#218838]/30`
-                      : 'bg-[#F8FAFC] text-[#475569] border-[#E5E7EB] hover:bg-slate-100'
+                      ? `${opt.bgClass} ${opt.textClass} ${opt.borderClass} ring-2 ring-offset-1 ring-offset-card ring-brand/30`
+                      : 'bg-page text-ink-muted border-line hover:bg-surface-muted'
                   }`}
                 >
                   <span className={`w-2 h-2 rounded-full shrink-0 ${opt.dotClass}`} />
                   <span>{opt.label}</span>
                   <span
                     className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                      isSelected ? 'bg-white/70 text-[#1F2937]' : 'bg-[#E2E8F0] text-[#475569]'
+                      isSelected ? 'bg-card/70 text-ink' : 'bg-line text-ink-muted'
                     }`}
                   >
                     {count}
@@ -828,13 +828,13 @@ export const AdminOrdersView: React.FC = () => {
       </div>
 
       {/* Orders Listing (Desktop Table + Mobile Responsive Cards) */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs">
+      <div className="bg-card rounded-2xl border border-line shadow-xs">
         {paginatedOrders.length > 0 ? (
           <>
             {/* Desktop / Tablet Table */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase tracking-wider font-semibold border-b border-[#E5E7EB]">
+                <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                   <tr>
                     <th className="py-3.5 px-4 first:rounded-tl-2xl">Order & Placed Time</th>
                     <th className="py-3.5 px-4">Customer & Village</th>
@@ -845,7 +845,7 @@ export const AdminOrdersView: React.FC = () => {
                     <th className="py-3.5 px-4 text-right last:rounded-tr-2xl">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E7EB]">
+                <tbody className="divide-y divide-line">
                   {paginatedOrders.map((order, rowIdx) => {
                     const primaryVertical = getOrderPrimaryVertical(order);
                     const slaBreached = isFoodPrepSlaBreached(order);
@@ -867,13 +867,13 @@ export const AdminOrdersView: React.FC = () => {
                             setSelectedOrderId(order.id);
                           }
                         }}
-                        className="cursor-pointer hover:bg-emerald-50/30 focus:bg-emerald-50/40 focus:outline-none transition-colors group"
+                        className="cursor-pointer hover:bg-success-soft/30 focus:bg-success-soft/40 focus:outline-none transition-colors group"
                       >
                         <td className="py-3.5 px-4 whitespace-nowrap">
-                          <p className="font-mono font-bold text-[#1F2937] group-hover:text-[#218838] transition-colors">
+                          <p className="font-mono font-bold text-ink group-hover:text-brand-ink transition-colors">
                             {order.orderNumber}
                           </p>
-                          <p className="text-[11px] text-[#6B7280]">
+                          <p className="text-[11px] text-ink-muted">
                             {new Date(order.createdAt).toLocaleDateString('en-IN', {
                               day: '2-digit',
                               month: 'short',
@@ -884,19 +884,19 @@ export const AdminOrdersView: React.FC = () => {
                               minute: '2-digit',
                             })}
                           </p>
-                          <p className="text-[10px] text-[#94A3B8]">
+                          <p className="text-[10px] text-ink-subtle">
                             {fin.totalQuantity} item{fin.totalQuantity !== 1 ? 's' : ''}
                           </p>
                         </td>
 
                         <td className="py-3.5 px-4">
-                          <p className="font-bold text-[#1F2937]">{order.customerName}</p>
-                          <p className="text-[11px] text-[#6B7280]">
+                          <p className="font-bold text-ink">{order.customerName}</p>
+                          <p className="text-[11px] text-ink-muted">
                             {order.deliveryAddress?.villageName || 'Store Pickup'} •{' '}
                             {order.deliveryAddress?.recipientPhone || order.customerPhone}
                           </p>
                           {order.deliveryAddress?.landmark && (
-                            <p className="text-[10px] text-[#94A3B8] truncate max-w-[180px]">
+                            <p className="text-[10px] text-ink-subtle truncate max-w-[180px]">
                               {order.deliveryAddress.landmark}
                             </p>
                           )}
@@ -905,11 +905,11 @@ export const AdminOrdersView: React.FC = () => {
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-1.5 mb-0.5">
                             <VerticalBadge vertical={primaryVertical} />
-                            <span className="font-bold text-[#1F2937] truncate max-w-[170px]">
+                            <span className="font-bold text-ink truncate max-w-[170px]">
                               {order.sellerName}
                             </span>
                           </div>
-                          <p className="text-[11px] text-[#6B7280] inline-flex items-center gap-1">
+                          <p className="text-[11px] text-ink-muted inline-flex items-center gap-1">
                             {order.fulfilmentMode === 'DELIVERY' ? (
                               <>
                                 <Truck className="w-3 h-3" /> Doorstep Delivery
@@ -923,14 +923,14 @@ export const AdminOrdersView: React.FC = () => {
                         </td>
 
                         <td className="py-3.5 px-4 whitespace-nowrap">
-                          <p className="font-bold text-[#1F2937]">{formatINR(order.totalPaise)}</p>
+                          <p className="font-bold text-ink">{formatINR(order.totalPaise)}</p>
                           {fin.totalDiscountPaise > 0 && (
-                            <p className="text-[10px] font-semibold text-[#16A34A]">
+                            <p className="text-[10px] font-semibold text-success">
                               Saved {formatINR(fin.totalDiscountPaise)}
                             </p>
                           )}
                           {order.refundInfo && (
-                            <p className="text-[10px] font-semibold text-[#D97706]">
+                            <p className="text-[10px] font-semibold text-warning">
                               Refund: {formatINR(order.refundInfo.amountPaise)} (
                               {REFUND_STATUS_META[order.refundInfo.status].label})
                             </p>
@@ -970,7 +970,7 @@ export const AdminOrdersView: React.FC = () => {
                             />
                             {slaBreached && (
                               <span
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5] text-[10px] font-bold"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-soft text-error-ink border border-error-line text-[10px] font-bold"
                                 title={`Food preparation exceeded ${platformSettings.foodPrepSlaMins} minute SLA`}
                               >
                                 <AlertTriangle className="w-3 h-3" />
@@ -979,7 +979,7 @@ export const AdminOrdersView: React.FC = () => {
                             )}
                           </div>
                           {order.returnInfo && order.status !== 'refunded' && (
-                            <p className="text-[10px] text-[#9F1239] font-medium mt-1">
+                            <p className="text-[10px] text-rose-800 dark:text-rose-300 font-medium mt-1">
                               {RETURN_STATUS_META[order.returnInfo.status].label}
                             </p>
                           )}
@@ -1006,7 +1006,7 @@ export const AdminOrdersView: React.FC = () => {
             </div>
 
             {/* Mobile Card Layout (<md) */}
-            <div className="md:hidden divide-y divide-[#E5E7EB]">
+            <div className="md:hidden divide-y divide-line">
               {paginatedOrders.map((order, idx) => {
                 const primaryVertical = getOrderPrimaryVertical(order);
                 const payStatusMeta = PAYMENT_STATUS_META[order.paymentStatus];
@@ -1016,14 +1016,14 @@ export const AdminOrdersView: React.FC = () => {
                   <div
                     key={order.id}
                     onClick={() => setSelectedOrderId(order.id)}
-                    className="p-4 space-y-2.5 hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                    className="p-4 space-y-2.5 hover:bg-page transition-colors cursor-pointer"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="font-mono font-bold text-sm text-[#1F2937]">
+                        <p className="font-mono font-bold text-sm text-ink">
                           {order.orderNumber}
                         </p>
-                        <p className="text-[11px] text-[#6B7280]">
+                        <p className="text-[11px] text-ink-muted">
                           {order.customerName} • {order.deliveryAddress?.villageName || 'Pickup'}
                         </p>
                       </div>
@@ -1041,16 +1041,16 @@ export const AdminOrdersView: React.FC = () => {
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <VerticalBadge vertical={primaryVertical} />
-                        <span className="font-semibold text-[#1F2937] truncate">
+                        <span className="font-semibold text-ink truncate">
                           {order.sellerName}
                         </span>
                       </div>
-                      <span className="font-black text-[#218838] shrink-0">
+                      <span className="font-black text-brand-ink shrink-0">
                         {formatINR(order.totalPaise)}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E5E7EB]">
+                    <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-line">
                       <div className="flex items-center gap-1.5">
                         <Badge variant="neutral" size="sm">
                           {order.paymentMethod === 'SELLER_UPI' ? 'UPI' : order.paymentMethod}

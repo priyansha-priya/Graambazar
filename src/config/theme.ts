@@ -21,7 +21,7 @@ export const brandScales = {
   alabaster: '#F8F9FA',
 } as const;
 
-export type BrandModeName = 'food' | 'quick' | 'portal';
+export type BrandModeName = 'food' | 'quick';
 
 /**
  * What `brand*` resolves to per section. Fills use the 700 step because white text on the pure
@@ -39,11 +39,6 @@ export const brandModes: Record<BrandModeName, {
     primary: brandScales.taaza[700], hover: brandScales.taaza[800],
     inkLight: brandScales.taaza[700], inkDark: brandScales.taaza[400],
     vivid: brandScales.taaza[500], softBg: brandScales.taaza[50],
-  },
-  /** Seller and admin portals until they move to the new palette. */
-  portal: {
-    primary: '#218838', hover: '#176B2C', inkLight: '#218838', inkDark: '#218838',
-    vivid: '#218838', softBg: '#E8F5E9',
   },
 };
 

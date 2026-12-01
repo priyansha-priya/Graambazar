@@ -110,8 +110,8 @@ export const PackagingMasterView: React.FC = () => {
         sortValue: (pkg) => pkg.name,
         render: (pkg) => (
           <div>
-            <p className="font-bold text-[#1F2937]">{pkg.name}</p>
-            <p className="text-[11px] text-[#6B7280]">
+            <p className="font-bold text-ink">{pkg.name}</p>
+            <p className="text-[11px] text-ink-muted">
               <span className="font-mono">{pkg.code}</span>
               {pkg.hindiName ? ` • ${pkg.hindiName}` : ''}
             </p>
@@ -128,7 +128,7 @@ export const PackagingMasterView: React.FC = () => {
             <Badge variant="neutral" size="sm">
               {getMaterialLabel(pkg.materialType)}
             </Badge>
-            <p className="text-[11px] text-[#475569] mt-1">{pkg.capacityLabel}</p>
+            <p className="text-[11px] text-ink-muted mt-1">{pkg.capacityLabel}</p>
           </div>
         ),
       },
@@ -137,7 +137,7 @@ export const PackagingMasterView: React.FC = () => {
         header: 'Charge',
         sortable: true,
         sortValue: (pkg) => pkg.feePaise,
-        cellClassName: 'font-black text-[#1F2937]',
+        cellClassName: 'font-black text-ink',
         render: (pkg) => <>{pkg.feePaise > 0 ? formatINR(pkg.feePaise) : 'Free (₹0)'}</>,
       },
       {
@@ -150,17 +150,17 @@ export const PackagingMasterView: React.FC = () => {
                 <VerticalBadge key={v} vertical={v} />
               ))}
               {pkg.isEcoFriendly && (
-                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50 text-[#16A34A] text-[10px] font-semibold">
+                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-success-soft text-success text-[10px] font-semibold">
                   <Leaf className="w-2.5 h-2.5" /> Eco
                 </span>
               )}
               {pkg.isLeakProof && (
-                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-blue-50 text-[#2563EB] text-[10px] font-semibold">
+                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-info-soft text-info text-[10px] font-semibold">
                   <Droplets className="w-2.5 h-2.5" /> Leak-Proof
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-[#6B7280]">
+            <p className="text-[11px] text-ink-muted">
               {pkg.categoryIds.length} category(ies) • {pkg.productIds.length} product(s)
             </p>
           </div>
@@ -328,26 +328,26 @@ export const PackagingMasterView: React.FC = () => {
       >
         {viewingPkg && (
           <div className="space-y-5 text-xs text-left">
-            <div className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB] grid grid-cols-2 gap-3">
+            <div className="p-4 bg-page rounded-xl border border-line grid grid-cols-2 gap-3">
               <div>
-                <p className="text-[11px] text-[#6B7280]">Material Type</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Material Type</p>
+                <p className="font-bold text-ink mt-0.5">
                   {getMaterialLabel(viewingPkg.materialType)}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Capacity</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">{viewingPkg.capacityLabel}</p>
+                <p className="text-[11px] text-ink-muted">Capacity</p>
+                <p className="font-bold text-ink mt-0.5">{viewingPkg.capacityLabel}</p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Standard Packaging Fee</p>
-                <p className="font-black text-[#218838] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Standard Packaging Fee</p>
+                <p className="font-black text-brand-ink mt-0.5">
                   {formatINR(viewingPkg.feePaise)}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Linked Unit</p>
-                <p className="font-semibold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Linked Unit</p>
+                <p className="font-semibold text-ink mt-0.5">
                   {units.find((u) => u.id === viewingPkg.unitId)?.name || 'General'}
                 </p>
               </div>
@@ -378,7 +378,7 @@ export const PackagingMasterView: React.FC = () => {
             </div>
 
             <div className="space-y-1.5">
-              <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+              <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                 Mapped Categories ({viewingPkg.categoryIds.length})
               </h4>
               <div className="flex flex-wrap gap-1.5">
@@ -389,13 +389,13 @@ export const PackagingMasterView: React.FC = () => {
                     </Badge>
                   ))
                 ) : (
-                  <p className="text-[#6B7280]">No specific categories mapped.</p>
+                  <p className="text-ink-muted">No specific categories mapped.</p>
                 )}
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+              <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                 Mapped Products ({viewingPkg.productIds.length})
               </h4>
               <div className="flex flex-wrap gap-1.5">
@@ -406,7 +406,7 @@ export const PackagingMasterView: React.FC = () => {
                     </Badge>
                   ))
                 ) : (
-                  <p className="text-[#6B7280]">Applies dynamically by mapped categories.</p>
+                  <p className="text-ink-muted">Applies dynamically by mapped categories.</p>
                 )}
               </div>
             </div>
@@ -433,7 +433,7 @@ export const PackagingMasterView: React.FC = () => {
       >
         <div className="space-y-4 text-left text-xs">
           {formError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 font-semibold flex items-center gap-2">
+            <div className="p-3 bg-error-soft border border-error-line rounded-xl text-error-ink font-semibold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{formError}</span>
             </div>
@@ -465,7 +465,7 @@ export const PackagingMasterView: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-[#1F2937] mb-1.5">
+              <label className="block text-xs font-semibold text-ink mb-1.5">
                 Material Type *
               </label>
               <select
@@ -473,7 +473,7 @@ export const PackagingMasterView: React.FC = () => {
                 onChange={(e) =>
                   setForm({ ...form, materialType: e.target.value as PackagingMaterialType })
                 }
-                className="w-full h-10 px-3 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 {MATERIAL_TYPES.map((m) => (
                   <option key={m.value} value={m.value}>
@@ -492,13 +492,13 @@ export const PackagingMasterView: React.FC = () => {
               placeholder="e.g., 500 ml, Up to 5 kg"
             />
             <div>
-              <label className="block text-xs font-semibold text-[#1F2937] mb-1.5">
+              <label className="block text-xs font-semibold text-ink mb-1.5">
                 Reference Unit
               </label>
               <select
                 value={form.unitId}
                 onChange={(e) => setForm({ ...form, unitId: e.target.value })}
-                className="w-full h-10 px-3 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 <option value="">General</option>
                 {units.map((u) => (
@@ -519,10 +519,10 @@ export const PackagingMasterView: React.FC = () => {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#1F2937]">
+            <label className="block text-xs font-semibold text-ink">
               Applicable Verticals *
             </label>
-            <div className="flex flex-wrap gap-1.5 p-2.5 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl">
+            <div className="flex flex-wrap gap-1.5 p-2.5 bg-page border border-line rounded-xl">
               {verticalConfigs.map((v) => {
                 const selected = form.verticals.includes(v.id);
                 return (
@@ -534,8 +534,8 @@ export const PackagingMasterView: React.FC = () => {
                     }
                     className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
                       selected
-                        ? 'bg-[#218838] text-white'
-                        : 'bg-white text-[#475569] border border-[#E5E7EB]'
+                        ? 'bg-brand text-white'
+                        : 'bg-card text-ink-muted border border-line'
                     }`}
                   >
                     {v.name}
@@ -547,10 +547,10 @@ export const PackagingMasterView: React.FC = () => {
 
           {/* Category Mapping */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#1F2937]">
+            <label className="block text-xs font-semibold text-ink">
               Map to Categories ({form.categoryIds.length} selected)
             </label>
-            <div className="flex flex-wrap gap-1.5 p-2.5 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl max-h-24 overflow-y-auto">
+            <div className="flex flex-wrap gap-1.5 p-2.5 bg-page border border-line rounded-xl max-h-24 overflow-y-auto">
               {eligibleCategories.map((c) => {
                 const selected = form.categoryIds.includes(c.id);
                 return (
@@ -562,8 +562,8 @@ export const PackagingMasterView: React.FC = () => {
                     }
                     className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
                       selected
-                        ? 'bg-[#218838] text-white'
-                        : 'bg-white text-[#475569] border border-[#E5E7EB]'
+                        ? 'bg-brand text-white'
+                        : 'bg-card text-ink-muted border border-line'
                     }`}
                   >
                     {c.name}
@@ -575,10 +575,10 @@ export const PackagingMasterView: React.FC = () => {
 
           {/* Product Mapping */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#1F2937]">
+            <label className="block text-xs font-semibold text-ink">
               Map to Specific Products (Optional — {form.productIds.length} selected)
             </label>
-            <div className="flex flex-wrap gap-1.5 p-2.5 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl max-h-24 overflow-y-auto">
+            <div className="flex flex-wrap gap-1.5 p-2.5 bg-page border border-line rounded-xl max-h-24 overflow-y-auto">
               {eligibleProducts.length > 0 ? (
                 eligibleProducts.map((p) => {
                   const selected = form.productIds.includes(p.id);
@@ -591,8 +591,8 @@ export const PackagingMasterView: React.FC = () => {
                       }
                       className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
                         selected
-                          ? 'bg-[#218838] text-white'
-                          : 'bg-white text-[#475569] border border-[#E5E7EB]'
+                          ? 'bg-brand text-white'
+                          : 'bg-card text-ink-muted border border-line'
                       }`}
                     >
                       {p.name}
@@ -600,7 +600,7 @@ export const PackagingMasterView: React.FC = () => {
                   );
                 })
               ) : (
-                <span className="text-[#6B7280]">No catalog items in selected vertical(s).</span>
+                <span className="text-ink-muted">No catalog items in selected vertical(s).</span>
               )}
             </div>
           </div>
@@ -611,36 +611,36 @@ export const PackagingMasterView: React.FC = () => {
                 type="checkbox"
                 checked={form.isFoodGrade}
                 onChange={(e) => setForm({ ...form, isFoodGrade: e.target.checked })}
-                className="rounded accent-[#218838]"
+                className="rounded accent-brand"
               />
-              <span className="font-semibold text-[#1F2937]">Food-Grade Safe</span>
+              <span className="font-semibold text-ink">Food-Grade Safe</span>
             </label>
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.isEcoFriendly}
                 onChange={(e) => setForm({ ...form, isEcoFriendly: e.target.checked })}
-                className="rounded accent-[#218838]"
+                className="rounded accent-brand"
               />
-              <span className="font-semibold text-[#1F2937]">Eco-Friendly</span>
+              <span className="font-semibold text-ink">Eco-Friendly</span>
             </label>
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.isLeakProof}
                 onChange={(e) => setForm({ ...form, isLeakProof: e.target.checked })}
-                className="rounded accent-[#218838]"
+                className="rounded accent-brand"
               />
-              <span className="font-semibold text-[#1F2937]">Leak-Proof</span>
+              <span className="font-semibold text-ink">Leak-Proof</span>
             </label>
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.isActive}
                 onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                className="rounded accent-[#218838]"
+                className="rounded accent-brand"
               />
-              <span className="font-semibold text-[#1F2937]">Active</span>
+              <span className="font-semibold text-ink">Active</span>
             </label>
           </div>
         </div>

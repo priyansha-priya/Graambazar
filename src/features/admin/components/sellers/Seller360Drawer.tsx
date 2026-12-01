@@ -305,12 +305,10 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
       >
         <div className="space-y-5 text-left">
           {/* Top Seller Identity Strip */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#F8FAFC] border border-[#E5E7EB]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-page border border-line">
             <div className="flex items-center gap-3.5">
               <div
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-base shrink-0 ${
-                  seller.logoBgClass || 'bg-[#E8F5E9] text-[#218838]'
-                }`}
+                className="w-12 h-12 rounded-2xl flex items-center justify-center font-black text-base shrink-0 bg-brand-soft text-brand-ink"
               >
                 {seller.logoInitials ||
                   seller.name
@@ -322,13 +320,13 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-base font-black text-[#1F2937]">{seller.name}</h2>
-                  <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-white border border-[#E5E7EB] text-[#475569]">
+                  <h2 className="text-base font-black text-ink">{seller.name}</h2>
+                  <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-card border border-line text-ink-muted">
                     {seller.id}
                   </span>
                 </div>
-                <p className="text-xs text-[#6B7280] mt-0.5">
-                  Owner: <strong className="text-[#1F2937]">{seller.ownerName}</strong> •{' '}
+                <p className="text-xs text-ink-muted mt-0.5">
+                  Owner: <strong className="text-ink">{seller.ownerName}</strong> •{' '}
                   {seller.phone} • {seller.villageName}
                 </p>
               </div>

@@ -393,9 +393,9 @@ export const SellerAnalyticsView: React.FC = () => {
   // Peak ordering time slots distribution
   const peakTimeSlots = [
     { label: 'Morning Breakfast & Milk', time: '07:00 AM - 10:30 AM', share: 22, color: 'bg-emerald-500' },
-    { label: 'Afternoon Lunch & Kirana', time: '12:30 PM - 03:00 PM', share: 26, color: 'bg-blue-500' },
+    { label: 'Afternoon Lunch & Kirana', time: '12:30 PM - 03:00 PM', share: 26, color: 'bg-info-fill' },
     { label: 'Evening Snacks & Tea', time: '05:00 PM - 07:00 PM', share: 18, color: 'bg-amber-500' },
-    { label: 'Dinner & Dhaba Rush (Peak)', time: '07:30 PM - 10:00 PM', share: 34, color: 'bg-[#218838]' },
+    { label: 'Dinner & Dhaba Rush (Peak)', time: '07:30 PM - 10:00 PM', share: 34, color: 'bg-brand' },
   ];
 
   // Payment Breakdown (live PostgreSQL distribution when orders exist)
@@ -445,10 +445,10 @@ export const SellerAnalyticsView: React.FC = () => {
   return (
     <div className="space-y-6 text-left animate-fade-in">
       {/* Analytics Dashboard Header */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="text-xs uppercase font-bold tracking-wider text-[#6B7280]">
+            <span className="text-xs uppercase font-bold tracking-wider text-ink-muted">
               Seller Performance Intelligence
             </span>
             <Badge variant="primary" size="sm">
@@ -460,7 +460,7 @@ export const SellerAnalyticsView: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-[#1F2937]">
+            <h1 className="text-2xl font-bold text-ink">
               Store Analytics & Insights
             </h1>
 
@@ -468,7 +468,7 @@ export const SellerAnalyticsView: React.FC = () => {
             <select
               value={activeSeller.id}
               onChange={(e) => setActiveSellerId(e.target.value)}
-              className="text-xs font-semibold px-2.5 py-1 bg-[#F1F5F9] border border-[#CBD5E1] rounded-lg outline-none text-[#1F2937] cursor-pointer"
+              className="text-xs font-semibold px-2.5 py-1 bg-surface-muted border border-line-strong rounded-lg outline-none text-ink cursor-pointer"
             >
               {allSellers.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -478,7 +478,7 @@ export const SellerAnalyticsView: React.FC = () => {
             </select>
           </div>
 
-          <p className="text-xs text-[#6B7280] mt-0.5">
+          <p className="text-xs text-ink-muted mt-0.5">
             Real-time analytics for <strong>{activeSeller.publicName}</strong> • {activeSeller.villageName}
           </p>
         </div>
@@ -486,15 +486,15 @@ export const SellerAnalyticsView: React.FC = () => {
         {/* Time Window Switcher & Export */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Time Filter Pills */}
-          <div className="flex bg-[#F1F5F9] p-1 rounded-full border border-[#E5E7EB]">
+          <div className="flex bg-surface-muted p-1 rounded-full border border-line">
             {(['7D', '14D', '30D'] as TimeRange[]).map((range) => (
               <button
                 key={range}
                 onClick={() => setTimeRange(range)}
                 className={`px-3.5 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${
                   timeRange === range
-                    ? 'bg-[#218838] text-white shadow-xs'
-                    : 'text-[#6B7280] hover:text-[#1F2937]'
+                    ? 'bg-brand text-white shadow-xs'
+                    : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 {range === '7D' ? 'Last 7 Days' : range === '14D' ? 'Last 14 Days' : 'Last 30 Days'}
@@ -507,7 +507,7 @@ export const SellerAnalyticsView: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={handleExportCSV}
-            leftIcon={exportSuccess ? <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A]" /> : <Download className="w-3.5 h-3.5" />}
+            leftIcon={exportSuccess ? <CheckCircle2 className="w-3.5 h-3.5 text-success" /> : <Download className="w-3.5 h-3.5" />}
           >
             {isExporting ? 'Generating...' : exportSuccess ? 'Report Ready!' : 'Export CSV'}
           </Button>
@@ -552,31 +552,31 @@ export const SellerAnalyticsView: React.FC = () => {
       </div>
 
       {/* Main Interactive Chart Section: Daily Order Volume & Revenue Trends */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-line">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-[#1F2937]">
+              <h2 className="text-base font-bold text-ink">
                 Daily Order Volume & Revenue Trends
               </h2>
               <Badge variant="primary" size="sm">
                 दैनिक ऑर्डर ग्राफ
               </Badge>
             </div>
-            <p className="text-xs text-[#6B7280] mt-0.5">
+            <p className="text-xs text-ink-muted mt-0.5">
               Daily customer purchase trends across {activeSeller.villageName} and connected villages
             </p>
           </div>
 
           {/* Metric Selector Toggle (Orders vs Revenue) */}
           <div className="flex items-center gap-2 self-start sm:self-auto">
-            <div className="flex bg-[#F8FAFC] border border-[#E5E7EB] p-1 rounded-full text-xs font-semibold">
+            <div className="flex bg-page border border-line p-1 rounded-full text-xs font-semibold">
               <button
                 onClick={() => setChartMetric('ORDERS')}
                 className={`px-3 py-1 rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
                   chartMetric === 'ORDERS'
-                    ? 'bg-[#218838] text-white shadow-xs'
-                    : 'text-[#6B7280] hover:text-[#1F2937]'
+                    ? 'bg-brand text-white shadow-xs'
+                    : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 <ShoppingBag className="w-3 h-3" />
@@ -586,8 +586,8 @@ export const SellerAnalyticsView: React.FC = () => {
                 onClick={() => setChartMetric('REVENUE')}
                 className={`px-3 py-1 rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
                   chartMetric === 'REVENUE'
-                    ? 'bg-[#218838] text-white shadow-xs'
-                    : 'text-[#6B7280] hover:text-[#1F2937]'
+                    ? 'bg-brand text-white shadow-xs'
+                    : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 <IndianRupee className="w-3 h-3" />
@@ -598,10 +598,10 @@ export const SellerAnalyticsView: React.FC = () => {
         </div>
 
         {/* Dynamic Tooltip Banner if a day is hovered */}
-        <div className="h-10 mt-3 flex items-center justify-between px-3 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB] text-xs">
+        <div className="h-10 mt-3 flex items-center justify-between px-3 bg-page rounded-xl border border-line text-xs">
           {hoveredDay ? (
-            <div className="flex flex-wrap items-center gap-4 text-[#1F2937] animate-fade-in font-medium">
-              <span className="font-bold text-[#218838]">
+            <div className="flex flex-wrap items-center gap-4 text-ink animate-fade-in font-medium">
+              <span className="font-bold text-brand-ink">
                 📅 {hoveredDay.dateStr} ({hoveredDay.shortDay}):
               </span>
               <span>
@@ -610,20 +610,20 @@ export const SellerAnalyticsView: React.FC = () => {
               <span>
                 Sales: <strong>{formatINR(hoveredDay.revenuePaise)}</strong>
               </span>
-              <span className="text-[#16A34A]">
+              <span className="text-success">
                 Repeat: <strong>{hoveredDay.repeatCustomers}</strong> buyers
               </span>
-              <span className="text-[#2563EB]">
+              <span className="text-info">
                 New: <strong>{hoveredDay.newCustomers}</strong> buyers
               </span>
             </div>
           ) : (
-            <div className="flex items-center gap-2 text-[#6B7280] text-xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#218838]" />
+            <div className="flex items-center gap-2 text-ink-muted text-xs">
+              <Sparkles className="w-3.5 h-3.5 text-brand-ink" />
               <span>Hover over any bar in the chart to inspect day-wise orders, revenue and village customer split.</span>
             </div>
           )}
-          <span className="text-[11px] font-semibold text-[#6B7280] hidden md:inline">
+          <span className="text-[11px] font-semibold text-ink-muted hidden md:inline">
             Peak Haat Day: Wednesday
           </span>
         </div>
@@ -632,10 +632,10 @@ export const SellerAnalyticsView: React.FC = () => {
         <div className="mt-4 relative pt-6 pb-2">
           {/* Chart Y-Axis Guide Lines */}
           <div className="absolute inset-x-0 top-6 bottom-8 flex flex-col justify-between pointer-events-none opacity-40">
-            <div className="border-b border-dashed border-[#CBD5E1] w-full" />
-            <div className="border-b border-dashed border-[#CBD5E1] w-full" />
-            <div className="border-b border-dashed border-[#CBD5E1] w-full" />
-            <div className="border-b border-solid border-[#94A3B8] w-full" />
+            <div className="border-b border-dashed border-line-strong w-full" />
+            <div className="border-b border-dashed border-line-strong w-full" />
+            <div className="border-b border-dashed border-line-strong w-full" />
+            <div className="border-b border-solid border-line-strong w-full" />
           </div>
 
           {/* Bar Columns Container */}
@@ -656,25 +656,25 @@ export const SellerAnalyticsView: React.FC = () => {
                   <div
                     className={`transition-all duration-150 mb-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap shadow-xs ${
                       isHovered
-                        ? 'opacity-100 -translate-y-1 bg-[#1F2937] text-white'
-                        : 'opacity-0 group-hover:opacity-100 bg-[#1F2937] text-white'
+                        ? 'opacity-100 -translate-y-1 bg-inverse text-white'
+                        : 'opacity-0 group-hover:opacity-100 bg-inverse text-white'
                     }`}
                   >
                     {chartMetric === 'ORDERS' ? `${d.orders} ord` : `₹${Math.round(d.revenuePaise / 100)}`}
                   </div>
 
                   {/* Visual Bar with Gradient & Rounded Corners */}
-                  <div className="w-full max-w-[42px] flex flex-col justify-end bg-slate-100 rounded-t-lg overflow-hidden h-full">
+                  <div className="w-full max-w-[42px] flex flex-col justify-end bg-surface-muted rounded-t-lg overflow-hidden h-full">
                     <div
                       style={{ height: `${heightPercent}%` }}
                       className={`w-full rounded-t-md transition-all duration-300 relative flex flex-col justify-end ${
                         isHovered
-                          ? 'bg-[#176B2C] shadow-md ring-2 ring-[#86EFAC]'
-                          : 'bg-gradient-to-t from-[#176B2C] to-[#218838] group-hover:to-[#176B2C]'
+                          ? 'bg-brand-hover shadow-md ring-2 ring-brand-soft-line'
+                          : 'bg-gradient-to-t from-brand-hover to-brand group-hover:to-brand-hover'
                       }`}
                     >
                       {/* Subtle stripe for grocery/food split representation */}
-                      <div className="w-full h-1.5 bg-[#86EFAC]/40" />
+                      <div className="w-full h-1.5 bg-success-line/40" />
                     </div>
                   </div>
 
@@ -682,12 +682,12 @@ export const SellerAnalyticsView: React.FC = () => {
                   <div className="mt-2 text-center">
                     <span
                       className={`block text-[11px] font-bold ${
-                        isHovered ? 'text-[#218838]' : 'text-[#1F2937]'
+                        isHovered ? 'text-brand-ink' : 'text-ink'
                       }`}
                     >
                       {d.shortDay}
                     </span>
-                    <span className="block text-[9px] text-[#6B7280]">
+                    <span className="block text-[9px] text-ink-muted">
                       {d.dateStr.split(' ')[1]}
                     </span>
                   </div>
@@ -698,23 +698,23 @@ export const SellerAnalyticsView: React.FC = () => {
         </div>
 
         {/* Chart Legend & Summary Notes */}
-        <div className="mt-4 pt-3 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between text-xs text-[#6B7280] gap-3">
+        <div className="mt-4 pt-3 border-t border-line flex flex-wrap items-center justify-between text-xs text-ink-muted gap-3">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded bg-[#218838]" />
-              <span className="font-medium text-[#1F2937]">Store Orders Bar</span>
+              <span className="w-3 h-3 rounded bg-brand" />
+              <span className="font-medium text-ink">Store Orders Bar</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded bg-[#86EFAC]" />
+              <span className="w-3 h-3 rounded bg-success-line" />
               <span>Fulfilled by In-House Fleet</span>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-[#1F2937]">
+            <span className="font-semibold text-ink">
               Total Period Volume:
             </span>
-            <span className="font-bold text-[#218838]">
+            <span className="font-bold text-brand-ink">
               {totalOrders} Orders ({formatINR(totalRevenuePaise)})
             </span>
           </div>
@@ -724,31 +724,31 @@ export const SellerAnalyticsView: React.FC = () => {
       {/* Grid: Top-Selling Products & Peak Ordering Hours */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Top-Selling Products Table (Takes 2 Columns on large screens) */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col justify-between">
+        <div className="lg:col-span-2 bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col justify-between">
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5E7EB]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-line">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-base font-bold text-[#1F2937]">
+                  <h2 className="text-base font-bold text-ink">
                     Top-Selling Products
                   </h2>
                   <Badge variant="primary" size="sm">
                     बेस्ट सेलिंग उत्पाद
                   </Badge>
                 </div>
-                <p className="text-xs text-[#6B7280] mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   Top performing items by volume and revenue contribution
                 </p>
               </div>
 
               {/* Sort selector */}
-              <div className="flex items-center gap-1 bg-[#F1F5F9] p-1 rounded-full text-xs font-semibold">
+              <div className="flex items-center gap-1 bg-surface-muted p-1 rounded-full text-xs font-semibold">
                 <button
                   onClick={() => setProductSort('REVENUE')}
                   className={`px-3 py-1 rounded-full cursor-pointer transition-all ${
                     productSort === 'REVENUE'
-                      ? 'bg-white text-[#1F2937] shadow-xs font-bold'
-                      : 'text-[#6B7280]'
+                      ? 'bg-card text-ink shadow-xs font-bold'
+                      : 'text-ink-muted'
                   }`}
                 >
                   By Revenue (₹)
@@ -757,8 +757,8 @@ export const SellerAnalyticsView: React.FC = () => {
                   onClick={() => setProductSort('UNITS')}
                   className={`px-3 py-1 rounded-full cursor-pointer transition-all ${
                     productSort === 'UNITS'
-                      ? 'bg-white text-[#1F2937] shadow-xs font-bold'
-                      : 'text-[#6B7280]'
+                      ? 'bg-card text-ink shadow-xs font-bold'
+                      : 'text-ink-muted'
                   }`}
                 >
                   By Units Sold
@@ -767,22 +767,22 @@ export const SellerAnalyticsView: React.FC = () => {
             </div>
 
             {/* Products Listing */}
-            <div className="mt-4 divide-y divide-[#F1F5F9]">
+            <div className="mt-4 divide-y divide-line">
               {sortedTopProducts.map((product, rank) => (
                 <div
                   key={product.id}
-                  className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F8FAFC] -mx-2 px-2 rounded-xl transition-colors"
+                  className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-page -mx-2 px-2 rounded-xl transition-colors"
                 >
                   <div className="flex items-start gap-3 min-w-0">
                     <span
                       className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
                         rank === 0
-                          ? 'bg-[#FEF3C7] text-[#D97706]'
+                          ? 'bg-warning-soft text-warning'
                           : rank === 1
-                          ? 'bg-[#E2E8F0] text-[#475569]'
+                          ? 'bg-line text-ink-muted'
                           : rank === 2
-                          ? 'bg-[#FED7AA] text-[#C2410C]'
-                          : 'bg-[#F1F5F9] text-[#6B7280]'
+                          ? 'bg-orange-200 dark:bg-orange-500/25 text-orange-700 dark:text-orange-300'
+                          : 'bg-surface-muted text-ink-muted'
                       }`}
                     >
                       {rank + 1}
@@ -790,14 +790,14 @@ export const SellerAnalyticsView: React.FC = () => {
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="text-xs font-bold text-[#1F2937] truncate">
+                        <p className="text-xs font-bold text-ink truncate">
                           {product.name}
                         </p>
-                        <span className="text-[10px] text-[#6B7280] hidden md:inline">
+                        <span className="text-[10px] text-ink-muted hidden md:inline">
                           ({product.hindiName})
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#6B7280] mt-0.5">
+                      <p className="text-[11px] text-ink-muted mt-0.5">
                         {product.category} • {formatINR(product.pricePaise)} / {product.unitLabel}
                       </p>
                     </div>
@@ -806,23 +806,23 @@ export const SellerAnalyticsView: React.FC = () => {
                   {/* Volume, Revenue & Progress Bar */}
                   <div className="flex items-center justify-between sm:justify-end gap-6 shrink-0">
                     <div className="text-left sm:text-right">
-                      <span className="text-xs font-bold text-[#1F2937] block">
+                      <span className="text-xs font-bold text-ink block">
                         {product.unitsSold} {product.unitLabel} sold
                       </span>
-                      <span className="text-[11px] font-bold text-[#218838] block">
+                      <span className="text-[11px] font-bold text-brand-ink block">
                         {formatINR(product.revenuePaise)}
                       </span>
                     </div>
 
                     <div className="w-20 hidden sm:block">
-                      <div className="flex justify-between text-[10px] text-[#6B7280] font-semibold mb-1">
+                      <div className="flex justify-between text-[10px] text-ink-muted font-semibold mb-1">
                         <span>Share</span>
                         <span>{product.sharePercentage}%</span>
                       </div>
-                      <div className="w-full bg-[#E5E7EB] h-1.5 rounded-full overflow-hidden">
+                      <div className="w-full bg-line h-1.5 rounded-full overflow-hidden">
                         <div
                           style={{ width: `${product.sharePercentage * 2.5}%` }}
-                          className="bg-[#218838] h-full rounded-full"
+                          className="bg-brand h-full rounded-full"
                         />
                       </div>
                     </div>
@@ -832,42 +832,42 @@ export const SellerAnalyticsView: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-[#E5E7EB] flex items-center justify-between text-xs text-[#6B7280]">
+          <div className="mt-4 pt-3 border-t border-line flex items-center justify-between text-xs text-ink-muted">
             <span>Showing top {sortedTopProducts.length} high-performing items in current period</span>
-            <span className="font-semibold text-[#218838]">Full Menu Synced</span>
+            <span className="font-semibold text-brand-ink">Full Menu Synced</span>
           </div>
         </div>
 
         {/* Peak Ordering Hours Distribution Card */}
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
               <div>
-                <h2 className="text-base font-bold text-[#1F2937]">
+                <h2 className="text-base font-bold text-ink">
                   Peak Ordering Hours
                 </h2>
-                <p className="text-xs text-[#6B7280] mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   Best dispatch preparation slots
                 </p>
               </div>
-              <Clock className="w-5 h-5 text-[#218838]" />
+              <Clock className="w-5 h-5 text-brand-ink" />
             </div>
 
             <div className="mt-4 space-y-4">
               {peakTimeSlots.map((slot, idx) => (
                 <div key={idx} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-[#1F2937]">
+                    <span className="font-bold text-ink">
                       {slot.label}
                     </span>
-                    <span className="font-extrabold text-[#218838]">
+                    <span className="font-extrabold text-brand-ink">
                       {slot.share}%
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-[#6B7280]">
+                  <div className="flex items-center justify-between text-[11px] text-ink-muted">
                     <span>{slot.time}</span>
                   </div>
-                  <div className="w-full bg-[#F1F5F9] h-2 rounded-full overflow-hidden border border-[#E5E7EB]">
+                  <div className="w-full bg-surface-muted h-2 rounded-full overflow-hidden border border-line">
                     <div
                       style={{ width: `${slot.share * 2.2}%` }}
                       className={`h-full rounded-full ${slot.color}`}
@@ -879,12 +879,12 @@ export const SellerAnalyticsView: React.FC = () => {
           </div>
 
           {/* Operational Tip */}
-          <div className="mt-6 p-3 bg-[#E8F5E9] rounded-xl border border-[#A7F3D0] text-xs text-[#176B2C]">
+          <div className="mt-6 p-3 bg-brand-soft rounded-xl border border-brand-soft-line text-xs text-brand-ink">
             <p className="font-bold flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#218838]" />
+              <Sparkles className="w-3.5 h-3.5 text-brand-ink" />
               Staffing Recommendation
             </p>
-            <p className="text-[11px] mt-1 text-[#176B2C] leading-relaxed">
+            <p className="text-[11px] mt-1 text-brand-ink leading-relaxed">
               Keep 2 in-house runners on standby between 07:30 PM - 10:00 PM to handle peak dinner and dinner tiffin deliveries.
             </p>
           </div>
@@ -894,26 +894,26 @@ export const SellerAnalyticsView: React.FC = () => {
       {/* Customer Growth & Multi-Village Demographics Section */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {/* Customer Growth & Retention */}
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs">
-          <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+        <div className="bg-card rounded-2xl border border-line p-5 shadow-xs">
+          <div className="flex items-center justify-between pb-3 border-b border-line">
             <div>
-              <h2 className="text-base font-bold text-[#1F2937]">
+              <h2 className="text-base font-bold text-ink">
                 Customer Growth & Loyalty
               </h2>
-              <p className="text-xs text-[#6B7280] mt-0.5">
+              <p className="text-xs text-ink-muted mt-0.5">
                 New vs Repeat village customer ratio
               </p>
             </div>
-            <Users className="w-5 h-5 text-[#218838]" />
+            <Users className="w-5 h-5 text-brand-ink" />
           </div>
 
           <div className="mt-4 space-y-4">
-            <div className="flex items-center justify-between p-3 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB]">
+            <div className="flex items-center justify-between p-3 bg-page rounded-xl border border-line">
               <div>
-                <span className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider block">
+                <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
                   Returning Village Buyers
                 </span>
-                <span className="text-xl font-bold text-[#1F2937]">
+                <span className="text-xl font-bold text-ink">
                   {totalRepeatCustomers} Families
                 </span>
               </div>
@@ -922,12 +922,12 @@ export const SellerAnalyticsView: React.FC = () => {
               </Badge>
             </div>
 
-            <div className="flex items-center justify-between p-3 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB]">
+            <div className="flex items-center justify-between p-3 bg-page rounded-xl border border-line">
               <div>
-                <span className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider block">
+                <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
                   First-Time Village Buyers
                 </span>
-                <span className="text-xl font-bold text-[#1F2937]">
+                <span className="text-xl font-bold text-ink">
                   {totalNewCustomers} Families
                 </span>
               </div>
@@ -939,18 +939,18 @@ export const SellerAnalyticsView: React.FC = () => {
             {/* Split Visual Progress Bar */}
             <div className="space-y-1.5 pt-2">
               <div className="flex justify-between text-xs font-semibold">
-                <span className="text-[#16A34A]">{repeatCustomerPercentage}% Repeat</span>
-                <span className="text-[#2563EB]">{100 - repeatCustomerPercentage}% First-Time</span>
+                <span className="text-success">{repeatCustomerPercentage}% Repeat</span>
+                <span className="text-info">{100 - repeatCustomerPercentage}% First-Time</span>
               </div>
-              <div className="w-full h-3 bg-[#E5E7EB] rounded-full overflow-hidden flex">
+              <div className="w-full h-3 bg-line rounded-full overflow-hidden flex">
                 <div
                   style={{ width: `${repeatCustomerPercentage}%` }}
-                  className="bg-[#16A34A] h-full"
+                  className="bg-success-fill h-full"
                   title="Repeat Customers"
                 />
                 <div
                   style={{ width: `${100 - repeatCustomerPercentage}%` }}
-                  className="bg-[#2563EB] h-full"
+                  className="bg-info-fill h-full"
                   title="New Customers"
                 />
               </div>
@@ -959,51 +959,51 @@ export const SellerAnalyticsView: React.FC = () => {
         </div>
 
         {/* Multi-Village Service Reach */}
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs">
-          <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+        <div className="bg-card rounded-2xl border border-line p-5 shadow-xs">
+          <div className="flex items-center justify-between pb-3 border-b border-line">
             <div>
-              <h2 className="text-base font-bold text-[#1F2937]">
+              <h2 className="text-base font-bold text-ink">
                 Village Service Coverage
               </h2>
-              <p className="text-xs text-[#6B7280] mt-0.5">
+              <p className="text-xs text-ink-muted mt-0.5">
                 Delivery split across villages
               </p>
             </div>
-            <MapPin className="w-5 h-5 text-[#218838]" />
+            <MapPin className="w-5 h-5 text-brand-ink" />
           </div>
 
           <div className="mt-4 space-y-3">
             {villageDemographics.map((item, idx) => (
-              <div key={idx} className="p-3 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB] space-y-2">
+              <div key={idx} className="p-3 bg-page rounded-xl border border-line space-y-2">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-bold text-[#1F2937] block">
+                    <span className="text-xs font-bold text-ink block">
                       {item.village}
                     </span>
-                    <span className="text-[10px] text-[#6B7280]">
+                    <span className="text-[10px] text-ink-muted">
                       {item.type}
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-xs font-extrabold text-[#218838]">
+                    <span className="text-xs font-extrabold text-brand-ink">
                       {item.share}%
                     </span>
-                    <span className="text-[10px] text-[#6B7280] block">
+                    <span className="text-[10px] text-ink-muted block">
                       {item.orders} orders
                     </span>
                   </div>
                 </div>
 
-                <div className="w-full bg-[#E5E7EB] h-1.5 rounded-full overflow-hidden">
+                <div className="w-full bg-line h-1.5 rounded-full overflow-hidden">
                   <div
                     style={{ width: `${item.share}%` }}
-                    className="bg-[#218838] h-full rounded-full"
+                    className="bg-brand h-full rounded-full"
                   />
                 </div>
 
-                <div className="flex justify-between items-center text-[10px] text-[#6B7280] pt-0.5">
+                <div className="flex justify-between items-center text-[10px] text-ink-muted pt-0.5">
                   <span>Avg In-House Delivery:</span>
-                  <span className="font-bold text-[#1F2937]">{item.avgDeliveryTime}</span>
+                  <span className="font-bold text-ink">{item.avgDeliveryTime}</span>
                 </div>
               </div>
             ))}
@@ -1011,44 +1011,44 @@ export const SellerAnalyticsView: React.FC = () => {
         </div>
 
         {/* Payment Channels & Direct Settlement */}
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
               <div>
-                <h2 className="text-base font-bold text-[#1F2937]">
+                <h2 className="text-base font-bold text-ink">
                   Payment Channel Adoption
                 </h2>
-                <p className="text-xs text-[#6B7280] mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   UPI vs Cash vs Udhari ledger
                 </p>
               </div>
-              <Wallet className="w-5 h-5 text-[#218838]" />
+              <Wallet className="w-5 h-5 text-brand-ink" />
             </div>
 
             <div className="mt-4 space-y-3">
               {paymentBreakdown.map((channel, idx) => (
-                <div key={idx} className="p-3 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB]">
+                <div key={idx} className="p-3 bg-page rounded-xl border border-line">
                   <div className="flex items-center justify-between mb-1.5">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-lg bg-[#E8F5E9] text-[#218838] flex items-center justify-center">
+                      <div className="w-6 h-6 rounded-lg bg-brand-soft text-brand-ink flex items-center justify-center">
                         {channel.icon}
                       </div>
-                      <span className="text-xs font-bold text-[#1F2937]">
+                      <span className="text-xs font-bold text-ink">
                         {channel.method}
                       </span>
                     </div>
-                    <span className="text-xs font-extrabold text-[#218838]">
+                    <span className="text-xs font-extrabold text-brand-ink">
                       {channel.share}%
                     </span>
                   </div>
 
-                  <div className="w-full bg-[#E5E7EB] h-1.5 rounded-full overflow-hidden mb-1">
+                  <div className="w-full bg-line h-1.5 rounded-full overflow-hidden mb-1">
                     <div
                       style={{ width: `${channel.share}%` }}
-                      className="bg-[#218838] h-full rounded-full"
+                      className="bg-brand h-full rounded-full"
                     />
                   </div>
-                  <span className="text-[10px] text-[#6B7280] block">
+                  <span className="text-[10px] text-ink-muted block">
                     {channel.note}
                   </span>
                 </div>
@@ -1056,9 +1056,9 @@ export const SellerAnalyticsView: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-4 p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-800">
+          <div className="mt-4 p-3 bg-warning-soft rounded-xl border border-warning-line text-xs text-warning-ink">
             <span className="font-bold block">💡 Direct Seller UPI Tip</span>
-            <span className="text-[11px] text-amber-700 mt-0.5 block">
+            <span className="text-[11px] text-warning mt-0.5 block">
               Direct UPI transfers go 100% into your bank account with no middleman holding period.
             </span>
           </div>

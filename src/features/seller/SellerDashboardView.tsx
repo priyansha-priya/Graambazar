@@ -49,10 +49,10 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
   return (
     <div className="space-y-6 text-left animate-fade-in">
       {/* Top Store Control Header */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="text-xs uppercase font-bold tracking-wider text-[#6B7280]">
+            <span className="text-xs uppercase font-bold tracking-wider text-ink-muted">
               Merchant Command Console
             </span>
             <Badge variant={activeSeller.isPaused ? 'error' : 'success'} dot>
@@ -61,7 +61,7 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
           </div>
 
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-[#1F2937]">
+            <h1 className="text-2xl font-bold text-ink">
               {activeSeller.publicName}
             </h1>
 
@@ -69,7 +69,7 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
             <select
               value={activeSeller.id}
               onChange={(e) => setActiveSellerId(e.target.value)}
-              className="text-xs font-semibold px-2.5 py-1 bg-[#F1F5F9] border border-[#CBD5E1] rounded-lg outline-none text-[#1F2937]"
+              className="text-xs font-semibold px-2.5 py-1 bg-surface-muted border border-line-strong rounded-lg outline-none text-ink"
             >
               {allSellers.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -79,7 +79,7 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
             </select>
           </div>
 
-          <p className="text-xs text-[#6B7280] mt-0.5">
+          <p className="text-xs text-ink-muted mt-0.5">
             Village: <strong>{activeSeller.villageName}</strong> • {activeSeller.addressLine}
           </p>
         </div>
@@ -90,8 +90,8 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
             onClick={toggleShopOpenState}
             className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer shadow-xs ${
               activeSeller.isPaused
-                ? 'bg-[#DC2626] text-white hover:bg-[#B91C1C]'
-                : 'bg-[#218838] text-white hover:bg-[#176B2C]'
+                ? 'bg-error-fill text-white hover:bg-error-fill/90'
+                : 'bg-brand text-white hover:bg-brand-hover'
             }`}
           >
             <Power className="w-4 h-4" />
@@ -139,7 +139,7 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
       <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-6 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#16A34A] animate-ping" />
+            <span className="w-2.5 h-2.5 rounded-full bg-success-fill animate-ping" />
             <span className="text-xs font-bold uppercase tracking-wider text-green-400">
               Kitchen Display & POS Terminal
             </span>

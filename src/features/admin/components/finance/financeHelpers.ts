@@ -19,7 +19,7 @@ export const TXN_STATUS_META: Record<
   CAPTURED: { label: 'Successful', filterGroup: 'SUCCESSFUL', variant: 'success' },
   PENDING_COD: { label: 'Pending (COD)', filterGroup: 'PENDING', variant: 'warning' },
   FAILED: { label: 'Failed', filterGroup: 'FAILED', variant: 'error' },
-  REFUNDED: { label: 'Refunded', filterGroup: 'REFUNDED', variant: 'primary' },
+  REFUNDED: { label: 'Refunded', filterGroup: 'REFUNDED', variant: 'success' },
 };
 
 export const PAYOUT_STATUS_META: Record<

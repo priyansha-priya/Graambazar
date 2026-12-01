@@ -82,22 +82,22 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
       size="md"
     >
       <form onSubmit={handleSubmit} className="space-y-4 text-left">
-        <div className="p-3 bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl flex items-start gap-2.5 text-xs text-[#1E40AF]">
-          <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#2563EB]" />
+        <div className="p-3 bg-info-soft border border-info-line rounded-xl flex items-start gap-2.5 text-xs text-info-ink">
+          <Info className="w-4 h-4 shrink-0 mt-0.5 text-info" />
           <p>
             <strong>Simulated Ledger Reconciliation:</strong> Records UTR proof and marks this batch as Settled in local frontend state. No live bank transfer is triggered.
           </p>
         </div>
 
         {/* Accounting Recap */}
-        <div className="p-3.5 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl space-y-1.5 text-xs">
-          <div className="flex justify-between text-[#6B7280]">
+        <div className="p-3.5 bg-page border border-line rounded-xl space-y-1.5 text-xs">
+          <div className="flex justify-between text-ink-muted">
             <span>Gross Sales ({payout.ordersCount} orders)</span>
-            <span className="font-semibold text-[#1F2937]">{formatINR(payout.grossAmountPaise)}</span>
+            <span className="font-semibold text-ink">{formatINR(payout.grossAmountPaise)}</span>
           </div>
-          <div className="flex justify-between text-[#6B7280]">
+          <div className="flex justify-between text-ink-muted">
             <span>Commission &amp; Deductions</span>
-            <span className="font-semibold text-[#DC2626]">
+            <span className="font-semibold text-error">
               -
               {formatINR(
                 payout.commissionPaise +
@@ -106,16 +106,16 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
               )}
             </span>
           </div>
-          <div className="flex justify-between pt-2 border-t border-[#E5E7EB]">
-            <span className="font-bold text-[#1F2937]">Net Settlement Payable</span>
-            <span className="text-base font-black text-[#218838]">
+          <div className="flex justify-between pt-2 border-t border-line">
+            <span className="font-bold text-ink">Net Settlement Payable</span>
+            <span className="text-base font-black text-brand-ink">
               {formatINR(payout.netPayablePaise)}
             </span>
           </div>
         </div>
 
         {errorMsg && (
-          <div className="p-3 rounded-xl bg-[#FEE2E2] border border-[#FCA5A5] text-[#991B1B] text-xs font-semibold">
+          <div className="p-3 rounded-xl bg-error-soft border border-error-line text-error-ink text-xs font-semibold">
             {errorMsg}
           </div>
         )}
@@ -150,7 +150,7 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
           onChange={(e) => setNotes(e.target.value)}
         />
 
-        <div className="flex justify-end gap-2 pt-3 border-t border-[#E5E7EB]">
+        <div className="flex justify-end gap-2 pt-3 border-t border-line">
           <Button variant="secondary" size="sm" type="button" onClick={onClose}>
             Cancel
           </Button>
@@ -213,14 +213,14 @@ export const MarkProcessingModal: React.FC<MarkProcessingModalProps> = ({
       }
     >
       <div className="flex items-start gap-3 text-left text-xs">
-        <div className="w-9 h-9 rounded-full bg-[#FEF3C7] text-[#D97706] flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-full bg-warning-soft text-warning flex items-center justify-center shrink-0">
           <AlertTriangle className="w-4 h-4" />
         </div>
         <div className="space-y-1">
-          <p className="font-bold text-[#1F2937]">
+          <p className="font-bold text-ink">
             Queue {formatINR(payout.netPayablePaise)} for Disbursement
           </p>
-          <p className="text-[#475569] leading-relaxed">
+          <p className="text-ink-muted leading-relaxed">
             This marks batch <strong>{payout.id}</strong> ({payout.ordersCount} orders) as{' '}
             <strong>Processing</strong> so finance operators can complete the bank/UPI transfer and record the UTR reference.
           </p>
@@ -319,16 +319,16 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
     >
       <div className="space-y-4 text-left text-xs">
         {isReject ? (
-          <div className="p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-xl flex items-start gap-2.5 text-[#991B1B]">
-            <ShieldAlert className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+          <div className="p-3 bg-error-soft border border-error-line rounded-xl flex items-start gap-2.5 text-error-ink">
+            <ShieldAlert className="w-4 h-4 text-error shrink-0 mt-0.5" />
             <p>
               Rejecting refund <strong>{refund.id}</strong> for{' '}
               <strong>{refund.customerName}</strong> requires a clear compliance justification recorded in the audit trail.
             </p>
           </div>
         ) : (
-          <div className="p-3 bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl flex items-start gap-2.5 text-[#1E40AF]">
-            <Info className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+          <div className="p-3 bg-info-soft border border-info-line rounded-xl flex items-start gap-2.5 text-info-ink">
+            <Info className="w-4 h-4 text-info shrink-0 mt-0.5" />
             <p>
               <strong>Simulated Finance Action:</strong> Marks refund{' '}
               <strong>{refund.id}</strong> as Completed in local state. Live payment gateway reversal requires backend integration.
@@ -336,38 +336,38 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
           </div>
         )}
 
-        <div className="p-3.5 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl space-y-2">
+        <div className="p-3.5 bg-page border border-line rounded-xl space-y-2">
           <div className="flex justify-between">
-            <span className="text-[#6B7280]">Customer</span>
-            <span className="font-bold text-[#1F2937]">{refund.customerName}</span>
+            <span className="text-ink-muted">Customer</span>
+            <span className="font-bold text-ink">{refund.customerName}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#6B7280]">Seller</span>
-            <span className="font-semibold text-[#1F2937]">{refund.sellerName}</span>
+            <span className="text-ink-muted">Seller</span>
+            <span className="font-semibold text-ink">{refund.sellerName}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#6B7280]">Refund Channel</span>
-            <span className="font-semibold text-[#1F2937]">
+            <span className="text-ink-muted">Refund Channel</span>
+            <span className="font-semibold text-ink">
               {REFUND_CHANNEL_LABELS[refund.refundChannel]}
             </span>
           </div>
-          <div className="flex justify-between pt-2 border-t border-[#E5E7EB]">
-            <span className="font-bold text-[#1F2937]">Refund Amount</span>
-            <span className="text-base font-black text-[#DC2626]">
+          <div className="flex justify-between pt-2 border-t border-line">
+            <span className="font-bold text-ink">Refund Amount</span>
+            <span className="text-base font-black text-error">
               {formatINR(refund.amountPaise)}
             </span>
           </div>
         </div>
 
         {errorMsg && (
-          <div className="p-2.5 bg-[#FEE2E2] text-[#DC2626] rounded-xl font-semibold">
+          <div className="p-2.5 bg-error-soft text-error rounded-xl font-semibold">
             {errorMsg}
           </div>
         )}
 
         {isReject ? (
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#1F2937] mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">
               Mandatory Rejection Reason *
             </label>
             <div className="flex flex-wrap gap-1.5 mb-2">
@@ -379,7 +379,7 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
                     setReason(preset);
                     setErrorMsg('');
                   }}
-                  className="text-[11px] px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-[#E5E7EB] text-[#475569] hover:border-[#DC2626] hover:text-[#DC2626] transition-colors cursor-pointer"
+                  className="text-[11px] px-2.5 py-1 rounded-full bg-page border border-line text-ink-muted hover:border-error hover:text-error transition-colors cursor-pointer"
                 >
                   {preset}
                 </button>
@@ -393,7 +393,7 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
                 setErrorMsg('');
               }}
               placeholder="Explain why this refund request is rejected..."
-              className="w-full p-3 text-xs bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl outline-none focus:border-[#DC2626] focus:bg-white"
+              className="w-full p-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-error focus:bg-card"
             />
           </div>
         ) : (

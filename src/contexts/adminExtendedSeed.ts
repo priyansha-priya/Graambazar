@@ -11,6 +11,7 @@ import {
   SellerPayoutRecord,
   TaxSlabRecord,
 } from '../types/admin';
+import { brandScales } from '../config/theme';
 
 export const INITIAL_CUSTOMERS: AdminCustomerRecord[] = [
   {
@@ -749,7 +750,7 @@ export const INITIAL_CMS_BANNERS: CmsBannerRecord[] = [
     targetVertical: 'GROCERY',
     targetVillage: 'ALL',
     ctaLabel: 'Shop Groceries',
-    accentColor: '#218838',
+    accentColor: brandScales.taaza[700],
     validFrom: '2026-11-01',
     validUntil: '2026-12-31',
     priority: 1,
@@ -763,7 +764,7 @@ export const INITIAL_CMS_BANNERS: CmsBannerRecord[] = [
     targetVertical: 'FOOD',
     targetVillage: 'ALL',
     ctaLabel: 'Explore Kitchens',
-    accentColor: '#D97706',
+    accentColor: brandScales.tangerine[700],
     validFrom: '2026-11-01',
     validUntil: '2026-12-15',
     priority: 2,
@@ -777,7 +778,7 @@ export const INITIAL_CMS_BANNERS: CmsBannerRecord[] = [
     targetVertical: 'ALL',
     targetVillage: 'Rampur Kalan',
     ctaLabel: 'Apply GAON40',
-    accentColor: '#176B2C',
+    accentColor: brandScales.turmeric[700],
     validFrom: '2026-11-15',
     validUntil: '2026-11-30',
     priority: 3,

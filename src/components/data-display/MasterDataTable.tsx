@@ -308,7 +308,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                 }}
                 aria-label="Clear search"
                 title="Clear search"
-                className="w-6 h-6 rounded-full text-ink-muted hover:text-ink hover:bg-slate-200/70 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 transition-colors cursor-pointer"
+                className="w-6 h-6 rounded-full text-ink-muted hover:text-ink hover:bg-line flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

@@ -15,15 +15,15 @@ type Mode = 'CATALOG' | 'INVENTORY';
 type ApprovalFilter = 'ALL' | 'APPROVED' | 'PENDING_REVIEW' | 'REJECTED';
 
 const APPROVAL: Record<string, { label: string; tone: string }> = {
-  APPROVED: { label: 'Approved', tone: 'bg-[#E8F5E9] text-[#176B2C]' },
-  PENDING_REVIEW: { label: 'Pending review', tone: 'bg-amber-50 text-amber-800' },
-  REJECTED: { label: 'Rejected', tone: 'bg-red-50 text-red-700' },
+  APPROVED: { label: 'Approved', tone: 'bg-success-soft text-success-ink' },
+  PENDING_REVIEW: { label: 'Pending review', tone: 'bg-warning-soft text-warning-ink' },
+  REJECTED: { label: 'Rejected', tone: 'bg-error-soft text-error-ink' },
 };
 const STOCK: Record<StockState, { label: string; tone: string }> = {
-  IN: { label: 'In stock', tone: 'text-[#176B2C]' },
-  LOW: { label: 'Low stock', tone: 'text-amber-700' },
-  OUT: { label: 'Out of stock', tone: 'text-red-700' },
-  UNTRACKED: { label: 'Stock not tracked', tone: 'text-[#6B7280]' },
+  IN: { label: 'In stock', tone: 'text-success-ink' },
+  LOW: { label: 'Low stock', tone: 'text-warning' },
+  OUT: { label: 'Out of stock', tone: 'text-error-ink' },
+  UNTRACKED: { label: 'Stock not tracked', tone: 'text-ink-muted' },
 };
 
 /** Catalog listings count whole packs; other products use their unit (kg, plate, …). */
@@ -54,9 +54,9 @@ export const SellerStoreProductsView: React.FC<{ mode: Mode; onRequireAuth?: () 
 
   if (!authUser && !authLoading) {
     return (
-      <section className="mx-auto max-w-lg rounded-2xl border border-[#E5E7EB] bg-white p-6 text-center">
-        <LogIn className="mx-auto h-8 w-8 text-[#218838]" aria-hidden="true" />
-        <h1 className="mt-2 text-lg font-bold text-[#1F2937]">Sign in as the shop owner</h1>
+      <section className="mx-auto max-w-lg rounded-2xl border border-line bg-card p-6 text-center">
+        <LogIn className="mx-auto h-8 w-8 text-brand-ink" aria-hidden="true" />
+        <h1 className="mt-2 text-lg font-bold text-ink">Sign in as the shop owner</h1>
         {onRequireAuth && (
           <Button variant="primary" className="mt-4" onClick={onRequireAuth}>
             Sign in
@@ -68,9 +68,9 @@ export const SellerStoreProductsView: React.FC<{ mode: Mode; onRequireAuth?: () 
   if (storesLoading || authLoading) return <OrderListSkeleton label="Loading products…" />;
   if (!store) {
     return (
-      <section className="mx-auto max-w-lg rounded-2xl border border-[#E5E7EB] bg-white p-6 text-center">
-        <Store className="mx-auto h-8 w-8 text-[#9CA3AF]" aria-hidden="true" />
-        <h1 className="mt-2 text-lg font-bold text-[#1F2937]">No store on this account</h1>
+      <section className="mx-auto max-w-lg rounded-2xl border border-line bg-card p-6 text-center">
+        <Store className="mx-auto h-8 w-8 text-ink-subtle" aria-hidden="true" />
+        <h1 className="mt-2 text-lg font-bold text-ink">No store on this account</h1>
       </section>
     );
   }
@@ -80,7 +80,7 @@ export const SellerStoreProductsView: React.FC<{ mode: Mode; onRequireAuth?: () 
 
   return (
     <section className="space-y-4 text-left" aria-label={mode === 'CATALOG' ? 'Menu and products' : 'Inventory and stock'}>
-      <header className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4">
+      <header className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-line bg-card p-4">
         <StorePicker caption={mode === 'CATALOG' ? 'Menu & products' : 'Inventory & stock'} />
         {mode === 'CATALOG' && (
           <div className="flex flex-wrap gap-2">
@@ -99,8 +99,8 @@ export const SellerStoreProductsView: React.FC<{ mode: Mode; onRequireAuth?: () 
       </header>
 
       <div className="flex flex-wrap gap-2">
-        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 sm:max-w-sm">
-          <Search className="h-4 w-4 text-[#6B7280]" aria-hidden="true" />
+        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-card px-3 py-2.5 sm:max-w-sm">
+          <Search className="h-4 w-4 text-ink-muted" aria-hidden="true" />
           <input
             aria-label="Search products"
             value={search}
@@ -132,16 +132,16 @@ export const SellerStoreProductsView: React.FC<{ mode: Mode; onRequireAuth?: () 
       {loading ? (
         <OrderListSkeleton count={4} label="Loading products…" />
       ) : error && !products.length ? (
-        <div role="alert" className="rounded-2xl bg-red-50 p-4 text-sm text-red-800">
+        <div role="alert" className="rounded-2xl bg-error-soft p-4 text-sm text-error-ink">
           {error}
           <button type="button" className="ml-2 font-semibold underline cursor-pointer" onClick={() => void reload()}>
             Retry
           </button>
         </div>
       ) : shown.length === 0 ? (
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 text-center">
-          <Package className="mx-auto h-8 w-8 text-[#9CA3AF]" aria-hidden="true" />
-          <p className="mt-2 text-sm text-[#6B7280]">{products.length ? 'No products match these filters.' : 'No products yet.'}</p>
+        <div className="rounded-2xl border border-line bg-card p-6 text-center">
+          <Package className="mx-auto h-8 w-8 text-ink-subtle" aria-hidden="true" />
+          <p className="mt-2 text-sm text-ink-muted">{products.length ? 'No products match these filters.' : 'No products yet.'}</p>
         </div>
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
@@ -183,7 +183,7 @@ const FilterChip: React.FC<{ active: boolean; onClick: () => void; children: Rea
     aria-pressed={active}
     onClick={onClick}
     className={`min-h-[40px] rounded-full border px-3 text-xs font-bold cursor-pointer ${
-      active ? 'border-[#218838] bg-[#E8F5E9] text-[#176B2C]' : 'border-[#E5E7EB] bg-white text-[#374151]'
+      active ? 'border-brand bg-brand-soft text-brand-ink' : 'border-line bg-card text-ink'
     }`}
   >
     {children}
@@ -214,13 +214,13 @@ const AvailabilitySwitch: React.FC<{ product: StoreProduct; onToggle: () => Prom
           }
         }}
         className={`relative h-7 w-12 shrink-0 rounded-full transition-colors cursor-pointer disabled:opacity-60 ${
-          product.isAvailable ? 'bg-[#218838]' : 'bg-[#CBD5E1]'
+          product.isAvailable ? 'bg-brand' : 'bg-line-strong'
         }`}
       >
-        <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${product.isAvailable ? 'left-6' : 'left-1'}`} />
+        <span className={`absolute top-1 h-5 w-5 rounded-full bg-card shadow transition-all ${product.isAvailable ? 'left-6' : 'left-1'}`} />
       </button>
-      <span className="mt-0.5 text-[10px] font-semibold text-[#6B7280]">{product.isAvailable ? 'Available' : 'Hidden'}</span>
-      {error && <span className="mt-0.5 max-w-[140px] text-right text-[10px] text-red-700">{error}</span>}
+      <span className="mt-0.5 text-[10px] font-semibold text-ink-muted">{product.isAvailable ? 'Available' : 'Hidden'}</span>
+      {error && <span className="mt-0.5 max-w-[140px] text-right text-[10px] text-error-ink">{error}</span>}
     </div>
   );
 };
@@ -231,15 +231,15 @@ const ProductCard: React.FC<{ product: StoreProduct; category: string; onEdit: (
   onEdit,
   onToggle,
 }) => {
-  const approval = APPROVAL[product.moderationStatus] ?? { label: product.moderationStatus, tone: 'bg-[#F1F5F9] text-[#475569]' };
+  const approval = APPROVAL[product.moderationStatus] ?? { label: product.moderationStatus, tone: 'bg-surface-muted text-ink-muted' };
   const stock = STOCK[stockState(product)];
   return (
-    <article className="flex h-full flex-col gap-2 rounded-2xl border border-[#E5E7EB] bg-white p-4">
+    <article className="flex h-full flex-col gap-2 rounded-2xl border border-line bg-card p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-bold text-[#1F2937]">{product.name}</p>
-          {product.hindiName && <p className="text-xs text-[#6B7280]">{product.hindiName}</p>}
-          <p className="mt-0.5 truncate text-xs text-[#6B7280]">
+          <p className="font-bold text-ink">{product.name}</p>
+          {product.hindiName && <p className="text-xs text-ink-muted">{product.hindiName}</p>}
+          <p className="mt-0.5 truncate text-xs text-ink-muted">
             {category}
             {product.listing?.packSizeLabel ? ` · ${product.listing.packSizeLabel}` : ''}
             {/* Catalog listings get long generated SKUs; shop products show theirs. */}
@@ -250,12 +250,12 @@ const ProductCard: React.FC<{ product: StoreProduct; category: string; onEdit: (
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <span className="font-bold tabular-nums">{formatINR(product.pricePaise)}</span>
-        {product.mrpPaise > product.pricePaise && <span className="text-xs text-[#9CA3AF] line-through tabular-nums">{formatINR(product.mrpPaise)}</span>}
+        {product.mrpPaise > product.pricePaise && <span className="text-xs text-ink-subtle line-through tabular-nums">{formatINR(product.mrpPaise)}</span>}
         <span className={`text-xs font-semibold ${stock.tone}`}>
           {product.stockQuantity !== undefined ? `${product.stockQuantity} ${stockUnit(product)} · ` : ''}
           {stock.label}
         </span>
-        {product.listing?.maxQtyPerOrder ? <span className="text-xs text-[#6B7280]">Max {product.listing.maxQtyPerOrder} per order</span> : null}
+        {product.listing?.maxQtyPerOrder ? <span className="text-xs text-ink-muted">Max {product.listing.maxQtyPerOrder} per order</span> : null}
       </div>
       <div className="mt-auto flex items-center justify-between gap-2 pt-1">
         <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${approval.tone}`}>{approval.label}</span>
@@ -264,10 +264,10 @@ const ProductCard: React.FC<{ product: StoreProduct; category: string; onEdit: (
         </Button>
       </div>
       {product.moderationStatus === 'REJECTED' && product.moderationNotes && (
-        <p className="rounded-lg bg-red-50 p-2 text-xs text-red-800">Admin note: {product.moderationNotes}</p>
+        <p className="rounded-lg bg-error-soft p-2 text-xs text-error-ink">Admin note: {product.moderationNotes}</p>
       )}
       {product.moderationStatus === 'PENDING_REVIEW' && (
-        <p className="text-xs text-[#6B7280]">Customers see this product after an admin approves it.</p>
+        <p className="text-xs text-ink-muted">Customers see this product after an admin approves it.</p>
       )}
     </article>
   );
@@ -305,14 +305,14 @@ const StockRow: React.FC<{ product: StoreProduct; onSave: (qty: number) => Promi
   };
 
   return (
-    <article className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4">
+    <article className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-card p-4">
       <div className="min-w-0 flex-1 basis-40">
-        <p className="truncate font-bold text-[#1F2937]">{product.name}</p>
+        <p className="truncate font-bold text-ink">{product.name}</p>
         <p className={`text-xs font-semibold ${stock.tone}`}>
           {stock.label}
           {product.lowStockThreshold !== undefined && tracked ? ` · alert at ${product.lowStockThreshold}` : ''}
         </p>
-        {message && <p className={`text-xs ${message.ok ? 'text-[#176B2C]' : 'text-red-700'}`}>{message.text}</p>}
+        {message && <p className={`text-xs ${message.ok ? 'text-brand-ink' : 'text-error-ink'}`}>{message.text}</p>}
       </div>
       {tracked ? (
         <form
@@ -334,16 +334,16 @@ const StockRow: React.FC<{ product: StoreProduct; onSave: (qty: number) => Promi
                 setValue(event.target.value);
                 setMessage(null);
               }}
-              className="h-10 w-20 rounded-lg border border-[#E5E7EB] px-2 text-right tabular-nums"
+              className="h-10 w-20 rounded-lg border border-line px-2 text-right tabular-nums"
             />
           </label>
-          <span className="text-xs text-[#6B7280]">{stockUnit(product)}</span>
+          <span className="text-xs text-ink-muted">{stockUnit(product)}</span>
           <Button type="submit" variant="primary" size="sm" isLoading={busy} disabled={!changed}>
             Save
           </Button>
         </form>
       ) : (
-        <span className="text-xs text-[#6B7280]">Made to order</span>
+        <span className="text-xs text-ink-muted">Made to order</span>
       )}
       <AvailabilitySwitch product={product} onToggle={onToggle} />
     </article>

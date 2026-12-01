@@ -1,11 +1,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 /**
- * Section colour mode. `food` (Tazgo Tangerine) is the default for Food and every other shop
- * section, `quick` (Taaza Emerald) is quick commerce, and `portal` keeps the previous green for
- * the seller and admin portals until they move to the new palette.
+ * Section colour mode. `food` (Tazgo Tangerine) is the default for Food, every other shop
+ * section and the seller and admin portals; `quick` (Taaza Emerald) is quick commerce.
  */
-export type BrandMode = 'food' | 'quick' | 'portal';
+export type BrandMode = 'food' | 'quick';
 export type ColorSchemePreference = 'light' | 'dark' | 'system';
 export type ResolvedColorScheme = 'light' | 'dark';
 
@@ -23,7 +22,7 @@ interface ThemeContextValue {
   setColorScheme: (scheme: ColorSchemePreference) => void;
   /** The scheme on screen: the preference, the system setting for `system`, light when forced. */
   resolvedColorScheme: ResolvedColorScheme;
-  /** Screens that are not dark-ready yet (seller and admin portals) force the light scheme. */
+  /** Screens that are not dark-ready yet (the Udhari screens) force the light scheme. */
   setLightOnly: (lightOnly: boolean) => void;
 }
 
@@ -46,7 +45,7 @@ const systemPrefersDark = () =>
 /** index.html sets data-mode before React starts; start from it so the first paint matches. */
 function readInitialMode(): BrandMode {
   const mode = typeof document !== 'undefined' ? document.documentElement.dataset.mode : undefined;
-  return mode === 'quick' || mode === 'portal' ? mode : 'food';
+  return mode === 'quick' ? mode : 'food';
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

@@ -87,23 +87,23 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
   return (
     <section className="space-y-4">
       {/* Unified Date Filter Bar */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="bg-card rounded-2xl border border-line p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-[#E8F5E9] text-[#218838] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-brand-soft text-brand-ink flex items-center justify-center shrink-0">
             <TrendingUp className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-[#1F2937]">
+            <h2 className="text-sm font-bold text-ink">
               Sales &amp; Order Trends
             </h2>
-            <p className="text-xs text-[#6B7280]">
+            <p className="text-xs text-ink-muted">
               Dynamically computed from live marketplace orders for the selected date window
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex flex-wrap bg-[#F1F5F9] p-1 rounded-xl border border-[#E5E7EB] gap-0.5">
+          <div className="inline-flex flex-wrap bg-surface-muted p-1 rounded-xl border border-line gap-0.5">
             {DATE_PRESET_OPTIONS.map((opt) => (
               <button
                 key={opt.key}
@@ -111,8 +111,8 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                 onClick={() => handlePresetSwitch(opt.key)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   datePreset === opt.key
-                    ? 'bg-[#218838] text-white shadow-xs'
-                    : 'text-[#475569] hover:text-[#1F2937]'
+                    ? 'bg-brand text-white shadow-xs'
+                    : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 {opt.label}
@@ -121,22 +121,22 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
           </div>
 
           {datePreset === 'CUSTOM' && (
-            <div className="flex items-center gap-2 flex-wrap bg-[#F8FAFC] px-3 py-1.5 rounded-xl border border-[#E5E7EB]">
-              <Calendar className="w-3.5 h-3.5 text-[#6B7280]" />
+            <div className="flex items-center gap-2 flex-wrap bg-page px-3 py-1.5 rounded-xl border border-line">
+              <Calendar className="w-3.5 h-3.5 text-ink-muted" />
               <input
                 type="date"
                 aria-label="Trend start date"
                 value={customFrom}
                 onChange={(e) => onCustomFromChange(e.target.value)}
-                className="text-xs bg-white border border-[#E5E7EB] rounded-lg px-2 py-1 text-[#1F2937] outline-none focus:border-[#218838]"
+                className="text-xs bg-card border border-line rounded-lg px-2 py-1 text-ink outline-none focus:border-brand"
               />
-              <span className="text-xs text-[#6B7280]">to</span>
+              <span className="text-xs text-ink-muted">to</span>
               <input
                 type="date"
                 aria-label="Trend end date"
                 value={customTo}
                 onChange={(e) => onCustomToChange(e.target.value)}
-                className="text-xs bg-white border border-[#E5E7EB] rounded-lg px-2 py-1 text-[#1F2937] outline-none focus:border-[#218838]"
+                className="text-xs bg-card border border-line rounded-lg px-2 py-1 text-ink outline-none focus:border-brand"
               />
             </div>
           )}
@@ -146,21 +146,21 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
       {/* 2-Column Charts Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         {/* Chart 1: Sales Trend (Daily / Weekly / Monthly GMV) */}
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col justify-between gap-4">
+        <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col justify-between gap-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <IndianRupee className="w-4 h-4 text-[#218838]" />
-                <h3 className="text-sm font-bold text-[#1F2937]">Sales Trend (GMV)</h3>
+                <IndianRupee className="w-4 h-4 text-brand-ink" />
+                <h3 className="text-sm font-bold text-ink">Sales Trend (GMV)</h3>
               </div>
-              <p className="text-xs text-[#6B7280] mt-0.5">
-                Valid order GMV: <strong className="text-[#1F2937]">{formatINR(trends.periodGmvPaise)}</strong>
+              <p className="text-xs text-ink-muted mt-0.5">
+                Valid order GMV: <strong className="text-ink">{formatINR(trends.periodGmvPaise)}</strong>
                 {' • '}Avg Order Value:{' '}
-                <strong className="text-[#1F2937]">{formatINR(trends.avgOrderValuePaise)}</strong>
+                <strong className="text-ink">{formatINR(trends.avgOrderValuePaise)}</strong>
               </p>
             </div>
 
-            <div className="inline-flex bg-[#F8FAFC] p-1 rounded-full border border-[#E5E7EB] self-start sm:self-auto">
+            <div className="inline-flex bg-page p-1 rounded-full border border-line self-start sm:self-auto">
               {GRANULARITY_OPTIONS.map((opt) => (
                 <button
                   key={opt.key}
@@ -168,8 +168,8 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                   onClick={() => setGranularity(opt.key)}
                   className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
                     granularity === opt.key
-                      ? 'bg-[#218838] text-white'
-                      : 'text-[#6B7280] hover:text-[#1F2937]'
+                      ? 'bg-brand text-white'
+                      : 'text-ink-muted hover:text-ink'
                   }`}
                 >
                   {opt.label}
@@ -179,18 +179,18 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
           </div>
 
           {trends.buckets.length === 0 ? (
-            <div className="h-52 rounded-xl bg-[#F8FAFC] border border-dashed border-[#E5E7EB] flex flex-col items-center justify-center text-center p-4">
-              <BarChart3 className="w-6 h-6 text-[#9CA3AF] mb-1.5" />
-              <p className="text-xs font-semibold text-[#1F2937]">
+            <div className="h-52 rounded-xl bg-page border border-dashed border-line flex flex-col items-center justify-center text-center p-4">
+              <BarChart3 className="w-6 h-6 text-ink-subtle mb-1.5" />
+              <p className="text-xs font-semibold text-ink">
                 No sales orders in selected date range
               </p>
-              <p className="text-[11px] text-[#6B7280] mt-0.5">
+              <p className="text-[11px] text-ink-muted mt-0.5">
                 Choose a broader window or clear custom dates to view live sales activity.
               </p>
             </div>
           ) : (
             <div className="pt-2">
-              <div className="h-52 flex items-end gap-2 sm:gap-3 px-2 pt-8 pb-2 bg-[#F8FAFC] rounded-xl border border-[#F1F5F9]">
+              <div className="h-52 flex items-end gap-2 sm:gap-3 px-2 pt-8 pb-2 bg-page rounded-xl border border-line">
                 {trends.buckets.map((bucket, idx) => {
                   const heightPct = Math.max(
                     bucket.gmvPaise > 0 ? Math.round((bucket.gmvPaise / maxGmv) * 100) : 0,
@@ -206,27 +206,27 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                     >
                       {/* Hover tooltip */}
                       <div
-                        className={`absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-1 rounded-lg bg-[#1F2937] text-white text-[10px] font-semibold whitespace-nowrap shadow-md pointer-events-none transition-opacity z-10 ${
+                        className={`absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-1 rounded-lg bg-inverse text-white text-[10px] font-semibold whitespace-nowrap shadow-md pointer-events-none transition-opacity z-10 ${
                           isHovered ? 'opacity-100' : 'opacity-0'
                         }`}
                       >
                         {bucket.label}: {formatINR(bucket.gmvPaise)} ({bucket.totalOrders} ord)
                       </div>
 
-                      <span className="text-[10px] font-bold text-[#1F2937] mb-1 tabular-nums truncate max-w-full">
+                      <span className="text-[10px] font-bold text-ink mb-1 tabular-nums truncate max-w-full">
                         {formatINR(bucket.gmvPaise)}
                       </span>
 
                       <div className="w-full max-w-[48px] flex-1 flex items-end">
                         <div
                           className={`w-full rounded-t-lg transition-all duration-300 ${
-                            isHovered ? 'bg-[#176B2C]' : 'bg-[#218838]'
+                            isHovered ? 'bg-brand-hover' : 'bg-brand'
                           }`}
                           style={{ height: `${heightPct}%` }}
                         />
                       </div>
 
-                      <span className="text-[10px] font-medium text-[#6B7280] mt-1.5 truncate max-w-full">
+                      <span className="text-[10px] font-medium text-ink-muted mt-1.5 truncate max-w-full">
                         {bucket.label}
                       </span>
                     </div>
@@ -238,50 +238,50 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
         </div>
 
         {/* Chart 2: Orders Trend (Total, Completed, Pending, Cancelled) */}
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col justify-between gap-4">
+        <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col justify-between gap-4">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <ShoppingBag className="w-4 h-4 text-[#2563EB]" />
-                <h3 className="text-sm font-bold text-[#1F2937]">Orders Trend by Status</h3>
+                <ShoppingBag className="w-4 h-4 text-info" />
+                <h3 className="text-sm font-bold text-ink">Orders Trend by Status</h3>
               </div>
-              <p className="text-xs text-[#6B7280] mt-0.5">
-                Total: <strong className="text-[#1F2937]">{trends.periodOrders}</strong>
-                {' • '}Completed: <strong className="text-[#16A34A]">{trends.periodCompleted}</strong>
-                {' • '}Pending: <strong className="text-[#D97706]">{trends.periodPending}</strong>
-                {' • '}Cancelled: <strong className="text-[#DC2626]">{trends.periodCancelled}</strong>
+              <p className="text-xs text-ink-muted mt-0.5">
+                Total: <strong className="text-ink">{trends.periodOrders}</strong>
+                {' • '}Completed: <strong className="text-success">{trends.periodCompleted}</strong>
+                {' • '}Pending: <strong className="text-warning">{trends.periodPending}</strong>
+                {' • '}Cancelled: <strong className="text-error">{trends.periodCancelled}</strong>
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-medium text-[#475569]">
+            <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-medium text-ink-muted">
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-xs bg-[#16A34A]" />
+                <span className="w-2.5 h-2.5 rounded-xs bg-success-fill" />
                 Completed
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-xs bg-[#F59E0B]" />
+                <span className="w-2.5 h-2.5 rounded-xs bg-accent" />
                 Pending
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-xs bg-[#DC2626]" />
+                <span className="w-2.5 h-2.5 rounded-xs bg-error-fill" />
                 Cancelled
               </span>
             </div>
           </div>
 
           {trends.buckets.length === 0 ? (
-            <div className="h-52 rounded-xl bg-[#F8FAFC] border border-dashed border-[#E5E7EB] flex flex-col items-center justify-center text-center p-4">
-              <ShoppingBag className="w-6 h-6 text-[#9CA3AF] mb-1.5" />
-              <p className="text-xs font-semibold text-[#1F2937]">
+            <div className="h-52 rounded-xl bg-page border border-dashed border-line flex flex-col items-center justify-center text-center p-4">
+              <ShoppingBag className="w-6 h-6 text-ink-subtle mb-1.5" />
+              <p className="text-xs font-semibold text-ink">
                 No orders recorded in selected period
               </p>
-              <p className="text-[11px] text-[#6B7280] mt-0.5">
+              <p className="text-[11px] text-ink-muted mt-0.5">
                 Orders placed or updated within the date filter will appear here automatically.
               </p>
             </div>
           ) : (
             <div className="pt-2">
-              <div className="h-52 flex items-end gap-2 sm:gap-3 px-2 pt-8 pb-2 bg-[#F8FAFC] rounded-xl border border-[#F1F5F9]">
+              <div className="h-52 flex items-end gap-2 sm:gap-3 px-2 pt-8 pb-2 bg-page rounded-xl border border-line">
                 {trends.buckets.map((bucket, idx) => {
                   const totalHeightPct = Math.max(
                     Math.round((bucket.totalOrders / maxOrders) * 100),
@@ -309,7 +309,7 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                     >
                       {/* Hover tooltip */}
                       <div
-                        className={`absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-[#1F2937] text-white text-[10px] font-semibold whitespace-nowrap shadow-md pointer-events-none transition-opacity z-10 ${
+                        className={`absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-inverse text-white text-[10px] font-semibold whitespace-nowrap shadow-md pointer-events-none transition-opacity z-10 ${
                           isHovered ? 'opacity-100' : 'opacity-0'
                         }`}
                       >
@@ -317,43 +317,43 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                         {bucket.pendingOrders} pend • {bucket.cancelledOrders} canc
                       </div>
 
-                      <span className="text-[10px] font-bold text-[#1F2937] mb-1 tabular-nums">
+                      <span className="text-[10px] font-bold text-ink mb-1 tabular-nums">
                         {bucket.totalOrders}
                       </span>
 
                       <div className="w-full max-w-[48px] flex-1 flex items-end">
                         <div
-                          className="w-full rounded-t-lg overflow-hidden flex flex-col justify-end bg-[#E2E8F0] transition-all duration-300"
+                          className="w-full rounded-t-lg overflow-hidden flex flex-col justify-end bg-line transition-all duration-300"
                           style={{ height: `${totalHeightPct}%` }}
                         >
                           {otherPct > 0 && (
                             <div
-                              className="w-full bg-[#64748B]"
+                              className="w-full bg-ink-subtle"
                               style={{ height: `${otherPct}%` }}
                             />
                           )}
                           {cancPct > 0 && (
                             <div
-                              className="w-full bg-[#DC2626]"
+                              className="w-full bg-error-fill"
                               style={{ height: `${cancPct}%` }}
                             />
                           )}
                           {pendPct > 0 && (
                             <div
-                              className="w-full bg-[#F59E0B]"
+                              className="w-full bg-accent"
                               style={{ height: `${pendPct}%` }}
                             />
                           )}
                           {compPct > 0 && (
                             <div
-                              className="w-full bg-[#16A34A]"
+                              className="w-full bg-success-fill"
                               style={{ height: `${compPct}%` }}
                             />
                           )}
                         </div>
                       </div>
 
-                      <span className="text-[10px] font-medium text-[#6B7280] mt-1.5 truncate max-w-full">
+                      <span className="text-[10px] font-medium text-ink-muted mt-1.5 truncate max-w-full">
                         {bucket.label}
                       </span>
                     </div>

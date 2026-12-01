@@ -176,11 +176,11 @@ export const AdminOffersView: React.FC = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#1F2937] flex items-center gap-2">
-            <Tag className="w-6 h-6 text-[#218838]" />
+          <h2 className="text-xl font-bold text-ink flex items-center gap-2">
+            <Tag className="w-6 h-6 text-brand-ink" />
             Offers, Coupons & Promotions Master
           </h2>
-          <p className="text-sm text-[#6B7280] mt-0.5">
+          <p className="text-sm text-ink-muted mt-0.5">
             Create village-scoped or vertical-scoped promotional codes with platform or seller funding controls.
           </p>
         </div>
@@ -193,28 +193,28 @@ export const AdminOffersView: React.FC = () => {
       </div>
 
       {toastMsg && (
-        <div className="bg-[#E8F5E9] border border-[#218838]/30 text-[#176B2C] px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
+        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* Search & Filter */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 flex flex-col sm:flex-row gap-3 shadow-xs">
+      <div className="bg-card rounded-2xl border border-line p-4 flex flex-col sm:flex-row gap-3 shadow-xs">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search coupon code or campaign title..."
-            className="w-full h-10 pl-10 pr-4 text-sm bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838] focus:bg-white"
+            className="w-full h-10 pl-10 pr-4 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand focus:bg-card"
           />
         </div>
         <select
           value={verticalFilter}
           onChange={(e) => setVerticalFilter(e.target.value)}
-          className="h-10 px-3 text-sm bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838] cursor-pointer sm:w-56"
+          className="h-10 px-3 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer sm:w-56"
         >
           <option value="ALL">All Verticals</option>
           {verticalConfigs.map((v) => (
@@ -233,11 +233,11 @@ export const AdminOffersView: React.FC = () => {
           onAction={canManage ? () => openModal() : undefined}
         />
       ) : (
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden shadow-xs">
+        <div className="bg-card rounded-2xl border border-line overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#F8FAFC] border-b border-[#E5E7EB] text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+                <tr className="bg-page border-b border-line text-xs font-bold uppercase tracking-wider text-ink-muted">
                   <th className="py-3.5 px-5">Code & Campaign</th>
                   <th className="py-3.5 px-5">Benefit & Min Order</th>
                   <th className="py-3.5 px-5">Scope (Vertical / Village)</th>
@@ -246,29 +246,29 @@ export const AdminOffersView: React.FC = () => {
                   {canManage && <th className="py-3.5 px-5 text-right">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB] text-sm">
+              <tbody className="divide-y divide-line text-sm">
                 {filteredOffers.map((offer) => (
-                  <tr key={offer.id} className="hover:bg-[#F8FAFC] transition-colors">
+                  <tr key={offer.id} className="hover:bg-page transition-colors">
                     <td className="py-3.5 px-5">
-                      <span className="font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-[#E8F5E9] text-[#176B2C] border border-[#218838]/20">
+                      <span className="font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-brand-soft text-brand-ink border border-brand/20">
                         {offer.code}
                       </span>
-                      <p className="font-semibold text-[#1F2937] mt-1.5">{offer.title}</p>
+                      <p className="font-semibold text-ink mt-1.5">{offer.title}</p>
                     </td>
                     <td className="py-3.5 px-5">
-                      <div className="flex items-center gap-1.5 font-bold text-[#1F2937]">
+                      <div className="flex items-center gap-1.5 font-bold text-ink">
                         {offer.discountType === 'FLAT' && (
                           <>
-                            <IndianRupee className="w-3.5 h-3.5 text-[#218838]" />
+                            <IndianRupee className="w-3.5 h-3.5 text-brand-ink" />
                             {formatPaiseToINR(offer.discountValue)} Flat Off
                           </>
                         )}
                         {offer.discountType === 'PERCENTAGE' && (
                           <>
-                            <Percent className="w-3.5 h-3.5 text-[#218838]" />
+                            <Percent className="w-3.5 h-3.5 text-brand-ink" />
                             {offer.discountValue}% Off
                             {offer.maxDiscountPaise && (
-                              <span className="text-xs font-normal text-[#6B7280]">
+                              <span className="text-xs font-normal text-ink-muted">
                                 (Up to {formatPaiseToINR(offer.maxDiscountPaise)})
                               </span>
                             )}
@@ -276,23 +276,23 @@ export const AdminOffersView: React.FC = () => {
                         )}
                         {offer.discountType === 'FREE_DELIVERY' && (
                           <>
-                            <Truck className="w-3.5 h-3.5 text-[#218838]" /> Free Delivery
+                            <Truck className="w-3.5 h-3.5 text-brand-ink" /> Free Delivery
                           </>
                         )}
                       </div>
-                      <p className="text-xs text-[#6B7280] mt-0.5">
+                      <p className="text-xs text-ink-muted mt-0.5">
                         Min order: {formatPaiseToINR(offer.minOrderPaise)}
                       </p>
                     </td>
                     <td className="py-3.5 px-5">
                       <VerticalBadge vertical={offer.vertical} />
-                      <p className="text-xs text-[#475569] mt-1">{getVillageLabel(offer.villageId)}</p>
+                      <p className="text-xs text-ink-muted mt-1">{getVillageLabel(offer.villageId)}</p>
                     </td>
                     <td className="py-3.5 px-5">
                       <Badge variant={offer.fundedBy === 'PLATFORM' ? 'info' : 'warning'} size="sm">
                         {offer.fundedBy === 'PLATFORM' ? 'Platform Funded' : 'Seller Funded'}
                       </Badge>
-                      <p className="text-xs text-[#6B7280] mt-1">
+                      <p className="text-xs text-ink-muted mt-1">
                         Used: <strong>{offer.usedCount}</strong> / {offer.usageLimit}
                       </p>
                     </td>
@@ -300,7 +300,7 @@ export const AdminOffersView: React.FC = () => {
                       <Badge variant={offer.isActive ? 'success' : 'neutral'} dot>
                         {offer.isActive ? 'Active' : 'Paused'}
                       </Badge>
-                      <p className="text-[11px] text-[#6B7280] mt-1">
+                      <p className="text-[11px] text-ink-muted mt-1">
                         {offer.validFrom} → {offer.validUntil}
                       </p>
                     </td>
@@ -314,7 +314,7 @@ export const AdminOffersView: React.FC = () => {
                             {offer.isActive ? 'Pause' : 'Activate'}
                           </Button>
                           <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(offer)}>
-                            <Trash2 className="w-3.5 h-3.5 text-[#DC2626]" />
+                            <Trash2 className="w-3.5 h-3.5 text-error" />
                           </Button>
                         </div>
                       </td>
@@ -341,7 +341,7 @@ export const AdminOffersView: React.FC = () => {
         }
       >
         <div className="space-y-4">
-          {formError && <div className="p-3 rounded-xl bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">{formError}</div>}
+          {formError && <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{formError}</div>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               label="Coupon Code"

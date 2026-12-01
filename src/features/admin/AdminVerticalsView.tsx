@@ -91,21 +91,21 @@ export const AdminVerticalsView: React.FC = () => {
   const getVerticalIcon = (iconName: string) => {
     switch (iconName) {
       case 'Utensils':
-        return <Utensils className="w-5 h-5 text-orange-500" />;
+        return <Utensils className="w-5 h-5 text-orange-500 dark:text-orange-400" />;
       case 'ShoppingBag':
-        return <ShoppingBag className="w-5 h-5 text-emerald-600" />;
+        return <ShoppingBag className="w-5 h-5 text-success" />;
       case 'Sprout':
-        return <Sprout className="w-5 h-5 text-green-600" />;
+        return <Sprout className="w-5 h-5 text-success" />;
       case 'Wrench':
-        return <Wrench className="w-5 h-5 text-blue-600" />;
+        return <Wrench className="w-5 h-5 text-info" />;
       case 'Shirt':
-        return <Shirt className="w-5 h-5 text-purple-600" />;
+        return <Shirt className="w-5 h-5 text-purple-600 dark:text-purple-300" />;
       case 'Smartphone':
-        return <Smartphone className="w-5 h-5 text-indigo-600" />;
+        return <Smartphone className="w-5 h-5 text-indigo-600 dark:text-indigo-300" />;
       case 'Armchair':
-        return <Armchair className="w-5 h-5 text-amber-700" />;
+        return <Armchair className="w-5 h-5 text-warning" />;
       default:
-        return <Grid3X3 className="w-5 h-5 text-[#218838]" />;
+        return <Grid3X3 className="w-5 h-5 text-brand-ink" />;
     }
   };
 
@@ -182,13 +182,13 @@ export const AdminVerticalsView: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in text-left">
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-[#1F2937]">Multi-Vertical Scalability Engine</h1>
+            <h1 className="text-xl font-black text-ink">Multi-Vertical Scalability Engine</h1>
             <Badge variant="primary">{verticalConfigs.filter((v) => v.isEnabled).length} / {verticalConfigs.length} Active</Badge>
           </div>
-          <p className="text-xs text-[#6B7280]">
+          <p className="text-xs text-ink-muted">
             Add and configure any marketplace vertical (Food, Grocery, Hardware, Electronics, Apparel, Furniture, Agriculture, or future categories) with custom fulfillment workflows and KYC requirements.
           </p>
         </div>
@@ -201,7 +201,7 @@ export const AdminVerticalsView: React.FC = () => {
       </div>
 
       {toastMsg && (
-        <div className="bg-[#E8F5E9] border border-[#218838]/30 text-[#176B2C] px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
+        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastMsg}</span>
         </div>
@@ -217,19 +217,19 @@ export const AdminVerticalsView: React.FC = () => {
           return (
             <div
               key={vertical.id}
-              className={`bg-white rounded-2xl border p-5 shadow-xs transition-all flex flex-col justify-between ${
-                vertical.isEnabled ? 'border-[#E5E7EB]' : 'border-slate-200 opacity-80 bg-slate-50/70'
+              className={`bg-card rounded-2xl border p-5 shadow-xs transition-all flex flex-col justify-between ${
+                vertical.isEnabled ? 'border-line' : 'border-line opacity-80 bg-page/70'
               }`}
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-[#F8FAFC] flex items-center justify-center border border-[#E5E7EB] shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-page flex items-center justify-center border border-line shrink-0">
                       {getVerticalIcon(vertical.icon)}
                     </div>
                     <div>
-                      <h3 className="font-bold text-sm text-[#1F2937]">{vertical.name}</h3>
-                      <p className="text-[11px] text-[#6B7280]">{vertical.hindiName}</p>
+                      <h3 className="font-bold text-sm text-ink">{vertical.name}</h3>
+                      <p className="text-[11px] text-ink-muted">{vertical.hindiName}</p>
                     </div>
                   </div>
 
@@ -238,7 +238,7 @@ export const AdminVerticalsView: React.FC = () => {
                   </Badge>
                 </div>
 
-                <p className="text-xs text-[#6B7280] leading-relaxed">{vertical.description}</p>
+                <p className="text-xs text-ink-muted leading-relaxed">{vertical.description}</p>
 
                 {/* Workflow & KYC Pills */}
                 <div className="flex flex-wrap gap-1.5 pt-1">
@@ -252,14 +252,14 @@ export const AdminVerticalsView: React.FC = () => {
                 </div>
 
                 {/* Special Domain Rules */}
-                <div className="pt-2 border-t border-[#E5E7EB] space-y-1.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#9CA3AF]">
+                <div className="pt-2 border-t border-line space-y-1.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-ink-subtle">
                     Domain Rules & Attributes:
                   </p>
                   <div className="space-y-1">
                     {vertical.specialRules.map((rule, idx) => (
-                      <div key={idx} className="flex items-center gap-1.5 text-[11px] text-[#475569]">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#218838] shrink-0" />
+                      <div key={idx} className="flex items-center gap-1.5 text-[11px] text-ink-muted">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-brand-ink shrink-0" />
                         <span>{rule}</span>
                       </div>
                     ))}
@@ -268,8 +268,8 @@ export const AdminVerticalsView: React.FC = () => {
               </div>
 
               {/* Footer Actions */}
-              <div className="pt-4 mt-4 border-t border-[#E5E7EB] flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#1F2937]">
+              <div className="pt-4 mt-4 border-t border-line flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-ink">
                   {liveSellerCount} Registered Shop{liveSellerCount === 1 ? '' : 's'}
                 </span>
 
@@ -287,8 +287,8 @@ export const AdminVerticalsView: React.FC = () => {
                       onClick={() => toggleVerticalEnabled(vertical.id)}
                       className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                         vertical.isEnabled
-                          ? 'bg-red-50 text-red-700 hover:bg-red-100'
-                          : 'bg-[#E8F5E9] text-[#176B2C] hover:bg-[#C8E6C9]'
+                          ? 'bg-error-soft text-error-ink hover:bg-error-line/40'
+                          : 'bg-brand-soft text-brand-ink hover:bg-brand-soft-line/40'
                       }`}
                     >
                       <Power className="w-3.5 h-3.5" />
@@ -317,7 +317,7 @@ export const AdminVerticalsView: React.FC = () => {
         }
       >
         <div className="space-y-4">
-          {formError && <div className="p-3 rounded-xl bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">{formError}</div>}
+          {formError && <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{formError}</div>}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Input
               label="Vertical Code (ID)"
@@ -361,7 +361,7 @@ export const AdminVerticalsView: React.FC = () => {
             onChange={(e) => setNewForm({ ...newForm, description: e.target.value })}
           />
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#1F2937] mb-2">Required Seller KYC Documents</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink mb-2">Required Seller KYC Documents</p>
             <div className="flex flex-wrap gap-2">
               {ALL_KYC_DOCS.map((doc) => {
                 const selected = newForm.requiredKycDocs.includes(doc.code);
@@ -371,7 +371,7 @@ export const AdminVerticalsView: React.FC = () => {
                     type="button"
                     onClick={() => setNewForm({ ...newForm, requiredKycDocs: toggleDoc(newForm.requiredKycDocs, doc.code) })}
                     className={`px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
-                      selected ? 'bg-[#218838] text-white border-[#218838]' : 'bg-white text-[#475569] border-[#E5E7EB]'
+                      selected ? 'bg-brand text-white border-brand' : 'bg-card text-ink-muted border-line'
                     }`}
                   >
                     {doc.label}
@@ -420,16 +420,16 @@ export const AdminVerticalsView: React.FC = () => {
             onChange={(e) => setConfigForm({ ...configForm, fulfillmentWorkflow: e.target.value as VerticalWorkflowType })}
           />
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#1F2937] block mb-1.5">Description</label>
+            <label className="text-xs font-semibold uppercase tracking-wider text-ink block mb-1.5">Description</label>
             <textarea
               rows={3}
               value={configForm.description}
               onChange={(e) => setConfigForm({ ...configForm, description: e.target.value })}
-              className="w-full p-3 text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838]"
+              className="w-full p-3 text-sm border border-line rounded-xl focus:outline-none focus:border-brand"
             />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#1F2937] mb-2">Mandatory Seller KYC Checklist</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink mb-2">Mandatory Seller KYC Checklist</p>
             <div className="flex flex-wrap gap-2">
               {ALL_KYC_DOCS.map((doc) => {
                 const selected = configForm.requiredKycDocs.includes(doc.code);
@@ -441,7 +441,7 @@ export const AdminVerticalsView: React.FC = () => {
                       setConfigForm({ ...configForm, requiredKycDocs: toggleDoc(configForm.requiredKycDocs, doc.code) })
                     }
                     className={`px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
-                      selected ? 'bg-[#218838] text-white border-[#218838]' : 'bg-white text-[#475569] border-[#E5E7EB]'
+                      selected ? 'bg-brand text-white border-brand' : 'bg-card text-ink-muted border-line'
                     }`}
                   >
                     {doc.label}

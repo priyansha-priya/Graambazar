@@ -108,7 +108,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
         header: 'Order',
         sortable: true,
         sortValue: (cat) => cat.sortOrder,
-        cellClassName: 'font-mono text-[#6B7280]',
+        cellClassName: 'font-mono text-ink-muted',
         render: (cat) => <>#{cat.sortOrder}</>,
       },
       {
@@ -119,11 +119,11 @@ export const CategorySubcategoryMasterView: React.FC = () => {
         render: (cat) => (
           <div className="flex items-center gap-1.5">
             {cat.parentId && (
-              <CornerDownRight className="w-3.5 h-3.5 text-[#6B7280] shrink-0" />
+              <CornerDownRight className="w-3.5 h-3.5 text-ink-muted shrink-0" />
             )}
             <div>
-              <p className="font-bold text-[#1F2937]">{cat.name}</p>
-              <p className="text-[11px] text-[#6B7280]">{cat.hindiName}</p>
+              <p className="font-bold text-ink">{cat.name}</p>
+              <p className="text-[11px] text-ink-muted">{cat.hindiName}</p>
             </div>
           </div>
         ),
@@ -142,11 +142,11 @@ export const CategorySubcategoryMasterView: React.FC = () => {
           const parent = cat.parentId ? categoryMap.get(cat.parentId) : undefined;
           const subCount = childCountOf(cat.id);
           return parent ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-semibold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold">
               Sub of {parent.name}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-muted text-ink-muted text-[10px] font-semibold">
               Root {subCount > 0 ? `(${subCount} sub)` : ''}
             </span>
           );
@@ -155,7 +155,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
       {
         key: 'linkedMasters',
         header: 'Linked Masters',
-        cellClassName: 'text-[11px] text-[#475569]',
+        cellClassName: 'text-[11px] text-ink-muted',
         render: (cat) => (
           <>
             <span className="font-semibold">{cat.attributeIds?.length || 0}</span> attrs •{' '}
@@ -310,15 +310,15 @@ export const CategorySubcategoryMasterView: React.FC = () => {
       >
         {viewingCat && (
           <div className="space-y-5 text-xs text-left">
-            <div className="p-4 bg-[#F8FAFC] rounded-xl border border-[#E5E7EB] grid grid-cols-2 gap-3">
+            <div className="p-4 bg-page rounded-xl border border-line grid grid-cols-2 gap-3">
               <div>
-                <p className="text-[11px] text-[#6B7280]">Vertical</p>
+                <p className="text-[11px] text-ink-muted">Vertical</p>
                 <div className="mt-1">
                   <VerticalBadge vertical={viewingCat.vertical} />
                 </div>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Status</p>
+                <p className="text-[11px] text-ink-muted">Status</p>
                 <div className="mt-1">
                   <Badge variant={viewingCat.isActive ? 'success' : 'neutral'} size="sm" dot>
                     {viewingCat.isActive ? 'Active' : 'Inactive'}
@@ -326,23 +326,23 @@ export const CategorySubcategoryMasterView: React.FC = () => {
                 </div>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Hierarchy</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Hierarchy</p>
+                <p className="font-bold text-ink mt-0.5">
                   {viewingCat.parentId
                     ? `Subcategory of ${categoryMap.get(viewingCat.parentId)?.name || viewingCat.parentId}`
                     : `Parent Category (${childCountOf(viewingCat.id)} subcategories)`}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#6B7280]">Sort Priority & Products</p>
-                <p className="font-bold text-[#1F2937] mt-0.5">
+                <p className="text-[11px] text-ink-muted">Sort Priority & Products</p>
+                <p className="font-bold text-ink mt-0.5">
                   #{viewingCat.sortOrder} • {productCountOf(viewingCat.id)} catalog items
                 </p>
               </div>
             </div>
 
             <div className="space-y-2">
-              <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+              <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                 Mapped Product Attributes ({viewingCat.attributeIds?.length || 0})
               </h4>
               <div className="flex flex-wrap gap-1.5">
@@ -356,13 +356,13 @@ export const CategorySubcategoryMasterView: React.FC = () => {
                     );
                   })
                 ) : (
-                  <p className="text-[#6B7280]">No attributes linked yet.</p>
+                  <p className="text-ink-muted">No attributes linked yet.</p>
                 )}
               </div>
             </div>
 
             <div className="space-y-2">
-              <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+              <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                 Allowed Measurement Units ({viewingCat.allowedUnitIds?.length || 0})
               </h4>
               <div className="flex flex-wrap gap-1.5">
@@ -376,7 +376,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
                     );
                   })
                 ) : (
-                  <p className="text-[#6B7280]">Uses vertical default units.</p>
+                  <p className="text-ink-muted">Uses vertical default units.</p>
                 )}
               </div>
             </div>
@@ -403,7 +403,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
       >
         <div className="space-y-4 text-left text-xs">
           {formError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 font-semibold flex items-center gap-2">
+            <div className="p-3 bg-error-soft border border-error-line rounded-xl text-error-ink font-semibold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{formError}</span>
             </div>
@@ -432,7 +432,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-[#1F2937] mb-1.5">
+              <label className="block text-xs font-semibold text-ink mb-1.5">
                 Vertical *
               </label>
               <select
@@ -444,7 +444,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
                     parentId: '',
                   })
                 }
-                className="w-full h-10 px-3 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 {verticalConfigs.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -455,13 +455,13 @@ export const CategorySubcategoryMasterView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1F2937] mb-1.5">
+              <label className="block text-xs font-semibold text-ink mb-1.5">
                 Parent Category (Optional)
               </label>
               <select
                 value={form.parentId}
                 onChange={(e) => setForm({ ...form, parentId: e.target.value })}
-                className="w-full h-10 px-3 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838]"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 <option value="">None (Root Category)</option>
                 {parentCandidates.map((p) => (
@@ -485,10 +485,10 @@ export const CategorySubcategoryMasterView: React.FC = () => {
 
           {/* Linked Attributes */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#1F2937]">
+            <label className="block text-xs font-semibold text-ink">
               Applicable Product Attributes ({form.attributeIds.length} selected)
             </label>
-            <div className="flex flex-wrap gap-1.5 p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl max-h-28 overflow-y-auto">
+            <div className="flex flex-wrap gap-1.5 p-3 bg-page border border-line rounded-xl max-h-28 overflow-y-auto">
               {verticalAttributes.length > 0 ? (
                 verticalAttributes.map((attr) => {
                   const selected = form.attributeIds.includes(attr.id);
@@ -504,8 +504,8 @@ export const CategorySubcategoryMasterView: React.FC = () => {
                       }
                       className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
                         selected
-                          ? 'bg-[#218838] text-white'
-                          : 'bg-white text-[#475569] border border-[#E5E7EB] hover:border-[#218838]'
+                          ? 'bg-brand text-white'
+                          : 'bg-card text-ink-muted border border-line hover:border-brand'
                       }`}
                     >
                       {attr.name}
@@ -513,17 +513,17 @@ export const CategorySubcategoryMasterView: React.FC = () => {
                   );
                 })
               ) : (
-                <span className="text-[#6B7280]">No attributes defined for this vertical.</span>
+                <span className="text-ink-muted">No attributes defined for this vertical.</span>
               )}
             </div>
           </div>
 
           {/* Linked Units */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#1F2937]">
+            <label className="block text-xs font-semibold text-ink">
               Allowed Units & Measurements ({form.allowedUnitIds.length} selected)
             </label>
-            <div className="flex flex-wrap gap-1.5 p-3 bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl max-h-28 overflow-y-auto">
+            <div className="flex flex-wrap gap-1.5 p-3 bg-page border border-line rounded-xl max-h-28 overflow-y-auto">
               {verticalUnits.map((unit) => {
                 const selected = form.allowedUnitIds.includes(unit.id);
                 return (
@@ -538,8 +538,8 @@ export const CategorySubcategoryMasterView: React.FC = () => {
                     }
                     className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
                       selected
-                        ? 'bg-[#218838] text-white'
-                        : 'bg-white text-[#475569] border border-[#E5E7EB] hover:border-[#218838]'
+                        ? 'bg-brand text-white'
+                        : 'bg-card text-ink-muted border border-line hover:border-brand'
                     }`}
                   >
                     {unit.name} ({unit.symbol})
@@ -554,9 +554,9 @@ export const CategorySubcategoryMasterView: React.FC = () => {
               type="checkbox"
               checked={form.isActive}
               onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-              className="rounded accent-[#218838]"
+              className="rounded accent-brand"
             />
-            <span className="font-semibold text-[#1F2937]">Active on Marketplace</span>
+            <span className="font-semibold text-ink">Active on Marketplace</span>
           </label>
         </div>
       </Modal>

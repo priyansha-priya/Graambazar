@@ -38,8 +38,8 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
   return (
     <div className="space-y-5 text-left text-xs">
       {/* Read-only Simulation Notice */}
-      <div className="p-3 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E40AF] flex items-start gap-2">
-        <Info className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+      <div className="p-3 rounded-xl bg-info-soft border border-info-line text-info-ink flex items-start gap-2">
+        <Info className="w-4 h-4 text-info shrink-0 mt-0.5" />
         <p>
           <strong>Read-Only Seller Financial Ledger:</strong> Displays seller-specific GMV, commission, refunds, adjustments, and settlement cycles from the Payments &amp; Finance ledger. Real bank disbursements are not triggered here.
         </p>
@@ -47,72 +47,72 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
 
       {/* 7 Financial Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-        <div className="bg-white rounded-xl border border-[#E5E7EB] p-3.5">
-          <div className="flex items-center justify-between text-[#6B7280]">
+        <div className="bg-card rounded-xl border border-line p-3.5">
+          <div className="flex items-center justify-between text-ink-muted">
             <span className="text-[11px] font-semibold">Total Sales (GMV)</span>
-            <TrendingUp className="w-4 h-4 text-[#218838]" />
+            <TrendingUp className="w-4 h-4 text-brand-ink" />
           </div>
-          <p className="text-lg font-black text-[#1F2937] mt-1.5">
+          <p className="text-lg font-black text-ink mt-1.5">
             {formatINR(financials.totalSalesGmvPaise)}
           </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#E5E7EB] p-3.5">
-          <div className="flex items-center justify-between text-[#6B7280]">
+        <div className="bg-card rounded-xl border border-line p-3.5">
+          <div className="flex items-center justify-between text-ink-muted">
             <span className="text-[11px] font-semibold">Total Commission</span>
-            <IndianRupee className="w-4 h-4 text-[#2563EB]" />
+            <IndianRupee className="w-4 h-4 text-info" />
           </div>
-          <p className="text-lg font-black text-[#2563EB] mt-1.5">
+          <p className="text-lg font-black text-info mt-1.5">
             {formatINR(financials.totalCommissionPaise)}
           </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#E5E7EB] p-3.5">
-          <div className="flex items-center justify-between text-[#6B7280]">
+        <div className="bg-card rounded-xl border border-line p-3.5">
+          <div className="flex items-center justify-between text-ink-muted">
             <span className="text-[11px] font-semibold">Total Refunds</span>
-            <RefreshCcw className="w-4 h-4 text-[#DC2626]" />
+            <RefreshCcw className="w-4 h-4 text-error" />
           </div>
-          <p className="text-lg font-black text-[#DC2626] mt-1.5">
+          <p className="text-lg font-black text-error mt-1.5">
             {formatINR(financials.totalRefundsPaise)}
           </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#E5E7EB] p-3.5">
-          <div className="flex items-center justify-between text-[#6B7280]">
+        <div className="bg-card rounded-xl border border-line p-3.5">
+          <div className="flex items-center justify-between text-ink-muted">
             <span className="text-[11px] font-semibold">Adjustments</span>
-            <SlidersHorizontal className="w-4 h-4 text-[#6B7280]" />
+            <SlidersHorizontal className="w-4 h-4 text-ink-muted" />
           </div>
-          <p className="text-lg font-black text-[#1F2937] mt-1.5">
+          <p className="text-lg font-black text-ink mt-1.5">
             {formatINR(financials.totalAdjustmentsPaise)}
           </p>
         </div>
 
-        <div className="bg-[#E8F5E9]/50 rounded-xl border border-[#A7F3D0] p-3.5">
-          <div className="flex items-center justify-between text-[#176B2C]">
+        <div className="bg-brand-soft/50 rounded-xl border border-brand-soft-line p-3.5">
+          <div className="flex items-center justify-between text-brand-ink">
             <span className="text-[11px] font-bold">Total Settled</span>
-            <CheckCircle2 className="w-4 h-4 text-[#218838]" />
+            <CheckCircle2 className="w-4 h-4 text-brand-ink" />
           </div>
-          <p className="text-lg font-black text-[#218838] mt-1.5">
+          <p className="text-lg font-black text-brand-ink mt-1.5">
             {formatINR(financials.totalSettledPaise)}
           </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#E5E7EB] p-3.5">
-          <div className="flex items-center justify-between text-[#6B7280]">
+        <div className="bg-card rounded-xl border border-line p-3.5">
+          <div className="flex items-center justify-between text-ink-muted">
             <span className="text-[11px] font-semibold">Pending Settlement</span>
-            <Wallet className="w-4 h-4 text-[#D97706]" />
+            <Wallet className="w-4 h-4 text-warning" />
           </div>
-          <p className="text-lg font-black text-[#D97706] mt-1.5">
+          <p className="text-lg font-black text-warning mt-1.5">
             {formatINR(financials.pendingSettlementPaise)}
           </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#E5E7EB] p-3.5 col-span-2 sm:col-span-1 lg:col-span-2">
-          <div className="flex items-center justify-between text-[#6B7280]">
+        <div className="bg-card rounded-xl border border-line p-3.5 col-span-2 sm:col-span-1 lg:col-span-2">
+          <div className="flex items-center justify-between text-ink-muted">
             <span className="text-[11px] font-semibold">Processing Settlement</span>
-            <Clock className="w-4 h-4 text-[#2563EB]" />
+            <Clock className="w-4 h-4 text-info" />
           </div>
-          <p className="text-lg font-black text-[#2563EB] mt-1.5">
+          <p className="text-lg font-black text-info mt-1.5">
             {formatINR(financials.processingSettlementPaise)}
           </p>
         </div>
@@ -121,7 +121,7 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
       {/* Settlement History */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h4 className="font-bold text-sm text-[#1F2937]">
+          <h4 className="font-bold text-sm text-ink">
             Settlement History ({payouts.length} Batch{payouts.length === 1 ? '' : 'es'})
           </h4>
         </div>
@@ -135,10 +135,10 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
         ) : (
           <>
             {/* Desktop Table */}
-            <div className="hidden md:block bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden">
+            <div className="hidden md:block bg-card rounded-2xl border border-line overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase tracking-wider font-semibold border-b border-[#E5E7EB] text-[11px]">
+                  <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-[11px]">
                     <tr>
                       <th className="py-3 px-3">Settlement ID</th>
                       <th className="py-3 px-3">Period / Date</th>
@@ -152,7 +152,7 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
                       <th className="py-3 px-3 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E5E7EB]">
+                  <tbody className="divide-y divide-line">
                     {payouts.map((p) => {
                       const meta = PAYOUT_STATUS_META[p.status];
                       const displayDate = p.settledAt || p.settlementDate;
@@ -160,40 +160,40 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
                         <tr
                           key={p.id}
                           onClick={() => onInspectSettlement(p)}
-                          className="hover:bg-[#F8FAFC]/80 cursor-pointer"
+                          className="hover:bg-page/80 cursor-pointer"
                         >
-                          <td className="py-3 px-3 font-mono font-bold text-[#1F2937] whitespace-nowrap">
+                          <td className="py-3 px-3 font-mono font-bold text-ink whitespace-nowrap">
                             {p.id}
                           </td>
                           <td className="py-3 px-3 whitespace-nowrap">
-                            <p className="font-semibold text-[#1F2937]">{p.periodLabel}</p>
+                            <p className="font-semibold text-ink">{p.periodLabel}</p>
                             {displayDate && (
-                              <p className="text-[10px] text-[#6B7280]">
+                              <p className="text-[10px] text-ink-muted">
                                 {formatDateTime(displayDate).split(',')[0]}
                               </p>
                             )}
                           </td>
-                          <td className="py-3 px-3 text-right font-semibold text-[#1F2937] whitespace-nowrap">
+                          <td className="py-3 px-3 text-right font-semibold text-ink whitespace-nowrap">
                             {formatINR(p.grossAmountPaise)}
                           </td>
-                          <td className="py-3 px-3 text-right text-[#475569] whitespace-nowrap">
+                          <td className="py-3 px-3 text-right text-ink-muted whitespace-nowrap">
                             -{formatINR(p.commissionPaise)}
                           </td>
-                          <td className="py-3 px-3 text-right text-[#475569] whitespace-nowrap">
+                          <td className="py-3 px-3 text-right text-ink-muted whitespace-nowrap">
                             {(p.otherDeductionsPaise || 0) > 0
                               ? `-${formatINR(p.otherDeductionsPaise || 0)}`
                               : '₹0'}
                           </td>
                           <td className="py-3 px-3 text-right whitespace-nowrap">
                             {p.refundDeductionsPaise > 0 ? (
-                              <span className="text-[#DC2626] font-semibold">
+                              <span className="text-error font-semibold">
                                 -{formatINR(p.refundDeductionsPaise)}
                               </span>
                             ) : (
-                              <span className="text-[#6B7280]">₹0</span>
+                              <span className="text-ink-muted">₹0</span>
                             )}
                           </td>
-                          <td className="py-3 px-3 text-right font-black text-[#176B2C] whitespace-nowrap">
+                          <td className="py-3 px-3 text-right font-black text-brand-ink whitespace-nowrap">
                             {formatINR(p.netPayablePaise)}
                           </td>
                           <td className="py-3 px-3 whitespace-nowrap">
@@ -201,7 +201,7 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
                               {meta.label}
                             </Badge>
                           </td>
-                          <td className="py-3 px-3 font-mono text-[11px] text-[#475569] whitespace-nowrap">
+                          <td className="py-3 px-3 font-mono text-[11px] text-ink-muted whitespace-nowrap">
                             {p.utrNumber || '—'}
                           </td>
                           <td
@@ -233,34 +233,34 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
                   <div
                     key={p.id}
                     onClick={() => onInspectSettlement(p)}
-                    className="bg-white rounded-2xl border border-[#E5E7EB] p-3.5 space-y-2 cursor-pointer"
+                    className="bg-card rounded-2xl border border-line p-3.5 space-y-2 cursor-pointer"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono font-bold text-[#1F2937]">{p.id}</span>
+                          <span className="font-mono font-bold text-ink">{p.id}</span>
                           <Badge variant={meta.variant} size="sm" dot>
                             {meta.label}
                           </Badge>
                         </div>
-                        <p className="text-[11px] text-[#6B7280] mt-0.5">{p.periodLabel}</p>
+                        <p className="text-[11px] text-ink-muted mt-0.5">{p.periodLabel}</p>
                       </div>
-                      <p className="text-base font-black text-[#176B2C]">
+                      <p className="text-base font-black text-brand-ink">
                         {formatINR(p.netPayablePaise)}
                       </p>
                     </div>
-                    <div className="grid grid-cols-3 gap-2 text-[11px] p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB]">
+                    <div className="grid grid-cols-3 gap-2 text-[11px] p-2.5 rounded-xl bg-page border border-line">
                       <div>
-                        <span className="text-[#6B7280] block">Gross</span>
-                        <strong className="text-[#1F2937]">{formatINR(p.grossAmountPaise)}</strong>
+                        <span className="text-ink-muted block">Gross</span>
+                        <strong className="text-ink">{formatINR(p.grossAmountPaise)}</strong>
                       </div>
                       <div>
-                        <span className="text-[#6B7280] block">Comm.</span>
-                        <strong className="text-[#DC2626]">-{formatINR(p.commissionPaise)}</strong>
+                        <span className="text-ink-muted block">Comm.</span>
+                        <strong className="text-error">-{formatINR(p.commissionPaise)}</strong>
                       </div>
                       <div>
-                        <span className="text-[#6B7280] block">UTR</span>
-                        <strong className="font-mono text-[#1F2937] truncate block">
+                        <span className="text-ink-muted block">UTR</span>
+                        <strong className="font-mono text-ink truncate block">
                           {p.utrNumber || '—'}
                         </strong>
                       </div>

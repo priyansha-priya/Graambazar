@@ -379,11 +379,11 @@ export const AdminProductsView: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#1F2937] flex items-center gap-2">
-            <Package className="w-6 h-6 text-[#218838]" />
+          <h2 className="text-xl font-bold text-ink flex items-center gap-2">
+            <Package className="w-6 h-6 text-brand-ink" />
             Universal Product, Moderation & Inventory Master
           </h2>
-          <p className="text-sm text-[#6B7280] mt-0.5">
+          <p className="text-sm text-ink-muted mt-0.5">
             Manage multi-vertical seller listings, dynamic specifications, SKU variant matrices, moderation approvals, and live stock modes.
           </p>
         </div>
@@ -401,14 +401,14 @@ export const AdminProductsView: React.FC = () => {
       </div>
 
       {toastMsg && (
-        <div className="bg-[#E8F5E9] border border-[#218838]/30 text-[#176B2C] px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
+        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* Tabs & Filters */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 space-y-4 shadow-xs">
+      <div className="bg-card rounded-2xl border border-line p-4 space-y-4 shadow-xs">
         <Tabs
           variant="underline"
           activeTab={activeTab}
@@ -425,7 +425,7 @@ export const AdminProductsView: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="relative">
-            <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
@@ -434,7 +434,7 @@ export const AdminProductsView: React.FC = () => {
                 setCurrentPage(1);
               }}
               placeholder="Search name, SKU, seller..."
-              className="w-full h-10 pl-10 pr-4 text-sm bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838] focus:bg-white"
+              className="w-full h-10 pl-10 pr-4 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand focus:bg-card"
             />
           </div>
           <select
@@ -443,7 +443,7 @@ export const AdminProductsView: React.FC = () => {
               setVerticalFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="h-10 px-3 text-sm bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838] cursor-pointer"
+            className="h-10 px-3 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer"
           >
             <option value="ALL">All Verticals</option>
             {verticalConfigs.map((v) => (
@@ -456,7 +456,7 @@ export const AdminProductsView: React.FC = () => {
               setSellerFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="h-10 px-3 text-sm bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838] cursor-pointer"
+            className="h-10 px-3 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer"
           >
             <option value="ALL">All Sellers</option>
             {sellers.map((s) => (
@@ -469,7 +469,7 @@ export const AdminProductsView: React.FC = () => {
               setModerationFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="h-10 px-3 text-sm bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838] cursor-pointer"
+            className="h-10 px-3 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer"
           >
             <option value="ALL">All Approval States</option>
             <option value="APPROVED">Approved</option>
@@ -491,11 +491,11 @@ export const AdminProductsView: React.FC = () => {
         />
       ) : (
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden shadow-xs">
+          <div className="bg-card rounded-2xl border border-line overflow-hidden shadow-xs">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#F8FAFC] border-b border-[#E5E7EB] text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+                  <tr className="bg-page border-b border-line text-xs font-bold uppercase tracking-wider text-ink-muted">
                     <th className="py-3.5 px-5">Product & SKU</th>
                     <th className="py-3.5 px-5">Vertical & Seller</th>
                     <th className="py-3.5 px-5">Pricing (MRP / Offer)</th>
@@ -504,7 +504,7 @@ export const AdminProductsView: React.FC = () => {
                     <th className="py-3.5 px-5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E7EB] text-sm">
+                <tbody className="divide-y divide-line text-sm">
                   {paginatedProducts.map((prod) => {
                     const discountPct =
                       prod.mrpPaise > prod.pricePaise
@@ -517,20 +517,20 @@ export const AdminProductsView: React.FC = () => {
                       (prod.stockQuantity ?? 0) <= (prod.lowStockThreshold ?? 5);
 
                     return (
-                      <tr key={prod.id} className="hover:bg-[#F8FAFC] transition-colors">
+                      <tr key={prod.id} className="hover:bg-page transition-colors">
                         <td className="py-3.5 px-5">
                           <div className="flex items-start gap-2">
                             <div>
-                              <p className="font-bold text-[#1F2937]">{prod.name}</p>
+                              <p className="font-bold text-ink">{prod.name}</p>
                               <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                                <span className="font-mono text-[11px] text-[#6B7280]">{prod.sku}</span>
+                                <span className="font-mono text-[11px] text-ink-muted">{prod.sku}</span>
                                 {prod.variants.length > 0 && (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-[#EFF6FF] text-[#2563EB] px-1.5 py-0.5 rounded">
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-info-soft text-info px-1.5 py-0.5 rounded">
                                     <Layers className="w-3 h-3" /> {prod.variants.length} SKUs
                                   </span>
                                 )}
                                 {prod.optionGroupIds.length > 0 && (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-[#FFFBEB] text-[#D97706] px-1.5 py-0.5 rounded">
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-warning-soft text-warning px-1.5 py-0.5 rounded">
                                     <Sparkles className="w-3 h-3" /> {prod.optionGroupIds.length} Add-on Groups
                                   </span>
                                 )}
@@ -540,34 +540,34 @@ export const AdminProductsView: React.FC = () => {
                         </td>
                         <td className="py-3.5 px-5">
                           <VerticalBadge vertical={prod.vertical} />
-                          <p className="text-xs font-medium text-[#475569] mt-1">{prod.sellerName}</p>
+                          <p className="text-xs font-medium text-ink-muted mt-1">{prod.sellerName}</p>
                         </td>
                         <td className="py-3.5 px-5">
-                          <div className="font-bold text-[#1F2937]">{formatPaiseToINR(prod.pricePaise)}</div>
+                          <div className="font-bold text-ink">{formatPaiseToINR(prod.pricePaise)}</div>
                           {discountPct > 0 && (
-                            <div className="text-xs text-[#6B7280] flex items-center gap-1.5">
+                            <div className="text-xs text-ink-muted flex items-center gap-1.5">
                               <span className="line-through">{formatPaiseToINR(prod.mrpPaise)}</span>
-                              <span className="text-[#16A34A] font-bold">{discountPct}% off</span>
+                              <span className="text-success font-bold">{discountPct}% off</span>
                             </div>
                           )}
                         </td>
                         <td className="py-3.5 px-5">
-                          <p className="text-xs font-semibold text-[#475569]">
+                          <p className="text-xs font-semibold text-ink-muted">
                             {INVENTORY_MODE_LABELS[prod.inventoryMode]}
                           </p>
                           <div className="mt-1">
                             {prod.inventoryMode === 'PREPARED_FOOD' ? (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#16A34A]">
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-success">
                                 <Clock className="w-3.5 h-3.5" /> Prep: {prod.prepTimeMinutes || 20} mins
                               </span>
                             ) : prod.inventoryMode === 'MADE_TO_ORDER' ? (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#9A3412]">
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-orange-800 dark:text-orange-300">
                                 <Clock className="w-3.5 h-3.5" /> Lead Time: {prod.leadTimeDays || 3} days
                               </span>
                             ) : (
                               <span
                                 className={`text-xs font-bold ${
-                                  isLowStock ? 'text-[#DC2626]' : 'text-[#1F2937]'
+                                  isLowStock ? 'text-error' : 'text-ink'
                                 }`}
                               >
                                 {prod.stockQuantity ?? 0} in stock
@@ -584,7 +584,7 @@ export const AdminProductsView: React.FC = () => {
                               disabled={!canManage}
                               onClick={() => toggleProductAvailability(prod.id)}
                               className={`text-[11px] font-semibold cursor-pointer ${
-                                prod.isAvailable ? 'text-[#16A34A]' : 'text-[#DC2626]'
+                                prod.isAvailable ? 'text-success' : 'text-error'
                               }`}
                             >
                               {prod.isAvailable ? '● Live for Buyers' : '○ Marked Unavailable'}
@@ -653,12 +653,12 @@ export const AdminProductsView: React.FC = () => {
       >
         <div className="space-y-6">
           {formError && (
-            <div className="p-3 rounded-xl bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">{formError}</div>
+            <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{formError}</div>
           )}
 
           {/* Core Identity */}
           <div className="space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#6B7280] border-b border-[#E5E7EB] pb-1.5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted border-b border-line pb-1.5">
               1. Core Listing Details
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -737,7 +737,7 @@ export const AdminProductsView: React.FC = () => {
 
           {/* Pricing & Inventory Mode */}
           <div className="space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#6B7280] border-b border-[#E5E7EB] pb-1.5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted border-b border-line pb-1.5">
               2. Pricing, Units & Multi-Mode Inventory
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -827,7 +827,7 @@ export const AdminProductsView: React.FC = () => {
           {/* Dynamic Vertical Attributes */}
           {verticalAttributes.length > 0 && (
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#6B7280] border-b border-[#E5E7EB] pb-1.5">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted border-b border-line pb-1.5">
                 3. Dynamic {form.vertical} Specifications
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -864,31 +864,31 @@ export const AdminProductsView: React.FC = () => {
 
           {/* Variant SKU Builder */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#6B7280] border-b border-[#E5E7EB] pb-1.5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted border-b border-line pb-1.5">
               4. Variant SKU Matrix (Optional — Sizes, Colours, Pack Weights)
             </h4>
-            <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] space-y-3">
+            <div className="p-3.5 rounded-xl bg-page border border-line space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                 <input
                   type="text"
                   placeholder="Variant (e.g., L / White)"
                   value={newVariantLabel}
                   onChange={(e) => setNewVariantLabel(e.target.value)}
-                  className="sm:col-span-2 h-10 px-3 text-sm bg-white border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838]"
+                  className="sm:col-span-2 h-10 px-3 text-sm bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
                 />
                 <input
                   type="number"
                   placeholder="Price ₹"
                   value={newVariantPriceRs}
                   onChange={(e) => setNewVariantPriceRs(e.target.value)}
-                  className="h-10 px-3 text-sm bg-white border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838]"
+                  className="h-10 px-3 text-sm bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
                 />
                 <input
                   type="number"
                   placeholder="Stock"
                   value={newVariantStock}
                   onChange={(e) => setNewVariantStock(e.target.value)}
-                  className="h-10 px-3 text-sm bg-white border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838]"
+                  className="h-10 px-3 text-sm bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
                 />
               </div>
               <Button variant="secondary" size="sm" onClick={handleAddVariant} leftIcon={<Plus className="w-3.5 h-3.5" />}>
@@ -897,14 +897,14 @@ export const AdminProductsView: React.FC = () => {
               {form.variants.length > 0 && (
                 <div className="space-y-1.5 pt-1">
                   {form.variants.map((v) => (
-                    <div key={v.id} className="flex items-center justify-between px-3 py-2 bg-white border border-[#E5E7EB] rounded-lg text-xs">
+                    <div key={v.id} className="flex items-center justify-between px-3 py-2 bg-card border border-line rounded-lg text-xs">
                       <div>
-                        <span className="font-bold text-[#1F2937]">{v.label}</span>
-                        <span className="ml-2 font-mono text-[#6B7280]">{v.sku}</span>
+                        <span className="font-bold text-ink">{v.label}</span>
+                        <span className="ml-2 font-mono text-ink-muted">{v.sku}</span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="font-semibold text-[#1F2937]">{formatPaiseToINR(v.pricePaise)}</span>
-                        <span className="text-[#6B7280]">Stock: {v.stockQuantity}</span>
+                        <span className="font-semibold text-ink">{formatPaiseToINR(v.pricePaise)}</span>
+                        <span className="text-ink-muted">Stock: {v.stockQuantity}</span>
                         <button
                           type="button"
                           onClick={() =>
@@ -913,7 +913,7 @@ export const AdminProductsView: React.FC = () => {
                               variants: prev.variants.filter((x) => x.id !== v.id),
                             }))
                           }
-                          className="text-[#DC2626] cursor-pointer"
+                          className="text-error cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -928,7 +928,7 @@ export const AdminProductsView: React.FC = () => {
           {/* Attached Option Groups */}
           {verticalOptionGroups.length > 0 && (
             <div className="space-y-2.5">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#6B7280] border-b border-[#E5E7EB] pb-1.5">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted border-b border-line pb-1.5">
                 5. Attach Customization Option Groups
               </h4>
               <div className="flex flex-wrap gap-2">
@@ -948,8 +948,8 @@ export const AdminProductsView: React.FC = () => {
                       }
                       className={`px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
                         selected
-                          ? 'bg-[#218838] text-white border-[#218838]'
-                          : 'bg-white text-[#475569] border-[#E5E7EB] hover:bg-[#F8FAFC]'
+                          ? 'bg-brand text-white border-brand'
+                          : 'bg-card text-ink-muted border-line hover:bg-page'
                       }`}
                     >
                       {og.name} ({og.options.length})
@@ -1012,20 +1012,20 @@ export const AdminProductsView: React.FC = () => {
       >
         {modModalProduct && (
           <div className="space-y-4">
-            <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] space-y-2 text-xs">
+            <div className="p-4 rounded-xl bg-page border border-line space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <VerticalBadge vertical={modModalProduct.vertical} />
-                <span className="font-mono text-[#6B7280]">{modModalProduct.sku}</span>
+                <span className="font-mono text-ink-muted">{modModalProduct.sku}</span>
               </div>
-              <p className="text-sm font-bold text-[#1F2937]">{modModalProduct.name}</p>
-              <p className="text-[#475569]">
+              <p className="text-sm font-bold text-ink">{modModalProduct.name}</p>
+              <p className="text-ink-muted">
                 Price: <strong>{formatPaiseToINR(modModalProduct.pricePaise)}</strong> (MRP {formatPaiseToINR(modModalProduct.mrpPaise)})
               </p>
-              <p className="text-[#475569]">Mode: {INVENTORY_MODE_LABELS[modModalProduct.inventoryMode]}</p>
+              <p className="text-ink-muted">Mode: {INVENTORY_MODE_LABELS[modModalProduct.inventoryMode]}</p>
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#1F2937] block mb-1.5">
+              <label className="text-xs font-semibold uppercase tracking-wider text-ink block mb-1.5">
                 Moderation Notes (Logged in Audit Trail)
               </label>
               <textarea
@@ -1033,7 +1033,7 @@ export const AdminProductsView: React.FC = () => {
                 value={modNotes}
                 onChange={(e) => setModNotes(e.target.value)}
                 placeholder="Add approval note or correction checklist for seller..."
-                className="w-full p-3 text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838]"
+                className="w-full p-3 text-sm border border-line rounded-xl focus:outline-none focus:border-brand"
               />
             </div>
           </div>
@@ -1058,12 +1058,12 @@ export const AdminProductsView: React.FC = () => {
           <div className="space-y-4">
             {stockModalProduct.inventoryMode === 'VARIANT_STOCK' && stockModalProduct.variants.length > 0 ? (
               <div className="space-y-3">
-                <p className="text-xs text-[#6B7280]">Update available units per variant SKU:</p>
+                <p className="text-xs text-ink-muted">Update available units per variant SKU:</p>
                 {stockModalProduct.variants.map((v) => (
-                  <div key={v.id} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB]">
+                  <div key={v.id} className="flex items-center justify-between gap-4 p-3 rounded-xl bg-page border border-line">
                     <div>
-                      <p className="text-sm font-bold text-[#1F2937]">{v.label}</p>
-                      <p className="text-xs font-mono text-[#6B7280]">{v.sku}</p>
+                      <p className="text-sm font-bold text-ink">{v.label}</p>
+                      <p className="text-xs font-mono text-ink-muted">{v.sku}</p>
                     </div>
                     <input
                       type="number"
@@ -1072,7 +1072,7 @@ export const AdminProductsView: React.FC = () => {
                       onChange={(e) =>
                         setVariantStockMap({ ...variantStockMap, [v.id]: Math.max(0, parseInt(e.target.value, 10) || 0) })
                       }
-                      className="w-24 h-10 px-3 text-sm font-bold text-right bg-white border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838]"
+                      className="w-24 h-10 px-3 text-sm font-bold text-right bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
                     />
                   </div>
                 ))}

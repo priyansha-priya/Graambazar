@@ -84,13 +84,13 @@ export const AdminBroadcastsView: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in text-left">
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-[#1F2937]">Notifications &amp; Village Broadcasts</h1>
+            <h1 className="text-xl font-black text-ink">Notifications &amp; Village Broadcasts</h1>
             <Badge variant="primary">WhatsApp · SMS · App Push</Badge>
           </div>
-          <p className="text-xs text-[#6B7280]">
+          <p className="text-xs text-ink-muted">
             Send village launch announcements, festive offers, weather/delivery alerts, and seller reminders.
           </p>
         </div>
@@ -108,7 +108,7 @@ export const AdminBroadcastsView: React.FC = () => {
       </div>
 
       {toastMsg && (
-        <div className="bg-[#E8F5E9] border border-[#218838]/30 text-[#176B2C] px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
+        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastMsg}</span>
         </div>
@@ -121,29 +121,29 @@ export const AdminBroadcastsView: React.FC = () => {
           value={broadcasts.length}
           helperText="Sent & scheduled broadcasts"
           icon={<Megaphone className="w-5 h-5" />}
-          iconBgClass="bg-[#E8F5E9] text-[#218838]"
+          iconBgClass="bg-brand-soft text-brand-ink"
         />
         <KPICard
           title="Messages Delivered"
           value={totalDelivered.toLocaleString('en-IN')}
           helperText="97.2% avg delivery rate"
           icon={<Users className="w-5 h-5" />}
-          iconBgClass="bg-[#EFF6FF] text-[#2563EB]"
+          iconBgClass="bg-info-soft text-info"
         />
         <KPICard
           title="Scheduled Upcoming"
           value={broadcasts.filter((b) => b.status === 'SCHEDULED').length}
           helperText="Queued for village dispatch"
           icon={<Bell className="w-5 h-5" />}
-          iconBgClass="bg-[#FEF3C7] text-[#D97706]"
+          iconBgClass="bg-warning-soft text-warning"
         />
       </div>
 
       {/* Broadcast History */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+      <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase font-semibold border-b border-[#E5E7EB]">
+            <thead className="bg-page text-ink-muted uppercase font-semibold border-b border-line">
               <tr>
                 <th className="py-3.5 px-4">Announcement</th>
                 <th className="py-3.5 px-4">Channel &amp; Audience</th>
@@ -153,23 +153,23 @@ export const AdminBroadcastsView: React.FC = () => {
                 {canManage && <th className="py-3.5 px-4 text-right">Action</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
+            <tbody className="divide-y divide-line">
               {broadcasts.map((b) => (
-                <tr key={b.id} className="hover:bg-[#F8FAFC]/80">
+                <tr key={b.id} className="hover:bg-page/80">
                   <td className="py-3.5 px-4 max-w-md">
-                    <p className="font-bold text-[#1F2937]">{b.title}</p>
-                    <p className="text-[11px] text-[#6B7280] mt-0.5 line-clamp-2">{b.message}</p>
+                    <p className="font-bold text-ink">{b.title}</p>
+                    <p className="text-[11px] text-ink-muted mt-0.5 line-clamp-2">{b.message}</p>
                   </td>
                   <td className="py-3.5 px-4">
-                    <p className="font-semibold text-[#1F2937]">{b.channel.replace('_', ' ')}</p>
-                    <p className="text-[11px] text-[#6B7280]">{b.audience.replace(/_/g, ' ')}</p>
+                    <p className="font-semibold text-ink">{b.channel.replace('_', ' ')}</p>
+                    <p className="text-[11px] text-ink-muted">{b.audience.replace(/_/g, ' ')}</p>
                   </td>
-                  <td className="py-3.5 px-4 font-semibold text-[#1F2937]">{b.targetVillage}</td>
+                  <td className="py-3.5 px-4 font-semibold text-ink">{b.targetVillage}</td>
                   <td className="py-3.5 px-4">
-                    <p className="font-bold text-[#1F2937]">
+                    <p className="font-bold text-ink">
                       {b.deliveredCount} / {b.estimatedReach}
                     </p>
-                    <p className="text-[11px] text-[#6B7280]">By {b.createdBy}</p>
+                    <p className="text-[11px] text-ink-muted">By {b.createdBy}</p>
                   </td>
                   <td className="py-3.5 px-4">
                     <Badge
@@ -183,7 +183,7 @@ export const AdminBroadcastsView: React.FC = () => {
                   {canManage && (
                     <td className="py-3.5 px-4 text-right">
                       <Button variant="ghost" size="sm" onClick={() => setDeleteId(b.id)}>
-                        <Trash2 className="w-3.5 h-3.5 text-[#DC2626]" />
+                        <Trash2 className="w-3.5 h-3.5 text-error" />
                       </Button>
                     </td>
                   )}
@@ -211,7 +211,7 @@ export const AdminBroadcastsView: React.FC = () => {
             required
           />
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#1F2937] block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-ink block mb-1.5">
               Message Content *
             </label>
             <textarea
@@ -219,7 +219,7 @@ export const AdminBroadcastsView: React.FC = () => {
               value={form.message}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
               placeholder="Write clear Hindi / Hinglish / English notice for villagers or shopkeepers..."
-              className="w-full p-3 text-xs border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#218838]"
+              className="w-full p-3 text-xs border border-line rounded-xl focus:outline-none focus:border-brand"
               required
             />
           </div>
@@ -266,11 +266,11 @@ export const AdminBroadcastsView: React.FC = () => {
               ]}
             />
           </div>
-          <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs flex items-center justify-between">
-            <span className="text-[#6B7280]">Estimated Audience Reach</span>
-            <span className="font-bold text-[#218838]">{estimateReach()} recipients</span>
+          <div className="p-3 rounded-xl bg-page border border-line text-xs flex items-center justify-between">
+            <span className="text-ink-muted">Estimated Audience Reach</span>
+            <span className="font-bold text-brand-ink">{estimateReach()} recipients</span>
           </div>
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#E5E7EB]">
+          <div className="flex justify-end gap-2 pt-2 border-t border-line">
             <Button variant="secondary" size="sm" type="button" onClick={() => setComposeOpen(false)}>
               Cancel
             </Button>

@@ -35,10 +35,10 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
 
   if (!authUser && !authLoading) {
     return (
-      <section className="mx-auto max-w-lg rounded-2xl border border-[#E5E7EB] bg-white p-6 text-center">
-        <LogIn className="mx-auto h-8 w-8 text-[#218838]" aria-hidden="true" />
-        <h1 className="mt-2 text-lg font-bold text-[#1F2937]">Sign in as the shop owner</h1>
-        <p className="mt-1 text-sm text-[#6B7280]">Your store's live orders appear here.</p>
+      <section className="mx-auto max-w-lg rounded-2xl border border-line bg-card p-6 text-center">
+        <LogIn className="mx-auto h-8 w-8 text-brand-ink" aria-hidden="true" />
+        <h1 className="mt-2 text-lg font-bold text-ink">Sign in as the shop owner</h1>
+        <p className="mt-1 text-sm text-ink-muted">Your store's live orders appear here.</p>
         {onRequireAuth && (
           <Button variant="primary" className="mt-4" onClick={onRequireAuth}>
             Sign in
@@ -52,10 +52,10 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
 
   if (!store) {
     return (
-      <section className="mx-auto max-w-lg rounded-2xl border border-[#E5E7EB] bg-white p-6 text-center">
-        <Store className="mx-auto h-8 w-8 text-[#9CA3AF]" aria-hidden="true" />
-        <h1 className="mt-2 text-lg font-bold text-[#1F2937]">No store on this account</h1>
-        <p className="mt-1 text-sm text-[#6B7280]">This account does not manage a store on Tazgo yet.</p>
+      <section className="mx-auto max-w-lg rounded-2xl border border-line bg-card p-6 text-center">
+        <Store className="mx-auto h-8 w-8 text-ink-subtle" aria-hidden="true" />
+        <h1 className="mt-2 text-lg font-bold text-ink">No store on this account</h1>
+        <p className="mt-1 text-sm text-ink-muted">This account does not manage a store on Tazgo yet.</p>
       </section>
     );
   }
@@ -69,15 +69,15 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
 
   return (
     <section className="space-y-4 text-left" aria-label="Live orders">
-      <header className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4">
+      <header className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-line bg-card p-4">
         <StorePicker caption="Live orders" />
-        <div className="flex items-center gap-2 text-xs text-[#6B7280]">
+        <div className="flex items-center gap-2 text-xs text-ink-muted">
           {lastUpdated && <span>Updated {lastUpdated.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', second: '2-digit' })}</span>}
           <button
             type="button"
             onClick={() => void reload()}
             disabled={refreshing}
-            className="flex min-h-[40px] items-center gap-1 rounded-lg px-2 font-semibold text-[#176B2C] cursor-pointer disabled:opacity-50"
+            className="flex min-h-[40px] items-center gap-1 rounded-lg px-2 font-semibold text-brand-ink cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" /> Refresh
           </button>
@@ -93,13 +93,13 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
             aria-selected={tab === key}
             onClick={() => setTab(key)}
             className={`flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border px-3 text-sm font-bold cursor-pointer ${
-              tab === key ? 'border-[#218838] bg-[#218838] text-white' : 'border-[#E5E7EB] bg-white text-[#374151]'
+              tab === key ? 'border-brand bg-brand text-white' : 'border-line bg-card text-ink'
             }`}
           >
             {label}
             <span
               className={`rounded-full px-1.5 text-[11px] tabular-nums ${
-                key === 'NEW' && grouped.NEW.length && tab !== key ? 'bg-red-600 text-white' : tab === key ? 'bg-white/25' : 'bg-[#F1F5F9]'
+                key === 'NEW' && grouped.NEW.length && tab !== key ? 'bg-error-fill text-white' : tab === key ? 'bg-white/25' : 'bg-surface-muted'
               }`}
             >
               {grouped[key].length}
@@ -111,14 +111,14 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
       {ordersLoading ? (
         <OrderListSkeleton count={3} label="Loading orders…" />
       ) : error && !orders.length ? (
-        <div role="alert" className="rounded-2xl bg-red-50 p-4 text-sm text-red-800">
+        <div role="alert" className="rounded-2xl bg-error-soft p-4 text-sm text-error-ink">
           {error}
           <button type="button" className="ml-2 font-semibold underline cursor-pointer" onClick={() => void reload()}>
             Retry
           </button>
         </div>
       ) : shown.length === 0 ? (
-        <p className="rounded-2xl border border-[#E5E7EB] bg-white p-6 text-center text-sm text-[#6B7280]">
+        <p className="rounded-2xl border border-line bg-card p-6 text-center text-sm text-ink-muted">
           {tab === 'NEW' ? 'No new orders right now. New orders appear here automatically.' : 'Nothing here yet.'}
         </p>
       ) : (
@@ -160,77 +160,77 @@ const SellerOrderCard: React.FC<{ order: SellerOrder }> = ({ order }) => {
   const danger = order.nextActions.filter((a) => a.tone === 'danger');
 
   return (
-    <article className="flex h-full flex-col rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-xs">
+    <article className="flex h-full flex-col rounded-2xl border border-line bg-card p-4 shadow-xs">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="font-bold text-[#1F2937]">{order.orderNumber}</p>
-          <p className="text-xs text-[#6B7280]">
+          <p className="font-bold text-ink">{order.orderNumber}</p>
+          <p className="text-xs text-ink-muted">
             {formatOrderTime(order.createdAt)} · {order.vertical === 'QUICK' ? 'Quick' : order.vertical.charAt(0) + order.vertical.slice(1).toLowerCase()} ·{' '}
             {order.fulfilmentMode === 'PICKUP' ? 'Pickup' : 'Delivery'}
           </p>
         </div>
-        <span className="shrink-0 rounded-full bg-[#F1F5F9] px-2.5 py-1 text-[11px] font-bold text-[#475569]">{order.statusLabel}</span>
+        <span className="shrink-0 rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-bold text-ink-muted">{order.statusLabel}</span>
       </div>
 
       <AcceptTimer order={order} />
 
       <div className="mt-3 space-y-1.5 text-sm">
         <p className="flex flex-wrap items-center gap-x-2">
-          <span className="font-semibold text-[#1F2937]">{order.customerName}</span>
-          <a href={`tel:+91${order.customerPhone}`} className="inline-flex items-center gap-1 font-semibold text-[#176B2C]">
+          <span className="font-semibold text-ink">{order.customerName}</span>
+          <a href={`tel:+91${order.customerPhone}`} className="inline-flex items-center gap-1 font-semibold text-brand-ink">
             <Phone className="h-3.5 w-3.5" aria-hidden="true" /> {order.customerPhone}
           </a>
         </p>
         {order.fulfilmentMode === 'DELIVERY' ? (
-          <p className="flex gap-1.5 text-[#374151]">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#218838]" aria-hidden="true" />
+          <p className="flex gap-1.5 text-ink">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" aria-hidden="true" />
             <span>
               {[address?.addressLine, address?.landmark, address?.city, address?.pincode].filter(Boolean).join(', ')}
               {typeof order.deliveryDistanceKm === 'number' && (
-                <span className="ml-1 inline-flex items-center gap-0.5 text-xs text-[#6B7280]">
+                <span className="ml-1 inline-flex items-center gap-0.5 text-xs text-ink-muted">
                   <Bike className="h-3 w-3" aria-hidden="true" /> {order.deliveryDistanceKm.toFixed(1)} km
                 </span>
               )}
             </span>
           </p>
         ) : (
-          <p className="flex items-center gap-1.5 text-[#374151]">
-            <Store className="h-4 w-4 text-[#218838]" aria-hidden="true" /> Customer picks up from the shop
+          <p className="flex items-center gap-1.5 text-ink">
+            <Store className="h-4 w-4 text-brand-ink" aria-hidden="true" /> Customer picks up from the shop
           </p>
         )}
-        {order.deliveryNote && <p className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900">Note: {order.deliveryNote}</p>}
+        {order.deliveryNote && <p className="rounded-lg bg-warning-soft px-2.5 py-1.5 text-xs text-warning-ink">Note: {order.deliveryNote}</p>}
       </div>
 
-      <ul className="mt-3 divide-y divide-[#F1F5F9] border-y border-[#F1F5F9] text-sm">
+      <ul className="mt-3 divide-y divide-line border-y border-line text-sm">
         {order.items.map((item) => {
           const detail = [item.variantLabel, ...item.selectedOptions.map((o) => o.optionLabel)].filter(Boolean).join(', ');
           return (
             <li key={item.id} className="flex justify-between gap-3 py-2">
               <span className="min-w-0">
                 <span className="font-semibold">{item.requestedQuantity} ×</span> {item.productName}
-                {detail && <span className="block text-xs text-[#6B7280]">{detail}</span>}
-                {item.customerNote && <span className="block text-xs italic text-amber-800">“{item.customerNote}”</span>}
+                {detail && <span className="block text-xs text-ink-muted">{detail}</span>}
+                {item.customerNote && <span className="block text-xs italic text-warning-ink">“{item.customerNote}”</span>}
               </span>
-              <span className="shrink-0 tabular-nums text-[#374151]">{formatINR(item.lineTotalPaise)}</span>
+              <span className="shrink-0 tabular-nums text-ink">{formatINR(item.lineTotalPaise)}</span>
             </li>
           );
         })}
       </ul>
 
       <p className="mt-2 flex justify-between text-sm">
-        <span className="text-[#6B7280]">{paymentMethodLabel(order.paymentMethod)}</span>
-        <span className="font-bold tabular-nums text-[#1F2937]">{formatINR(order.totalPaise)}</span>
+        <span className="text-ink-muted">{paymentMethodLabel(order.paymentMethod)}</span>
+        <span className="font-bold tabular-nums text-ink">{formatINR(order.totalPaise)}</span>
       </p>
 
       {stopped && (
-        <p className="mt-2 rounded-lg bg-red-50 p-2 text-xs text-red-800">
+        <p className="mt-2 rounded-lg bg-error-soft p-2 text-xs text-error-ink">
           {order.cancellation?.cancelledBy === 'CUSTOMER' ? 'Cancelled by the customer' : stopped.label}
           {stopped.reason ? ` · “${stopped.reason}”` : ''}
         </p>
       )}
 
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-700">
+        <p role="alert" className="mt-2 text-sm text-error-ink">
           {error}
         </p>
       )}
@@ -253,7 +253,7 @@ const SellerOrderCard: React.FC<{ order: SellerOrder }> = ({ order }) => {
             <Button
               key={action.status}
               variant="outline"
-              className="min-h-[44px] border-red-300 text-red-700"
+              className="min-h-[44px] border-error-line text-error-ink"
               disabled={Boolean(busy)}
               onClick={() => setAsking(action)}
             >
@@ -291,7 +291,7 @@ const AcceptTimer: React.FC<{ order: SellerOrder }> = ({ order }) => {
   return (
     <p
       className={`mt-2 flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold ${
-        urgent ? 'bg-red-50 text-red-800' : 'bg-amber-50 text-amber-900'
+        urgent ? 'bg-error-soft text-error-ink' : 'bg-warning-soft text-warning-ink'
       }`}
     >
       <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -325,7 +325,7 @@ const ReasonDialog: React.FC<{
           <Button
             variant="primary"
             size="sm"
-            className="bg-red-600 hover:bg-red-700"
+            className="bg-error-fill hover:bg-error-fill/90"
             isLoading={busy}
             disabled={!valid}
             onClick={() => onConfirm(reason)}
@@ -335,14 +335,14 @@ const ReasonDialog: React.FC<{
         </div>
       }
     >
-      <label className="block text-sm font-medium text-[#374151]">
+      <label className="block text-sm font-medium text-ink">
         Reason (the customer sees this)
         <textarea
           value={reason}
           onChange={(event) => setReason(event.target.value)}
           maxLength={250}
           rows={3}
-          className="mt-1 w-full rounded-lg border border-[#E5E7EB] px-3 py-2"
+          className="mt-1 w-full rounded-lg border border-line px-3 py-2"
           placeholder="e.g. Item out of stock"
         />
       </label>

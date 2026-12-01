@@ -28,9 +28,8 @@ one-off moments. Everyday UI uses the semantic tokens so it follows the section 
 
 | Mode | Used for | `brand` (fills) | `brand-ink` light / dark |
 | :--- | :--- | :--- | :--- |
-| `food` (default) | Food, Apparel, Furniture, every STORES section | `tangerine-700` | `tangerine-700` / `tangerine-400` |
+| `food` (default) | Food, Apparel, Furniture, every STORES section, the seller and admin portals | `tangerine-700` | `tangerine-700` / `tangerine-400` |
 | `quick` | The QUICK section | `taaza-700` | `taaza-700` / `taaza-400` |
-| `portal` | Seller and admin portals (temporary, light only) | `#218838` | `#218838` |
 
 **Why 700 and not the pure brand colour?** White text on `#FF5A1F` is 3.1:1 and on `#00B16A`
 2.8:1, below WCAG AA (4.5:1). The 700 steps give 5.5:1 and 5.9:1. The pure colour is
@@ -71,7 +70,7 @@ Rules:
 ### 1.4 Using the modes in code
 
 ```tsx
-// App.tsx already does this: Quick tab → quick, any other tab → food, seller/admin → portal.
+// App.tsx already does this: Quick tab → quick, any other tab and seller/admin → food.
 const { setMode, colorScheme, setColorScheme, resolvedColorScheme } = useTheme();
 
 // A part of the page in another section's colours (e.g. a Quick rail on the Food tab):
@@ -83,7 +82,24 @@ brandModeForVertical(vertical.id, vertical.kind); // 'quick' | 'food'
 
 Light / dark / system is chosen by the customer in the drawer (**Appearance**) and saved as
 `tazgo.colorScheme`. `index.html` applies it before React starts, so there is no light flash.
-Screens still on hardcoded hex (seller, admin, udhari) are forced to light.
+The seller and admin portals follow the same choice. The Udhari screens are still on hardcoded hex,
+so `App.tsx` forces light while one of them is open (`setLightOnly`).
+
+### 1.5 Portal conventions
+
+- **Status means status, not brand.** Delivered, approved, paid, active, "saved" toasts:
+  `success-*`. `brand` is for actions, selection and identity (buttons, active tabs, the logo).
+- **Vertical identity** (vertical badges, per-vertical revenue): Food uses the Tangerine scale and
+  Grocery the Taaza scale (`bg-tangerine-50 text-tangerine-800 dark:bg-tangerine-500/15 …`),
+  so they don't change with the section mode.
+- **Sidebars and dark hero panels are dark in both schemes.** Use fixed colours there
+  (`bg-gray-900`, `slate-*` text, `text-brand-vivid` for brand accents), never `text-ink` or `bg-card`.
+- **Categorical colours without a token** (order-status dots, purple / indigo / teal / rose tags):
+  Tailwind palette plus a `dark:` companion, e.g. `bg-purple-100 dark:bg-purple-500/15`.
+- **Checkbox and radio colour:** `accent-brand` (the `accent-*` utility sets `accent-color`;
+  `accent-accent` would be Turmeric).
+- **Banner colours are data**: defaults come from `brandScales` in `src/config/theme.ts` (700 steps,
+  so white banner text passes AA).
 
 ---
 
