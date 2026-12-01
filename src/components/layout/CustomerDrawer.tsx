@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import { useLocation } from '../../contexts/LocationContext';
 import { useCart } from '../../contexts/CartContext';
-import { useOrders } from '../../contexts/OrderContext';
+import { useCustomerOrders } from '../../contexts/CustomerOrdersContext';
 import { useUdhari } from '../../contexts/UdhariContext';
 import { formatINR } from '../../utils/currency';
 import { formatDateTime } from '../../utils/dates';
@@ -68,7 +68,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
   const { location } = useLocation();
   const locationLabel = location ? [location.addressLine, location.city, location.pincode].filter(Boolean).join(', ') : 'Add delivery location';
   const { totalItemCount: cartItemCount } = useCart();
-  const { orders, activeOrders, pastOrders } = useOrders();
+  const { orders, activeOrders, pastOrders } = useCustomerOrders();
   const { getCustomerLedgersGrouped } = useUdhari();
 
   const [activeTab, setActiveTab] = useState<DrawerTab>('MENU');

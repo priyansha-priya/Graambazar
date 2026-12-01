@@ -27,6 +27,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { LocationProvider, useLocation } from './contexts/LocationContext';
 import { CartProvider, useCart } from './contexts/CartContext';
 import { OrderProvider, useOrders } from './contexts/OrderContext';
+import { CustomerOrdersProvider, useCustomerOrders } from './contexts/CustomerOrdersContext';
 import { SellerProvider, useSeller } from './contexts/SellerContext';
 import { UdhariProvider, useUdhari } from './contexts/UdhariContext';
 import { AdminProvider, useAdmin } from './contexts/AdminContext';
@@ -150,7 +151,6 @@ function MainMarketplaceApp() {
   const { location } = useLocation();
   const { itemCount } = useCart();
   const {
-    activeOrders,
     orders,
     sellerNotifications,
     latestIncomingNotification,
@@ -158,6 +158,13 @@ function MainMarketplaceApp() {
     markNotificationRead,
     markSellerNotificationsRead,
   } = useOrders();
+  // The customer's real orders (header badge, My Orders, tracking); `orders` above is the demo
+  // data the seller and admin screens still use.
+  const {
+    orders: customerOrders,
+    activeOrders: customerActiveOrders,
+    refresh: refreshCustomerOrders,
+  } = useCustomerOrders();
   const { activeSeller, setActiveSellerId } = useSeller();
   const { getCustomerLedgersGrouped } = useUdhari();
   const {
@@ -212,9 +219,9 @@ function MainMarketplaceApp() {
       return null;
     }
   });
-  // On phones the customer header is too wide with every control, so the role switcher and the
-  // All Sections button live only in the customer drawer there (it offers both).
-  const phoneHiddenInCustomer = activePortalRole === 'CUSTOMER' ? 'hidden sm:flex' : 'flex';
+  // Below lg (1024px) the customer header is too wide with every control, so the role switcher and
+  // the All Sections button live only in the customer drawer there (it offers both).
+  const phoneHiddenInCustomer = activePortalRole === 'CUSTOMER' ? 'hidden lg:flex' : 'flex';
   // The header cart shows the active tab's cart only; every vertical keeps its own cart.
   const activeCartCount = itemCount(activeVerticalId ?? QUICK_VERTICAL_ID);
   const [isVillageModalOpen, setIsVillageModalOpen] = useState(false);
@@ -413,7 +420,7 @@ function MainMarketplaceApp() {
 
           {/* MASTER ROLE SWITCHER PILL (Customer vs Seller Portal vs Super Admin) */}
           <div
-            className={`${activePortalRole === 'CUSTOMER' ? 'hidden sm:inline-flex' : 'inline-flex'} items-center p-1 bg-[#F1F5F9] rounded-full border border-[#CBD5E1] shadow-xs`}
+            className={`${activePortalRole === 'CUSTOMER' ? 'hidden lg:inline-flex' : 'inline-flex'} items-center p-1 bg-[#F1F5F9] rounded-full border border-[#CBD5E1] shadow-xs`}
           >
             <button
               onClick={() => setActivePortalRole('CUSTOMER')}
@@ -515,9 +522,9 @@ function MainMarketplaceApp() {
                 >
                   <ClipboardList className="w-3.5 h-3.5" />
                   <span className="hidden lg:inline">Orders</span>
-                  {activeOrders.length > 0 && (
+                  {customerActiveOrders.length > 0 && (
                     <span className="w-4 h-4 rounded-full bg-[#F59E0B] text-white text-[10px] font-bold flex items-center justify-center">
-                      {activeOrders.length}
+                      {customerActiveOrders.length}
                     </span>
                   )}
                 </button>
@@ -887,28 +894,31 @@ function MainMarketplaceApp() {
                 onChooseLocation={() => setIsVillageModalOpen(true)}
                 onRequireAuth={(verifyPhone) => setAuthScreen(verifyPhone ? 'VERIFY_PHONE' : 'LOGIN')}
                 onOrderSuccess={(orderNumber) => {
-                  setCustomerView('MARKETPLACE');
+                  void refreshCustomerOrders();
+                  setActiveTrackingOrderId(orderNumber);
+                  setCustomerView('ORDER_TRACKING');
                   showToast(`Order ${orderNumber} placed successfully.`);
                 }}
               />
             ) : customerView === 'ORDER_TRACKING' && activeTrackingOrderId ? (
               <OrderTrackingView
-                orderId={activeTrackingOrderId}
+                orderKey={activeTrackingOrderId}
                 onBackToOrders={() => setCustomerView('ORDER_HISTORY')}
                 onBackToHome={() => {
                   setCustomerView('MARKETPLACE');
                 }}
-                onOpenSellerTerminal={(sellerId) => handleOpenSellerOrderTerminal(sellerId)}
+                onRequireAuth={() => setAuthScreen('LOGIN')}
               />
             ) : customerView === 'ORDER_HISTORY' ? (
               <OrderHistoryView
                 onBackToHome={() => {
                   setCustomerView('MARKETPLACE');
                 }}
-                onTrackOrder={(orderId) => {
-                  setActiveTrackingOrderId(orderId);
+                onTrackOrder={(orderKey) => {
+                  setActiveTrackingOrderId(orderKey);
                   setCustomerView('ORDER_TRACKING');
                 }}
+                onRequireAuth={() => setAuthScreen('LOGIN')}
               />
             ) : customerView === 'MY_UDHAR' ? (
               <CustomerUdharView
@@ -972,9 +982,9 @@ function MainMarketplaceApp() {
         }}
         onTrackLatestOrder={() => {
           setActivePortalRole('CUSTOMER');
-          const targetOrder = activeOrders[0] || orders[0];
+          const targetOrder = customerActiveOrders[0] || customerOrders[0];
           if (targetOrder) {
-            setActiveTrackingOrderId(targetOrder.id);
+            setActiveTrackingOrderId(targetOrder.orderNumber);
             setCustomerView('ORDER_TRACKING');
           } else {
             setCustomerView('ORDER_HISTORY');
@@ -1109,6 +1119,7 @@ export default function App() {
   return (
     <Suspense fallback={<PageSkeleton />}>
       <AuthProvider>
+        <CustomerOrdersProvider>
         <LocationProvider>
           <SellerProvider>
             <SafetyProvider>
@@ -1124,6 +1135,7 @@ export default function App() {
             </SafetyProvider>
           </SellerProvider>
         </LocationProvider>
+        </CustomerOrdersProvider>
       </AuthProvider>
     </Suspense>
   );

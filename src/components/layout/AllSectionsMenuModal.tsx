@@ -63,6 +63,7 @@ import { AuthScreenType } from '../../features/auth/types';
 import { useAdmin } from '../../contexts/AdminContext';
 import { useCart } from '../../contexts/CartContext';
 import { useOrders } from '../../contexts/OrderContext';
+import { useCustomerOrders } from '../../contexts/CustomerOrdersContext';
 import { useSeller } from '../../contexts/SellerContext';
 import { useUdhari } from '../../contexts/UdhariContext';
 import { useLocation } from '../../contexts/LocationContext';
@@ -142,7 +143,8 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
   const { location } = useLocation();
   const locationLabel = location ? [location.city, location.pincode].filter(Boolean).join(', ') : 'No delivery location selected';
   const { totalItemCount: cartItemCount } = useCart();
-  const { orders, activeOrders } = useOrders();
+  const { orders } = useOrders();
+  const { orders: customerOrders, activeOrders } = useCustomerOrders();
   const { activeSeller } = useSeller();
   const { getCustomerLedgersGrouped } = useUdhari();
   const {
@@ -292,7 +294,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             description: 'View active and past orders across all shops',
             keywords: 'orders order list history past purchases receipts',
             icon: <ClipboardList className="w-4 h-4 text-[#218838]" />,
-            metaText: `${orders.length} total`,
+            metaText: `${customerOrders.length} total`,
             isActive: activePortalRole === 'CUSTOMER' && customerView === 'ORDER_HISTORY',
             onSelect: () => runAndClose(() => onNavigateCustomer('ORDER_HISTORY')),
           },
@@ -731,6 +733,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
     groceryShopsTotal,
     cartItemCount,
     orders.length,
+    customerOrders.length,
     activeOrders.length,
     totalCustomerUdharOwed,
     locationLabel,

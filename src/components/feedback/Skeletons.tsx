@@ -175,6 +175,49 @@ export const AddressSkeleton: React.FC = () => (
   </LoadingRegion>
 );
 
+/** Customer order cards (My Orders). */
+export const OrderListSkeleton: React.FC<{ count?: number }> = ({ count = 4 }) => (
+  <LoadingRegion label="Loading your orders…" className="space-y-3">
+    {repeat(count).map((i) => (
+      <div key={i} className="space-y-2.5 rounded-2xl border border-[#E5E7EB] bg-white p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex-1 space-y-1.5">
+            <Skeleton className="h-4 w-1/2 rounded-md" />
+            <Skeleton className="h-3 w-1/3 rounded-md" />
+          </div>
+          <Skeleton className="h-6 w-24 rounded-full" />
+        </div>
+        <Skeleton className="h-3 w-4/5 rounded-md" />
+        <div className="flex justify-between pt-1">
+          <Skeleton className="h-4 w-20 rounded-md" />
+          <Skeleton className="h-4 w-16 rounded-md" />
+        </div>
+      </div>
+    ))}
+  </LoadingRegion>
+);
+
+/** One order's tracking page: steps, items and bill. */
+export const OrderTrackingSkeleton: React.FC = () => (
+  <LoadingRegion label="Loading your order…" className="space-y-4">
+    <div className="space-y-2 rounded-2xl border border-[#E5E7EB] bg-white p-5">
+      <Skeleton className="h-6 w-1/2 rounded-lg" />
+      <Skeleton className="h-4 w-1/3 rounded-md" />
+    </div>
+    <div className="space-y-4 rounded-2xl border border-[#E5E7EB] bg-white p-5">
+      {repeat(5).map((i) => (
+        <div key={i} className="flex items-center gap-3">
+          <Skeleton className="h-7 w-7 shrink-0 rounded-full" />
+          <Skeleton className="h-4 w-2/5 rounded-md" />
+        </div>
+      ))}
+    </div>
+    <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
+      <BillSkeleton />
+    </div>
+  </LoadingRegion>
+);
+
 /** A data table (admin / seller lists): header row plus rows; the first column has an avatar. */
 export const TableSkeleton: React.FC<{ rows?: number; columns?: number; label?: string; announce?: boolean }> = ({
   rows = 6,

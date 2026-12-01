@@ -49,6 +49,11 @@ town or village. This repo is the React app; the API lives in the separate `back
   `placeCartOrder`), `useCartQuote`, and the shared `CartView` / `CheckoutView` / `CartBar`, all given
   the active tab's `verticalId`. A new vertical needs no cart code. Payment is COD only; online is
   shown as "coming soon".
+- **Customer orders:** `GET /api/orders` (session cookie) through `CustomerOrdersContext`
+  (`orders`, `activeOrders`, `pastOrders`, `refresh`, `findOrder`, `cancelOrder` →
+  `PATCH /api/orders/:orderNumber/status`). Each order has `progress` (steps with labels and
+  states from the server) and `canCancel`; never hard-code order steps or cancel rules. The demo
+  `OrderContext` is still used by the seller and admin screens until those move to real endpoints.
 - Public catalog and orders: `src/routes/publicCatalogRoutes.ts` and `orderRoutes.ts` in the backend.
 - Village endpoints were removed from the backend. Locations are now address + pincode + optional lat/lng.
 
@@ -67,7 +72,9 @@ town or village. This repo is the React app; the API lives in the separate `back
       max-per-order limit
 - [ ] **Cart + checkout**: one store per order, fees from the checkout quote (delivery, handling,
       small-cart, "add ₹X for free delivery"), real `productId`s instead of the demo product ids
-- [ ] **Order tracking** with the API's `statusLabel` / `orderFlow` (quick orders show packing steps)
+- [ ] **Order tracking** (built on `feat/customer-orders`, awaiting owner review): My Orders and
+      tracking from `/api/orders` with the server's `progress` / `canCancel`, cancel with reason,
+      acceptance countdown, 20 s refresh while active, checkout opens the new order
 - [ ] **Seller stock screen** on the new seller endpoints (after backend Phase 4)
 - [ ] Admin screens on the new admin endpoints (after backend Phases 5–6)
 - [ ] Udhari screens — **skipped until the owner decides**

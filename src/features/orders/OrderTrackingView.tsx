@@ -1,488 +1,328 @@
 import React, { useEffect, useState } from 'react';
-import { useOrders } from '../../contexts/OrderContext';
-import { OrderStatus } from '../../types/order';
-import { formatINR } from '../../utils/currency';
-import { formatDateTime } from '../../utils/dates';
+import { ArrowLeft, Check, Clock, MapPin, Phone, Store, X } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
+import { useCustomerOrders } from '../../contexts/CustomerOrdersContext';
 import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
-import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
-import {
-  CheckCircle2,
-  Clock,
-  Phone,
-  Truck,
-  Store,
-  ArrowLeft,
-  XCircle,
-  AlertTriangle,
-  Play,
-  Bell,
-  ArrowRight,
-} from 'lucide-react';
+import { Modal } from '../../components/ui/Modal';
+import { OrderTrackingSkeleton } from '../../components/feedback/Skeletons';
+import { formatINR } from '../../utils/currency';
+import { isActiveOrder, type CustomerOrder } from '../../types/customerOrders';
+import { formatOrderTime, orderStatusTone, paymentMethodLabel } from './orderDisplay';
+
+/** How often an active order is refreshed while its page is open. */
+const REFRESH_MS = 20_000;
 
 export interface OrderTrackingViewProps {
-  orderId: string;
+  /** Order id or order number. */
+  orderKey: string;
   onBackToOrders: () => void;
   onBackToHome: () => void;
-  onOpenSellerTerminal?: (sellerId: string) => void;
+  onRequireAuth: () => void;
 }
 
-export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
-  orderId,
-  onBackToOrders,
-  onBackToHome,
-  onOpenSellerTerminal,
-}) => {
-  const { getOrderById, cancelOrder, transitionOrder } = useOrders();
-  const order = getOrderById(orderId);
+/** One order's live status, items and bill, all from GET /api/orders. */
+export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({ orderKey, onBackToOrders, onBackToHome, onRequireAuth }) => {
+  const { authUser, authLoading } = useAuth();
+  const { findOrder, loading, error, refresh } = useCustomerOrders();
+  const order = findOrder(orderKey);
+  const active = order ? isActiveOrder(order) : false;
 
-  const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
-  const [cancelReason, setCancelReason] = useState('Change of plan / ordered by mistake');
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
-
+  // Keep an active order fresh while its page is open.
   useEffect(() => {
-    if (!order || (order.status !== 'placed' && order.status !== 'pending')) return;
-    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
+    if (!active) return;
+    const timer = window.setInterval(() => void refresh(), REFRESH_MS);
     return () => window.clearInterval(timer);
-  }, [order]);
+  }, [active, refresh]);
 
-  if (!order) {
+  const back = (
+    <Button variant="secondary" size="sm" leftIcon={<ArrowLeft className="h-4 w-4" />} onClick={onBackToOrders}>
+      My orders
+    </Button>
+  );
+
+  if (!authUser && !authLoading) {
     return (
-      <div className="max-w-2xl mx-auto py-12 px-4 text-left">
-        <Button
-          variant="secondary"
-          size="sm"
-          leftIcon={<ArrowLeft className="w-3.5 h-3.5" />}
-          onClick={onBackToOrders}
-          className="mb-4"
-        >
-          Back to Orders
+      <main className="mx-auto max-w-xl px-4 py-10 text-center">
+        <h1 className="text-xl font-bold text-[#1F2937]">Sign in to track your order</h1>
+        <Button variant="primary" className="mt-4" onClick={onRequireAuth}>
+          Sign in
         </Button>
-        <div className="p-8 bg-white rounded-2xl border border-[#E5E7EB] text-center">
-          <p className="text-base font-bold text-[#1F2937]">Order Not Found</p>
-          <p className="text-xs text-[#6B7280] mt-1 mb-4">
-            Could not retrieve details for Order ID: {orderId}
-          </p>
-          <Button variant="primary" size="md" onClick={onBackToHome}>
-            Return to Marketplace
-          </Button>
-        </div>
-      </div>
+      </main>
     );
   }
 
-  const isEligibleForSelfCancel = order.status === 'placed';
-
-  const handleCancel = () => {
-    cancelOrder(order.id, cancelReason);
-    setIsCancelModalOpen(false);
-  };
-
-  // State machine steps
-  const steps: { status: OrderStatus; label: string; description: string }[] = [
-    {
-      status: 'placed',
-      label: 'Order Placed',
-      description: 'Order sent to merchant for confirmation',
-    },
-    {
-      status: 'accepted',
-      label: 'Seller Accepted',
-      description: `Shopkeeper confirmed order (Est. ${order.estimatedDeliveryMinutes || 25} mins)`,
-    },
-    {
-      status: 'preparing',
-      label: 'Preparing / Packing',
-      description: 'Items being freshly cooked or packed at store',
-    },
-    {
-      status: 'ready_for_delivery',
-      label: 'Ready for Handover',
-      description: 'Order packed and assigned to delivery runner',
-    },
-    {
-      status: 'out_for_delivery',
-      label: 'Out for Delivery',
-      description: 'Seller runner is on the way to your village landmark',
-    },
-    {
-      status: 'completed',
-      label: 'Delivered & Completed',
-      description: 'Order handed over and payment collected',
-    },
-  ];
-
-  const statusOrder: OrderStatus[] = [
-    'placed',
-    'accepted',
-    'preparing',
-    'ready_for_delivery',
-    'out_for_delivery',
-    'completed',
-  ];
-
-  const currentStepIndex = statusOrder.indexOf(order.status);
-  const isCancelled = order.status === 'cancelled' || order.status === 'rejected';
+  if (!order) {
+    return (
+      <main className="mx-auto max-w-3xl px-4 py-5 text-left">
+        {back}
+        <div className="mt-4">
+          {loading || authLoading ? (
+            <OrderTrackingSkeleton />
+          ) : (
+            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 text-center">
+              <p className="font-semibold text-[#1F2937]">{error || 'We could not find this order.'}</p>
+              <div className="mt-3 flex justify-center gap-2">
+                <Button variant="outline" onClick={() => void refresh()}>
+                  Retry
+                </Button>
+                <Button variant="secondary" onClick={onBackToHome}>
+                  Back to shopping
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+    );
+  }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 text-left animate-fade-in">
-      {/* Top Navigation */}
-      <div className="flex items-center justify-between mb-4">
-        <Button
-          variant="secondary"
-          size="sm"
-          leftIcon={<ArrowLeft className="w-3.5 h-3.5" />}
-          onClick={onBackToOrders}
-        >
-          View All Orders
-        </Button>
+    <main className="mx-auto max-w-3xl px-4 py-5 pb-28 text-left">
+      {back}
+      <OrderHeader order={order} />
+      <ProgressSteps order={order} />
+      <OrderItems order={order} />
+      <OrderDetails order={order} />
+      {order.canCancel && <CancelOrder order={order} />}
+    </main>
+  );
+};
 
-        <Button variant="ghost" size="sm" onClick={onBackToHome}>
-          Marketplace Home
-        </Button>
+const OrderHeader: React.FC<{ order: CustomerOrder }> = ({ order }) => (
+  <section className="mt-4 rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
+    <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="min-w-0">
+        <h1 className="text-xl font-bold text-[#1F2937]">{order.sellerName}</h1>
+        <p className="text-sm text-[#6B7280]">
+          {order.orderNumber} · {formatOrderTime(order.createdAt)}
+        </p>
       </div>
-
-      {/* Header Stamp */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-xs mb-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="font-mono text-sm font-bold text-[#1F2937]">
-                {order.orderNumber}
-              </span>
-              {isCancelled ? (
-                <Badge variant="error" dot>
-                  {order.status.toUpperCase()}
-                </Badge>
-              ) : (
-                <Badge variant="success" dot pulsing>
-                  {order.status.replace('_', ' ').toUpperCase()}
-                </Badge>
-              )}
-            </div>
-            <h1 className="text-xl font-bold text-[#1F2937]">
-              {order.sellerName}
-            </h1>
-            <p className="text-xs text-[#6B7280] mt-0.5">
-              Placed on {formatDateTime(order.createdAt)}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <a
-              href={`tel:${order.sellerPhone}`}
-              className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-[#E8F5E9] text-[#176B2C] hover:bg-[#A7F3D0] text-xs font-bold transition-colors"
-            >
-              <Phone className="w-4 h-4" />
-              <span>Call Seller (+91 {order.sellerPhone})</span>
-            </a>
-
-            {isEligibleForSelfCancel && (
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => setIsCancelModalOpen(true)}
-              >
-                Cancel Order
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* LIVE SELLER NOTIFICATION & ACCEPT COUNTDOWN STATUS BANNER */}
-        {(order.status === 'placed' || order.status === 'pending') && (() => {
-          const deadlineMs = order.acceptDeadlineAt
-            ? new Date(order.acceptDeadlineAt).getTime()
-            : new Date(order.createdAt).getTime() + (order.acceptWindowSeconds ?? 300) * 1000;
-          const remainingSec = Math.max(0, Math.ceil((deadlineMs - nowMs) / 1000));
-          const mins = String(Math.floor(remainingSec / 60)).padStart(2, '0');
-          const secs = String(remainingSec % 60).padStart(2, '0');
-
-          return (
-            <div className="mt-4 p-3.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-start gap-2.5 text-xs">
-                <div className="w-8 h-8 rounded-full bg-[#F59E0B] text-white flex items-center justify-center shrink-0 animate-pulse">
-                  <Bell className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="font-bold text-[#92400E]">
-                    Notification sent to {order.sellerName} — Waiting for Seller Acceptance
-                  </p>
-                  <p className="text-[#B45309] mt-0.5 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5" />
-                    {remainingSec > 0 ? (
-                      <span>
-                        Seller accept window remaining:{' '}
-                        <strong className="font-mono text-sm text-[#92400E]">
-                          {mins}:{secs}
-                        </strong>
-                      </span>
-                    ) : (
-                      <strong className="text-[#DC2626]">
-                        Accept SLA timer reached 00:00 — Seller notified for urgent response
-                      </strong>
-                    )}
-                  </p>
-                </div>
-              </div>
-
-              {onOpenSellerTerminal && (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  leftIcon={<Store className="w-3.5 h-3.5" />}
-                  rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
-                  onClick={() => onOpenSellerTerminal(order.sellerId)}
-                >
-                  Open {order.sellerName} Terminal
-                </Button>
-              )}
-            </div>
-          );
-        })()}
-
-        {/* DEVELOPER SIMULATION CONTROLLER BAR */}
-        <div className="mt-5 pt-4 border-t border-[#E5E7EB] bg-[#F8FAFC] -mx-6 -mb-6 p-4 rounded-b-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-[#1F2937] flex items-center gap-1">
-              <Play className="w-3.5 h-3.5 text-[#218838]" />
-              Interactive State Simulator:
-            </span>
-            <span className="text-[#6B7280]">
-              (Simulate seller advancing order lifecycle)
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {order.status === 'placed' && (
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => transitionOrder(order.id, 'accepted', 'Seller accepted order')}
-              >
-                Simulate: Accept Order
-              </Button>
-            )}
-            {order.status === 'accepted' && (
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => transitionOrder(order.id, 'preparing', 'Kitchen started cooking')}
-              >
-                Simulate: Start Preparing
-              </Button>
-            )}
-            {order.status === 'preparing' && (
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => transitionOrder(order.id, 'ready_for_delivery', 'Order packed at counter')}
-              >
-                Simulate: Mark Ready
-              </Button>
-            )}
-            {order.status === 'ready_for_delivery' && (
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => transitionOrder(order.id, 'out_for_delivery', 'Runner departed with order')}
-              >
-                Simulate: Out for Delivery
-              </Button>
-            )}
-            {order.status === 'out_for_delivery' && (
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => transitionOrder(order.id, 'completed', 'Order delivered & paid')}
-              >
-                Simulate: Mark Delivered
-              </Button>
-            )}
-            {order.status === 'completed' && (
-              <span className="font-bold text-[#16A34A] flex items-center gap-1">
-                <CheckCircle2 className="w-4 h-4" /> Order Successfully Delivered & Paid!
-              </span>
-            )}
-            {isCancelled && (
-              <span className="font-bold text-[#DC2626] flex items-center gap-1">
-                <XCircle className="w-4 h-4" /> Order Cancelled
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* LEFT: 7-Stage Visual State Timeline (7 cols) */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-xs space-y-6">
-          <h3 className="font-bold text-sm uppercase tracking-wider text-[#1F2937]">
-            Live Order Progression
-          </h3>
-
-          {isCancelled ? (
-            <div className="p-4 bg-[#FEE2E2] border border-[#FCA5A5] rounded-xl text-xs text-[#991B1B] space-y-1">
-              <p className="font-bold flex items-center gap-1.5">
-                <AlertTriangle className="w-4 h-4 text-[#DC2626]" />
-                <span>Order Cancelled</span>
-              </p>
-              <p>
-                Reason:{' '}
-                {order.statusHistory[order.statusHistory.length - 1]?.reason || 'Cancelled'}
-              </p>
-            </div>
-          ) : (
-            <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#E5E7EB]">
-              {steps.map((step, idx) => {
-                const isPassed = currentStepIndex >= idx;
-                const isCurrent = currentStepIndex === idx;
-
-                return (
-                  <div key={step.status} className="relative flex items-start gap-4 text-xs">
-                    {/* Step Icon circle */}
-                    <div
-                      className={`absolute -left-6 w-5 h-5 rounded-full flex items-center justify-center ring-4 ring-white ${
-                        isPassed
-                          ? 'bg-[#218838] text-white'
-                          : 'bg-[#CBD5E1] text-white'
-                      }`}
-                    >
-                      {isPassed ? (
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                      ) : (
-                        <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                      )}
-                    </div>
-
-                    <div className="pt-0.5">
-                      <p
-                        className={`font-bold text-sm ${
-                          isCurrent
-                            ? 'text-[#218838]'
-                            : isPassed
-                            ? 'text-[#1F2937]'
-                            : 'text-[#9CA3AF]'
-                        }`}
-                      >
-                        {step.label}
-                      </p>
-                      <p className="text-[#6B7280] mt-0.5">{step.description}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Delivery runner info */}
-          {order.status === 'out_for_delivery' && (
-            <div className="p-4 bg-[#E8F5E9] border border-[#A7F3D0] rounded-xl text-xs space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-[#176B2C] flex items-center gap-1.5">
-                  <Truck className="w-4 h-4 text-[#218838]" />
-                  <span>
-                    Assigned Shop Runner:{' '}
-                    {order.assignedRunnerName || 'Ramesh (Shop Boy)'}
-                  </span>
-                </span>
-                <a
-                  href={`tel:${order.assignedRunnerPhone || order.sellerPhone}`}
-                  className="font-bold text-[#218838] hover:underline"
-                >
-                  Call Runner ({order.assignedRunnerPhone || order.sellerPhone})
-                </a>
-              </div>
-              <p className="text-[#475569]">
-                Runner is approaching landmark:{' '}
-                <strong>{order.deliveryAddress?.landmark || 'Your Village Address'}</strong>
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* RIGHT: Immutable Receipt & Details (5 cols) */}
-        <div className="lg:col-span-5 space-y-5">
-          {/* Items & Payment snapshot */}
-          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-xs space-y-4">
-            <h3 className="font-bold text-sm uppercase tracking-wider text-[#1F2937]">
-              Immutable Receipt
-            </h3>
-
-            <div className="divide-y divide-[#E5E7EB] text-xs">
-              {order.items.map((i) => (
-                <div key={i.id} className="py-2.5 flex justify-between">
-                  <div>
-                    <span className="font-bold text-[#1F2937]">
-                      {i.productName}
-                    </span>
-                    <span className="text-[#6B7280] block">
-                      {i.requestedUnitLabel} x {i.requestedQuantity}
-                    </span>
-                  </div>
-                  <span className="font-bold text-[#1F2937]">
-                    {formatINR(i.lineTotalPaise)}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            {/* Total breakdown */}
-            <div className="pt-3 border-t border-[#E5E7EB] space-y-1.5 text-xs text-[#6B7280]">
-              <div className="flex justify-between">
-                <span>Subtotal</span>
-                <span className="font-semibold text-[#1F2937]">{formatINR(order.itemSubtotalPaise)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Delivery Fee</span>
-                <span className="font-semibold text-[#1F2937]">
-                  {order.deliveryFeePaise === 0 ? 'FREE' : formatINR(order.deliveryFeePaise)}
-                </span>
-              </div>
-              {order.packagingFeePaise > 0 && (
-                <div className="flex justify-between">
-                  <span>Packaging Fee</span>
-                  <span className="font-semibold text-[#1F2937]">{formatINR(order.packagingFeePaise)}</span>
-                </div>
-              )}
-              <div className="flex justify-between text-base font-bold text-[#1F2937] pt-2 border-t border-[#E5E7EB]">
-                <span>Total Paid / Due</span>
-                <span className="text-lg text-[#218838] font-extrabold">{formatINR(order.totalPaise)}</span>
-              </div>
-            </div>
-
-            {/* Payment & Address details */}
-            <div className="pt-3 border-t border-[#E5E7EB] text-xs space-y-2">
-              <p>
-                <strong className="text-[#1F2937]">Payment Mode:</strong>{' '}
-                <Badge variant="primary" size="sm">
-                  {order.paymentMethod}
-                </Badge>
-              </p>
-              {order.deliveryAddress && (
-                <div>
-                  <strong className="text-[#1F2937] block mb-0.5">Delivery Landmark:</strong>
-                  <p className="text-[#6B7280]">
-                    {order.deliveryAddress.landmark}, {order.deliveryAddress.addressLine1},{' '}
-                    {order.deliveryAddress.villageName}
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Self-Cancel Confirmation Modal */}
-      <ConfirmDialog
-        isOpen={isCancelModalOpen}
-        onClose={() => setIsCancelModalOpen(false)}
-        onConfirm={handleCancel}
-        isDestructive
-        title="Cancel Order?"
-        message="Since the shopkeeper has not yet accepted this order, you are eligible to cancel without fee. Are you sure?"
-        confirmText="Confirm Cancellation"
-        cancelText="Keep Order"
-      />
+      <span className={`rounded-full px-3 py-1 text-xs font-bold ${orderStatusTone(order)}`} aria-live="polite">
+        {order.statusLabel}
+      </span>
     </div>
+    <AcceptCountdown order={order} />
+    {order.sellerPhone && (
+      <a
+        href={`tel:${order.sellerPhone}`}
+        className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#E5E7EB] px-3 text-sm font-semibold text-[#176B2C] hover:bg-[#E8F5E9]"
+      >
+        <Phone className="h-4 w-4" aria-hidden="true" /> Call shop
+      </a>
+    )}
+  </section>
+);
+
+/** Food orders waiting for the shop: time left to accept. */
+const AcceptCountdown: React.FC<{ order: CustomerOrder }> = ({ order }) => {
+  const waiting = (order.status === 'placed' || order.status === 'pending') && Boolean(order.acceptDeadlineAt);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [waiting]);
+  if (!waiting || !order.acceptDeadlineAt) return null;
+  const left = Math.max(0, new Date(order.acceptDeadlineAt).getTime() - now);
+  const minutes = Math.floor(left / 60000);
+  const seconds = Math.floor((left % 60000) / 1000);
+  return (
+    <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-amber-50 p-2.5 text-sm text-amber-900">
+      <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+      {left > 0
+        ? `Waiting for the shop to accept · ${minutes}:${String(seconds).padStart(2, '0')} left`
+        : 'The shop has not responded yet. We will update this page.'}
+    </p>
+  );
+};
+
+const ProgressSteps: React.FC<{ order: CustomerOrder }> = ({ order }) => (
+  <section className="mt-4 rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-5" aria-label="Order progress">
+    <ol className="relative">
+      {order.progress.map((step, i) => {
+        const last = i === order.progress.length - 1;
+        const dot =
+          step.state === 'done'
+            ? 'bg-[#218838] text-white'
+            : step.state === 'current'
+              ? 'bg-white text-[#218838] ring-4 ring-[#218838]/20 border-2 border-[#218838]'
+              : step.state === 'stopped'
+                ? 'bg-red-600 text-white'
+                : 'bg-white border-2 border-[#E5E7EB] text-transparent';
+        return (
+          <li key={`${step.status}-${i}`} className="relative flex gap-3 pb-5 last:pb-0" aria-current={step.state === 'current' ? 'step' : undefined}>
+            {!last && (
+              <span
+                aria-hidden="true"
+                className={`absolute left-[13px] top-7 h-[calc(100%-24px)] w-0.5 ${step.state === 'done' ? 'bg-[#218838]' : 'bg-[#E5E7EB]'}`}
+              />
+            )}
+            <span className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${dot}`}>
+              {step.state === 'done' && <Check className="h-4 w-4" aria-hidden="true" />}
+              {step.state === 'current' && <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#218838]" />}
+              {step.state === 'stopped' && <X className="h-4 w-4" aria-hidden="true" />}
+            </span>
+            <div className="min-w-0 pt-0.5">
+              <p className={`text-sm font-semibold ${step.state === 'upcoming' ? 'text-[#9CA3AF]' : step.state === 'stopped' ? 'text-red-700' : 'text-[#1F2937]'}`}>
+                {step.label}
+                <span className="sr-only"> ({step.state})</span>
+              </p>
+              {step.at && <p className="text-xs text-[#6B7280]">{formatOrderTime(step.at)}</p>}
+              {step.reason && <p className="mt-0.5 text-xs text-[#6B7280]">“{step.reason}”</p>}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+);
+
+const OrderItems: React.FC<{ order: CustomerOrder }> = ({ order }) => {
+  const fees = [
+    ['Delivery', order.fulfilmentMode === 'DELIVERY' ? order.deliveryFeePaise : null],
+    ['Packaging', order.packagingFeePaise || null],
+    ['Handling', order.handlingFeePaise || null],
+    ['Small cart fee', order.smallCartFeePaise || null],
+    ['Platform fee', order.platformFeePaise || null],
+    ['Taxes', order.taxPaise || null],
+  ] as const;
+  return (
+    <section className="mt-4 rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:p-5" aria-label="Items and bill">
+      <h2 className="font-bold text-[#1F2937]">Items</h2>
+      <ul className="mt-2 divide-y divide-[#F1F5F9] text-sm">
+        {order.items.map((item) => {
+          const detail = [item.variantLabel, ...item.selectedOptions.map((o) => o.optionLabel)].filter(Boolean).join(', ');
+          return (
+            <li key={item.id} className="flex justify-between gap-3 py-2.5">
+              <span className="min-w-0">
+                {item.productName} × {item.requestedQuantity}
+                {detail && <span className="block text-xs text-[#6B7280]">{detail}</span>}
+                {item.customerNote && <span className="block text-xs italic text-[#6B7280]">“{item.customerNote}”</span>}
+              </span>
+              <span className="shrink-0 tabular-nums">{formatINR(item.lineTotalPaise)}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <dl className="mt-2 space-y-1.5 border-t border-[#E5E7EB] pt-3 text-sm">
+        <div className="flex justify-between">
+          <dt>Items</dt>
+          <dd className="tabular-nums">{formatINR(order.itemSubtotalPaise)}</dd>
+        </div>
+        {fees.map(([label, amount]) =>
+          amount === null ? null : (
+            <div key={label} className="flex justify-between">
+              <dt>{label}</dt>
+              <dd className="tabular-nums">{amount === 0 ? 'Free' : formatINR(amount)}</dd>
+            </div>
+          )
+        )}
+        <div className="flex justify-between border-t border-[#E5E7EB] pt-2 text-base font-bold">
+          <dt>Total</dt>
+          <dd className="tabular-nums">{formatINR(order.totalPaise)}</dd>
+        </div>
+      </dl>
+    </section>
+  );
+};
+
+const OrderDetails: React.FC<{ order: CustomerOrder }> = ({ order }) => {
+  const address = order.deliveryAddress;
+  return (
+    <section className="mt-4 space-y-3 rounded-2xl border border-[#E5E7EB] bg-white p-4 text-sm sm:p-5">
+      {order.fulfilmentMode === 'DELIVERY' ? (
+        <div className="flex gap-2">
+          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#218838]" aria-hidden="true" />
+          <div>
+            <p className="font-semibold text-[#1F2937]">Delivering to</p>
+            <p className="text-[#374151]">
+              {[address?.addressLine, address?.landmark, address?.city, address?.pincode].filter(Boolean).join(', ')}
+            </p>
+            {order.deliveryNote && <p className="text-xs text-[#6B7280]">Note: {order.deliveryNote}</p>}
+          </div>
+        </div>
+      ) : (
+        <div className="flex gap-2">
+          <Store className="mt-0.5 h-4 w-4 shrink-0 text-[#218838]" aria-hidden="true" />
+          <div>
+            <p className="font-semibold text-[#1F2937]">Pickup from {order.sellerName}</p>
+            {order.deliveryNote && <p className="text-xs text-[#6B7280]">Note: {order.deliveryNote}</p>}
+          </div>
+        </div>
+      )}
+      <p className="text-[#374151]">
+        <span className="font-semibold text-[#1F2937]">Payment:</span> {paymentMethodLabel(order.paymentMethod)}
+        {order.paymentStatus === 'CAPTURED' ? ' · Paid' : ''}
+      </p>
+      {order.cancellation && (
+        <p className="rounded-lg bg-red-50 p-2.5 text-red-800">
+          Cancelled {formatOrderTime(order.cancellation.cancelledAt)}
+          {order.cancellation.reason ? ` · “${order.cancellation.reason}”` : ''}
+        </p>
+      )}
+    </section>
+  );
+};
+
+const CancelOrder: React.FC<{ order: CustomerOrder }> = ({ order }) => {
+  const { cancelOrder } = useCustomerOrders();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const confirm = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await cancelOrder(order.orderNumber, reason);
+      setOpen(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to cancel this order.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <Button variant="outline" fullWidth className="mt-4 border-red-300 text-red-700" onClick={() => setOpen(true)}>
+        Cancel order
+      </Button>
+      <Modal
+        isOpen={open}
+        onClose={() => !busy && setOpen(false)}
+        title={`Cancel ${order.orderNumber}?`}
+        size="sm"
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" disabled={busy} onClick={() => setOpen(false)}>
+              Keep order
+            </Button>
+            <Button variant="primary" size="sm" isLoading={busy} className="bg-red-600 hover:bg-red-700" onClick={() => void confirm()}>
+              Cancel order
+            </Button>
+          </div>
+        }
+      >
+        <label className="block text-sm font-medium text-[#374151]">
+          Reason (optional)
+          <textarea
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            maxLength={300}
+            rows={3}
+            className="mt-1 w-full rounded-lg border border-[#E5E7EB] px-3 py-2"
+            placeholder="e.g. Ordered by mistake"
+          />
+        </label>
+        {error && (
+          <p role="alert" className="mt-2 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+      </Modal>
+    </>
   );
 };
