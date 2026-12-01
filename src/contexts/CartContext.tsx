@@ -202,11 +202,11 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           </div>
         }
       >
-        <p className="text-sm text-[#374151]">
+        <p className="text-sm text-ink">
           Your {pending?.vertical.name} cart has items from <strong>{current?.shop.name}</strong>. One order comes from
           one shop. Start a new {pending?.vertical.name} cart from <strong>{pending?.shop.name}</strong>?
         </p>
-        <p className="mt-2 text-xs text-[#6B7280]">Carts of other sections are not affected.</p>
+        <p className="mt-2 text-xs text-ink-muted">Carts of other sections are not affected.</p>
       </Modal>
     </CartContext.Provider>
   );
