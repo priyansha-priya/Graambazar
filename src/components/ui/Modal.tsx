@@ -64,22 +64,22 @@ export const Modal: React.FC<ModalProps> = ({
 
       {/* Modal Dialog Card */}
       <div
-        className={`relative w-full ${sizeClasses[size]} bg-white rounded-2xl shadow-2xl border border-[#E5E7EB] overflow-hidden z-10 flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[90dvh]`}
+        className={`relative w-full ${sizeClasses[size]} bg-card rounded-2xl shadow-2xl border border-line overflow-hidden z-10 flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[90dvh]`}
       >
         {/* Header */}
-        <div className="shrink-0 flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-[#E5E7EB] bg-[#F8FAFC]">
+        <div className="shrink-0 flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-line bg-page">
           <div className="min-w-0 text-left">
-            <h3 className="text-base sm:text-lg font-bold text-[#1F2937] leading-6 truncate">
+            <h3 className="text-base sm:text-lg font-bold text-ink leading-6 truncate">
               {title}
             </h3>
             {description && (
-              <p className="text-xs text-[#6B7280] mt-0.5">{description}</p>
+              <p className="text-xs text-ink-muted mt-0.5">{description}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-[#6B7280] hover:text-[#1F2937] hover:bg-[#E2E8F0] rounded-full transition-colors cursor-pointer shrink-0"
+            className="p-1.5 text-ink-muted hover:text-ink hover:bg-line rounded-full transition-colors cursor-pointer shrink-0"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -87,13 +87,13 @@ export const Modal: React.FC<ModalProps> = ({
         </div>
 
         {/* Scrollable Content Body */}
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain modal-scroll p-5 sm:p-6 text-sm text-[#1F2937]">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain modal-scroll p-5 sm:p-6 text-sm text-ink">
           {children}
         </div>
 
         {/* Footer */}
         {footer && (
-          <div className="shrink-0 flex flex-wrap items-center justify-end gap-3 px-5 sm:px-6 py-4 border-t border-[#E5E7EB] bg-[#F8FAFC]">
+          <div className="shrink-0 flex flex-wrap items-center justify-end gap-3 px-5 sm:px-6 py-4 border-t border-line bg-page">
             {footer}
           </div>
         )}

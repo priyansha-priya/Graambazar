@@ -20,8 +20,8 @@ export const Spinner: React.FC<SpinnerProps> = ({
 
   return (
     <div className={`flex flex-col items-center justify-center gap-2.5 ${className}`}>
-      <Loader2 className={`${sizeMap[size]} animate-spin text-[#218838]`} />
-      {message && <p className="text-xs font-medium text-[#6B7280]">{message}</p>}
+      <Loader2 className={`${sizeMap[size]} animate-spin text-brand-ink`} />
+      {message && <p className="text-xs font-medium text-ink-muted">{message}</p>}
     </div>
   );
 };

@@ -30,7 +30,7 @@ const repeat = (count: number) => Array.from({ length: count }, (_, i) => i);
 export const TabsSkeleton: React.FC<{ announce?: boolean }> = ({ announce }) => (
   <LoadingRegion label="Loading sections…" announce={announce} className="-mx-4 flex gap-2 overflow-hidden px-4 pb-1">
     {repeat(3).map((i) => (
-      <div key={i} className="flex min-h-[56px] w-[160px] shrink-0 items-center gap-2.5 rounded-2xl border border-[#E5E7EB] bg-white px-3 py-2">
+      <div key={i} className="flex min-h-[56px] w-[160px] shrink-0 items-center gap-2.5 rounded-2xl border border-line bg-card px-3 py-2">
         <Skeleton className="h-9 w-9 shrink-0" />
         <div className="flex-1 space-y-1.5">
           <Skeleton className="h-3.5 w-20 rounded-md" />
@@ -43,7 +43,7 @@ export const TabsSkeleton: React.FC<{ announce?: boolean }> = ({ announce }) => 
 
 /** One shop card (VerticalShopList ShopCard). */
 const ShopCardSkeleton: React.FC = () => (
-  <div className="flex items-start gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-3.5">
+  <div className="flex items-start gap-3 rounded-2xl border border-line bg-card p-3.5">
     <Skeleton className="h-14 w-14 shrink-0" />
     {/* Same line heights as the card: name 24px, business line 16px, tags that wrap like the real ones. */}
     <div className="min-w-0 flex-1">
@@ -82,7 +82,7 @@ export const MenuSkeleton: React.FC = () => (
     {repeat(2).map((section) => (
       <div key={section} className="space-y-2">
         <Skeleton className="h-5 w-40 rounded-md" />
-        <div className="divide-y divide-[#F1F5F9] rounded-2xl border border-[#E5E7EB] bg-white">
+        <div className="divide-y divide-line rounded-2xl border border-line bg-card">
           {repeat(3).map((i) => (
             <div key={i} className="flex items-start justify-between gap-3 p-3.5">
               <div className="min-w-0 flex-1 space-y-2">
@@ -108,7 +108,7 @@ export const ProductGridSkeleton: React.FC<{ count?: number; label?: string; ann
 }) => (
   <LoadingRegion label={label} announce={announce} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
     {repeat(count).map((i) => (
-      <div key={i} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+      <div key={i} className="flex flex-col rounded-2xl border border-line bg-card p-3 shadow-sm">
         <Skeleton className="h-32 w-full" />
         <Skeleton className="mt-2 h-3.5 w-11/12 rounded-md" />
         <Skeleton className="mt-1.5 h-3 w-1/2 rounded-md" />
@@ -122,7 +122,7 @@ export const ProductGridSkeleton: React.FC<{ count?: number; label?: string; ann
 /** Quick store home: store banner, department chips and a product rail. */
 export const QuickHomeSkeleton: React.FC = () => (
   <LoadingRegion label="Loading store…" className="space-y-5">
-    <div className="flex items-center justify-between rounded-2xl bg-[#E8F5E9] p-5">
+    <div className="flex items-center justify-between rounded-2xl bg-brand-soft p-5">
       <div className="space-y-2">
         <Skeleton className="h-3 w-28 rounded-md" />
         <Skeleton className="h-6 w-48 rounded-md" />
@@ -154,7 +154,7 @@ export const BillSkeleton: React.FC = () => (
         <Skeleton className="h-4 w-16 rounded-md" />
       </div>
     ))}
-    <div className="flex justify-between border-t border-[#E5E7EB] pt-2.5">
+    <div className="flex justify-between border-t border-line pt-2.5">
       <Skeleton className="h-5 w-16 rounded-md" />
       <Skeleton className="h-5 w-20 rounded-md" />
     </div>
@@ -168,7 +168,7 @@ export const InlineSkeleton: React.FC<{ className?: string }> = ({ className = '
 
 /** Saved delivery address card (CheckoutView). */
 export const AddressSkeleton: React.FC = () => (
-  <LoadingRegion label="Loading saved addresses…" className="mt-3 space-y-2 rounded-xl border border-[#E5E7EB] p-3">
+  <LoadingRegion label="Loading saved addresses…" className="mt-3 space-y-2 rounded-xl border border-line p-3">
     <Skeleton className="h-4 w-40 rounded-md" />
     <Skeleton className="h-3.5 w-11/12 rounded-md" />
     <Skeleton className="h-3 w-28 rounded-md" />
@@ -179,7 +179,7 @@ export const AddressSkeleton: React.FC = () => (
 export const OrderListSkeleton: React.FC<{ count?: number; label?: string }> = ({ count = 4, label = 'Loading your orders…' }) => (
   <LoadingRegion label={label} className="space-y-3">
     {repeat(count).map((i) => (
-      <div key={i} className="space-y-2.5 rounded-2xl border border-[#E5E7EB] bg-white p-4">
+      <div key={i} className="space-y-2.5 rounded-2xl border border-line bg-card p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 space-y-1.5">
             <Skeleton className="h-4 w-1/2 rounded-md" />
@@ -200,11 +200,11 @@ export const OrderListSkeleton: React.FC<{ count?: number; label?: string }> = (
 /** One order's tracking page: steps, items and bill. */
 export const OrderTrackingSkeleton: React.FC = () => (
   <LoadingRegion label="Loading your order…" className="space-y-4">
-    <div className="space-y-2 rounded-2xl border border-[#E5E7EB] bg-white p-5">
+    <div className="space-y-2 rounded-2xl border border-line bg-card p-5">
       <Skeleton className="h-6 w-1/2 rounded-lg" />
       <Skeleton className="h-4 w-1/3 rounded-md" />
     </div>
-    <div className="space-y-4 rounded-2xl border border-[#E5E7EB] bg-white p-5">
+    <div className="space-y-4 rounded-2xl border border-line bg-card p-5">
       {repeat(5).map((i) => (
         <div key={i} className="flex items-center gap-3">
           <Skeleton className="h-7 w-7 shrink-0 rounded-full" />
@@ -212,7 +212,7 @@ export const OrderTrackingSkeleton: React.FC = () => (
         </div>
       ))}
     </div>
-    <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
+    <div className="rounded-2xl border border-line bg-card p-5">
       <BillSkeleton />
     </div>
   </LoadingRegion>
@@ -225,13 +225,13 @@ export const TableSkeleton: React.FC<{ rows?: number; columns?: number; label?: 
   label = 'Loading records…',
   announce,
 }) => (
-  <LoadingRegion label={label} announce={announce} className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
-    <div className="flex items-center gap-4 border-b border-[#E5E7EB] bg-[#F8FAFC] px-4 py-3">
+  <LoadingRegion label={label} announce={announce} className="overflow-hidden rounded-2xl border border-line bg-card">
+    <div className="flex items-center gap-4 border-b border-line bg-page px-4 py-3">
       {repeat(columns).map((c) => (
         <Skeleton key={c} className={`h-3 rounded-md ${c === 0 ? 'w-1/4' : 'hidden flex-1 sm:block'}`} />
       ))}
     </div>
-    <div className="divide-y divide-[#F1F5F9]">
+    <div className="divide-y divide-line">
       {repeat(rows).map((r) => (
         <div key={r} className="flex items-center gap-4 px-4 py-3.5">
           <div className="flex w-full items-center gap-3 sm:w-1/4">
@@ -262,7 +262,7 @@ export const PortalPageSkeleton: React.FC = () => (
     </div>
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {repeat(4).map((i) => (
-        <div key={i} className="space-y-2.5 rounded-2xl border border-[#E5E7EB] bg-white p-4">
+        <div key={i} className="space-y-2.5 rounded-2xl border border-line bg-card p-4">
           <Skeleton className="h-3 w-2/3 rounded-md" />
           <Skeleton className="h-7 w-1/2 rounded-lg" />
           <Skeleton className="h-3 w-4/5 rounded-md" />

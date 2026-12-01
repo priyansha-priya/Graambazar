@@ -24,12 +24,12 @@ export const Pagination: React.FC<PaginationProps> = ({
 
   return (
     <div
-      className={`flex flex-col sm:flex-row items-center justify-between gap-4 py-3 px-4 bg-white border border-[#E5E7EB] rounded-xl text-xs text-[#6B7280] ${className}`}
+      className={`flex flex-col sm:flex-row items-center justify-between gap-4 py-3 px-4 bg-card border border-line rounded-xl text-xs text-ink-muted ${className}`}
     >
       <div>
-        Showing <span className="font-semibold text-[#1F2937]">{startItem}</span> to{' '}
-        <span className="font-semibold text-[#1F2937]">{endItem}</span> of{' '}
-        <span className="font-semibold text-[#1F2937]">{totalRecords}</span> records
+        Showing <span className="font-semibold text-ink">{startItem}</span> to{' '}
+        <span className="font-semibold text-ink">{endItem}</span> of{' '}
+        <span className="font-semibold text-ink">{totalRecords}</span> records
       </div>
 
       <div className="flex items-center gap-2">
@@ -42,7 +42,7 @@ export const Pagination: React.FC<PaginationProps> = ({
         >
           Previous
         </Button>
-        <div className="px-2.5 py-1 font-semibold text-[#1F2937] bg-[#F1F5F9] rounded-lg">
+        <div className="px-2.5 py-1 font-semibold text-ink bg-surface-muted rounded-lg">
           Page {currentPage} of {Math.max(1, totalPages)}
         </div>
         <Button

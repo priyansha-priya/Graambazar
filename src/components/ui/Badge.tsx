@@ -22,34 +22,34 @@ export const Badge: React.FC<BadgeProps> = ({
 }) => {
   const variantStyles: Record<BadgeVariant, { bg: string; text: string; dotColor: string }> = {
     success: {
-      bg: 'bg-[#DCFCE7] border border-[#86EFAC]',
-      text: 'text-[#166534]',
-      dotColor: 'bg-[#16A34A]',
+      bg: 'bg-success-soft border border-success-line',
+      text: 'text-success-ink',
+      dotColor: 'bg-success-fill',
     },
     warning: {
-      bg: 'bg-[#FEF3C7] border border-[#FCD34D]',
-      text: 'text-[#92400E]',
-      dotColor: 'bg-[#D97706]',
+      bg: 'bg-warning-soft border border-warning-line',
+      text: 'text-warning-ink',
+      dotColor: 'bg-warning-fill',
     },
     error: {
-      bg: 'bg-[#FEE2E2] border border-[#FCA5A5]',
-      text: 'text-[#991B1B]',
-      dotColor: 'bg-[#DC2626]',
+      bg: 'bg-error-soft border border-error-line',
+      text: 'text-error-ink',
+      dotColor: 'bg-error-fill',
     },
     info: {
-      bg: 'bg-[#DBEAFE] border border-[#93C5FD]',
-      text: 'text-[#1E40AF]',
-      dotColor: 'bg-[#2563EB]',
+      bg: 'bg-info-soft border border-info-line',
+      text: 'text-info-ink',
+      dotColor: 'bg-info-fill',
     },
     neutral: {
-      bg: 'bg-[#F1F5F9] border border-[#CBD5E1]',
-      text: 'text-[#475569]',
-      dotColor: 'bg-[#64748B]',
+      bg: 'bg-surface-muted border border-line-strong',
+      text: 'text-ink-muted',
+      dotColor: 'bg-ink-muted',
     },
     primary: {
-      bg: 'bg-[#E8F5E9] border border-[#A7F3D0]',
-      text: 'text-[#176B2C]',
-      dotColor: 'bg-[#218838]',
+      bg: 'bg-brand-soft border border-brand-soft-line',
+      text: 'text-brand-ink',
+      dotColor: 'bg-brand',
     },
   };
 

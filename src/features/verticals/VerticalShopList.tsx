@@ -84,33 +84,33 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, lo
 
   return (
     <section id="vertical-panel" role="tabpanel" aria-labelledby={`vertical-tab-${vertical.id}`} className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-sm">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-card p-4 shadow-sm">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E8F5E9] text-[#218838]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand-ink">
             <Icon className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h1 className="truncate text-lg font-bold text-[#1F2937]">{vertical.name}</h1>
-            {vertical.description && <p className="line-clamp-2 text-xs text-[#6B7280]">{vertical.description}</p>}
+            <h1 className="truncate text-lg font-bold text-ink">{vertical.name}</h1>
+            {vertical.description && <p className="line-clamp-2 text-xs text-ink-muted">{vertical.description}</p>}
           </div>
         </div>
         <button
           type="button"
           onClick={onChooseLocation}
-          className="flex min-h-[44px] max-w-full items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3 py-2 text-left text-sm cursor-pointer hover:border-[#218838]/40"
+          className="flex min-h-[44px] max-w-full items-center gap-1.5 rounded-xl border border-line bg-page px-3 py-2 text-left text-sm cursor-pointer hover:border-brand/40"
         >
-          <MapPin className="h-4 w-4 shrink-0 text-[#218838]" aria-hidden="true" />
+          <MapPin className="h-4 w-4 shrink-0 text-brand-ink" aria-hidden="true" />
           <span className="min-w-0">
-            <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">Delivering to</span>
-            <span className="block truncate font-semibold text-[#1F2937]">{locationText}</span>
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Delivering to</span>
+            <span className="block truncate font-semibold text-ink">{locationText}</span>
           </span>
-          <span className="pl-1 text-xs font-bold text-[#218838]">Change</span>
+          <span className="pl-1 text-xs font-bold text-brand-ink">Change</span>
         </button>
       </header>
 
       {!loading && !error && shops.length > 0 && (
-        <label className="flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5">
-          <Search className="h-4 w-4 text-[#6B7280]" aria-hidden="true" />
+        <label className="flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-2.5">
+          <Search className="h-4 w-4 text-ink-muted" aria-hidden="true" />
           <input
             aria-label={`Search ${vertical.name} shops`}
             value={search}
@@ -129,7 +129,7 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, lo
       {loading && <ShopListSkeleton />}
 
       {!loading && error && (
-        <div role="alert" className="rounded-2xl bg-red-50 p-4 text-sm text-red-800">
+        <div role="alert" className="rounded-2xl bg-error-soft p-4 text-sm text-error-ink">
           {error}
           <button type="button" className="ml-2 font-semibold underline cursor-pointer" onClick={retry}>
             Retry
@@ -138,10 +138,10 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, lo
       )}
 
       {!loading && !error && shops.length === 0 && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center">
-          <Store className="mx-auto h-8 w-8 text-amber-700" aria-hidden="true" />
-          <h2 className="mt-2 font-bold text-[#1F2937]">No {vertical.name.toLowerCase()} shops deliver here yet</h2>
-          <p className="mt-1 text-sm text-[#6B7280]">{vertical.reason || 'Try another address or pincode.'}</p>
+        <div className="rounded-2xl border border-warning-line bg-warning-soft p-6 text-center">
+          <Store className="mx-auto h-8 w-8 text-warning-ink" aria-hidden="true" />
+          <h2 className="mt-2 font-bold text-ink">No {vertical.name.toLowerCase()} shops deliver here yet</h2>
+          <p className="mt-1 text-sm text-ink-muted">{vertical.reason || 'Try another address or pincode.'}</p>
           <Button variant="outline" className="mt-3" onClick={onChooseLocation}>
             Change location
           </Button>
@@ -150,11 +150,11 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, lo
 
       {!loading && !error && shops.length > 0 && (
         <>
-          <p className="text-sm font-semibold text-[#6B7280]">
+          <p className="text-sm font-semibold text-ink-muted">
             {visibleShops.length} of {shops.length} {shops.length === 1 ? 'shop delivers' : 'shops deliver'} to you
           </p>
           {visibleShops.length === 0 ? (
-            <p className="rounded-2xl bg-white p-5 text-sm text-[#6B7280]">No shops match “{search.trim()}”.</p>
+            <p className="rounded-2xl bg-card p-5 text-sm text-ink-muted">No shops match “{search.trim()}”.</p>
           ) : (
             <ul className="grid gap-3 md:grid-cols-2">
               {visibleShops.map((shop) => (
@@ -177,41 +177,41 @@ const ShopCard: React.FC<{ shop: PublicShop; onOpen: () => void }> = ({ shop, on
     <button
       type="button"
       onClick={onOpen}
-      className="flex w-full items-start gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-3.5 text-left shadow-xs transition-colors hover:border-[#218838]/50 cursor-pointer"
+      className="flex w-full items-start gap-3 rounded-2xl border border-line bg-card p-3.5 text-left shadow-xs transition-colors hover:border-brand/50 cursor-pointer"
     >
       <span
         aria-hidden="true"
-        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-base font-bold text-[#92400E]"
+        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-warning-soft text-base font-bold text-warning-ink"
       >
         {shop.logoInitials}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-start justify-between gap-2">
-          <span className="truncate font-bold text-[#1F2937]">{shop.name}</span>
+          <span className="truncate font-bold text-ink">{shop.name}</span>
           {shop.reviewCount > 0 && (
-            <span className="flex shrink-0 items-center gap-0.5 rounded-md bg-[#E8F5E9] px-1.5 py-0.5 text-xs font-bold text-[#176B2C]">
+            <span className="flex shrink-0 items-center gap-0.5 rounded-md bg-brand-soft px-1.5 py-0.5 text-xs font-bold text-brand-ink">
               <Star className="h-3 w-3 fill-current" aria-hidden="true" />
               {shop.rating.toFixed(1)}
               <span className="sr-only"> stars from {shop.reviewCount} reviews</span>
             </span>
           )}
         </span>
-        <span className="mt-0.5 block truncate text-xs text-[#6B7280]">
+        <span className="mt-0.5 block truncate text-xs text-ink-muted">
           {businessTypeLabel(shop.businessType)} · {[shop.locality, shop.city].filter(Boolean).join(', ')}
         </span>
         <span className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
           {shop.isPaused ? (
-            <span className="rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[#991B1B]">Not taking orders now</span>
+            <span className="rounded-full bg-error-soft px-2 py-0.5 text-error-ink">Not taking orders now</span>
           ) : (
-            <span className="rounded-full bg-[#E8F5E9] px-2 py-0.5 text-[#176B2C]">Delivers to you</span>
+            <span className="rounded-full bg-brand-soft px-2 py-0.5 text-brand-ink">Delivers to you</span>
           )}
           {distance && (
-            <span className="flex items-center gap-1 rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[#475569]">
+            <span className="flex items-center gap-1 rounded-full bg-surface-muted px-2 py-0.5 text-ink-muted">
               <Bike className="h-3 w-3" aria-hidden="true" /> {distance}
             </span>
           )}
           {shop.openingHours && (
-            <span className="flex items-center gap-1 rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[#475569]">
+            <span className="flex items-center gap-1 rounded-full bg-surface-muted px-2 py-0.5 text-ink-muted">
               <Clock className="h-3 w-3" aria-hidden="true" /> {shop.openingHours}
             </span>
           )}

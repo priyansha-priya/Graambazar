@@ -27,7 +27,7 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseStyles =
-    'inline-flex items-center justify-center font-medium rounded-full transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#218838] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none';
+    'inline-flex items-center justify-center font-medium rounded-full transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none';
 
   const sizeStyles: Record<ButtonSize, string> = {
     sm: 'h-8 px-3.5 text-xs gap-1.5',
@@ -37,15 +37,15 @@ export const Button: React.FC<ButtonProps> = ({
 
   const variantStyles: Record<ButtonVariant, string> = {
     primary:
-      'bg-[#218838] hover:bg-[#176B2C] active:bg-[#135A25] text-white shadow-sm hover:shadow',
+      'bg-brand hover:bg-brand-hover active:bg-brand-hover text-on-brand shadow-sm hover:shadow',
     secondary:
-      'bg-white hover:bg-[#F8FAFC] active:bg-[#F1F5F9] text-[#1F2937] border border-[#E5E7EB]',
+      'bg-card hover:bg-page active:bg-surface-muted text-ink border border-line',
     outline:
-      'bg-transparent hover:bg-[#E8F5E9] text-[#218838] border-1.5 border-[#218838]',
+      'bg-transparent hover:bg-brand-soft text-brand-ink border-1.5 border-brand',
     destructive:
-      'bg-[#DC2626] hover:bg-[#B91C1C] active:bg-[#991B1B] text-white shadow-sm',
+      'bg-error-fill hover:brightness-90 active:brightness-[0.8] text-white shadow-sm',
     ghost:
-      'bg-transparent hover:bg-[#F1F5F9] active:bg-[#E2E8F0] text-[#1F2937]',
+      'bg-transparent hover:bg-surface-muted active:bg-line text-ink',
   };
 
   return (

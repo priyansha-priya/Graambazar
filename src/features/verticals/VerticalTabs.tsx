@@ -50,13 +50,13 @@ export const VerticalTabs: React.FC<VerticalTabsProps> = ({ verticals, activeId,
             onClick={() => onSelect(vertical.id)}
             className={`flex min-h-[56px] min-w-[132px] max-w-[236px] shrink-0 items-center gap-2.5 rounded-2xl border px-3 py-2 text-left transition-colors cursor-pointer ${
               active
-                ? 'border-[#218838] bg-[#218838] text-white shadow-sm'
-                : 'border-[#E5E7EB] bg-white text-[#1F2937] hover:border-[#218838]/50'
+                ? 'border-brand bg-brand text-white shadow-sm'
+                : 'border-line bg-card text-ink hover:border-brand/50'
             } ${unavailable && !active ? 'opacity-60' : ''}`}
           >
             <span
               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                active ? 'bg-white/20' : 'bg-[#E8F5E9] text-[#218838]'
+                active ? 'bg-white/20' : 'bg-brand-soft text-brand-ink'
               }`}
             >
               <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -67,7 +67,7 @@ export const VerticalTabs: React.FC<VerticalTabsProps> = ({ verticals, activeId,
                 {typeof vertical.shopCount === 'number' && vertical.kind === 'STORES' && (
                   <span
                     className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums ${
-                      active ? 'bg-white/20 text-white' : 'bg-[#F1F5F9] text-[#475569]'
+                      active ? 'bg-white/20 text-white' : 'bg-surface-muted text-ink-muted'
                     }`}
                     aria-label={`${vertical.shopCount} shops`}
                   >
@@ -76,7 +76,7 @@ export const VerticalTabs: React.FC<VerticalTabsProps> = ({ verticals, activeId,
                 )}
               </span>
               {vertical.hindiName && (
-                <span className={`block truncate text-[11px] ${active ? 'text-white/85' : 'text-[#6B7280]'}`}>
+                <span className={`block truncate text-[11px] ${active ? 'text-white/85' : 'text-ink-muted'}`}>
                   {vertical.hindiName}
                 </span>
               )}

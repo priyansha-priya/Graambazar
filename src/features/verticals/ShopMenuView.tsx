@@ -123,24 +123,24 @@ export const ShopMenuView: React.FC<{
 
   return (
     <section className="space-y-4 text-left" aria-label={`${shop.name} menu`}>
-      <header className="rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-sm">
-        <button type="button" onClick={onBack} className="flex min-h-[40px] items-center gap-1 text-sm font-semibold text-[#176B2C] cursor-pointer">
+      <header className="rounded-2xl border border-line bg-card p-4 shadow-sm">
+        <button type="button" onClick={onBack} className="flex min-h-[40px] items-center gap-1 text-sm font-semibold text-brand-ink cursor-pointer">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All {vertical.name.toLowerCase()} shops
         </button>
-        <h1 className="mt-1 text-xl font-bold text-[#1F2937]">{shop.name}</h1>
-        <p className="text-sm text-[#6B7280]">{[shop.locality, shop.city].filter(Boolean).join(', ')}</p>
+        <h1 className="mt-1 text-xl font-bold text-ink">{shop.name}</h1>
+        <p className="text-sm text-ink-muted">{[shop.locality, shop.city].filter(Boolean).join(', ')}</p>
         <div className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold">
           {(menu?.shop.openingHours || shop.openingHours) && (
-            <span className="flex items-center gap-1 rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[#475569]">
+            <span className="flex items-center gap-1 rounded-full bg-surface-muted px-2 py-0.5 text-ink-muted">
               <Clock className="h-3 w-3" aria-hidden="true" /> {menu?.shop.openingHours || shop.openingHours}
             </span>
           )}
           {shop.minimumOrderPaise > 0 && (
-            <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[#475569]">Min order {formatINR(shop.minimumOrderPaise)}</span>
+            <span className="rounded-full bg-surface-muted px-2 py-0.5 text-ink-muted">Min order {formatINR(shop.minimumOrderPaise)}</span>
           )}
         </div>
         {paused && (
-          <p role="status" className="mt-3 flex items-center gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+          <p role="status" className="mt-3 flex items-center gap-2 rounded-lg bg-warning-soft p-3 text-sm text-warning-ink">
             <PauseCircle className="h-4 w-4 shrink-0" aria-hidden="true" /> This shop is not taking orders right now. You can still browse.
           </p>
         )}
@@ -148,7 +148,7 @@ export const ShopMenuView: React.FC<{
 
       {loading && <MenuSkeleton />}
       {!loading && error && (
-        <div role="alert" className="rounded-2xl bg-red-50 p-4 text-sm text-red-800">
+        <div role="alert" className="rounded-2xl bg-error-soft p-4 text-sm text-error-ink">
           {error}
           <button type="button" className="ml-2 font-semibold underline cursor-pointer" onClick={() => setReloadKey((k) => k + 1)}>
             Retry
@@ -156,13 +156,13 @@ export const ShopMenuView: React.FC<{
         </div>
       )}
       {!loading && !error && menu && menu.items.length === 0 && (
-        <p className="rounded-2xl bg-white p-6 text-center text-sm text-[#6B7280]">This shop has not added any items yet.</p>
+        <p className="rounded-2xl bg-card p-6 text-center text-sm text-ink-muted">This shop has not added any items yet.</p>
       )}
 
       {!loading && !error && menu && menu.items.length > 0 && (
         <>
-          <label className="flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5">
-            <Search className="h-4 w-4 text-[#6B7280]" aria-hidden="true" />
+          <label className="flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-2.5">
+            <Search className="h-4 w-4 text-ink-muted" aria-hidden="true" />
             <input
               aria-label={`Search ${shop.name}`}
               value={search}
@@ -183,23 +183,23 @@ export const ShopMenuView: React.FC<{
                 <a
                   key={id}
                   href={`#menu-${id}`}
-                  className="shrink-0 rounded-full border border-[#E5E7EB] bg-white px-3 py-1.5 text-sm font-medium text-[#374151] hover:border-[#218838]/50"
+                  className="shrink-0 rounded-full border border-line bg-card px-3 py-1.5 text-sm font-medium text-ink hover:border-brand/50"
                 >
-                  {section.name} <span className="text-[#6B7280]">{section.items.length}</span>
+                  {section.name} <span className="text-ink-muted">{section.items.length}</span>
                 </a>
               ))}
             </nav>
           )}
 
-          {sections.length === 0 && <p className="rounded-2xl bg-white p-5 text-sm text-[#6B7280]">No items match “{search.trim()}”.</p>}
+          {sections.length === 0 && <p className="rounded-2xl bg-card p-5 text-sm text-ink-muted">No items match “{search.trim()}”.</p>}
 
           {sections.map(([id, section]) => (
             <section key={id} id={`menu-${id}`} className="scroll-mt-24" aria-label={section.name}>
-              <h2 className="text-lg font-bold text-[#1F2937]">
+              <h2 className="text-lg font-bold text-ink">
                 {section.name}
-                {section.hindiName && <span className="ml-2 text-sm font-medium text-[#6B7280]">{section.hindiName}</span>}
+                {section.hindiName && <span className="ml-2 text-sm font-medium text-ink-muted">{section.hindiName}</span>}
               </h2>
-              <ul className="mt-2 divide-y divide-[#F1F5F9] rounded-2xl border border-[#E5E7EB] bg-white">
+              <ul className="mt-2 divide-y divide-line rounded-2xl border border-line bg-card">
                 {section.items.map((item) => {
                   const simpleKey = cartLineKey({ productId: item.productId, optionItemIds: [] });
                   const simpleLine = cartFromThisShop?.lines.find((l) => l.key === simpleKey);
@@ -209,31 +209,31 @@ export const ShopMenuView: React.FC<{
                   return (
                     <li key={item.productId} className="flex items-start justify-between gap-3 p-3.5">
                       <div className="min-w-0">
-                        <p className="flex items-center gap-1.5 font-semibold text-[#1F2937]">
+                        <p className="flex items-center gap-1.5 font-semibold text-ink">
                           <DietMark diet={item.dietType} />
                           <span className="min-w-0">{item.name}</span>
                         </p>
-                        {item.hindiName && <p className="text-xs text-[#6B7280]">{item.hindiName}</p>}
+                        {item.hindiName && <p className="text-xs text-ink-muted">{item.hindiName}</p>}
                         <p className="mt-1 text-sm">
                           <span className="font-bold tabular-nums">{formatINR(item.pricePaise)}</span>
                           {item.mrpPaise > item.pricePaise && (
-                            <span className="ml-1.5 text-xs text-[#9CA3AF] line-through tabular-nums">{formatINR(item.mrpPaise)}</span>
+                            <span className="ml-1.5 text-xs text-ink-subtle line-through tabular-nums">{formatINR(item.mrpPaise)}</span>
                           )}
-                          <span className="ml-1.5 text-xs text-[#6B7280]">/ {item.unitLabel}</span>
+                          <span className="ml-1.5 text-xs text-ink-muted">/ {item.unitLabel}</span>
                         </p>
-                        {item.description && <p className="mt-1 line-clamp-2 text-xs text-[#6B7280]">{item.description}</p>}
+                        {item.description && <p className="mt-1 line-clamp-2 text-xs text-ink-muted">{item.description}</p>}
                         <p className="mt-1 flex flex-wrap gap-x-2 text-[11px] font-semibold">
-                          {item.prepTimeMinutes && <span className="text-[#6B7280]">{item.prepTimeMinutes} min</span>}
-                          {item.onlyLeft && <span className="text-amber-700">Only {item.onlyLeft} left</span>}
-                          {item.quantityRules.maxQtyPerOrder && <span className="text-[#6B7280]">Max {item.quantityRules.maxQtyPerOrder} per order</span>}
-                          {choices && <span className="text-[#6B7280]">Customisable</span>}
+                          {item.prepTimeMinutes && <span className="text-ink-muted">{item.prepTimeMinutes} min</span>}
+                          {item.onlyLeft && <span className="text-warning-ink">Only {item.onlyLeft} left</span>}
+                          {item.quantityRules.maxQtyPerOrder && <span className="text-ink-muted">Max {item.quantityRules.maxQtyPerOrder} per order</span>}
+                          {choices && <span className="text-ink-muted">Customisable</span>}
                         </p>
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-1">
                         {!item.inStock ? (
-                          <span className="rounded-lg border border-[#E5E7EB] px-3 py-2 text-xs font-bold text-[#9CA3AF]">Out of stock</span>
+                          <span className="rounded-lg border border-line px-3 py-2 text-xs font-bold text-ink-subtle">Out of stock</span>
                         ) : !choices && simpleLine ? (
-                          <div className="flex items-center rounded-lg border border-[#218838] text-[#176B2C]">
+                          <div className="flex items-center rounded-lg border border-brand text-brand-ink">
                             <button
                               type="button"
                               aria-label={`Decrease ${item.name}`}
@@ -260,12 +260,12 @@ export const ShopMenuView: React.FC<{
                             onClick={() =>
                               choices ? setPicking(item) : add(item, { optionItemIds: [], quantity: item.quantityRules.minQuantity })
                             }
-                            className="min-h-[40px] rounded-lg border border-[#218838] px-4 text-sm font-bold text-[#176B2C] hover:bg-[#E8F5E9] cursor-pointer disabled:cursor-not-allowed disabled:border-[#E5E7EB] disabled:text-[#9CA3AF]"
+                            className="min-h-[40px] rounded-lg border border-brand px-4 text-sm font-bold text-brand-ink hover:bg-brand-soft cursor-pointer disabled:cursor-not-allowed disabled:border-line disabled:text-ink-subtle"
                           >
                             Add{choices ? ' +' : ''}
                           </button>
                         )}
-                        {choices && inCart > 0 && <span className="text-[11px] font-semibold text-[#176B2C]">{inCart} in cart</span>}
+                        {choices && inCart > 0 && <span className="text-[11px] font-semibold text-brand-ink">{inCart} in cart</span>}
                       </div>
                     </li>
                   );
@@ -278,7 +278,7 @@ export const ShopMenuView: React.FC<{
 
       {picking && <ItemOptionsSheet item={picking} disabled={paused} onClose={() => setPicking(null)} onAdd={(choice) => add(picking, choice)} />}
       {notice && (
-        <p role="status" className="fixed bottom-24 left-4 right-4 z-40 mx-auto max-w-md rounded-xl bg-[#1F2937] p-3 text-center text-sm text-white">
+        <p role="status" className="fixed bottom-24 left-4 right-4 z-40 mx-auto max-w-md rounded-xl bg-inverse p-3 text-center text-sm text-white">
           {notice}
         </p>
       )}

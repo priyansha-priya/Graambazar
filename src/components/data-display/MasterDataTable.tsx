@@ -100,11 +100,11 @@ const ALIGN_CLASSES: Record<'left' | 'center' | 'right', string> = {
 
 const EXTRA_ACTION_STYLES: Record<'default' | 'primary' | 'danger', string> = {
   default:
-    'border-[#E5E7EB] bg-white text-[#475569] hover:text-[#218838] hover:border-[#218838] hover:bg-[#E8F5E9]/40',
+    'border-line bg-card text-ink-muted hover:text-brand-ink hover:border-brand hover:bg-brand-soft/40',
   primary:
-    'border-[#E5E7EB] bg-white text-[#475569] hover:text-[#2563EB] hover:border-[#2563EB] hover:bg-blue-50',
+    'border-line bg-card text-ink-muted hover:text-info hover:border-info hover:bg-blue-50',
   danger:
-    'border-[#E5E7EB] bg-white text-[#475569] hover:text-[#DC2626] hover:border-red-300 hover:bg-red-50',
+    'border-line bg-card text-ink-muted hover:text-error hover:border-error-line hover:bg-error-soft',
 };
 
 export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
@@ -280,12 +280,12 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
   return (
     <div className={`space-y-4 ${className}`}>
       {/* Standardized Search & Filter Toolbar */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs space-y-3">
+      <div className="bg-card rounded-2xl border border-line p-4 shadow-xs space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Search Input */}
           <div className="relative flex-1 min-w-[220px] max-w-md">
             <Search
-              className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -297,7 +297,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
               }}
               placeholder={searchPlaceholder}
               aria-label={searchPlaceholder}
-              className="w-full h-10 pl-10 pr-9 bg-[#F8FAFC] border border-[#E5E7EB] rounded-full text-xs text-[#1F2937] placeholder:text-[#6B7280] outline-none focus:border-[#218838] focus:bg-white transition-colors"
+              className="w-full h-10 pl-10 pr-9 bg-page border border-line rounded-full text-xs text-ink placeholder:text-ink-muted outline-none focus:border-brand focus:bg-card transition-colors"
             />
             {searchQuery && (
               <button
@@ -308,7 +308,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                 }}
                 aria-label="Clear search"
                 title="Clear search"
-                className="w-6 h-6 rounded-full text-[#6B7280] hover:text-[#1F2937] hover:bg-slate-200/70 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 transition-colors cursor-pointer"
+                className="w-6 h-6 rounded-full text-ink-muted hover:text-ink hover:bg-slate-200/70 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -323,7 +323,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                 value={filterValues[filter.id] ?? 'ALL'}
                 onChange={(e) => handleFilterChange(filter.id, e.target.value)}
                 aria-label={filter.label}
-                className="h-10 px-3.5 bg-[#F8FAFC] border border-[#E5E7EB] rounded-full text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838] focus:bg-white transition-colors cursor-pointer"
+                className="h-10 px-3.5 bg-page border border-line rounded-full text-xs font-semibold text-ink outline-none focus:border-brand focus:bg-card transition-colors cursor-pointer"
               >
                 <option value="ALL">{filter.allLabel}</option>
                 {filter.options.map((opt) => (
@@ -342,7 +342,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                   setCurrentPage(1);
                 }}
                 aria-label="Filter by status"
-                className="h-10 px-3.5 bg-[#F8FAFC] border border-[#E5E7EB] rounded-full text-xs font-semibold text-[#1F2937] outline-none focus:border-[#218838] focus:bg-white transition-colors cursor-pointer"
+                className="h-10 px-3.5 bg-page border border-line rounded-full text-xs font-semibold text-ink outline-none focus:border-brand focus:bg-card transition-colors cursor-pointer"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="ACTIVE">Active Only</option>
@@ -366,18 +366,18 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
         </div>
 
         {/* Subtle Result Meta & Rows-Per-Page Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#E5E7EB]/70 text-[11px] text-[#6B7280]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-line/70 text-[11px] text-ink-muted">
           <div className="flex items-center gap-2">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#218838]" />
+            <SlidersHorizontal className="w-3.5 h-3.5 text-brand-ink" />
             <span>
-              <strong className="text-[#1F2937]">{filteredAndSortedData.length}</strong> of{' '}
-              <strong className="text-[#1F2937]">{data.length}</strong> records matched
+              <strong className="text-ink">{filteredAndSortedData.length}</strong> of{' '}
+              <strong className="text-ink">{data.length}</strong> records matched
               {hasActiveFilters ? ' (filtered)' : ''}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="master-table-page-size" className="text-[11px] text-[#6B7280]">
+            <label htmlFor="master-table-page-size" className="text-[11px] text-ink-muted">
               Rows per page:
             </label>
             <select
@@ -387,7 +387,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                 setPageSize(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="h-7 px-2 bg-[#F8FAFC] border border-[#E5E7EB] rounded-lg text-[11px] font-semibold text-[#1F2937] outline-none focus:border-[#218838] cursor-pointer"
+              className="h-7 px-2 bg-page border border-line rounded-lg text-[11px] font-semibold text-ink outline-none focus:border-brand cursor-pointer"
             >
               {pageSizeOptions.map((size) => (
                 <option key={size} value={size}>
@@ -416,10 +416,10 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
         />
       ) : (
         <div className="space-y-3">
-          <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+          <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left border-collapse">
-                <thead className="bg-[#F8FAFC] text-[#6B7280] uppercase tracking-wider font-semibold border-b border-[#E5E7EB]">
+                <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                   <tr>
                     {columns.map((col) => {
                       const isSorted = sortConfig?.key === col.key;
@@ -434,8 +434,8 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                             <button
                               type="button"
                               onClick={() => handleToggleSort(col.key)}
-                              className={`inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider hover:text-[#1F2937] transition-colors cursor-pointer ${
-                                isSorted ? 'text-[#218838]' : 'text-[#6B7280]'
+                              className={`inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider hover:text-ink transition-colors cursor-pointer ${
+                                isSorted ? 'text-brand-ink' : 'text-ink-muted'
                               }`}
                             >
                               <span>{col.header}</span>
@@ -468,7 +468,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-[#E5E7EB]">
+                <tbody className="divide-y divide-line">
                   {paginatedRows.map((row, idx) => {
                     const isRowActive = resolveStatus(row);
                     const rowLabel = actions?.getRowLabel ? actions.getRowLabel(row) : 'record';
@@ -476,7 +476,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                     return (
                       <tr
                         key={row.id}
-                        className={`hover:bg-[#F8FAFC]/80 transition-colors ${
+                        className={`hover:bg-page/80 transition-colors ${
                           rowClassName ? rowClassName(row) : ''
                         }`}
                       >
@@ -513,7 +513,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                                     onClick={() => extra.onClick(row)}
                                     title={extra.label}
                                     aria-label={`${extra.label}: ${rowLabel}`}
-                                    className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#218838] ${styleClass}`}
+                                    className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${styleClass}`}
                                   >
                                     {extra.icon}
                                   </button>
@@ -526,7 +526,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                                   onClick={() => actions.onView!(row)}
                                   title="View Details"
                                   aria-label={`View ${rowLabel}`}
-                                  className="w-8 h-8 rounded-full border border-[#E5E7EB] bg-white text-[#475569] hover:text-[#218838] hover:border-[#218838] hover:bg-[#E8F5E9]/40 flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#218838]"
+                                  className="w-8 h-8 rounded-full border border-line bg-card text-ink-muted hover:text-brand-ink hover:border-brand hover:bg-brand-soft/40 flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                                 >
                                   <Eye className="w-3.5 h-3.5" />
                                 </button>
@@ -538,7 +538,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                                   onClick={() => actions.onEdit!(row)}
                                   title="Edit"
                                   aria-label={`Edit ${rowLabel}`}
-                                  className="w-8 h-8 rounded-full border border-[#E5E7EB] bg-white text-[#475569] hover:text-[#2563EB] hover:border-[#2563EB] hover:bg-blue-50 flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                                  className="w-8 h-8 rounded-full border border-line bg-card text-ink-muted hover:text-info hover:border-info hover:bg-blue-50 flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-info"
                                 >
                                   <Edit3 className="w-3.5 h-3.5" />
                                 </button>
@@ -552,10 +552,10 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                                   aria-label={`${
                                     isRowActive ? 'Deactivate' : 'Activate'
                                   } ${rowLabel}`}
-                                  className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#218838] ${
+                                  className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                                     isRowActive
-                                      ? 'border-emerald-200 bg-emerald-50 text-[#16A34A] hover:bg-amber-50 hover:text-[#D97706] hover:border-amber-200'
-                                      : 'border-slate-200 bg-slate-100 text-[#6B7280] hover:bg-emerald-50 hover:text-[#16A34A] hover:border-emerald-200'
+                                      ? 'border-success-line bg-success-soft text-success hover:bg-warning-soft hover:text-warning hover:border-warning-line'
+                                      : 'border-line bg-surface-muted text-ink-muted hover:bg-success-soft hover:text-success hover:border-success-line'
                                   }`}
                                 >
                                   <Power className="w-3.5 h-3.5" />
@@ -568,7 +568,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                                   onClick={() => actions.onDelete!(row)}
                                   title="Delete"
                                   aria-label={`Delete ${rowLabel}`}
-                                  className="w-8 h-8 rounded-full border border-[#E5E7EB] bg-white text-[#475569] hover:text-[#DC2626] hover:border-red-300 hover:bg-red-50 flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]"
+                                  className="w-8 h-8 rounded-full border border-line bg-card text-ink-muted hover:text-error hover:border-error-line hover:bg-error-soft flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-error"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>

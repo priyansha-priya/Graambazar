@@ -365,9 +365,9 @@ function MainMarketplaceApp() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#1F2937]">
+    <div className="min-h-screen bg-page text-ink">
       {/* Universal Top Header */}
-      <header className="sticky top-0 z-40 bg-white border-b border-[#E5E7EB] shadow-xs">
+      <header className="sticky top-0 z-40 bg-card border-b border-line shadow-xs">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Left Brand & Mobile Side Menu Toggle */}
           <div className="flex items-center gap-2.5 sm:gap-3">
@@ -375,7 +375,7 @@ function MainMarketplaceApp() {
             {activePortalRole === 'CUSTOMER' ? (
               <button
                 onClick={() => setIsCustomerDrawerOpen(true)}
-                className="w-9 h-9 rounded-xl hover:bg-[#F1F5F9] text-[#1F2937] flex items-center justify-center transition-colors cursor-pointer border border-[#E5E7EB]"
+                className="w-9 h-9 rounded-xl hover:bg-surface-muted text-ink flex items-center justify-center transition-colors cursor-pointer border border-line"
                 title="Open Side Menu"
               >
                 <Menu className="w-5 h-5" />
@@ -383,7 +383,7 @@ function MainMarketplaceApp() {
             ) : activePortalRole === 'SELLER' ? (
               <button
                 onClick={() => setIsSellerMobileOpen(true)}
-                className="md:hidden w-9 h-9 rounded-xl hover:bg-[#F1F5F9] text-[#1F2937] flex items-center justify-center transition-colors cursor-pointer border border-[#E5E7EB]"
+                className="md:hidden w-9 h-9 rounded-xl hover:bg-surface-muted text-ink flex items-center justify-center transition-colors cursor-pointer border border-line"
                 title="Open Seller Menu"
               >
                 <Menu className="w-5 h-5" />
@@ -391,7 +391,7 @@ function MainMarketplaceApp() {
             ) : (
               <button
                 onClick={() => setIsAdminMobileOpen(true)}
-                className="md:hidden w-9 h-9 rounded-xl hover:bg-[#F1F5F9] text-[#1F2937] flex items-center justify-center transition-colors cursor-pointer border border-[#E5E7EB]"
+                className="md:hidden w-9 h-9 rounded-xl hover:bg-surface-muted text-ink flex items-center justify-center transition-colors cursor-pointer border border-line"
                 title="Open Admin Menu"
               >
                 <Menu className="w-5 h-5" />
@@ -411,11 +411,11 @@ function MainMarketplaceApp() {
               }}
               className="flex items-center gap-2.5 cursor-pointer text-left"
             >
-              <div className="w-9 h-9 rounded-full bg-[#218838] text-white flex items-center justify-center font-black text-base shadow-xs">
+              <div className="w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center font-black text-base shadow-xs">
                 TZ
               </div>
               <div className="hidden xs:block">
-                <span className="font-extrabold text-base sm:text-lg text-[#1F2937] tracking-tight">
+                <span className="font-extrabold text-base sm:text-lg text-ink tracking-tight">
                   Tazgo
                 </span>
               </div>
@@ -425,24 +425,24 @@ function MainMarketplaceApp() {
             <button
               type="button"
               onClick={() => setIsAllSectionsOpen(true)}
-              className={`${phoneHiddenInCustomer} items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full bg-[#F8FAFC] hover:bg-[#E8F5E9] text-[#1F2937] hover:text-[#176B2C] border border-[#E5E7EB] hover:border-[#218838]/40 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0`}
+              className={`${phoneHiddenInCustomer} items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full bg-page hover:bg-brand-soft text-ink hover:text-brand-ink border border-line hover:border-brand/40 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0`}
               title="Open All Sections Menu"
             >
-              <LayoutGrid className="w-3.5 h-3.5 text-[#218838] shrink-0" />
+              <LayoutGrid className="w-3.5 h-3.5 text-brand-ink shrink-0" />
               <span className="hidden sm:inline">All Sections</span>
             </button>
           </div>
 
           {/* MASTER ROLE SWITCHER PILL (Customer vs Seller Portal vs Super Admin) */}
           <div
-            className={`${activePortalRole === 'CUSTOMER' ? 'hidden lg:inline-flex' : 'inline-flex'} items-center p-1 bg-[#F1F5F9] rounded-full border border-[#CBD5E1] shadow-xs`}
+            className={`${activePortalRole === 'CUSTOMER' ? 'hidden lg:inline-flex' : 'inline-flex'} items-center p-1 bg-surface-muted rounded-full border border-line-strong shadow-xs`}
           >
             <button
               onClick={() => setActivePortalRole('CUSTOMER')}
               className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 activePortalRole === 'CUSTOMER'
-                  ? 'bg-[#218838] text-white shadow-xs'
-                  : 'text-[#475569] hover:text-[#1F2937]'
+                  ? 'bg-brand text-white shadow-xs'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               <ShoppingBag className="w-3.5 h-3.5" />
@@ -454,14 +454,14 @@ function MainMarketplaceApp() {
               className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 activePortalRole === 'SELLER'
                   ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-[#475569] hover:text-[#1F2937]'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               <Store className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Seller</span>
               {sellerHeaderBadgeCount > 0 && (
                 <span
-                  className={`min-w-4 h-4 px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-bold flex items-center justify-center ${
+                  className={`min-w-4 h-4 px-1 rounded-full bg-error-fill text-white text-[10px] font-bold flex items-center justify-center ${
                     incomingOrdersCount > 0 ? 'animate-pulse' : ''
                   }`}
                 >
@@ -475,13 +475,13 @@ function MainMarketplaceApp() {
               className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 activePortalRole === 'ADMIN'
                   ? 'bg-indigo-950 text-white shadow-xs'
-                  : 'text-[#475569] hover:text-[#1F2937]'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               <Shield className="w-3.5 h-3.5 text-emerald-400" />
               <span className="hidden sm:inline">Admin</span>
               {pendingApplicationsCount > 0 && (
-                <span className="w-4 h-4 rounded-full bg-[#DC2626] text-white text-[10px] font-bold flex items-center justify-center">
+                <span className="w-4 h-4 rounded-full bg-error-fill text-white text-[10px] font-bold flex items-center justify-center">
                   {pendingApplicationsCount}
                 </span>
               )}
@@ -495,11 +495,11 @@ function MainMarketplaceApp() {
                 {/* Dynamic Location Badge */}
                 <button
                   onClick={() => setIsVillageModalOpen(true)}
-                  className="hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#E5E7EB] rounded-full text-xs font-semibold text-[#1F2937] transition-all cursor-pointer select-none"
+                  className="hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-surface-muted hover:bg-line border border-line rounded-full text-xs font-semibold text-ink transition-all cursor-pointer select-none"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-[#218838]" />
+                  <MapPin className="w-3.5 h-3.5 text-brand-ink" />
                   <span className="font-bold truncate max-w-[120px]">{locationLabel}</span>
-                  <ChevronDown className="w-3 h-3 text-[#6B7280]" />
+                  <ChevronDown className="w-3 h-3 text-ink-muted" />
                 </button>
 
                 {/* My Udhar Button */}
@@ -509,15 +509,15 @@ function MainMarketplaceApp() {
                   }}
                   className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
                     customerView === 'MY_UDHAR'
-                      ? 'bg-[#218838] text-white border-[#218838]'
-                      : 'bg-white text-[#475569] border-[#E5E7EB] hover:bg-[#F8FAFC]'
+                      ? 'bg-brand text-white border-brand'
+                      : 'bg-card text-ink-muted border-line hover:bg-page'
                   }`}
                   title="Mera Udhar Khata"
                 >
-                  <BookOpen className="w-3.5 h-3.5 text-[#D97706]" />
+                  <BookOpen className="w-3.5 h-3.5 text-warning" />
                   <span className="hidden lg:inline">My Udhar</span>
                   {totalCustomerUdharOwed > 0 && (
-                    <span className="text-[10px] font-bold text-[#DC2626] bg-[#FEE2E2] px-1.5 py-0.2 rounded-full">
+                    <span className="text-[10px] font-bold text-error bg-error-soft px-1.5 py-0.2 rounded-full">
                       {formatINR(totalCustomerUdharOwed)}
                     </span>
                   )}
@@ -530,15 +530,15 @@ function MainMarketplaceApp() {
                   }}
                   className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
                     customerView === 'ORDER_HISTORY'
-                      ? 'bg-[#218838] text-white border-[#218838]'
-                      : 'bg-white text-[#475569] border-[#E5E7EB] hover:bg-[#F8FAFC]'
+                      ? 'bg-brand text-white border-brand'
+                      : 'bg-card text-ink-muted border-line hover:bg-page'
                   }`}
                   title="My Orders"
                 >
                   <ClipboardList className="w-3.5 h-3.5" />
                   <span className="hidden lg:inline">Orders</span>
                   {customerActiveOrders.length > 0 && (
-                    <span className="w-4 h-4 rounded-full bg-[#F59E0B] text-white text-[10px] font-bold flex items-center justify-center">
+                    <span className="w-4 h-4 rounded-full bg-accent text-white text-[10px] font-bold flex items-center justify-center">
                       {customerActiveOrders.length}
                     </span>
                   )}
@@ -551,19 +551,19 @@ function MainMarketplaceApp() {
                   }}
                   className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
                     activeCartCount > 0
-                      ? 'bg-[#E8F5E9] text-[#176B2C] border-[#A7F3D0]'
-                      : 'bg-white text-[#6B7280] border-[#E5E7EB]'
+                      ? 'bg-brand-soft text-brand-ink border-brand-soft-line'
+                      : 'bg-card text-ink-muted border-line'
                   }`}
                   title="Cart for this section"
                 >
-                  <ShoppingBag className="w-3.5 h-3.5 text-[#218838]" />
+                  <ShoppingBag className="w-3.5 h-3.5 text-brand-ink" />
                   <span>{activeCartCount}</span>
                 </button>
               </>
             ) : activePortalRole === 'SELLER' ? (
               /* Seller Portal Header Controls */
               <>
-                <span className="hidden lg:inline-block text-xs font-bold text-[#1F2937] max-w-[180px] truncate">
+                <span className="hidden lg:inline-block text-xs font-bold text-ink max-w-[180px] truncate">
                   {sellerScreenStoreName}
                 </span>
 
@@ -575,8 +575,8 @@ function MainMarketplaceApp() {
                     onClick={() => setIsSellerNotifOpen((prev) => !prev)}
                     className={`relative w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
                       unreadSellerNotifs.length > 0
-                        ? 'bg-[#FEF3C7] border-[#F59E0B] text-[#B45309]'
-                        : 'bg-white border-[#E5E7EB] text-[#475569] hover:bg-[#F8FAFC]'
+                        ? 'bg-warning-soft border-accent text-warning'
+                        : 'bg-card border-line text-ink-muted hover:bg-page'
                     }`}
                     title="Incoming Seller Order Notifications"
                     aria-label="Seller order notifications"
@@ -587,7 +587,7 @@ function MainMarketplaceApp() {
                       }`}
                     />
                     {unreadSellerNotifs.length > 0 && (
-                      <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-extrabold flex items-center justify-center">
+                      <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-error-fill text-white text-[10px] font-extrabold flex items-center justify-center">
                         {unreadSellerNotifs.length}
                       </span>
                     )}
@@ -599,13 +599,13 @@ function MainMarketplaceApp() {
                         className="fixed inset-0 z-40"
                         onClick={() => setIsSellerNotifOpen(false)}
                       />
-                      <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-[#E5E7EB] shadow-2xl z-50 overflow-hidden text-left">
-                        <div className="px-4 py-3 bg-[#F8FAFC] border-b border-[#E5E7EB] flex items-center justify-between">
+                      <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-card rounded-2xl border border-line shadow-2xl z-50 overflow-hidden text-left">
+                        <div className="px-4 py-3 bg-page border-b border-line flex items-center justify-between">
                           <div>
-                            <p className="text-xs font-extrabold text-[#1F2937]">
+                            <p className="text-xs font-extrabold text-ink">
                               Seller Order Notifications
                             </p>
-                            <p className="text-[11px] text-[#6B7280]">
+                            <p className="text-[11px] text-ink-muted">
                               {unreadSellerNotifs.length} pending acceptance
                             </p>
                           </div>
@@ -613,16 +613,16 @@ function MainMarketplaceApp() {
                             <button
                               type="button"
                               onClick={() => markSellerNotificationsRead(activeSeller.id)}
-                              className="text-[11px] font-bold text-[#218838] hover:underline cursor-pointer"
+                              className="text-[11px] font-bold text-brand-ink hover:underline cursor-pointer"
                             >
                               Mark shop read
                             </button>
                           )}
                         </div>
 
-                        <div className="max-h-80 overflow-y-auto divide-y divide-[#F1F5F9]">
+                        <div className="max-h-80 overflow-y-auto divide-y divide-line">
                           {sellerNotifications.length === 0 ? (
-                            <div className="p-6 text-center text-xs text-[#6B7280]">
+                            <div className="p-6 text-center text-xs text-ink-muted">
                               No order notifications yet.
                             </div>
                           ) : (
@@ -630,16 +630,16 @@ function MainMarketplaceApp() {
                               <div
                                 key={notif.id}
                                 className={`p-3.5 transition-colors ${
-                                  notif.read ? 'bg-white' : 'bg-[#FFFBEB]'
+                                  notif.read ? 'bg-card' : 'bg-warning-soft'
                                 }`}
                               >
                                 <div className="flex items-start justify-between gap-2">
                                   <div className="min-w-0">
                                     <div className="flex items-center gap-1.5 flex-wrap">
                                       {!notif.read && (
-                                        <span className="w-2 h-2 rounded-full bg-[#DC2626] shrink-0" />
+                                        <span className="w-2 h-2 rounded-full bg-error-fill shrink-0" />
                                       )}
-                                      <span className="font-mono text-[11px] font-bold text-[#1F2937]">
+                                      <span className="font-mono text-[11px] font-bold text-ink">
                                         {notif.orderNumber}
                                       </span>
                                       <Badge
@@ -649,13 +649,13 @@ function MainMarketplaceApp() {
                                         {notif.paymentMethod}
                                       </Badge>
                                     </div>
-                                    <p className="text-xs font-bold text-[#1F2937] mt-1 truncate">
+                                    <p className="text-xs font-bold text-ink mt-1 truncate">
                                       {notif.sellerName}
                                     </p>
-                                    <p className="text-[11px] text-[#6B7280] mt-0.5">
+                                    <p className="text-[11px] text-ink-muted mt-0.5">
                                       {notif.customerName} • {notif.itemsCount}{' '}
                                       {notif.itemsCount === 1 ? 'item' : 'items'} •{' '}
-                                      <strong className="text-[#176B2C]">
+                                      <strong className="text-brand-ink">
                                         {formatINR(notif.totalPaise)}
                                       </strong>
                                     </p>
@@ -683,14 +683,14 @@ function MainMarketplaceApp() {
                   onClick={() => setSellerView('TERMINAL')}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
                     sellerView === 'TERMINAL'
-                      ? 'bg-[#218838] text-white border-[#218838]'
-                      : 'bg-white text-[#475569] border-[#E5E7EB]'
+                      ? 'bg-brand text-white border-brand'
+                      : 'bg-card text-ink-muted border-line'
                   }`}
                 >
                   <Clock className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Live Queue</span>
                   {sellerPendingCount > 0 && (
-                    <span className="w-4 h-4 rounded-full bg-[#DC2626] text-white text-[10px] font-bold flex items-center justify-center">
+                    <span className="w-4 h-4 rounded-full bg-error-fill text-white text-[10px] font-bold flex items-center justify-center">
                       {sellerPendingCount}
                     </span>
                   )}
@@ -766,9 +766,9 @@ function MainMarketplaceApp() {
                 !['SUPER_ADMIN', 'ADMIN_OPS', 'ADMIN_FINANCE', 'ADMIN_SUPPORT'].includes(
                   dbProfile?.role || ''
                 )) && (
-                <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-start sm:items-center gap-2.5 text-xs text-amber-900">
-                    <ShieldCheck className="w-4 h-4 text-amber-700 shrink-0 mt-0.5 sm:mt-0" />
+                <div className="bg-warning-soft border border-warning-line rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-start sm:items-center gap-2.5 text-xs text-warning-ink">
+                    <ShieldCheck className="w-4 h-4 text-warning-ink shrink-0 mt-0.5 sm:mt-0" />
                     <p className="font-medium">
                       {!authUser
                         ? 'Admin account se sign in karein taaki sabhi changes aur private admin data save ho sakein.'
@@ -1041,17 +1041,17 @@ function MainMarketplaceApp() {
 
       {/* Live Seller Order Notification Pop-up Card (Triggered immediately on Customer Order) */}
       {latestIncomingNotification && (
-        <div className="fixed top-20 right-4 left-4 sm:left-auto sm:w-[400px] z-50 bg-white rounded-2xl border-2 border-[#F59E0B] shadow-2xl overflow-hidden animate-slide-up text-left">
-          <div className="px-4 py-2.5 bg-[#FFFBEB] border-b border-[#FDE68A] flex items-center justify-between gap-2">
+        <div className="fixed top-20 right-4 left-4 sm:left-auto sm:w-[400px] z-50 bg-card rounded-2xl border-2 border-accent shadow-2xl overflow-hidden animate-slide-up text-left">
+          <div className="px-4 py-2.5 bg-warning-soft border-b border-warning-line flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="w-7 h-7 rounded-full bg-[#F59E0B] text-white flex items-center justify-center shrink-0 animate-pulse">
+              <span className="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center shrink-0 animate-pulse">
                 <Bell className="w-3.5 h-3.5" />
               </span>
               <div className="min-w-0">
-                <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#B45309]">
+                <p className="text-[10px] font-extrabold uppercase tracking-wider text-warning">
                   Live Seller Notification Sent
                 </p>
-                <p className="text-xs font-extrabold text-[#1F2937] truncate">
+                <p className="text-xs font-extrabold text-ink truncate">
                   {latestIncomingNotification.sellerName}
                 </p>
               </div>
@@ -1059,7 +1059,7 @@ function MainMarketplaceApp() {
             <button
               type="button"
               onClick={dismissLatestNotification}
-              className="w-6 h-6 rounded-full hover:bg-[#FEF3C7] text-[#92400E] flex items-center justify-center cursor-pointer shrink-0"
+              className="w-6 h-6 rounded-full hover:bg-warning-soft text-warning-ink flex items-center justify-center cursor-pointer shrink-0"
               aria-label="Dismiss notification"
             >
               <X className="w-3.5 h-3.5" />
@@ -1069,17 +1069,17 @@ function MainMarketplaceApp() {
           <div className="p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 text-xs">
               <div>
-                <p className="font-mono font-bold text-[#1F2937]">
+                <p className="font-mono font-bold text-ink">
                   {latestIncomingNotification.orderNumber}
                 </p>
-                <p className="text-[#6B7280] mt-0.5">
-                  Customer: <strong className="text-[#1F2937]">{latestIncomingNotification.customerName}</strong> •{' '}
+                <p className="text-ink-muted mt-0.5">
+                  Customer: <strong className="text-ink">{latestIncomingNotification.customerName}</strong> •{' '}
                   {latestIncomingNotification.itemsCount}{' '}
                   {latestIncomingNotification.itemsCount === 1 ? 'item' : 'items'}
                 </p>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-sm font-extrabold text-[#176B2C]">
+                <p className="text-sm font-extrabold text-brand-ink">
                   {formatINR(latestIncomingNotification.totalPaise)}
                 </p>
                 <Badge variant="primary" size="sm">
@@ -1088,8 +1088,8 @@ function MainMarketplaceApp() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[11px] font-semibold text-[#991B1B]">
-              <Clock className="w-3.5 h-3.5 text-[#DC2626] shrink-0" />
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-error-soft border border-error-line text-[11px] font-semibold text-error-ink">
+              <Clock className="w-3.5 h-3.5 text-error shrink-0" />
               <span>
                 Accept countdown timer (5:00 min) started on Seller Kitchen &amp; Packing Terminal.
               </span>
@@ -1119,8 +1119,8 @@ function MainMarketplaceApp() {
 
       {/* Notification Toast */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-[#1F2937] text-white text-xs font-semibold rounded-full shadow-2xl animate-fade-in border border-slate-700">
-          <CheckCircle2 className="w-4 h-4 text-[#86EFAC]" />
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-inverse text-white text-xs font-semibold rounded-full shadow-2xl animate-fade-in border border-slate-700">
+          <CheckCircle2 className="w-4 h-4 text-green-300" />
           <span>{toastMessage}</span>
         </div>
       )}

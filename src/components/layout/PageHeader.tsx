@@ -19,20 +19,20 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`flex flex-col gap-2 pb-5 border-b border-[#E5E7EB] mb-6 ${className}`}>
+    <div className={`flex flex-col gap-2 pb-5 border-b border-line mb-6 ${className}`}>
       {breadcrumbs && breadcrumbs.length > 0 && (
         <Breadcrumbs items={breadcrumbs} className="mb-1" />
       )}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-[#1F2937]">
+            <h1 className="text-2xl font-bold tracking-tight text-ink">
               {title}
             </h1>
             {badge && <div>{badge}</div>}
           </div>
           {description && (
-            <p className="text-sm text-[#6B7280] mt-1">{description}</p>
+            <p className="text-sm text-ink-muted mt-1">{description}</p>
           )}
         </div>
         {actions && <div className="flex items-center gap-2.5">{actions}</div>}

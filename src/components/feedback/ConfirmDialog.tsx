@@ -51,12 +51,12 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       <div className="flex items-start gap-3.5">
         <div
           className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
-            isDestructive ? 'bg-[#FEE2E2] text-[#DC2626]' : 'bg-[#FEF3C7] text-[#D97706]'
+            isDestructive ? 'bg-error-soft text-error' : 'bg-warning-soft text-warning'
           }`}
         >
           <AlertTriangle className="w-5 h-5" />
         </div>
-        <p className="text-sm text-[#475569] leading-relaxed pt-1">{message}</p>
+        <p className="text-sm text-ink-muted leading-relaxed pt-1">{message}</p>
       </div>
     </Modal>
   );

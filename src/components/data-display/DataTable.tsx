@@ -47,17 +47,17 @@ export function DataTable<T>({
 
   return (
     <div
-      className={`w-full overflow-hidden bg-white rounded-xl border border-[#E5E7EB] shadow-xs ${className}`}
+      className={`w-full overflow-hidden bg-card rounded-xl border border-line shadow-xs ${className}`}
     >
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC]">
+            <tr className="border-b border-line bg-page">
               {columns.map((col) => (
                 <th
                   key={col.key}
                   style={{ width: col.width }}
-                  className={`px-4 py-3.5 text-xs font-semibold uppercase tracking-wider text-[#6B7280] select-none ${
+                  className={`px-4 py-3.5 text-xs font-semibold uppercase tracking-wider text-ink-muted select-none ${
                     alignStyles[col.align || 'left']
                   }`}
                 >
@@ -66,14 +66,14 @@ export function DataTable<T>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E5E7EB] text-sm text-[#1F2937]">
+          <tbody className="divide-y divide-line text-sm text-ink">
             {data.map((row, idx) => {
               const key = keyExtractor(row);
               return (
                 <tr
                   key={key}
                   onClick={() => onRowClick && onRowClick(row)}
-                  className={`transition-colors hover:bg-[#F8FAFC] ${
+                  className={`transition-colors hover:bg-page ${
                     onRowClick ? 'cursor-pointer' : ''
                   }`}
                 >

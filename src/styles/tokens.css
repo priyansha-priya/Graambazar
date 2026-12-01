@@ -164,8 +164,9 @@
   --tz-text-subtle: #7C8493;
   --tz-border: #353A44;
   --tz-border-strong: #4A505C;
-  --tz-inverse: #F1F3F5;
-  --tz-on-inverse: #181A1F;
+  /* Dark chips (toasts, cart bar) stay dark with white text; they lift off the page instead. */
+  --tz-inverse: #3A3F4A;
+  --tz-on-inverse: #FFFFFF;
   --tz-overlay: rgba(0, 0, 0, 0.7);
 
   --tz-accent-ink: #FFC933;

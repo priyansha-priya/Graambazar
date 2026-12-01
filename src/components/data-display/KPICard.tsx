@@ -25,18 +25,18 @@ export const KPICard: React.FC<KPICardProps> = ({
   trend,
   helperText,
   badgeText,
-  iconBgClass = 'bg-[#E8F5E9] text-[#218838]',
+  iconBgClass = 'bg-brand-soft text-brand-ink',
   className = '',
   size = 'md',
   onClick,
   actionLabel,
 }) => {
   const isCompact = size === 'sm';
-  const baseClasses = `w-full h-full text-left bg-white rounded-xl border border-[#E5E7EB] shadow-xs transition-all flex flex-col justify-between ${
+  const baseClasses = `w-full h-full text-left bg-card rounded-xl border border-line shadow-xs transition-all flex flex-col justify-between ${
     isCompact ? 'p-4' : 'p-5'
   } ${
     onClick
-      ? 'group cursor-pointer hover:border-[#218838]/60 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#218838] focus-visible:ring-offset-1'
+      ? 'group cursor-pointer hover:border-brand/60 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1'
       : 'hover:shadow-sm'
   } ${className}`;
 
@@ -44,7 +44,7 @@ export const KPICard: React.FC<KPICardProps> = ({
     <>
       <div className="flex items-start justify-between gap-2.5">
         <p
-          className={`font-semibold uppercase tracking-wider text-[#6B7280] leading-snug ${
+          className={`font-semibold uppercase tracking-wider text-ink-muted leading-snug ${
             isCompact ? 'text-[11px]' : 'text-xs'
           }`}
         >
@@ -65,18 +65,18 @@ export const KPICard: React.FC<KPICardProps> = ({
             <span
               className={`${
                 isCompact ? 'text-xl' : 'text-2xl'
-              } font-bold tracking-tight text-[#1F2937] tabular-nums truncate`}
+              } font-bold tracking-tight text-ink tabular-nums truncate`}
             >
               {value}
             </span>
             {badgeText && (
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569] shrink-0">
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-muted text-ink-muted shrink-0">
                 {badgeText}
               </span>
             )}
           </div>
           {onClick && (
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#9CA3AF] group-hover:text-[#218838] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-ink-subtle group-hover:text-brand-ink group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
           )}
         </div>
 
@@ -85,7 +85,7 @@ export const KPICard: React.FC<KPICardProps> = ({
             {trend && (
               <span
                 className={`inline-flex items-center gap-0.5 text-xs font-semibold shrink-0 ${
-                  trend.isPositive ? 'text-[#16A34A]' : 'text-[#DC2626]'
+                  trend.isPositive ? 'text-success' : 'text-error'
                 }`}
               >
                 {trend.isPositive ? (
@@ -100,14 +100,14 @@ export const KPICard: React.FC<KPICardProps> = ({
               <span
                 className={`${
                   isCompact ? 'text-[11px]' : 'text-xs'
-                } text-[#6B7280] truncate`}
+                } text-ink-muted truncate`}
               >
                 {helperText}
               </span>
             )}
           </div>
           {onClick && actionLabel && (
-            <span className="text-[10px] font-semibold text-[#218838] opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+            <span className="text-[10px] font-semibold text-brand-ink opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
               {actionLabel}
             </span>
           )}

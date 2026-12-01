@@ -37,10 +37,10 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         {label && (
           <label
             htmlFor={selectId}
-            className="text-xs font-semibold uppercase tracking-wider text-[#1F2937] flex items-center gap-1"
+            className="text-xs font-semibold uppercase tracking-wider text-ink flex items-center gap-1"
           >
             {label}
-            {required && <span className="text-[#DC2626] font-bold">*</span>}
+            {required && <span className="text-error font-bold">*</span>}
           </label>
         )}
 
@@ -49,13 +49,13 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             id={selectId}
             ref={ref}
             disabled={disabled}
-            className={`w-full h-11 pl-3.5 pr-10 text-sm text-[#1F2937] bg-white border rounded-xl appearance-none transition-colors
+            className={`w-full h-11 pl-3.5 pr-10 text-sm text-ink bg-card border rounded-xl appearance-none transition-colors
               ${
                 error
-                  ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]'
-                  : 'border-[#E5E7EB] focus:border-[#218838] focus:ring-1 focus:ring-[#218838]'
+                  ? 'border-error focus:border-error focus:ring-1 focus:ring-error'
+                  : 'border-line focus:border-brand focus:ring-1 focus:ring-brand'
               }
-              ${disabled ? 'bg-[#F8FAFC] text-[#9CA3AF] cursor-not-allowed' : 'cursor-pointer'}
+              ${disabled ? 'bg-page text-ink-subtle cursor-not-allowed' : 'cursor-pointer'}
               outline-none ${className}`}
             {...props}
           >
@@ -71,14 +71,14 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             ))}
           </select>
 
-          <span className="absolute right-3.5 pointer-events-none text-[#6B7280]">
+          <span className="absolute right-3.5 pointer-events-none text-ink-muted">
             <ChevronDown className="w-4 h-4" />
           </span>
         </div>
 
-        {error && <p className="text-xs text-[#DC2626] font-medium">{error}</p>}
+        {error && <p className="text-xs text-error font-medium">{error}</p>}
         {!error && helperText && (
-          <p className="text-xs text-[#6B7280]">{helperText}</p>
+          <p className="text-xs text-ink-muted">{helperText}</p>
         )}
       </div>
     );

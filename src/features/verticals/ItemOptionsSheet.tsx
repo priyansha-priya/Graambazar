@@ -77,14 +77,14 @@ export const ItemOptionsSheet: React.FC<{
         aria-modal="true"
         aria-label={`Choose options for ${item.name}`}
         onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[90dvh] w-full max-w-lg flex-col rounded-t-2xl bg-white text-left sm:rounded-2xl"
+        className="flex max-h-[90dvh] w-full max-w-lg flex-col rounded-t-2xl bg-card text-left sm:rounded-2xl"
       >
-        <header className="flex items-start justify-between gap-3 border-b border-[#F1F5F9] p-4">
+        <header className="flex items-start justify-between gap-3 border-b border-line p-4">
           <div className="min-w-0">
-            <h2 className="text-lg font-bold text-[#1F2937]">{item.name}</h2>
-            <p className="text-sm text-[#6B7280]">From {formatINR(item.variants.length ? Math.min(...item.variants.map((v) => v.pricePaise)) : item.pricePaise)}</p>
+            <h2 className="text-lg font-bold text-ink">{item.name}</h2>
+            <p className="text-sm text-ink-muted">From {formatINR(item.variants.length ? Math.min(...item.variants.map((v) => v.pricePaise)) : item.pricePaise)}</p>
           </div>
-          <button type="button" aria-label="Close" onClick={onClose} className="rounded-lg p-1 cursor-pointer hover:bg-[#F1F5F9]">
+          <button type="button" aria-label="Close" onClick={onClose} className="rounded-lg p-1 cursor-pointer hover:bg-surface-muted">
             <X className="h-5 w-5" />
           </button>
         </header>
@@ -92,22 +92,22 @@ export const ItemOptionsSheet: React.FC<{
         <div className="flex-1 space-y-5 overflow-y-auto p-4">
           {item.variants.length > 0 && (
             <fieldset>
-              <legend className="text-sm font-bold text-[#1F2937]">
-                Size <span className="text-xs font-semibold text-red-700">Required</span>
+              <legend className="text-sm font-bold text-ink">
+                Size <span className="text-xs font-semibold text-error-ink">Required</span>
               </legend>
               <div className="mt-2 space-y-2">
                 {item.variants.map((v) => (
                   <label
                     key={v.id}
                     className={`flex min-h-[44px] items-center justify-between gap-3 rounded-xl border px-3 py-2 ${
-                      variantId === v.id ? 'border-[#218838] bg-[#E8F5E9]' : 'border-[#E5E7EB]'
+                      variantId === v.id ? 'border-brand bg-brand-soft' : 'border-line'
                     } ${v.inStock ? 'cursor-pointer' : 'opacity-50'}`}
                   >
                     <span className="flex items-center gap-2 text-sm">
                       <input type="radio" name="variant" checked={variantId === v.id} disabled={!v.inStock} onChange={() => setVariantId(v.id)} />
                       {v.label}
-                      {!v.inStock && <span className="text-xs text-red-700">Out of stock</span>}
-                      {v.onlyLeft && <span className="text-xs text-amber-700">Only {v.onlyLeft} left</span>}
+                      {!v.inStock && <span className="text-xs text-error-ink">Out of stock</span>}
+                      {v.onlyLeft && <span className="text-xs text-warning-ink">Only {v.onlyLeft} left</span>}
                     </span>
                     <span className="text-sm font-semibold tabular-nums">{formatINR(v.pricePaise)}</span>
                   </label>
@@ -122,9 +122,9 @@ export const ItemOptionsSheet: React.FC<{
             const need = minFor(g);
             return (
               <fieldset key={g.id}>
-                <legend className="text-sm font-bold text-[#1F2937]">
+                <legend className="text-sm font-bold text-ink">
                   {g.name}{' '}
-                  <span className={`text-xs font-semibold ${need ? 'text-red-700' : 'text-[#6B7280]'}`}>
+                  <span className={`text-xs font-semibold ${need ? 'text-error-ink' : 'text-ink-muted'}`}>
                     {need ? 'Required' : 'Optional'}
                     {!single && ` · up to ${g.maxSelect}`}
                   </span>
@@ -134,7 +134,7 @@ export const ItemOptionsSheet: React.FC<{
                     <label
                       key={o.id}
                       className={`flex min-h-[44px] items-center justify-between gap-3 rounded-xl border px-3 py-2 ${
-                        chosen.includes(o.id) ? 'border-[#218838] bg-[#E8F5E9]' : 'border-[#E5E7EB]'
+                        chosen.includes(o.id) ? 'border-brand bg-brand-soft' : 'border-line'
                       } ${o.isAvailable ? 'cursor-pointer' : 'opacity-50'}`}
                     >
                       <span className="flex items-center gap-2 text-sm">
@@ -146,9 +146,9 @@ export const ItemOptionsSheet: React.FC<{
                           onChange={() => toggle(g.id, o.id, single, g.maxSelect)}
                         />
                         {o.label}
-                        {!o.isAvailable && <span className="text-xs text-red-700">Unavailable</span>}
+                        {!o.isAvailable && <span className="text-xs text-error-ink">Unavailable</span>}
                       </span>
-                      <span className="text-sm text-[#374151] tabular-nums">{o.priceDeltaPaise ? `+${formatINR(o.priceDeltaPaise)}` : ''}</span>
+                      <span className="text-sm text-ink tabular-nums">{o.priceDeltaPaise ? `+${formatINR(o.priceDeltaPaise)}` : ''}</span>
                     </label>
                   ))}
                 </div>
@@ -157,8 +157,8 @@ export const ItemOptionsSheet: React.FC<{
           })}
         </div>
 
-        <footer className="flex items-center gap-3 border-t border-[#F1F5F9] p-4">
-          <div className="flex items-center rounded-lg border border-[#218838] text-[#176B2C]">
+        <footer className="flex items-center gap-3 border-t border-line p-4">
+          <div className="flex items-center rounded-lg border border-brand text-brand-ink">
             <button
               type="button"
               aria-label="Decrease quantity"

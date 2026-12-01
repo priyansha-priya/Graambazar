@@ -53,7 +53,7 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
   if (!verticals) {
     return error ? (
       <div className="mx-auto max-w-6xl px-4 py-8 text-center text-sm">
-        <div role="alert" className="rounded-2xl bg-red-50 p-4 text-red-800">
+        <div role="alert" className="rounded-2xl bg-error-soft p-4 text-error-ink">
           {error}
           <button type="button" className="ml-2 font-semibold underline cursor-pointer" onClick={retry}>
             Retry
@@ -68,8 +68,8 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
   if (verticals.length === 0) {
     return (
       <div className="mx-auto max-w-xl px-4 py-10 text-center">
-        <h1 className="text-lg font-bold text-[#1F2937]">No sections are open yet</h1>
-        <p className="mt-1 text-sm text-[#6B7280]">Please check back soon.</p>
+        <h1 className="text-lg font-bold text-ink">No sections are open yet</h1>
+        <p className="mt-1 text-sm text-ink-muted">Please check back soon.</p>
       </div>
     );
   }
@@ -81,7 +81,7 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
       <div className="mx-auto max-w-6xl px-4 pt-4">
         <VerticalTabs verticals={verticals} activeId={active.id} onSelect={onSelectVertical} />
         {error && (
-          <p role="alert" className="mt-2 text-xs text-red-700">
+          <p role="alert" className="mt-2 text-xs text-error-ink">
             {error}{' '}
             <button type="button" className="font-semibold underline cursor-pointer" onClick={retry}>
               Retry
@@ -106,9 +106,9 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
         </div>
       ) : (
         <div id="vertical-panel" role="tabpanel" aria-labelledby={`vertical-tab-${active.id}`} className="mx-auto max-w-xl p-6 text-center">
-          <MapPin className="mx-auto h-8 w-8 text-[#218838]" aria-hidden="true" />
-          <h1 className="mt-3 text-xl font-bold text-[#1F2937]">Choose your delivery location</h1>
-          <p className="mt-2 text-sm text-[#6B7280]">Enter a pincode to see {active.name.toLowerCase()} shops that deliver to you.</p>
+          <MapPin className="mx-auto h-8 w-8 text-brand-ink" aria-hidden="true" />
+          <h1 className="mt-3 text-xl font-bold text-ink">Choose your delivery location</h1>
+          <p className="mt-2 text-sm text-ink-muted">Enter a pincode to see {active.name.toLowerCase()} shops that deliver to you.</p>
           <Button variant="primary" className="mt-4" onClick={onChooseLocation}>
             Choose location
           </Button>
