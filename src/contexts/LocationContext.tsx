@@ -81,7 +81,12 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     else localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   }, [signedIn]);
 
+  // Each load gets a number; a reply that is no longer the latest (the user signed out or another
+  // account signed in meanwhile) is ignored, so it can never put an old account's address back.
+  const addressRequest = useRef(0);
+
   const refreshAddresses = useCallback(async () => {
+    const request = ++addressRequest.current;
     if (!signedIn) {
       setSavedAddresses([]);
       setAddressError(null);
@@ -92,6 +97,7 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       const response = await fetch('/api/addresses');
       const data = await response.json();
+      if (request !== addressRequest.current) return;
       if (!response.ok) throw new Error(data.error || 'Unable to load saved addresses.');
       const addresses = (data.addresses || []) as SavedAddress[];
       setSavedAddresses(addresses);
@@ -109,9 +115,13 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         savedAddressId: chosen.id,
       });
     } catch (error) {
+      if (request !== addressRequest.current) return;
       setAddressError(error instanceof Error ? error.message : 'Unable to load saved addresses.');
+      // Without the account's addresses, a location that is not one of them (picked as a guest)
+      // must not be used for this account.
+      setLocation((current) => (current?.savedAddressId ? current : null));
     } finally {
-      setAddressesLoading(false);
+      if (request === addressRequest.current) setAddressesLoading(false);
     }
   }, [signedIn, selectLocation]);
 

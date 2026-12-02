@@ -52,7 +52,6 @@ import {
   LogIn,
   UserPlus,
   KeyRound,
-  RotateCcw,
   ChevronRight,
   Lock,
 } from 'lucide-react';
@@ -65,7 +64,8 @@ import { useOrders } from '../../contexts/OrderContext';
 import { useCustomerOrders } from '../../contexts/CustomerOrdersContext';
 import { useSeller } from '../../contexts/SellerContext';
 import { useUdhari } from '../../contexts/UdhariContext';
-import { useLocation } from '../../contexts/LocationContext';
+import { formatLocation, useLocation } from '../../contexts/LocationContext';
+import { useAuth } from '../../contexts/AuthContext';
 import { MOCK_SELLERS } from '../../constants/mockData';
 import { formatINR } from '../../utils/currency';
 
@@ -140,7 +140,8 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const { location } = useLocation();
-  const locationLabel = location ? [location.city, location.pincode].filter(Boolean).join(', ') : 'No delivery location selected';
+  const locationLabel = location ? formatLocation(location) : 'No delivery location selected';
+  const { authUser } = useAuth();
   const { totalItemCount: cartItemCount } = useCart();
   const { orders } = useOrders();
   const { orders: customerOrders, activeOrders } = useCustomerOrders();
@@ -161,6 +162,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     setSearchQuery('');
+    setActiveFilter('ALL');
     const unlockScroll = lockBodyScroll();
     const focusTimer = setTimeout(() => {
       searchInputRef.current?.focus();
@@ -667,52 +669,49 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
           ),
         ],
       },
-      {
-        id: 'account_auth',
-        category: 'ACCOUNT',
-        title: 'Account & Authentication',
-        subtitle: 'Sign-in, registration, and password recovery screens',
-        items: [
-          {
-            id: 'auth_login',
-            label: 'Sign In / Login',
-            description: 'Customer, Seller & Admin login screen',
-            keywords: 'auth login sign in account password otp',
-            icon: <LogIn className="w-4 h-4 text-brand-ink" />,
-            isActive: false,
-            onSelect: () => runAndClose(() => onOpenAuthScreen('LOGIN')),
-          },
-          {
-            id: 'auth_signup',
-            label: 'Create Account / Sign Up',
-            description: 'Register a new buyer or seller account',
-            keywords: 'auth signup register create account join',
-            icon: <UserPlus className="w-4 h-4 text-info" />,
-            isActive: false,
-            onSelect: () => runAndClose(() => onOpenAuthScreen('SIGNUP')),
-          },
-          {
-            id: 'auth_forgot',
-            label: 'Forgot Password',
-            description: 'Request mobile OTP or email recovery link',
-            keywords: 'auth forgot password recovery otp reset',
-            icon: <KeyRound className="w-4 h-4 text-warning" />,
-            isActive: false,
-            onSelect: () => runAndClose(() => onOpenAuthScreen('FORGOT_PASSWORD')),
-          },
-          {
-            id: 'auth_reset',
-            label: 'Reset Password',
-            description: 'Set a new account password securely',
-            keywords: 'auth reset password update credentials',
-            icon: <RotateCcw className="w-4 h-4 text-ink-muted" />,
-            isActive: false,
-            onSelect: () => runAndClose(() => onOpenAuthScreen('RESET_PASSWORD')),
-          },
-        ],
-      },
+      // Sign-in screens are for guests only; a signed-in user signs out from the account menu.
+      ...(authUser
+        ? []
+        : [
+            {
+              id: 'account_auth',
+              category: 'ACCOUNT' as const,
+              title: 'Account & Authentication',
+              subtitle: 'Sign-in, registration, and password recovery screens',
+              items: [
+                {
+                  id: 'auth_login',
+                  label: 'Sign In / Login',
+                  description: 'Customer, Seller & Admin login screen',
+                  keywords: 'auth login sign in account password otp',
+                  icon: <LogIn className="w-4 h-4 text-brand-ink" />,
+                  isActive: false,
+                  onSelect: () => runAndClose(() => onOpenAuthScreen('LOGIN')),
+                },
+                {
+                  id: 'auth_signup',
+                  label: 'Create Account / Sign Up',
+                  description: 'Register a new buyer or seller account',
+                  keywords: 'auth signup register create account join',
+                  icon: <UserPlus className="w-4 h-4 text-info" />,
+                  isActive: false,
+                  onSelect: () => runAndClose(() => onOpenAuthScreen('SIGNUP')),
+                },
+                {
+                  id: 'auth_forgot',
+                  label: 'Forgot Password',
+                  description: 'Request mobile OTP or email recovery link',
+                  keywords: 'auth forgot password recovery otp reset',
+                  icon: <KeyRound className="w-4 h-4 text-warning" />,
+                  isActive: false,
+                  onSelect: () => runAndClose(() => onOpenAuthScreen('FORGOT_PASSWORD')),
+                },
+              ],
+            }
+          ]),
     ];
   }, [
+    authUser,
     activePortalRole,
     customerView,
     customerVertical,
@@ -881,7 +880,8 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             aria-label="Filter sections by portal"
             className="flex items-center gap-1.5 overflow-x-auto pb-0.5"
           >
-            {filterTabs.map((tab) => {
+            {/* A filter with nothing in it (e.g. Account once signed in) is not offered. */}
+            {filterTabs.filter((tab) => tab.key === 'ALL' || tab.count > 0).map((tab) => {
               const isSelected = activeFilter === tab.key;
               return (
                 <button
