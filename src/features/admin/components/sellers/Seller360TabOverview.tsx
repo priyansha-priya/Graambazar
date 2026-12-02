@@ -27,7 +27,6 @@ import {
   MasterSellerRecord,
   SellerBusinessType,
   VerticalConfigRecord,
-  VillageServiceAreaRecord,
 } from '../../../../types/admin';
 import { Badge } from '../../../../components/ui/Badge';
 import { Button } from '../../../../components/ui/Button';
@@ -63,7 +62,6 @@ export interface Seller360TabOverviewProps {
   financials: SellerFinancialSummary;
   orderMetrics: SellerOrderMetrics;
   verticalConfigs: VerticalConfigRecord[];
-  serviceAreas: VillageServiceAreaRecord[];
   canManage: boolean;
   onSaveStoreConfig: (sellerId: string, patch: Partial<MasterSellerRecord>) => void;
 }
@@ -74,7 +72,6 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
   financials,
   orderMetrics,
   verticalConfigs,
-  serviceAreas,
   canManage,
   onSaveStoreConfig,
 }) => {
@@ -82,9 +79,6 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
   const [editConfig, setEditConfig] = useState({
     businessType: (seller.businessType || 'MULTI_CATEGORY') as SellerBusinessType,
     supportedVerticals: seller.supportedVerticals?.length ? [...seller.supportedVerticals] : [seller.vertical],
-    serviceableVillageIds: seller.serviceableVillageIds?.length
-      ? [...seller.serviceableVillageIds]
-      : [seller.villageId],
     fulfilmentModes: (seller.fulfilmentModes?.length
       ? [...seller.fulfilmentModes]
       : ['DELIVERY', 'PICKUP']) as ('DELIVERY' | 'PICKUP')[],
@@ -96,9 +90,6 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
     setEditConfig({
       businessType: (seller.businessType || 'MULTI_CATEGORY') as SellerBusinessType,
       supportedVerticals: seller.supportedVerticals?.length ? [...seller.supportedVerticals] : [seller.vertical],
-      serviceableVillageIds: seller.serviceableVillageIds?.length
-        ? [...seller.serviceableVillageIds]
-        : [seller.villageId],
       fulfilmentModes: (seller.fulfilmentModes?.length
         ? [...seller.fulfilmentModes]
         : ['DELIVERY', 'PICKUP']) as ('DELIVERY' | 'PICKUP')[],
@@ -126,9 +117,6 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
       supportedVerticals: editConfig.supportedVerticals.length
         ? editConfig.supportedVerticals
         : [primaryVertical],
-      serviceableVillageIds: editConfig.serviceableVillageIds.length
-        ? editConfig.serviceableVillageIds
-        : [seller.villageId],
       fulfilmentModes: editConfig.fulfilmentModes.length ? editConfig.fulfilmentModes : ['PICKUP'],
       openingHours: editConfig.openingHours,
       commissionRateBps: Math.round((parseFloat(editConfig.commissionPercent) || 4) * 100),
@@ -195,7 +183,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
             </div>
             <p className="text-[11px] text-ink-muted flex items-center gap-1 pt-1">
               <MapPin className="w-3.5 h-3.5 text-brand-ink shrink-0" />
-              {seller.villageName}, {seller.district || 'Unnao'} ({seller.pinCode || '209801'})
+              {[seller.villageName, seller.district].filter(Boolean).join(', ')} ({seller.pinCode})
             </p>
           </div>
 
@@ -408,24 +396,24 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
             <div className="col-span-2">
               <dt className="text-[11px] text-ink-muted">Shop Address</dt>
               <dd className="font-semibold text-ink">
-                {seller.shopAddress || `Main Market, ${seller.villageName}`}
+                {seller.shopAddress || '—'}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] text-ink-muted">Village</dt>
+              <dt className="text-[11px] text-ink-muted">Locality</dt>
               <dd className="font-bold text-ink">{seller.villageName}</dd>
             </div>
             <div>
               <dt className="text-[11px] text-ink-muted">District</dt>
-              <dd className="font-semibold text-ink">{seller.district || 'Unnao'}</dd>
+              <dd className="font-semibold text-ink">{seller.district || '—'}</dd>
             </div>
             <div>
               <dt className="text-[11px] text-ink-muted">State</dt>
-              <dd className="font-semibold text-ink">{seller.state || 'Uttar Pradesh'}</dd>
+              <dd className="font-semibold text-ink">{seller.state || '—'}</dd>
             </div>
             <div>
               <dt className="text-[11px] text-ink-muted">PIN Code</dt>
-              <dd className="font-mono font-semibold text-ink">{seller.pinCode || '209801'}</dd>
+              <dd className="font-mono font-semibold text-ink">{seller.pinCode}</dd>
             </div>
             <div className="col-span-2 pt-2 border-t border-line">
               <dt className="text-[11px] text-ink-muted">Bank Account (Masked)</dt>
@@ -447,7 +435,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
               <Settings2 className="w-4 h-4 text-brand-ink" /> Store Operations &amp; Serviceability Configuration
             </h4>
             <p className="text-[11px] text-ink-muted">
-              Serves {seller.serviceableVillageIds?.length || 1} village(s) • Commission {(seller.commissionRateBps / 100).toFixed(1)}%
+              Serves {(seller.serviceableVillageIds?.length ?? 0) + 1} pincode(s) • Commission {(seller.commissionRateBps / 100).toFixed(1)}%
             </p>
           </div>
           {canManage && (
@@ -516,35 +504,10 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
               </div>
             </div>
 
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
-                Serviceable Delivery Villages
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {serviceAreas.map((v) => {
-                  const active = editConfig.serviceableVillageIds.includes(v.id);
-                  return (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() =>
-                        setEditConfig({
-                          ...editConfig,
-                          serviceableVillageIds: toggleItem(editConfig.serviceableVillageIds, v.id),
-                        })
-                      }
-                      className={`px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
-                        active
-                          ? 'bg-brand text-white border-brand'
-                          : 'bg-card text-ink-muted border-line'
-                      }`}
-                    >
-                      {v.name}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <p className="text-[11px] text-ink-muted">
+              Delivery radius and service pincodes are edited in{' '}
+              <span className="font-semibold text-ink">Seller Coverage</span>.
+            </p>
 
             <div className="flex items-center justify-between flex-wrap gap-3 pt-2 border-t border-line">
               <div className="flex gap-2">

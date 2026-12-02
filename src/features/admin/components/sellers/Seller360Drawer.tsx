@@ -96,7 +96,6 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
     supportCases,
     auditLogs,
     verticalConfigs,
-    serviceAreas,
     currentAdmin,
     hasPermission,
     updateSellerConfig,
@@ -396,7 +395,6 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
               financials={financials}
               orderMetrics={orderMetrics}
               verticalConfigs={verticalConfigs}
-              serviceAreas={serviceAreas}
               canManage={canManageSellers}
               onSaveStoreConfig={(sellerId, patch) => {
                 const res = updateSellerConfig(sellerId, patch);

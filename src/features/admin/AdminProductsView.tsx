@@ -135,7 +135,9 @@ export const AdminProductsView: React.FC = () => {
     () =>
       products.filter((p) => {
         if (p.inventoryMode === 'PREPARED_FOOD' || p.inventoryMode === 'MADE_TO_ORDER') return false;
-        return (p.stockQuantity ?? 0) <= (p.lowStockThreshold ?? 5);
+        // No stockQuantity = the server does not track stock for this product.
+        if (p.stockQuantity === undefined) return false;
+        return p.stockQuantity <= (p.lowStockThreshold ?? 5);
       }).length,
     [products]
   );
@@ -358,7 +360,7 @@ export const AdminProductsView: React.FC = () => {
         { header: 'Inventory Mode', accessor: (p) => p.inventoryMode },
         { header: 'MRP (INR)', accessor: (p) => (p.mrpPaise / 100).toFixed(2) },
         { header: 'Price (INR)', accessor: (p) => (p.pricePaise / 100).toFixed(2) },
-        { header: 'Stock', accessor: (p) => p.stockQuantity ?? 'N/A' },
+        { header: 'Stock', accessor: (p) => p.stockQuantity ?? 'Not tracked' },
         { header: 'Variants', accessor: (p) => p.variants.length },
         { header: 'Moderation', accessor: (p) => p.moderationStatus },
         { header: 'Available', accessor: (p) => (p.isAvailable ? 'Yes' : 'No') },
@@ -514,7 +516,8 @@ export const AdminProductsView: React.FC = () => {
                       (prod.inventoryMode === 'QUANTITY_STOCK' ||
                         prod.inventoryMode === 'WEIGHT_STOCK' ||
                         prod.inventoryMode === 'VARIANT_STOCK') &&
-                      (prod.stockQuantity ?? 0) <= (prod.lowStockThreshold ?? 5);
+                      prod.stockQuantity !== undefined &&
+                      prod.stockQuantity <= (prod.lowStockThreshold ?? 5);
 
                     return (
                       <tr key={prod.id} className="hover:bg-page transition-colors">
@@ -570,7 +573,7 @@ export const AdminProductsView: React.FC = () => {
                                   isLowStock ? 'text-error' : 'text-ink'
                                 }`}
                               >
-                                {prod.stockQuantity ?? 0} in stock
+                                {prod.stockQuantity === undefined ? 'Stock not tracked' : `${prod.stockQuantity} in stock`}
                                 {isLowStock && ' (Low Stock)'}
                               </span>
                             )}

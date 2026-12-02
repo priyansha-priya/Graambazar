@@ -107,8 +107,14 @@ export interface SellerApplication {
   businessName: string;
   businessType?: SellerBusinessType;
   phone: string;
+  /** Legacy alias: the application's pincode. */
   villageId: string;
+  /** Legacy alias: locality, or the city. */
   villageName: string;
+  pincode?: string;
+  city?: string;
+  state?: string;
+  addressLine?: string;
   vertical: string;
   supportedVerticals?: string[];
   fssaiNumber?: string;
