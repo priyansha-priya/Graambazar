@@ -22,6 +22,8 @@ export interface OrderStatusWorkflowDropdownProps {
   fulfilmentMode: 'DELIVERY' | 'PICKUP';
   disabled?: boolean;
   openUpward?: boolean;
+  /** Limits the menu to these choices (e.g. the admin actions); all workflow steps when omitted. */
+  allowedKeys?: WorkflowStatusKey[];
   onSelectWorkflowStatus: (nextKey: WorkflowStatusKey) => void;
 }
 
@@ -30,10 +32,14 @@ export const OrderStatusWorkflowDropdown: React.FC<OrderStatusWorkflowDropdownPr
   fulfilmentMode,
   disabled = false,
   openUpward = false,
+  allowedKeys,
   onSelectWorkflowStatus,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const options = allowedKeys
+    ? WORKFLOW_STATUS_OPTIONS.filter((opt) => allowedKeys.includes(opt.key))
+    : WORKFLOW_STATUS_OPTIONS;
 
   const currentMeta = ORDER_STATUS_META[currentStatus];
   const currentKey = mapOrderStatusToWorkflowKey(currentStatus);
@@ -95,7 +101,7 @@ export const OrderStatusWorkflowDropdown: React.FC<OrderStatusWorkflowDropdownPr
         >
           <div className="px-3 py-1.5 border-b border-line flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
-              Status Workflow
+              {allowedKeys ? 'Admin actions' : 'Status Workflow'}
             </span>
             <span className="text-[10px] font-semibold text-ink-subtle">
               {fulfilmentMode === 'PICKUP' ? 'Pickup' : 'Delivery'}
@@ -103,7 +109,7 @@ export const OrderStatusWorkflowDropdown: React.FC<OrderStatusWorkflowDropdownPr
           </div>
 
           <div className="max-h-72 overflow-y-auto py-1 divide-y divide-line">
-            {WORKFLOW_STATUS_OPTIONS.map((opt) => {
+            {options.map((opt) => {
               const isSelected = currentKey === opt.key && currentStatus !== 'delivery_failed';
               const displayLabel =
                 opt.key === 'ready'

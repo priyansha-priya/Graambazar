@@ -20,7 +20,7 @@ export type AdminModuleKey =
   | 'APPLICATIONS'
   | 'SELLERS'
   | 'SAFETY_QUALITY'
-  | 'SERVICE_AREAS'
+  | 'SELLER_COVERAGE'
   | 'ORDERS'
   | 'CUSTOMERS'
   | 'DELIVERY_FLEET'
@@ -47,6 +47,11 @@ export interface RoleModulePermission {
 
 export type RolePermissionMatrix = Record<AdminRole, Record<AdminModuleKey, RoleModulePermission>>;
 
+export interface AdminAreaScope {
+  state: string;
+  city?: string;
+}
+
 export interface AdminUser {
   id: string;
   name: string;
@@ -54,7 +59,8 @@ export interface AdminUser {
   phone: string;
   role: AdminRole;
   status?: 'ACTIVE' | 'SUSPENDED';
-  assignedVillages?: string[]; // ['ALL'] or specific villageIds
+  /** 'ALL', or the states / cities this admin works in (GET /api/admin/rbac/summary). */
+  assignedAreas?: AdminAreaScope[] | 'ALL';
   lastActiveAt?: string;
   avatar?: string;
 }
@@ -107,8 +113,14 @@ export interface SellerApplication {
   businessName: string;
   businessType?: SellerBusinessType;
   phone: string;
+  /** Legacy alias: the application's pincode. */
   villageId: string;
+  /** Legacy alias: locality, or the city. */
   villageName: string;
+  pincode?: string;
+  city?: string;
+  state?: string;
+  addressLine?: string;
   vertical: string;
   supportedVerticals?: string[];
   fssaiNumber?: string;
@@ -472,15 +484,24 @@ export interface VillageServiceAreaRecord {
   landmarks?: string[];
 }
 
-export interface InterVillageRouteRecord {
+/** GET /api/admin/seller-coverage and GET/PATCH /api/admin/sellers/:id/coverage. `id` is the seller slug. */
+export interface SellerCoverageRecord {
   id: string;
-  fromVillageId: string;
-  fromVillageName: string;
-  toVillageId: string;
-  toVillageName: string;
-  distanceKm: number;
-  surchargePaise: number;
-  isActive: boolean;
+  name: string;
+  pincode: string;
+  latitude: number | null;
+  longitude: number | null;
+  /** Null = no radius limit: the shop's own pincode plus `servicePincodes`. */
+  deliveryRadiusKm: number | null;
+  servicePincodes: string[];
+  offersDelivery: boolean;
+  status: string;
+}
+
+/** POST /api/admin/coverage/check: only the shops that deliver to the point are listed. */
+export interface CoverageCheckResult {
+  pincode: string;
+  sellers: { id: string; name: string; pincode: string; delivers: boolean; distanceKm: number | null; reason?: string }[];
 }
 
 export interface FeeRuleRecord {
@@ -557,8 +578,11 @@ export interface PlatformSettingsRecord {
 }
 
 export interface AuditLogRecord {
+  /** Decimal string (the database key is a bigint). */
   id: string;
   actor: string;
+  /** The acting user's id, when the server knows it. */
+  actorUserId?: string;
   actorRole: AdminRole | 'SELLER' | 'SYSTEM';
   actionType: string;
   targetEntity: string;
@@ -746,8 +770,12 @@ export interface DeliveryPartnerRecord {
   id: string;
   name: string;
   phone: string;
-  villageId: string;
-  villageName: string;
+  pincode: string;
+  city: string;
+  state: string;
+  /** Transitional aliases from the backend: the pincode and the city. */
+  villageId?: string;
+  villageName?: string;
   vehicleType: 'CYCLE' | 'BIKE' | 'E_RICKSHAW';
   vehicleNumber?: string;
   kycVerified: boolean;
@@ -755,5 +783,18 @@ export interface DeliveryPartnerRecord {
   completedDeliveries: number;
   rating: number;
   joinedAt: string;
+}
+
+/** Body of POST /api/admin/delivery-partners (PATCH takes any subset). */
+export interface DeliveryPartnerInput {
+  name: string;
+  phone: string;
+  pincode: string;
+  city: string;
+  state: string;
+  vehicleType: DeliveryPartnerRecord['vehicleType'];
+  vehicleNumber?: string;
+  kycVerified: boolean;
+  status: DeliveryPartnerRecord['status'];
 }
 

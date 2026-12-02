@@ -16,7 +16,6 @@ import {
   X,
 } from 'lucide-react';
 import { useAdmin } from '../../../contexts/AdminContext';
-import { useOrders } from '../../../contexts/OrderContext';
 import { AdminViewType } from '../../../components/layout/AdminSidebar';
 
 interface AdminHeaderToolsProps {
@@ -44,7 +43,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
     flaggedReviewsCount,
     hasPermission,
   } = useAdmin();
-  const { orders } = useOrders();
+  const { adminOrders: orders } = useAdmin();
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -195,7 +194,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
           category: 'Village',
           title: v.name,
           subtitle: `PIN ${v.postalCode} • ${v.district}`,
-          targetView: 'SERVICE_AREAS',
+          targetView: 'SELLER_COVERAGE',
         });
       }
     });

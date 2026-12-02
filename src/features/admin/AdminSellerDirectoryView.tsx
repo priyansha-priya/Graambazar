@@ -29,7 +29,6 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
-import { useOrders } from '../../contexts/OrderContext';
 import { MasterSellerRecord } from '../../types/admin';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -105,7 +104,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
     requestSellerKycChanges,
     hasPermission,
   } = useAdmin();
-  const { orders } = useOrders();
+  const { adminOrders: orders } = useAdmin();
 
   const canManage = hasPermission('SELLERS', 'manage');
 
@@ -446,7 +445,8 @@ export const AdminSellerDirectoryView: React.FC = () => {
         { header: 'Shop / Seller Name', accessor: (s) => s.name },
         { header: 'Owner Name', accessor: (s) => s.ownerName },
         { header: 'Phone Number', accessor: (s) => s.phone },
-        { header: 'Village / Location', accessor: (s) => s.villageName },
+        { header: 'Locality', accessor: (s) => s.villageName },
+        { header: 'Pincode', accessor: (s) => s.pinCode ?? s.villageId },
         {
           header: 'Business Category / Vertical',
           accessor: (s) => (s.supportedVerticals || [s.vertical]).join(' | '),
@@ -864,14 +864,14 @@ export const AdminSellerDirectoryView: React.FC = () => {
             />
           </div>
 
-          {/* Village Filter */}
+          {/* Shop pincode filter */}
           <select
-            aria-label="Filter by village"
+            aria-label="Filter by shop pincode"
             value={villageFilter}
             onChange={(e) => setVillageFilter(e.target.value)}
             className="h-10 px-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand cursor-pointer"
           >
-            <option value="ALL">All Villages</option>
+            <option value="ALL">All pincodes</option>
             {serviceAreas.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.name}
@@ -1012,7 +1012,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
                     <th className="py-3.5 px-4">Shop / Seller</th>
                     <th className="py-3.5 px-3">Owner</th>
                     <th className="py-3.5 px-3">Phone</th>
-                    <th className="py-3.5 px-3">Village</th>
+                    <th className="py-3.5 px-3">Location</th>
                     <th className="py-3.5 px-3">Vertical / Category</th>
                     <th className="py-3.5 px-3">Registered</th>
                     <th className="py-3.5 px-3">KYC Status</th>
@@ -1090,9 +1090,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
                         {/* Village */}
                         <td className="py-3.5 px-3 whitespace-nowrap">
                           <p className="font-semibold text-ink">{seller.villageName}</p>
-                          <p className="text-[10px] text-ink-muted">
-                            Serves {seller.serviceableVillageIds?.length || 1} area(s)
-                          </p>
+                          <p className="text-[10px] text-ink-muted font-mono">{seller.pinCode}</p>
                         </td>
 
                         {/* Vertical / Category */}

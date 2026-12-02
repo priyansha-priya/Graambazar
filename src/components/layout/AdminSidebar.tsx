@@ -259,8 +259,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       groupName: 'Logistics & Operations',
       items: [
         {
-          id: 'SERVICE_AREAS',
-          label: 'Villages & Routes',
+          id: 'SELLER_COVERAGE',
+          label: 'Seller Coverage',
           hindiLabel: 'गाँव और डिलीवरी सीमा',
           icon: <MapPin className="w-4 h-4 shrink-0" />,
         },

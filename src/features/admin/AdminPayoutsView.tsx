@@ -25,7 +25,6 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
-import { useOrders } from '../../contexts/OrderContext';
 import {
   PaymentTransactionRecord,
   RefundLedgerRecord,
@@ -87,7 +86,7 @@ export const AdminPayoutsView: React.FC = () => {
     hasPermission,
   } = useAdmin();
 
-  const { orders } = useOrders();
+  const { adminOrders: orders } = useAdmin();
 
   const canManage = hasPermission('PAYOUTS', 'manage');
   const canApprove = hasPermission('PAYOUTS', 'approve');

@@ -10,7 +10,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
-import { DeliveryPartnerRecord } from '../../types/admin';
+import { DeliveryPartnerInput, DeliveryPartnerRecord } from '../../types/admin';
 import { KPICard } from '../../components/data-display/KPICard';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -22,11 +22,11 @@ import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 export const AdminDeliveryFleetView: React.FC = () => {
   const {
     deliveryPartners,
-    serviceAreas,
     addDeliveryPartner,
     updateDeliveryPartner,
     deleteDeliveryPartner,
     hasPermission,
+    lastApiError,
   } = useAdmin();
 
   const canManage = hasPermission('DELIVERY_FLEET', 'manage');
@@ -34,10 +34,17 @@ export const AdminDeliveryFleetView: React.FC = () => {
   const [editing, setEditing] = useState<DeliveryPartnerRecord | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [formError, setFormError] = useState('');
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  // The server's message is read live from context (adminRequest sets it on a refused save).
+  const modalError = formError || (saveFailed ? lastApiError || 'Could not save. Please try again.' : '');
   const [form, setForm] = useState({
     name: '',
     phone: '',
-    villageId: serviceAreas[0]?.id || 'vil_rampur',
+    pincode: '',
+    city: '',
+    state: '',
     vehicleType: 'BIKE' as DeliveryPartnerRecord['vehicleType'],
     vehicleNumber: '',
     kycVerified: true,
@@ -55,7 +62,9 @@ export const AdminDeliveryFleetView: React.FC = () => {
       setForm({
         name: partner.name,
         phone: partner.phone,
-        villageId: partner.villageId,
+        pincode: partner.pincode ?? partner.villageId ?? '',
+        city: partner.city ?? partner.villageName ?? '',
+        state: partner.state ?? '',
         vehicleType: partner.vehicleType,
         vehicleNumber: partner.vehicleNumber || '',
         kycVerified: partner.kycVerified,
@@ -66,37 +75,48 @@ export const AdminDeliveryFleetView: React.FC = () => {
       setForm({
         name: '',
         phone: '',
-        villageId: serviceAreas[0]?.id || 'vil_rampur',
+        pincode: '',
+        city: '',
+        state: '',
         vehicleType: 'BIKE',
         vehicleNumber: '',
         kycVerified: true,
         status: 'AVAILABLE',
       });
     }
+    setFormError('');
+    setSaveFailed(false);
     setModalOpen(true);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.phone.trim()) return;
-    const village = serviceAreas.find((a) => a.id === form.villageId);
-    const payload = {
+    if (!/^[1-9][0-9]{5}$/.test(form.pincode.trim()) || !form.city.trim() || !form.state.trim()) {
+      setFormError('Enter a six-digit pincode, the city and the state.');
+      return;
+    }
+    const payload: DeliveryPartnerInput = {
       name: form.name.trim(),
       phone: form.phone.trim(),
-      villageId: form.villageId,
-      villageName: village?.name || 'Rampur Kalan',
+      pincode: form.pincode.trim(),
+      city: form.city.trim(),
+      state: form.state.trim(),
       vehicleType: form.vehicleType,
-      vehicleNumber: form.vehicleNumber.trim() || undefined,
+      // An empty string clears the number on edit (the server ignores undefined).
+      vehicleNumber: form.vehicleNumber.trim(),
       kycVerified: form.kycVerified,
       status: form.status,
     };
-    if (editing) {
-      updateDeliveryPartner(editing.id, payload);
-      showToast(`Updated delivery partner ${payload.name}.`);
-    } else {
-      addDeliveryPartner(payload);
-      showToast(`Registered delivery partner ${payload.name}.`);
+    setFormError('');
+    setSaving(true);
+    const ok = editing ? await updateDeliveryPartner(editing.id, payload) : await addDeliveryPartner(payload);
+    setSaving(false);
+    if (!ok) {
+      setSaveFailed(true);
+      return;
     }
+    showToast(editing ? `Updated delivery partner ${payload.name}.` : `Registered delivery partner ${payload.name}.`);
     setModalOpen(false);
   };
 
@@ -194,7 +214,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
                   <td className="py-3.5 px-4 font-semibold text-ink">
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="w-3 h-3 text-brand-ink" />
-                      {d.villageName}
+                      {[d.city || d.villageName, d.pincode || d.villageId].filter(Boolean).join(' · ')}
                     </span>
                   </td>
                   <td className="py-3.5 px-4">
@@ -249,10 +269,10 @@ export const AdminDeliveryFleetView: React.FC = () => {
       <Modal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? 'Edit Delivery Partner' : 'Register Village Delivery Partner'}
+        title={editing ? 'Edit Delivery Partner' : 'Register Delivery Partner'}
         size="md"
       >
-        <form onSubmit={handleSave} className="space-y-4 text-left">
+        <form onSubmit={(e) => void handleSave(e)} className="space-y-4 text-left">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               label="Full Name"
@@ -269,13 +289,30 @@ export const AdminDeliveryFleetView: React.FC = () => {
               required
             />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Select
-              label="Assigned Village"
-              value={form.villageId}
-              onChange={(e) => setForm({ ...form, villageId: e.target.value })}
-              options={serviceAreas.map((a) => ({ value: a.id, label: a.name }))}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Input
+              label="Pincode"
+              inputMode="numeric"
+              maxLength={6}
+              value={form.pincode}
+              onChange={(e) => setForm({ ...form, pincode: e.target.value.replace(/[^0-9]/g, '') })}
+              placeholder="481776"
+              required
             />
+            <Input
+              label="City / Town"
+              value={form.city}
+              onChange={(e) => setForm({ ...form, city: e.target.value })}
+              required
+            />
+            <Input
+              label="State"
+              value={form.state}
+              onChange={(e) => setForm({ ...form, state: e.target.value })}
+              required
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Select
               label="Vehicle Type"
               value={form.vehicleType}
@@ -294,6 +331,8 @@ export const AdminDeliveryFleetView: React.FC = () => {
               onChange={(e) => setForm({ ...form, vehicleNumber: e.target.value })}
               placeholder="UP-35-XX-0000"
             />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Select
               label="Operational Status"
               value={form.status}
@@ -315,11 +354,16 @@ export const AdminDeliveryFleetView: React.FC = () => {
               className="w-4 h-4 accent-brand"
             />
           </label>
+          {modalError && (
+            <p role="alert" className="text-xs text-error-ink bg-error-soft border border-error-line rounded-xl px-3 py-2">
+              {modalError}
+            </p>
+          )}
           <div className="flex justify-end gap-2 pt-2 border-t border-line">
-            <Button variant="secondary" size="sm" type="button" onClick={() => setModalOpen(false)}>
+            <Button variant="secondary" size="sm" type="button" onClick={() => setModalOpen(false)} disabled={saving}>
               Cancel
             </Button>
-            <Button variant="primary" size="sm" type="submit">
+            <Button variant="primary" size="sm" type="submit" isLoading={saving}>
               {editing ? 'Update Partner' : 'Register Partner'}
             </Button>
           </div>
@@ -331,8 +375,9 @@ export const AdminDeliveryFleetView: React.FC = () => {
         onClose={() => setDeleteId(null)}
         onConfirm={() => {
           if (deleteId) {
-            deleteDeliveryPartner(deleteId);
-            showToast('Removed delivery partner from fleet.');
+            void deleteDeliveryPartner(deleteId).then((ok) =>
+              showToast(ok ? 'Removed delivery partner from fleet.' : 'Could not remove the partner (see the message above).')
+            );
           }
           setDeleteId(null);
         }}

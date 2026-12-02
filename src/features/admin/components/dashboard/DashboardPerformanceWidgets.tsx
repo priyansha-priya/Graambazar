@@ -542,7 +542,7 @@ export const VillageSalesOverviewWidget: React.FC<VillageSalesOverviewWidgetProp
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => onNavigate('SERVICE_AREAS')}
+            onClick={() => onNavigate('SELLER_COVERAGE')}
             rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
           >
             View All

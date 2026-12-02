@@ -109,7 +109,7 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
       const total = p.variants.reduce((s, v) => s + v.stockQuantity, 0);
       return `${total} (${p.variants.length} variants)`;
     }
-    return `${p.stockQuantity ?? 0} in stock`;
+    return p.stockQuantity === undefined ? 'Stock not tracked' : `${p.stockQuantity} in stock`;
   };
 
   return (

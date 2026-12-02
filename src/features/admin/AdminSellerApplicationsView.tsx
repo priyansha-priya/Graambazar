@@ -84,6 +84,8 @@ export const AdminSellerApplicationsView: React.FC = () => {
         app.businessName.toLowerCase().includes(q) ||
         app.applicantName.toLowerCase().includes(q) ||
         app.villageName.toLowerCase().includes(q) ||
+        (app.city ?? '').toLowerCase().includes(q) ||
+        (app.pincode ?? app.villageId).includes(q) ||
         app.phone.includes(q);
       return matchS && matchV && matchQ;
     });
@@ -189,7 +191,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
               <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                 <tr>
                   <th className="py-3.5 px-4">Business / Applicant</th>
-                  <th className="py-3.5 px-4">Village</th>
+                  <th className="py-3.5 px-4">Location</th>
                   <th className="py-3.5 px-4">Verticals & Type</th>
                   <th className="py-3.5 px-4">KYC Progress</th>
                   <th className="py-3.5 px-4">Status</th>
@@ -208,7 +210,10 @@ export const AdminSellerApplicationsView: React.FC = () => {
                         <p className="font-bold text-ink">{app.businessName}</p>
                         <p className="text-[11px] text-ink-muted">{app.applicantName} • {app.phone}</p>
                       </td>
-                      <td className="py-3.5 px-4 font-semibold text-ink">{app.villageName}</td>
+                      <td className="py-3.5 px-4">
+                        <p className="font-semibold text-ink">{app.city || app.villageName}</p>
+                        <p className="text-[11px] text-ink-muted font-mono">{app.pincode ?? app.villageId}</p>
+                      </td>
                       <td className="py-3.5 px-4">
                         <div className="flex flex-wrap gap-1">
                           {verts.map((v) => (
@@ -312,8 +317,13 @@ export const AdminSellerApplicationsView: React.FC = () => {
                   <p className="font-bold text-ink">{selectedApp.phone}</p>
                 </div>
                 <div>
-                  <span className="text-ink-muted">Village:</span>
-                  <p className="font-bold text-ink">{selectedApp.villageName}</p>
+                  <span className="text-ink-muted">Address:</span>
+                  <p className="font-bold text-ink">
+                    {[selectedApp.addressLine, selectedApp.villageName, selectedApp.city, selectedApp.state]
+                      .filter((part, i, all) => part && all.indexOf(part) === i)
+                      .join(', ')}{' '}
+                    <span className="font-mono">{selectedApp.pincode ?? selectedApp.villageId}</span>
+                  </p>
                 </div>
                 <div>
                   <span className="text-ink-muted">Business Type:</span>
