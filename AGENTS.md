@@ -109,6 +109,23 @@ town or village. This repo is the React app; the API lives in the separate `back
 
 - `GET /api/catalog/masters`: `packagingMasters: [records] → []`; `variantMasters` now represents `catalog_items` (UUID `id`, schema `categoryId`/`unitId`, `family_key` in `productId`, shared catalog MRP). Per-store `sellingPricePaise`, `stockQuantity`, and `lowStockThreshold` are removed from this shared catalog list; store values come from products. Consumers: `src/contexts/AdminContext.tsx`, `src/features/admin/masters/ProductVariantSizeMasterView.tsx`, `src/features/seller/components/SellerAddProductModal.tsx`, and `src/features/seller/SellerCatalogView.tsx`. `src/features/admin/masters/PackagingMasterView.tsx` must be retired or hidden.
 
+### Admin order follow-ups (backend) to adopt
+
+- `GET /api/admin/orders`: each order now has `returnInfo` (latest return with `returnedItems`),
+  `refundInfo` (latest refund; `status` PENDING / PROCESSING / COMPLETED / FAILED) and the new
+  `refundedPaise` (refunds that are initiated, processing or completed). `cancellation.refundEligible`
+  is the stored value. Consumers: `src/contexts/AdminContext.tsx` (drop the `orderActionInfo` session
+  stopgap), `src/features/admin/components/AdminOrderActionModals.tsx` (prefill the refund with
+  `totalPaise - refundedPaise`), `src/features/admin/components/AdminOrderDetailDrawer.tsx`
+  (`canIssueRefund` from `refundedPaise`).
+- `POST /api/admin/orders/:orderNumber/refund` and `PATCH /api/admin/refunds/:id/status`: 409 with a
+  message when nothing was collected or the refunds would exceed the order total; a completed
+  (PROCESSED) refund is final (409); a malformed refund id returns 404. `initiatedBy` in the body is
+  ignored (the server records the signed-in admin).
+- `POST /api/admin/orders/:orderNumber/cancel`: always recorded as ADMIN and audited; `cancelledBy` /
+  `refundEligible` in the body are ignored; an invalid transition returns 409 (was 500).
+- `GET /api/admin/sellers`: `logoBgClass` removed (the admin screens no longer read it).
+
 ### Phase 6 backend shape changes to adopt
 
 - Exact Phase 6 response changes (envelopes and field names are retained): `GET /api/admin/customers` keeps `villageId` / `villageName` but now returns pincode / city; `GET /api/admin/offers` keeps `villageId` but its value is the coupon pincode; `GET /api/admin/cms/banners` and `/api/admin/broadcasts` keep `targetVillage` but return pincode, city, or state; `GET /api/admin/payouts`, `/api/admin/payment-transactions`, and `/api/admin/refunds` keep `villageName` but return city. UUIDs replace legacy IDs in `id` fields on finance, engagement, and safety records. Consumers: `src/contexts/AdminContext.tsx`, `src/features/admin/AdminCustomersView.tsx`, `src/features/admin/AdminCmsBannersView.tsx`, `src/features/admin/AdminBroadcastsView.tsx`, `src/features/admin/AdminFeeRulesView.tsx`, `src/features/admin/AdminOffersView.tsx`, `src/features/admin/AdminTaxPoliciesView.tsx`, `src/features/admin/AdminPayoutsView.tsx`, and `src/features/admin/AdminSupportView.tsx`.
@@ -153,9 +170,10 @@ including checking its own work. Don't skip steps.
    - the shape-change items you'll adopt;
    - risks and open questions.
    Wait for approval.
-3. **Branch** from the latest `main`: `feat/<short-name>`.
+3. **Branch** from the latest `development` (the main stream; it goes to `main` after testing):
+   `feat/<short-name>`.
 4. **Implement** in small chunks, with WIP commits on the branch.
-5. **Self-review** with the checklist below against `git diff main...HEAD` plus uncommitted
+5. **Self-review** with the checklist below against `git diff development...HEAD` plus uncommitted
    changes. Fix what fails.
 6. **Independent review:** the owner (or you, if you can) starts a **fresh session** with
    "Review the current branch per the Review section of AGENTS.md." Fix every confirmed finding.
@@ -190,7 +208,7 @@ including checking its own work. Don't skip steps.
 
 ### Review (for a fresh reviewer session)
 You did not write this code. Find real bugs, not style issues.
-1. Read this file and `../backend/AGENTS.md`. Diff the branch: `git diff main...HEAD` plus uncommitted changes.
+1. Read this file and `../backend/AGENTS.md`. Diff the branch: `git diff development...HEAD` plus uncommitted changes.
 2. Go through the checklist item by item. Also check:
    - wrong or missing API fields against the backend code;
    - stale state after an action (e.g. the cart after the store changes);
