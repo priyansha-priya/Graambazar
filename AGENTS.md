@@ -119,8 +119,9 @@ town or village. This repo is the React app; the API lives in the separate `back
   `totalPaise - refundedPaise`), `src/features/admin/components/AdminOrderDetailDrawer.tsx`
   (`canIssueRefund` from `refundedPaise`).
 - `POST /api/admin/orders/:orderNumber/refund` and `PATCH /api/admin/refunds/:id/status`: 409 with a
-  message when nothing was collected or the refunds would exceed the order total; `initiatedBy` in the
-  body is ignored (the server records the signed-in admin).
+  message when nothing was collected or the refunds would exceed the order total; a completed
+  (PROCESSED) refund is final (409); a malformed refund id returns 404. `initiatedBy` in the body is
+  ignored (the server records the signed-in admin).
 - `POST /api/admin/orders/:orderNumber/cancel`: always recorded as ADMIN and audited; `cancelledBy` /
   `refundEligible` in the body are ignored; an invalid transition returns 409 (was 500).
 - `GET /api/admin/sellers`: `logoBgClass` removed (the admin screens no longer read it).
