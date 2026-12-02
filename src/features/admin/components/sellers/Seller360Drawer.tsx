@@ -27,7 +27,6 @@ import {
 } from '../../../../types/admin';
 import { Order } from '../../../../types/order';
 import { useAdmin } from '../../../../contexts/AdminContext';
-import { useOrders } from '../../../../contexts/OrderContext';
 import { Drawer } from '../../../../components/ui/Drawer';
 import { Badge } from '../../../../components/ui/Badge';
 import { Button } from '../../../../components/ui/Button';
@@ -105,15 +104,11 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
     toggleProductAvailability,
     moderateProduct,
     moderateReview,
-  } = useAdmin();
-
-  const {
-    orders,
-    transitionOrder,
+    adminOrders: orders,
     adminCancelOrder,
     recordOrderReturn,
     processOrderRefund,
-  } = useOrders();
+  } = useAdmin();
 
   const [activeTab, setActiveTab] = useState<Seller360TabKey>('OVERVIEW');
   const [inspectingOrderId, setInspectingOrderId] = useState<string | null>(null);
@@ -485,35 +480,24 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
         isOpen={Boolean(inspectingOrder)}
         onClose={() => setInspectingOrderId(null)}
         adminName={currentAdmin.name}
-        onStatusChange={
-          canManageOrders
-            ? (orderId, nextStatus, reason) => {
-                transitionOrder(orderId, nextStatus, reason, currentAdmin.name);
-                onShowFeedback(`Updated order status to ${nextStatus.replace(/_/g, ' ')}.`);
-              }
-            : undefined
-        }
         onCancelOrder={
           canManageOrders
             ? (orderId, payload) => {
-                adminCancelOrder(orderId, payload);
-                onShowFeedback('Order cancelled and logged.');
+                void adminCancelOrder(orderId, payload).then((ok) => ok && onShowFeedback('Order cancelled and logged.'));
               }
             : undefined
         }
         onRecordReturn={
           canManageOrders
             ? (orderId, payload) => {
-                recordOrderReturn(orderId, payload);
-                onShowFeedback('Order return recorded.');
+                void recordOrderReturn(orderId, payload).then((ok) => ok && onShowFeedback('Order return recorded.'));
               }
             : undefined
         }
         onProcessRefund={
           canManageOrders
             ? (orderId, payload) => {
-                processOrderRefund(orderId, payload);
-                onShowFeedback('Order refund recorded.');
+                void processOrderRefund(orderId, payload).then((ok) => ok && onShowFeedback('Order refund recorded.'));
               }
             : undefined
         }

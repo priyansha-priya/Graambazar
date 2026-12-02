@@ -47,7 +47,7 @@ const MODULE_LABELS: { key: AdminModuleKey; label: string }[] = [
   { key: 'SELLERS', label: 'Seller Directory & Stores' },
   { key: 'SAFETY_QUALITY', label: 'Seller Safety, Quality & Assessments' },
   { key: 'CUSTOMERS', label: 'Customers Directory & Controls' },
-  { key: 'SERVICE_AREAS', label: 'Villages & Neighbor Matrix' },
+  { key: 'SELLER_COVERAGE', label: 'Seller Delivery Coverage' },
   { key: 'ORDERS', label: 'Order Management' },
   { key: 'DELIVERY_FLEET', label: 'Delivery Partners & Fleet' },
   { key: 'OFFERS', label: 'Offers & Coupons' },

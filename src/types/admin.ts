@@ -20,7 +20,7 @@ export type AdminModuleKey =
   | 'APPLICATIONS'
   | 'SELLERS'
   | 'SAFETY_QUALITY'
-  | 'SERVICE_AREAS'
+  | 'SELLER_COVERAGE'
   | 'ORDERS'
   | 'CUSTOMERS'
   | 'DELIVERY_FLEET'
@@ -472,15 +472,24 @@ export interface VillageServiceAreaRecord {
   landmarks?: string[];
 }
 
-export interface InterVillageRouteRecord {
+/** GET /api/admin/seller-coverage and GET/PATCH /api/admin/sellers/:id/coverage. `id` is the seller slug. */
+export interface SellerCoverageRecord {
   id: string;
-  fromVillageId: string;
-  fromVillageName: string;
-  toVillageId: string;
-  toVillageName: string;
-  distanceKm: number;
-  surchargePaise: number;
-  isActive: boolean;
+  name: string;
+  pincode: string;
+  latitude: number | null;
+  longitude: number | null;
+  /** Null = no radius limit: the shop's own pincode plus `servicePincodes`. */
+  deliveryRadiusKm: number | null;
+  servicePincodes: string[];
+  offersDelivery: boolean;
+  status: string;
+}
+
+/** POST /api/admin/coverage/check: only the shops that deliver to the point are listed. */
+export interface CoverageCheckResult {
+  pincode: string;
+  sellers: { id: string; name: string; pincode: string; delivers: boolean; distanceKm: number | null; reason?: string }[];
 }
 
 export interface FeeRuleRecord {

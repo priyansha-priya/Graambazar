@@ -34,9 +34,8 @@ import {
   PaymentTransactionRecord,
   RefundLedgerRecord,
 } from '../../../../types/admin';
-import { Order, OrderStatus } from '../../../../types/order';
+import { Order } from '../../../../types/order';
 import { useAdmin } from '../../../../contexts/AdminContext';
-import { useOrders } from '../../../../contexts/OrderContext';
 import { useUdhari } from '../../../../contexts/UdhariContext';
 import { Drawer } from '../../../../components/ui/Drawer';
 import { Badge } from '../../../../components/ui/Badge';
@@ -125,14 +124,11 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
     auditLogs,
     updateCustomerNotes,
     moderateReview,
-  } = useAdmin();
-  const {
-    orders,
-    transitionOrder,
+    adminOrders: orders,
     adminCancelOrder,
     recordOrderReturn,
     processOrderRefund,
-  } = useOrders();
+  } = useAdmin();
   const { platformProfiles, platformLedgerEntries } = useUdhari();
 
   const [activeTab, setActiveTab] = useState<Customer360TabKey>('OVERVIEW');
@@ -1184,21 +1180,14 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
         isOpen={Boolean(inspectingOrder)}
         onClose={() => setInspectingOrderId(null)}
         adminName={currentAdmin.name}
-        onStatusChange={(orderId: string, nextStatus: OrderStatus, reason?: string) => {
-          transitionOrder(orderId, nextStatus, reason, 'ADMIN');
-          onShowToast(`Order updated to ${nextStatus.replace(/_/g, ' ')}.`);
-        }}
         onCancelOrder={(orderId, payload) => {
-          adminCancelOrder(orderId, payload);
-          onShowToast('Order cancellation recorded.');
+          void adminCancelOrder(orderId, payload).then((ok) => ok && onShowToast('Order cancellation recorded.'));
         }}
         onRecordReturn={(orderId, payload) => {
-          recordOrderReturn(orderId, payload);
-          onShowToast('Order return details recorded.');
+          void recordOrderReturn(orderId, payload).then((ok) => ok && onShowToast('Order return details recorded.'));
         }}
         onProcessRefund={(orderId, payload) => {
-          processOrderRefund(orderId, payload);
-          onShowToast('Order refund processed.');
+          void processOrderRefund(orderId, payload).then((ok) => ok && onShowToast('Order refund processed.'));
         }}
       />
 

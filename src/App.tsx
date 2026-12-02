@@ -69,7 +69,7 @@ const SellerSafetyQualityView = lazy(() => import('./features/seller/SellerSafet
 const AdminDashboardView = lazy(() => import('./features/admin/AdminDashboardView').then((module) => ({ default: module.AdminDashboardView })));
 const AdminSellerApplicationsView = lazy(() => import('./features/admin/AdminSellerApplicationsView').then((module) => ({ default: module.AdminSellerApplicationsView })));
 const AdminSellerDirectoryView = lazy(() => import('./features/admin/AdminSellerDirectoryView').then((module) => ({ default: module.AdminSellerDirectoryView })));
-const AdminServiceAreasView = lazy(() => import('./features/admin/AdminServiceAreasView').then((module) => ({ default: module.AdminServiceAreasView })));
+const AdminSellerCoverageView = lazy(() => import('./features/admin/AdminSellerCoverageView').then((module) => ({ default: module.AdminSellerCoverageView })));
 const AdminFeeRulesView = lazy(() => import('./features/admin/AdminFeeRulesView').then((module) => ({ default: module.AdminFeeRulesView })));
 const AdminOrdersView = lazy(() => import('./features/admin/AdminOrdersView').then((module) => ({ default: module.AdminOrdersView })));
 const AdminSupportView = lazy(() => import('./features/admin/AdminSupportView').then((module) => ({ default: module.AdminSupportView })));
@@ -126,7 +126,7 @@ const ADMIN_VIEW_LABELS: Record<AdminViewType, string> = {
   SELLERS: 'Master Seller Directory',
   SAFETY_QUALITY: 'Safety, Quality & Assessments',
   CUSTOMERS: 'Customers Directory',
-  SERVICE_AREAS: 'Villages & Inter-Village Routes',
+  SELLER_COVERAGE: 'Seller Delivery Coverage',
   ORDERS: 'Marketplace Orders',
   DELIVERY_FLEET: 'Delivery Partners & Fleet',
   OFFERS: 'Offers & Coupons',
@@ -829,7 +829,7 @@ function MainMarketplaceApp() {
               {adminView === 'SELLERS' && <AdminSellerDirectoryView />}
               {adminView === 'SAFETY_QUALITY' && <AdminSafetyQualityView />}
               {adminView === 'CUSTOMERS' && <AdminCustomersView />}
-              {adminView === 'SERVICE_AREAS' && <AdminServiceAreasView />}
+              {adminView === 'SELLER_COVERAGE' && <AdminSellerCoverageView />}
               {adminView === 'ORDERS' && <AdminOrdersView />}
               {adminView === 'DELIVERY_FLEET' && <AdminDeliveryFleetView />}
               {adminView === 'OFFERS' && <AdminOffersView />}

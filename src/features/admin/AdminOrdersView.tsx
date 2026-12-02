@@ -21,13 +21,12 @@ import {
   Clock,
 } from 'lucide-react';
 import {
-  useOrders,
   AdminCancelOrderPayload,
   RecordOrderReturnPayload,
   ProcessOrderRefundPayload,
 } from '../../contexts/OrderContext';
 import { useAdmin } from '../../contexts/AdminContext';
-import { Order, OrderStatus, PaymentMethod, PaymentStatus } from '../../types/order';
+import { Order, PaymentMethod, PaymentStatus } from '../../types/order';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { EmptyState } from '../../components/feedback/EmptyState';
@@ -53,7 +52,6 @@ import {
   computeOrderFinancials,
   getOrderPrimaryVertical,
   mapOrderStatusToWorkflowKey,
-  mapWorkflowKeyToOrderStatus,
   matchesWorkflowFilter,
 } from './components/orderManagementHelpers';
 import { formatINR } from '../../utils/currency';
@@ -63,17 +61,15 @@ type DateRangeFilter = 'ALL' | 'TODAY' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'CUSTO
 
 const PAGE_SIZE = 8;
 
+/** The only status changes an admin makes; the seller moves orders forward through `nextActions`. */
+const ADMIN_ORDER_ACTIONS: WorkflowStatusKey[] = ['cancelled', 'returned', 'refunded'];
+
 export const AdminOrdersView: React.FC = () => {
   const {
-    orders: localOrders,
-    transitionOrder,
+    adminOrders,
     adminCancelOrder,
     recordOrderReturn,
     processOrderRefund,
-  } = useOrders();
-  const {
-    adminOrders,
-    refreshAdminOrders,
     logAuditEvent,
     serviceAreas,
     verticalConfigs,
@@ -82,15 +78,14 @@ export const AdminOrdersView: React.FC = () => {
     currentAdmin,
   } = useAdmin();
 
-  // Combine global PostgreSQL orders (when signed in as Admin) with local session orders
-  const orders = useMemo(() => {
-    const byKey = new Map<string, Order>();
-    localOrders.forEach((o) => byKey.set(o.orderNumber || o.id, o));
-    adminOrders.forEach((o) => byKey.set(o.orderNumber || o.id, o));
-    return Array.from(byKey.values()).sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
-  }, [adminOrders, localOrders]);
+  // Every platform order from GET /api/admin/orders, newest first.
+  const orders = useMemo(
+    () =>
+      [...adminOrders].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      ),
+    [adminOrders]
+  );
 
   const canManage = hasPermission('ORDERS', 'manage');
   const canExport = hasPermission('ORDERS', 'export');
@@ -150,47 +145,19 @@ export const AdminOrdersView: React.FC = () => {
     return elapsedMins > (platformSettings.foodPrepSlaMins || 35);
   };
 
-  // Admin Order Handlers
-  const handleStatusOverride = (orderId: string, nextStatus: OrderStatus, reason?: string) => {
-    if (!canManage) return;
-    transitionOrder(orderId, nextStatus, reason, 'ADMIN');
-    setTimeout(() => void refreshAdminOrders(), 450);
-    logAuditEvent(
-      'ORDER_STATUS_OVERRIDE',
-      'Order',
-      orderId,
-      `Admin changed status to ${ORDER_STATUS_META[nextStatus]?.label || nextStatus}`,
-      reason || 'Admin console status workflow update'
-    );
-    showToast(`Order status updated to ${ORDER_STATUS_META[nextStatus]?.label || nextStatus}.`);
-  };
-
+  // Admin order actions: the server decides; the list reloads from /api/admin/orders after each one.
+  // Order progress (preparing, ready, …) belongs to the seller, so admins only cancel, return, refund.
   const handleInlineWorkflowChange = (order: Order, nextKey: WorkflowStatusKey) => {
     if (!canManage) return;
-    if (nextKey === 'cancelled') {
-      setCancelModalOrderId(order.id);
-      return;
-    }
-    if (nextKey === 'returned') {
-      setReturnModalOrderId(order.id);
-      return;
-    }
-    if (nextKey === 'refunded') {
-      setRefundModalOrderId(order.id);
-      return;
-    }
-    const targetStatus = mapWorkflowKeyToOrderStatus(nextKey, order.fulfilmentMode);
-    handleStatusOverride(
-      order.id,
-      targetStatus,
-      `Admin workflow transition to ${ORDER_STATUS_META[targetStatus].label}`
-    );
+    if (nextKey === 'cancelled') setCancelModalOrderId(order.id);
+    else if (nextKey === 'returned') setReturnModalOrderId(order.id);
+    else if (nextKey === 'refunded') setRefundModalOrderId(order.id);
   };
 
-  const handleAdminCancelOrder = (orderId: string, payload: AdminCancelOrderPayload) => {
+  const handleAdminCancelOrder = async (orderId: string, payload: AdminCancelOrderPayload) => {
     if (!canManage) return;
-    adminCancelOrder(orderId, payload);
-    setTimeout(() => void refreshAdminOrders(), 450);
+    if (!(await adminCancelOrder(orderId, payload))) return;
+    // The cancel endpoint does not write an audit row itself (return and refund do).
     logAuditEvent(
       'ORDER_CANCELLED',
       'Order',
@@ -198,34 +165,18 @@ export const AdminOrdersView: React.FC = () => {
       `Order cancelled by ${payload.cancelledBy} (Refund eligible: ${payload.refundEligible ? 'Yes' : 'No'})`,
       payload.reason
     );
-    showToast('Order cancelled and logged to audit trail.');
+    showToast('Order cancelled.');
   };
 
-  const handleRecordReturn = (orderId: string, payload: RecordOrderReturnPayload) => {
+  const handleRecordReturn = async (orderId: string, payload: RecordOrderReturnPayload) => {
     if (!canManage) return;
-    recordOrderReturn(orderId, payload);
-    setTimeout(() => void refreshAdminOrders(), 450);
-    logAuditEvent(
-      'ORDER_RETURN_UPDATED',
-      'Order',
-      orderId,
-      `Return marked ${payload.status} for ${payload.returnedItems.length} item(s)`,
-      payload.reason
-    );
+    if (!(await recordOrderReturn(orderId, payload))) return;
     showToast(`Return record saved (${RETURN_STATUS_META[payload.status].label}).`);
   };
 
-  const handleProcessRefund = (orderId: string, payload: ProcessOrderRefundPayload) => {
+  const handleProcessRefund = async (orderId: string, payload: ProcessOrderRefundPayload) => {
     if (!canManage) return;
-    processOrderRefund(orderId, payload);
-    setTimeout(() => void refreshAdminOrders(), 450);
-    logAuditEvent(
-      'ORDER_REFUND_PROCESSED',
-      'Order',
-      orderId,
-      `Refund ${payload.status} for ${formatINR(payload.amountPaise)} via ${payload.method}`,
-      payload.reason
-    );
+    if (!(await processOrderRefund(orderId, payload))) return;
     showToast(
       `Refund ${REFUND_STATUS_META[payload.status].label} (${formatINR(payload.amountPaise)}) recorded.`
     );
@@ -963,6 +914,7 @@ export const AdminOrdersView: React.FC = () => {
                               currentStatus={order.status}
                               fulfilmentMode={order.fulfilmentMode}
                               disabled={!canManage}
+                              allowedKeys={ADMIN_ORDER_ACTIONS}
                               openUpward={openUpward}
                               onSelectWorkflowStatus={(nextKey) =>
                                 handleInlineWorkflowChange(order, nextKey)
@@ -1031,6 +983,7 @@ export const AdminOrdersView: React.FC = () => {
                         currentStatus={order.status}
                         fulfilmentMode={order.fulfilmentMode}
                         disabled={!canManage}
+                        allowedKeys={ADMIN_ORDER_ACTIONS}
                         openUpward={openUpward}
                         onSelectWorkflowStatus={(nextKey) =>
                           handleInlineWorkflowChange(order, nextKey)
@@ -1106,7 +1059,6 @@ export const AdminOrdersView: React.FC = () => {
         isOpen={Boolean(selectedOrder)}
         onClose={() => setSelectedOrderId(null)}
         adminName={currentAdmin?.name || 'Super Admin'}
-        onStatusChange={canManage ? handleStatusOverride : undefined}
         onCancelOrder={canManage ? handleAdminCancelOrder : undefined}
         onRecordReturn={canManage ? handleRecordReturn : undefined}
         onProcessRefund={canManage ? handleProcessRefund : undefined}

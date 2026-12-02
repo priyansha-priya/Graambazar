@@ -3,9 +3,14 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from './AuthContext';
 import type { Order, OrderEvent, OrderItemSnapshot, OrderStatus, PaymentMethod, PaymentStatus } from '../types/order';
+import type {
+  AdminCancelOrderPayload,
+  ProcessOrderRefundPayload,
+  RecordOrderReturnPayload,
+} from './OrderContext';
 import {
   AdminRole,
   AdminModuleKey,
@@ -29,7 +34,8 @@ import {
   UniversalProductRecord,
   ProductModerationStatus,
   VillageServiceAreaRecord,
-  InterVillageRouteRecord,
+  SellerCoverageRecord,
+  CoverageCheckResult,
   FeeRuleRecord,
   OfferCouponRecord,
   SupportCaseRecord,
@@ -213,16 +219,24 @@ interface AdminContextType {
   ) => void;
   sellerToggleProductAvailability: (sellerCode: string, productId: string) => void;
 
-  // Service Areas & Inter-Village Matrix Master
+  // Seller coverage (GET /api/admin/seller-coverage)
+  sellerCoverage: SellerCoverageRecord[];
+  /** PATCH /api/admin/sellers/:id/coverage; resolves false when the server refused it (message in lastApiError). */
+  updateSellerCoverage: (
+    sellerId: string,
+    input: { deliveryRadiusKm: number | null; servicePincodes: string[] }
+  ) => Promise<boolean>;
+  /** POST /api/admin/coverage/check: the shops that deliver to a pincode (+ optional coordinates). */
+  checkPincodeCoverage: (
+    pincode: string,
+    point?: { latitude: number; longitude: number }
+  ) => Promise<CoverageCheckResult | null>;
+  /**
+   * One entry per shop pincode, built from seller coverage, for the location filters that older
+   * screens still call "villages". `id`, `name` and `postalCode` are the pincode (the backend now
+   * returns pincodes in every former `villageId` field).
+   */
   serviceAreas: VillageServiceAreaRecord[];
-  toggleServiceAreaStatus: (areaId: string) => void;
-  addServiceArea: (area: Omit<VillageServiceAreaRecord, 'id' | 'activeSellersCount' | 'landmarksCount'>) => void;
-  updateServiceArea: (areaId: string, patch: Partial<VillageServiceAreaRecord>) => void;
-  updateDeliveryFee: (areaId: string, baseFeePaise: number) => void;
-  interVillageRoutes: InterVillageRouteRecord[];
-  addInterVillageRoute: (route: Omit<InterVillageRouteRecord, 'id'>) => void;
-  updateInterVillageRoute: (routeId: string, patch: Partial<InterVillageRouteRecord>) => void;
-  deleteInterVillageRoute: (routeId: string) => void;
 
   // Fee & Commission Rules Master
   feeRules: FeeRuleRecord[];
@@ -329,6 +343,16 @@ interface AdminContextType {
   // Global Platform Orders (PostgreSQL /api/admin/orders) & API Feedback
   adminOrders: Order[];
   refreshAdminOrders: () => Promise<void>;
+  /**
+   * Admin order actions (POST /api/admin/orders/:orderNumber/cancel | return | refund). Order
+   * progress itself belongs to the seller (`nextActions`); admins only cancel, return and refund.
+   * Each resolves true when the server accepted it; the list is then reloaded from the server.
+   */
+  adminCancelOrder: (orderNumber: string, payload: AdminCancelOrderPayload) => Promise<boolean>;
+  recordOrderReturn: (orderNumber: string, payload: RecordOrderReturnPayload) => Promise<boolean>;
+  processOrderRefund: (orderNumber: string, payload: ProcessOrderRefundPayload) => Promise<boolean>;
+  /** Reloads every admin list from the server (used by retry buttons). */
+  refreshAdminData: () => Promise<void>;
   lastApiError: string | null;
   /** True until the first load from the database finishes: screens show shimmer loaders. */
   isInitialLoading: boolean;
@@ -352,7 +376,7 @@ const ALL_MODULES: AdminModuleKey[] = [
   'SELLERS',
   'SAFETY_QUALITY',
   'CUSTOMERS',
-  'SERVICE_AREAS',
+  'SELLER_COVERAGE',
   'ORDERS',
   'DELIVERY_FLEET',
   'OFFERS',
@@ -396,7 +420,7 @@ const INITIAL_ROLE_PERMISSIONS: RolePermissionMatrix = {
     SELLERS: { view: true, manage: true, approve: true, export: true },
     SAFETY_QUALITY: { view: true, manage: true, approve: true, export: true },
     CUSTOMERS: { view: true, manage: true, approve: false, export: true },
-    SERVICE_AREAS: { view: true, manage: true, approve: false, export: true },
+    SELLER_COVERAGE: { view: true, manage: true, approve: false, export: true },
     ORDERS: { view: true, manage: true, approve: false, export: true },
     DELIVERY_FLEET: { view: true, manage: true, approve: true, export: true },
     OFFERS: { view: true, manage: true, approve: false, export: false },
@@ -429,7 +453,7 @@ const INITIAL_ROLE_PERMISSIONS: RolePermissionMatrix = {
     SELLERS: { view: true, manage: false, approve: false, export: true },
     SAFETY_QUALITY: { view: true, manage: false, approve: false, export: false },
     CUSTOMERS: { view: true, manage: false, approve: false, export: true },
-    SERVICE_AREAS: { view: true, manage: true, approve: false, export: true },
+    SELLER_COVERAGE: { view: true, manage: true, approve: false, export: true },
     ORDERS: { view: true, manage: false, approve: false, export: true },
     DELIVERY_FLEET: { view: false, manage: false, approve: false, export: false },
     OFFERS: { view: true, manage: true, approve: true, export: true },
@@ -462,7 +486,7 @@ const INITIAL_ROLE_PERMISSIONS: RolePermissionMatrix = {
     SELLERS: { view: true, manage: false, approve: false, export: false },
     SAFETY_QUALITY: { view: true, manage: false, approve: false, export: false },
     CUSTOMERS: { view: true, manage: true, approve: false, export: false },
-    SERVICE_AREAS: { view: true, manage: false, approve: false, export: false },
+    SELLER_COVERAGE: { view: true, manage: false, approve: false, export: false },
     ORDERS: { view: true, manage: true, approve: false, export: false },
     DELIVERY_FLEET: { view: true, manage: false, approve: false, export: false },
     OFFERS: { view: true, manage: false, approve: false, export: false },
@@ -560,8 +584,6 @@ const STORAGE_KEYS = {
   PACKAGING_MASTERS: 'grambazaar_admin_packaging_masters_v1',
   AVAILABILITY_CONFIGS: 'grambazaar_admin_availability_configs_v1',
   PRODUCTS: 'grambazaar_admin_products_v2',
-  SERVICE_AREAS: 'grambazaar_admin_service_areas_v2',
-  ROUTES: 'grambazaar_admin_routes_v2',
   FEE_RULES: 'grambazaar_admin_fee_rules_v2',
   OFFERS: 'grambazaar_admin_offers_v2',
   SUPPORT_CASES: 'grambazaar_admin_support_v2',
@@ -623,8 +645,30 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [packagingMasters, setPackagingMasters] = useState<PackagingMasterRecord[]>([]);
   const [availabilityConfigs, setAvailabilityConfigs] = useState<AvailabilityStockConfigRecord[]>([]);
   const [products, setProducts] = useState<UniversalProductRecord[]>([]);
-  const [serviceAreas, setServiceAreas] = useState<VillageServiceAreaRecord[]>([]);
-  const [interVillageRoutes, setInterVillageRoutes] = useState<InterVillageRouteRecord[]>([]);
+  const [sellerCoverage, setSellerCoverage] = useState<SellerCoverageRecord[]>([]);
+  const serviceAreas = useMemo<VillageServiceAreaRecord[]>(() => {
+    const byPincode = new Map<string, VillageServiceAreaRecord>();
+    for (const shop of sellerCoverage) {
+      const area = byPincode.get(shop.pincode) ?? {
+        id: shop.pincode,
+        name: shop.pincode,
+        postalCode: shop.pincode,
+        district: '',
+        state: '',
+        isActive: false,
+        activeSellersCount: 0,
+        baseDeliveryFeePaise: 0,
+        minOrderFreeDeliveryPaise: 0,
+        landmarksCount: 0,
+      };
+      if (shop.status === 'ACTIVE') {
+        area.isActive = true;
+        area.activeSellersCount += 1;
+      }
+      byPincode.set(shop.pincode, area);
+    }
+    return [...byPincode.values()].sort((a, b) => a.id.localeCompare(b.id));
+  }, [sellerCoverage]);
   const [feeRules, setFeeRules] = useState<FeeRuleRecord[]>([]);
   const [offers, setOffers] = useState<OfferCouponRecord[]>([]);
   const [supportCases, setSupportCases] = useState<SupportCaseRecord[]>([]);
@@ -777,8 +821,9 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
 
   const refreshAdminOrders = useCallback(async () => {
+    // Signed in = the Better Auth session cookie goes with every same-origin /api request.
     const authHeaders = await getAuthHeaders();
-    if (!authHeaders?.Authorization) {
+    if (!authHeaders) {
       setAdminOrders([]);
       return;
     }
@@ -795,18 +840,65 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [getAuthHeaders, mapDbAdminOrder]);
 
+  const runOrderAction = useCallback(
+    async (orderNumber: string, action: 'cancel' | 'return' | 'refund', body: object): Promise<boolean> => {
+      const res = await adminRequest<{ order?: unknown }>(
+        `/api/admin/orders/${encodeURIComponent(orderNumber)}/${action}`,
+        { method: 'POST', body: JSON.stringify(body) }
+      );
+      if (!res) return false;
+      await refreshAdminOrders();
+      return true;
+    },
+    [adminRequest, refreshAdminOrders]
+  );
+
+  const adminCancelOrder = useCallback(
+    (orderNumber: string, payload: AdminCancelOrderPayload) =>
+      runOrderAction(orderNumber, 'cancel', {
+        cancelledBy: payload.cancelledBy,
+        reason: payload.reason,
+        refundEligible: payload.refundEligible,
+        notes: payload.notes,
+      }),
+    [runOrderAction]
+  );
+
+  const recordOrderReturn = useCallback(
+    (orderNumber: string, payload: RecordOrderReturnPayload) =>
+      runOrderAction(orderNumber, 'return', {
+        status: payload.status,
+        reason: payload.reason,
+        returnedItems: payload.returnedItems,
+        notes: payload.notes,
+      }),
+    [runOrderAction]
+  );
+
+  const processOrderRefund = useCallback(
+    (orderNumber: string, payload: ProcessOrderRefundPayload) =>
+      runOrderAction(orderNumber, 'refund', {
+        amountPaise: payload.amountPaise,
+        status: payload.status,
+        method: payload.method,
+        reason: payload.reason,
+        referenceId: payload.referenceId,
+        failureReason: payload.failureReason,
+      }),
+    [runOrderAction]
+  );
+
   const hydrateFromDatabase = useCallback(async () => {
     try {
       const authHeaders = await getAuthHeaders();
-      const hasAuth = Boolean(authHeaders?.Authorization);
+      const hasAuth = Boolean(authHeaders);
 
       const [
         mastersRes,
         catRes,
         prodRes,
         sellerRes,
-        areaRes,
-        routeRes,
+        coverageRes,
         appRes,
         partnerRes,
         auditRes,
@@ -824,8 +916,9 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               r.ok ? r : fetch('/api/catalog/admin-sellers')
             )
           : fetch('/api/catalog/admin-sellers'),
-        fetch('/api/catalog/service-areas'),
-        fetch('/api/catalog/routes'),
+        hasAuth && authHeaders
+          ? fetch('/api/admin/seller-coverage', { headers: authHeaders })
+          : Promise.resolve(null),
         hasAuth && authHeaders
           ? fetch('/api/admin/applications', { headers: authHeaders })
           : Promise.resolve(null),
@@ -883,13 +976,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const data = (await sellerRes.json()) as { sellers?: MasterSellerRecord[] };
         if (Array.isArray(data.sellers)) setSellers(data.sellers);
       }
-      if (areaRes.ok) {
-        const data = (await areaRes.json()) as { serviceAreas?: VillageServiceAreaRecord[] };
-        if (Array.isArray(data.serviceAreas)) setServiceAreas(data.serviceAreas);
-      }
-      if (routeRes.ok) {
-        const data = (await routeRes.json()) as { routes?: InterVillageRouteRecord[] };
-        if (Array.isArray(data.routes)) setInterVillageRoutes(data.routes);
+      if (coverageRes && coverageRes.ok) {
+        const data = (await coverageRes.json()) as { sellerCoverage?: SellerCoverageRecord[] };
+        if (Array.isArray(data.sellerCoverage)) setSellerCoverage(data.sellerCoverage);
+      } else if (!hasAuth) {
+        setSellerCoverage([]);
       }
       if (appRes && appRes.ok) {
         const data = (await appRes.json()) as { applications?: SellerApplication[] };
@@ -2311,7 +2402,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const sellerRequest = useCallback(
     async <T,>(path: string, init?: RequestInit): Promise<T | null> => {
       const authHeaders = await getAuthHeaders();
-      if (!authHeaders?.Authorization) return null;
+      if (!authHeaders) return null;
       try {
         const res = await fetch(path, {
           ...init,
@@ -2468,146 +2559,29 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     logAuditEvent('PRODUCT_AVAILABILITY_TOGGLED', 'Product', productId, `Toggled availability for "${target?.name}" to ${!target?.isAvailable}`);
   };
 
-  // Service Areas & Routes (PostgreSQL-backed CRUD)
-  const toggleServiceAreaStatus = (areaId: string) => {
-    const area = serviceAreas.find((a) => a.id === areaId);
-    setServiceAreas((prev) =>
-      prev.map((a) => (a.id === areaId ? { ...a, isActive: !a.isActive } : a))
+  // Seller coverage (replaces the retired village service areas and inter-village routes)
+  const updateSellerCoverage = async (
+    sellerId: string,
+    input: { deliveryRadiusKm: number | null; servicePincodes: string[] }
+  ): Promise<boolean> => {
+    const res = await adminRequest<{ coverage?: SellerCoverageRecord }>(
+      `/api/admin/sellers/${encodeURIComponent(sellerId)}/coverage`,
+      { method: 'PATCH', body: JSON.stringify(input) }
     );
-    void adminRequest<{ serviceArea?: VillageServiceAreaRecord }>(
-      `/api/admin/service-areas/${encodeURIComponent(areaId)}/toggle`,
-      { method: 'PATCH' }
-    ).then((res) => {
-      if (res?.serviceArea) {
-        setServiceAreas((prev) => prev.map((a) => (a.id === areaId ? res.serviceArea! : a)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('SERVICE_AREA_TOGGLED', 'VillageServiceArea', areaId, `Village ${area?.name} active status set to ${!area?.isActive}`);
+    if (!res?.coverage) return false;
+    const coverage = res.coverage;
+    setSellerCoverage((prev) => prev.map((c) => (c.id === sellerId ? coverage : c)));
+    return true;
   };
 
-  const addServiceArea = (
-    newArea: Omit<VillageServiceAreaRecord, 'id' | 'activeSellersCount' | 'landmarksCount'>
-  ) => {
-    const id = `v-${newArea.name.toLowerCase().replace(/\s+/g, '-')}-${Date.now().toString().slice(-3)}`;
-    const landmarks = newArea.landmarks?.length ? newArea.landmarks : ['Main Chowk', 'Primary School'];
-    const record: VillageServiceAreaRecord = {
-      ...newArea,
-      id,
-      activeSellersCount: 0,
-      landmarks,
-      landmarksCount: landmarks.length,
-    };
-    setServiceAreas((prev) => [...prev, record]);
-    void adminRequest<{ serviceArea?: VillageServiceAreaRecord }>('/api/admin/service-areas', {
+  const checkPincodeCoverage = async (
+    pincode: string,
+    point?: { latitude: number; longitude: number }
+  ): Promise<CoverageCheckResult | null> =>
+    adminRequest<CoverageCheckResult>('/api/admin/coverage/check', {
       method: 'POST',
-      body: JSON.stringify({ ...newArea, id, landmarks }),
-    }).then((res) => {
-      if (res?.serviceArea) {
-        setServiceAreas((prev) => prev.map((a) => (a.id === id ? res.serviceArea! : a)));
-      } else {
-        void hydrateFromDatabase();
-      }
+      body: JSON.stringify({ pincode, ...(point ?? {}) }),
     });
-    logAuditEvent('SERVICE_AREA_ADDED', 'VillageServiceArea', id, `Added village ${newArea.name} (${newArea.postalCode})`);
-  };
-
-  const updateServiceArea = (areaId: string, patch: Partial<VillageServiceAreaRecord>) => {
-    setServiceAreas((prev) =>
-      prev.map((a) => {
-        if (a.id !== areaId) return a;
-        const landmarks = patch.landmarks !== undefined ? patch.landmarks : a.landmarks;
-        return {
-          ...a,
-          ...patch,
-          landmarks,
-          landmarksCount: landmarks ? landmarks.length : a.landmarksCount,
-        };
-      })
-    );
-    void adminRequest<{ serviceArea?: VillageServiceAreaRecord }>(
-      `/api/admin/service-areas/${encodeURIComponent(areaId)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      }
-    ).then((res) => {
-      if (res?.serviceArea) {
-        setServiceAreas((prev) => prev.map((a) => (a.id === areaId ? res.serviceArea! : a)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('SERVICE_AREA_UPDATED', 'VillageServiceArea', areaId, `Updated village service area ${areaId}`);
-  };
-
-  const updateDeliveryFee = (areaId: string, baseFeePaise: number) => {
-    setServiceAreas((prev) =>
-      prev.map((a) => (a.id === areaId ? { ...a, baseDeliveryFeePaise: baseFeePaise } : a))
-    );
-    void adminRequest<{ serviceArea?: VillageServiceAreaRecord }>(
-      `/api/admin/service-areas/${encodeURIComponent(areaId)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({ baseDeliveryFeePaise: baseFeePaise }),
-      }
-    ).then((res) => {
-      if (res?.serviceArea) {
-        setServiceAreas((prev) => prev.map((a) => (a.id === areaId ? res.serviceArea! : a)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('DELIVERY_FEE_UPDATED', 'VillageServiceArea', areaId, `Base delivery fee updated to ${baseFeePaise} paise for ${areaId}`);
-  };
-
-  const addInterVillageRoute = (route: Omit<InterVillageRouteRecord, 'id'>) => {
-    const id = `rt_${Date.now()}`;
-    setInterVillageRoutes((prev) => [...prev, { ...route, id }]);
-    void adminRequest<{ route?: InterVillageRouteRecord }>('/api/admin/routes', {
-      method: 'POST',
-      body: JSON.stringify({ ...route, id }),
-    }).then((res) => {
-      if (res?.route) {
-        setInterVillageRoutes((prev) => prev.map((r) => (r.id === id ? res.route! : r)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('INTER_VILLAGE_ROUTE_ADDED', 'InterVillageRoute', id, `Added route ${route.fromVillageName} -> ${route.toVillageName}`);
-  };
-
-  const updateInterVillageRoute = (routeId: string, patch: Partial<InterVillageRouteRecord>) => {
-    setInterVillageRoutes((prev) => prev.map((r) => (r.id === routeId ? { ...r, ...patch } : r)));
-    void adminRequest<{ route?: InterVillageRouteRecord }>(
-      `/api/admin/routes/${encodeURIComponent(routeId)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      }
-    ).then((res) => {
-      if (res?.route) {
-        setInterVillageRoutes((prev) => prev.map((r) => (r.id === routeId ? res.route! : r)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('INTER_VILLAGE_ROUTE_UPDATED', 'InterVillageRoute', routeId, `Updated route ${routeId}`);
-  };
-
-  const deleteInterVillageRoute = (routeId: string) => {
-    setInterVillageRoutes((prev) => prev.filter((r) => r.id !== routeId));
-    void adminRequest<{ deleted?: boolean }>(
-      `/api/admin/routes/${encodeURIComponent(routeId)}`,
-      { method: 'DELETE' }
-    ).then((res) => {
-      if (!res?.deleted) {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('INTER_VILLAGE_ROUTE_DELETED', 'InterVillageRoute', routeId, `Removed inter-village route ${routeId}`);
-  };
 
   // Fee Rules (PostgreSQL-backed)
   const togglePilotShadowMode = (ruleId: string) => {
@@ -3495,15 +3469,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         sellerUpdateProduct,
         sellerUpdateProductInventory,
         sellerToggleProductAvailability,
+        sellerCoverage,
+        updateSellerCoverage,
+        checkPincodeCoverage,
         serviceAreas,
-        toggleServiceAreaStatus,
-        addServiceArea,
-        updateServiceArea,
-        updateDeliveryFee,
-        interVillageRoutes,
-        addInterVillageRoute,
-        updateInterVillageRoute,
-        deleteInterVillageRoute,
         feeRules,
         togglePilotShadowMode,
         createFeeRule,
@@ -3565,6 +3534,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         resetAdminData,
         adminOrders,
         refreshAdminOrders,
+        adminCancelOrder,
+        recordOrderReturn,
+        processOrderRefund,
+        refreshAdminData: hydrateFromDatabase,
         lastApiError,
         isInitialLoading,
         clearApiError,

@@ -30,9 +30,8 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
-import { useOrders } from '../../contexts/OrderContext';
 import { MasterSellerRecord } from '../../types/admin';
-import { Order, OrderStatus } from '../../types/order';
+import { Order } from '../../types/order';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { KPICard } from '../../components/data-display/KPICard';
@@ -105,15 +104,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     auditLogs,
     updateSellerStatus,
     requestSellerKycChanges,
-  } = useAdmin();
-
-  const {
-    orders,
-    transitionOrder,
+    adminOrders: orders,
     adminCancelOrder,
     recordOrderReturn,
     processOrderRefund,
-  } = useOrders();
+  } = useAdmin();
 
   // Dynamic Trend Date Filter state (default Last 7 Days for real live orders)
   const [datePreset, setDatePreset] = useState<DashboardDatePreset>('7D');
@@ -349,7 +344,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           helper: `${kpis.activeVillages} active service areas`,
           icon: MapPin,
           iconBg: 'bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300',
-          targetView: 'SERVICE_AREAS',
+          targetView: 'SELLER_COVERAGE',
           actionLabel: 'Villages',
         },
       ],
@@ -863,9 +858,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 subtitle: 'Standard & rural units (kg, pav, plate, bori)',
               },
               {
-                view: 'SERVICE_AREAS' as AdminViewType,
-                title: 'Villages & Neighbor Matrix',
-                subtitle: `${kpis.activeVillages} active of ${serviceAreas.length} villages`,
+                view: 'SELLER_COVERAGE' as AdminViewType,
+                title: 'Seller Coverage',
+                subtitle: `${kpis.activeVillages} active of ${serviceAreas.length} shop pincodes`,
               },
               {
                 view: 'OFFERS' as AdminViewType,
@@ -909,21 +904,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         isOpen={Boolean(selectedOrder)}
         onClose={() => setSelectedOrderId(null)}
         adminName={currentAdmin.name}
-        onStatusChange={(orderId: string, nextStatus: OrderStatus, reason?: string) => {
-          transitionOrder(orderId, nextStatus, reason, 'ADMIN');
-          showFeedback(`Order updated to ${nextStatus.replace(/_/g, ' ')}.`);
-        }}
         onCancelOrder={(orderId, payload) => {
-          adminCancelOrder(orderId, payload);
-          showFeedback('Order cancellation recorded.');
+          void adminCancelOrder(orderId, payload).then((ok) => ok && showFeedback('Order cancellation recorded.'));
         }}
         onRecordReturn={(orderId, payload) => {
-          recordOrderReturn(orderId, payload);
-          showFeedback('Order return details recorded.');
+          void recordOrderReturn(orderId, payload).then((ok) => ok && showFeedback('Order return details recorded.'));
         }}
         onProcessRefund={(orderId, payload) => {
-          processOrderRefund(orderId, payload);
-          showFeedback('Order refund processed.');
+          void processOrderRefund(orderId, payload).then((ok) => ok && showFeedback('Order refund processed.'));
         }}
       />
 

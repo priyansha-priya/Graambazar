@@ -486,8 +486,8 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             <UserRound className="w-4 h-4 text-info" />
           ),
           makeAdminItem(
-            'SERVICE_AREAS',
-            'Villages & Routes',
+            'SELLER_COVERAGE',
+            'Seller Coverage',
             'Manage villages, pin codes & inter-village routes',
             'admin villages service areas routes delivery zones',
             <MapPin className="w-4 h-4 text-brand-ink" />
