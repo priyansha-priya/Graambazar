@@ -1053,6 +1053,12 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           setBroadcasts([]);
         }
       }
+      // A signed-in admin whose lists failed to load (not a 401/403, which the sign-in banner covers)
+      // gets an error with a retry instead of silently empty screens.
+      const adminLoads = [sellerRes, coverageRes, appRes, partnerRes, auditRes, ordersRes, rbacSummaryRes];
+      if (hasAuth && adminLoads.some((r) => r && !r.ok && r.status !== 401 && r.status !== 403)) {
+        setLastApiError('Some admin data could not be loaded. Please try again.');
+      }
       if (rbacSummaryRes && rbacSummaryRes.ok) {
         const rbacData = (await rbacSummaryRes.json()) as {
           adminUsers?: AdminUser[];
@@ -1065,6 +1071,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     } catch (error) {
       console.error('Failed to hydrate admin catalog from PostgreSQL:', error);
+      setLastApiError('Could not reach the server. Please try again.');
     } finally {
       setIsInitialLoading(false);
     }

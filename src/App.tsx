@@ -181,6 +181,7 @@ function MainMarketplaceApp() {
     units: adminUnits,
     lastApiError,
     clearApiError,
+    refreshAdminData,
     isInitialLoading: isAdminDataLoading,
   } = useAdmin();
 
@@ -796,6 +797,17 @@ function MainMarketplaceApp() {
                   className="bg-error-soft border border-error-line text-error-ink rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs font-medium"
                 >
                   <span>{lastApiError}</span>
+                  <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearApiError();
+                      void refreshAdminData();
+                    }}
+                    className="px-2 py-1 rounded-lg hover:bg-error-line/40 text-error-ink font-bold cursor-pointer"
+                  >
+                    Retry
+                  </button>
                   <button
                     type="button"
                     onClick={clearApiError}
@@ -804,6 +816,7 @@ function MainMarketplaceApp() {
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
+                  </div>
                 </div>
               )}
 

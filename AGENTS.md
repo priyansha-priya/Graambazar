@@ -49,6 +49,11 @@ town or village. This repo is the React app; the API lives in the separate `back
   `placeCartOrder`), `useCartQuote`, and the shared `CartView` / `CheckoutView` / `CartBar`, all given
   the active tab's `verticalId`. A new vertical needs no cart code. Payment is COD only; online is
   shown as "coming soon".
+- **Admin:** `AdminContext` loads the admin lists with the session cookie when signed in
+  (`refreshAdminData` reloads them). Orders: `adminOrders` + `adminCancelOrder` /
+  `recordOrderReturn` / `processOrderRefund` (`POST /api/admin/orders/:orderNumber/cancel|return|refund`,
+  each reloads from the server). Coverage: `sellerCoverage`, `updateSellerCoverage`,
+  `checkPincodeCoverage`. Admin screens never use the demo `OrderContext`.
 - **Customer orders:** `GET /api/orders` (session cookie) through `CustomerOrdersContext`
   (`orders`, `activeOrders`, `pastOrders`, `refresh`, `findOrder`, `cancelOrder` →
   `PATCH /api/orders/:orderNumber/status`). Each order has `progress` (steps with labels and
@@ -83,30 +88,26 @@ town or village. This repo is the React app; the API lives in the separate `back
       on `GET /api/seller/my-stores` + `/api/seller/:sellerCode/orders` (`SellerOrdersContext`,
       15 s refresh, new-order sound when the buzzer is on), buttons from `nextActions`, reason
       prompt for reject / cancel. Dashboard, analytics, dispatch and settings still use demo data
-- [ ] **Seller stock & menu** (built on `feat/seller-catalog`, awaiting owner review): Menu &
+- [x] **Seller stock & menu**: Menu &
       Products and Inventory & Stock on `/api/seller/:sellerCode/products` (+ `catalog-listings` for
       quick stores) via `useStoreProducts`; edit price / MRP / stock / prep time / max per order,
       availability switch, add product (pending review), add from catalog. Sizes and add-ons are not
       editable here yet; "Product Masters" was removed from the seller portal
-- [ ] Admin screens on the new admin endpoints (after backend Phases 5–6)
+- [x] **Admin core** (Phase A of the admin screens): admin calls use the session cookie; Orders,
+      Dashboard, Seller 360, Customer 360 and Payouts read `GET /api/admin/orders` (admins only
+      cancel / return / refund; order progress stays with the seller); Seller Coverage replaces
+      Villages & Routes; sellers, KYC applications, products, categories, delivery fleet, audit
+      log and roles on the new shapes; admin identity comes from the signed-in user (no demo
+      personas)
+- [ ] **Admin Phase B**: masters (retire packaging), finance and payouts, offers, tax, banners and
+      broadcasts, customers, support, reviews, safety (the Phase 6 shape changes below). Several of
+      these screens still call their pincode lists "villages" (`serviceAreas` is now built from
+      seller coverage, one entry per shop pincode)
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt
 
 - `GET /api/catalog/masters`: `packagingMasters: [records] → []`; `variantMasters` now represents `catalog_items` (UUID `id`, schema `categoryId`/`unitId`, `family_key` in `productId`, shared catalog MRP). Per-store `sellingPricePaise`, `stockQuantity`, and `lowStockThreshold` are removed from this shared catalog list; store values come from products. Consumers: `src/contexts/AdminContext.tsx`, `src/features/admin/masters/ProductVariantSizeMasterView.tsx`, `src/features/seller/components/SellerAddProductModal.tsx`, and `src/features/seller/SellerCatalogView.tsx`. `src/features/admin/masters/PackagingMasterView.tsx` must be retired or hidden.
-- `/api/admin/categories` (GET/POST/PATCH/toggle/DELETE): response envelopes and fields remain; `attributeIds` / `allowedUnitIds` change from legacy master identifiers to UUIDs in `category_attributes` / `category_units`, and `itemCount` is now computed from products. `id` and `parentId` remain category slugs. Consumers: `src/contexts/AdminContext.tsx`, `src/features/admin/masters/CategorySubcategoryMasterView.tsx`.
-- `/api/admin/products` (GET/POST/PATCH/moderate/inventory/toggle-availability/DELETE): `{ products }` / `{ product }` and DTO keys remain; `id` is now a product UUID, `categoryId` a category slug, `brandId` / `unitId` schema UUIDs, `sellerId` a seller slug; `stockQuantity` is absent when inventory is untracked. Consumers: `src/contexts/AdminContext.tsx`, `src/features/admin/AdminProductsView.tsx`, `src/features/admin/components/sellers/Seller360TabProducts.tsx`, `src/features/seller/SellerCatalogView.tsx`.
-- `/api/admin/sellers` (GET/POST/status/config/kyc-documents/kyc-changes): `{ sellers }` / `{ seller }` and DTO keys remain; `id` is the seller slug, `villageId` / `pinCode` / `serviceableVillageIds` now contain pincodes rather than village IDs, and `bankAccountNumberMasked` is reconstructed from the stored last four digits. KYC documents and activity history come from `kyc_documents` and `audit_logs`. Consumers: `src/contexts/AdminContext.tsx`, `src/features/admin/AdminSellerDirectoryView.tsx`, `src/features/admin/AdminDashboardView.tsx`, and `src/features/admin/components/sellers/Seller360Drawer.tsx`.
-
-### Phase 5b backend shape changes to adopt
-
-- Removed GET /api/catalog/service-areas; AdminContext.tsx must stop loading it.
-- Removed /api/admin/service-areas (GET, POST, PATCH /:id, PATCH /:id/toggle) and /api/admin/routes (GET, POST, PATCH /:id, DELETE /:id). Retire AdminServiceAreasView.tsx; there is no replacement for inter-village routes.
-- Added GET /api/admin/seller-coverage -> { sellerCoverage: [{ id, name, pincode, latitude, longitude, deliveryRadiusKm, servicePincodes, offersDelivery, status }] }; GET/PATCH /api/admin/sellers/:id/coverage -> { coverage }; POST /api/admin/coverage/check accepts { pincode, latitude?, longitude? } and returns { pincode, sellers: [{ id, name, pincode, delivers, reason? }] }. Add coverage management UI in place of the retired service-area screen. Consumers: src/contexts/AdminContext.tsx, src/features/admin/AdminServiceAreasView.tsx.
-- Delivery partner create/update bodies use pincode, city, and state instead of villageId / villageName; response envelopes stay { deliveryPartner } / { deliveryPartners }, and DTOs include pincode/city/state (the old village aliases are transitional). Consumer: src/features/admin/AdminDeliveryFleetView.tsx, plus types in src/types/admin.ts.
-- /api/admin/applications keeps { applications }; records now include pincode, city, state, and addressLine; id is a UUID from seller_applications, and document verification is derived from kyc_documents. Consumer: src/features/admin/AdminSellerApplicationsView.tsx, src/contexts/AdminContext.tsx.
-- /api/admin/rbac/summary keeps { adminUsers, rolePermissions }; admin IDs are linked user UUIDs. assignedVillages: string[] is replaced by assignedAreas: 'ALL' | { state, city? }[]; SERVICE_AREAS module permission is replaced by SELLER_COVERAGE. New admin profiles require an already-linked account. Consumers: src/contexts/AdminContext.tsx, src/features/admin/AdminRolesView.tsx, and src/types/admin.ts.
-- /api/admin/orders, /api/admin/audit-logs, and delivery-partner envelopes are retained. Audit IDs are returned as decimal strings because the database key is bigint; log actor identity now includes actorUserId when available. Consumers: src/contexts/AdminContext.tsx, src/features/admin/AdminOrdersView.tsx, src/features/admin/AdminAuditLogsView.tsx.
 
 ### Phase 6 backend shape changes to adopt
 
@@ -131,9 +132,9 @@ town or village. This repo is the React app; the API lives in the separate `back
 - New `GET /api/seller/:sellerCode/products`: the store's own products in every moderation state;
   the seller products and stock screens load it through `useStoreProducts`
   (`src/features/seller/catalog/`).
-- Known gap: `getAuthHeaders()` never returns `Authorization`, so `AdminContext` calls that check
-  `hasAuth` / `sellerRequest` are skipped. Fix this in the admin / seller screen phases by calling the
-  guarded endpoints with the session cookie.
+- `getAuthHeaders()` never returns `Authorization`: treat a non-null result as "signed in" and rely on
+  the session cookie (`AdminContext` does). The demo `OrderContext.refreshSellerOrders` still checks
+  for `Authorization` and so never runs; the real seller screens use `SellerOrdersContext`.
 
 When a backend shape change has been adopted in the frontend, remove it from these lists in the same commit.
 When a phase is finished and approved, tick it in the roadmap in the same commit.
