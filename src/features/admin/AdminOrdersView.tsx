@@ -162,7 +162,7 @@ export const AdminOrdersView: React.FC = () => {
       'ORDER_CANCELLED',
       'Order',
       orderId,
-      `Order cancelled by ${payload.cancelledBy} (Refund eligible: ${payload.refundEligible ? 'Yes' : 'No'})`,
+      'Order cancelled by admin',
       payload.reason
     );
     showToast('Order cancelled.');

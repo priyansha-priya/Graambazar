@@ -435,7 +435,10 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
               <Settings2 className="w-4 h-4 text-brand-ink" /> Store Operations &amp; Serviceability Configuration
             </h4>
             <p className="text-[11px] text-ink-muted">
-              Serves {(seller.serviceableVillageIds?.length ?? 0) + 1} pincode(s) • Commission {(seller.commissionRateBps / 100).toFixed(1)}%
+              {seller.serviceableVillageIds?.length
+                ? `Delivers to ${seller.serviceableVillageIds.length} listed pincode(s)`
+                : 'No pincode list (radius or own pincode)'}{' '}
+              • Commission {(seller.commissionRateBps / 100).toFixed(1)}%
             </p>
           </div>
           {canManage && (

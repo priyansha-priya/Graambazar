@@ -148,8 +148,13 @@ export const AdminRolesView: React.FC = () => {
   };
 
   const handleSave = async () => {
-    if (!form.name.trim() || !form.email.trim() || !form.phone.trim()) {
-      setFormError('Full name, email, and phone number are required.');
+    if (!form.name.trim()) {
+      setFormError('Full name is required.');
+      return;
+    }
+    // Email and phone belong to the linked account: needed only when granting access to a new admin.
+    if (!editingUser && (!form.email.trim() || !form.phone.trim())) {
+      setFormError('Email and phone number are required.');
       return;
     }
     const areas = parseAreas(form.areasText);

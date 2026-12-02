@@ -14,7 +14,8 @@ import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { EmptyState } from '../../components/feedback/EmptyState';
 
-const PINCODE = /^\d{6}$/;
+/** Same rule as the backend: six digits, not starting with 0. */
+const PINCODE = /^[1-9][0-9]{5}$/;
 const MAX_SERVICE_PINCODES = 100;
 
 /** Splits "209801, 209802 209803" into unique pincodes; returns the bad entries separately. */
@@ -58,6 +59,9 @@ export const AdminSellerCoverageView: React.FC = () => {
   const [saveFailed, setSaveFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   // The server's message (set by adminRequest) is read live, not from the closure of save().
+  const listedPincodes = parsePincodes(pincodesText).pincodes;
+  const missesOwnPincode =
+    Boolean(editing) && listedPincodes.length > 0 && !listedPincodes.includes(editing?.pincode ?? '');
   const modalError = formError || (saveFailed ? lastApiError || 'Coverage could not be saved. Please try again.' : '');
 
   const filtered = useMemo(() => {
@@ -156,8 +160,9 @@ export const AdminSellerCoverageView: React.FC = () => {
             <Badge variant="primary">{sellerCoverage.length} Shops</Badge>
           </div>
           <p className="text-xs text-ink-muted">
-            Where each shop delivers: its own pincode, an optional radius from the shop, and extra service
-            pincodes. Customers only see shops that cover their address.
+            Where each shop delivers. With a delivery pincode list, the shop delivers only to those pincodes
+            (and within its radius, if set). Without a list it delivers within its radius, or only to its own
+            pincode when it has no coordinates. Customers only see shops that cover their address.
           </p>
         </div>
         <Button
@@ -274,7 +279,7 @@ export const AdminSellerCoverageView: React.FC = () => {
                   <th className="py-3 px-4 text-left">Shop</th>
                   <th className="py-3 px-4 text-left">Shop pincode</th>
                   <th className="py-3 px-4 text-left">Radius</th>
-                  <th className="py-3 px-4 text-left">Service pincodes</th>
+                  <th className="py-3 px-4 text-left">Delivery pincodes</th>
                   <th className="py-3 px-4 text-left">Status</th>
                   {canManage && <th className="py-3 px-4 text-right">Edit</th>}
                 </tr>
@@ -292,7 +297,7 @@ export const AdminSellerCoverageView: React.FC = () => {
                     </td>
                     <td className="py-3 px-4">
                       {shop.servicePincodes.length === 0 ? (
-                        <span className="text-xs text-ink-subtle">None</span>
+                        <span className="text-xs text-ink-subtle">No list</span>
                       ) : (
                         <div className="flex flex-wrap gap-1 max-w-xs">
                           {shop.servicePincodes.slice(0, 6).map((p) => (
@@ -334,7 +339,7 @@ export const AdminSellerCoverageView: React.FC = () => {
         isOpen={Boolean(editing)}
         onClose={() => !saving && setEditing(null)}
         title={editing ? `Coverage: ${editing.name}` : 'Coverage'}
-        description={editing ? `Shop pincode ${editing.pincode}. The shop's own pincode is always covered.` : undefined}
+        description={editing ? `Shop pincode ${editing.pincode}.` : undefined}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" size="sm" onClick={() => setEditing(null)} disabled={saving}>
@@ -362,7 +367,7 @@ export const AdminSellerCoverageView: React.FC = () => {
           />
           <div>
             <label htmlFor="coverage-pincodes" className="block text-xs font-semibold text-ink mb-1.5">
-              Extra service pincodes
+              Delivery pincodes (only these)
             </label>
             <textarea
               id="coverage-pincodes"
@@ -373,8 +378,14 @@ export const AdminSellerCoverageView: React.FC = () => {
               className="w-full rounded-xl border border-line bg-page px-3 py-2 text-sm text-ink placeholder-ink-subtle focus:outline-none focus:border-brand font-mono"
             />
             <p className="text-[11px] text-ink-muted mt-1">
-              Comma or space separated, up to {MAX_SERVICE_PINCODES}.
+              Comma or space separated, up to {MAX_SERVICE_PINCODES}. Leave empty for no pincode limit. A list
+              replaces the shop's own pincode, so include it if the shop should keep delivering there.
             </p>
+            {editing && missesOwnPincode && (
+              <p className="text-[11px] mt-1 bg-warning-soft border border-warning-line text-warning-ink rounded-lg px-2 py-1">
+                The list does not include the shop's own pincode {editing.pincode}: the shop would stop delivering there.
+              </p>
+            )}
           </div>
           {modalError && (
             <p role="alert" className="text-xs text-error-ink bg-error-soft border border-error-line rounded-xl px-3 py-2">

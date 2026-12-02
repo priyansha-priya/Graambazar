@@ -434,17 +434,11 @@ export const AdminCancelOrderModal: React.FC<AdminCancelOrderModalProps> = ({
           </div>
         )}
 
-        <Select
-          label="Cancelled By"
-          required
-          value={cancelledBy}
-          onChange={(e) => setCancelledBy(e.target.value as CancelledByActor)}
-          options={[
-            { value: 'ADMIN', label: 'Admin (Operations Intervention)' },
-            { value: 'CUSTOMER', label: 'Customer (Requested via Support)' },
-            { value: 'SELLER', label: 'Seller (Store Rejection / Stock-Out)' },
-          ]}
-        />
+        <p className="text-[11px] text-ink-muted bg-page border border-line rounded-xl px-3 py-2">
+          Recorded as an admin cancellation. The server decides refund eligibility from the payment
+          status ({PAYMENT_METHOD_LABELS[order.paymentMethod]}, {order.paymentStatus.replace(/_/g, ' ')}): a refund
+          is due only when payment was collected.
+        </p>
 
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">
@@ -476,21 +470,6 @@ export const AdminCancelOrderModal: React.FC<AdminCancelOrderModalProps> = ({
             className="w-full p-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-error focus:bg-card"
           />
         </div>
-
-        <label className="flex items-start gap-2.5 p-3 rounded-xl bg-page border border-line cursor-pointer">
-          <input
-            type="checkbox"
-            checked={refundEligible}
-            onChange={(e) => setRefundEligible(e.target.checked)}
-            className="mt-0.5 rounded accent-brand"
-          />
-          <div className="text-xs">
-            <span className="font-bold text-ink block">Eligible for Customer Refund</span>
-            <span className="text-[11px] text-ink-muted">
-              Payment method: {PAYMENT_METHOD_LABELS[order.paymentMethod]} ({order.paymentStatus.toUpperCase()})
-            </span>
-          </div>
-        </label>
 
         <Input
           label="Internal Notes (Optional)"

@@ -92,7 +92,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.phone.trim()) return;
-    if (!/^[0-9]{6}$/.test(form.pincode.trim()) || !form.city.trim() || !form.state.trim()) {
+    if (!/^[1-9][0-9]{5}$/.test(form.pincode.trim()) || !form.city.trim() || !form.state.trim()) {
       setFormError('Enter a six-digit pincode, the city and the state.');
       return;
     }
@@ -103,7 +103,8 @@ export const AdminDeliveryFleetView: React.FC = () => {
       city: form.city.trim(),
       state: form.state.trim(),
       vehicleType: form.vehicleType,
-      vehicleNumber: form.vehicleNumber.trim() || undefined,
+      // An empty string clears the number on edit (the server ignores undefined).
+      vehicleNumber: form.vehicleNumber.trim(),
       kycVerified: form.kycVerified,
       status: form.status,
     };
