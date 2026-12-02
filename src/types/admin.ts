@@ -47,6 +47,11 @@ export interface RoleModulePermission {
 
 export type RolePermissionMatrix = Record<AdminRole, Record<AdminModuleKey, RoleModulePermission>>;
 
+export interface AdminAreaScope {
+  state: string;
+  city?: string;
+}
+
 export interface AdminUser {
   id: string;
   name: string;
@@ -54,7 +59,8 @@ export interface AdminUser {
   phone: string;
   role: AdminRole;
   status?: 'ACTIVE' | 'SUSPENDED';
-  assignedVillages?: string[]; // ['ALL'] or specific villageIds
+  /** 'ALL', or the states / cities this admin works in (GET /api/admin/rbac/summary). */
+  assignedAreas?: AdminAreaScope[] | 'ALL';
   lastActiveAt?: string;
   avatar?: string;
 }
@@ -572,8 +578,11 @@ export interface PlatformSettingsRecord {
 }
 
 export interface AuditLogRecord {
+  /** Decimal string (the database key is a bigint). */
   id: string;
   actor: string;
+  /** The acting user's id, when the server knows it. */
+  actorUserId?: string;
   actorRole: AdminRole | 'SELLER' | 'SYSTEM';
   actionType: string;
   targetEntity: string;
@@ -761,8 +770,12 @@ export interface DeliveryPartnerRecord {
   id: string;
   name: string;
   phone: string;
-  villageId: string;
-  villageName: string;
+  pincode: string;
+  city: string;
+  state: string;
+  /** Transitional aliases from the backend: the pincode and the city. */
+  villageId?: string;
+  villageName?: string;
   vehicleType: 'CYCLE' | 'BIKE' | 'E_RICKSHAW';
   vehicleNumber?: string;
   kycVerified: boolean;
@@ -770,5 +783,18 @@ export interface DeliveryPartnerRecord {
   completedDeliveries: number;
   rating: number;
   joinedAt: string;
+}
+
+/** Body of POST /api/admin/delivery-partners (PATCH takes any subset). */
+export interface DeliveryPartnerInput {
+  name: string;
+  phone: string;
+  pincode: string;
+  city: string;
+  state: string;
+  vehicleType: DeliveryPartnerRecord['vehicleType'];
+  vehicleNumber?: string;
+  kycVerified: boolean;
+  status: DeliveryPartnerRecord['status'];
 }
 

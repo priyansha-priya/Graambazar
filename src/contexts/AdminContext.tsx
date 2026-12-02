@@ -36,6 +36,7 @@ import {
   VillageServiceAreaRecord,
   SellerCoverageRecord,
   CoverageCheckResult,
+  DeliveryPartnerInput,
   FeeRuleRecord,
   OfferCouponRecord,
   SupportCaseRecord,
@@ -74,9 +75,13 @@ interface AdminContextType {
   // Admin Users & RBAC
   adminUsers: AdminUser[];
   currentAdmin: AdminUser;
-  switchActiveAdmin: (adminId: string) => void;
-  addAdminUser: (user: Omit<AdminUser, 'id' | 'lastActiveAt'>) => void;
-  updateAdminUser: (adminId: string, patch: Partial<AdminUser>) => void;
+  /** POST /api/admin/rbac/users: the account must already exist (linked by email). */
+  addAdminUser: (user: AdminUserInput) => Promise<boolean>;
+  /** PATCH /api/admin/rbac/users/:id: email and phone belong to the linked account and cannot change here. */
+  updateAdminUser: (
+    adminId: string,
+    patch: Partial<Pick<AdminUser, 'name' | 'role' | 'status' | 'assignedAreas'>>
+  ) => Promise<boolean>;
   rolePermissions: RolePermissionMatrix;
   updateRolePermission: (
     role: AdminRole,
@@ -323,9 +328,10 @@ interface AdminContextType {
 
   // Delivery Partners & Fleet
   deliveryPartners: DeliveryPartnerRecord[];
-  addDeliveryPartner: (partner: Omit<DeliveryPartnerRecord, 'id' | 'completedDeliveries' | 'rating' | 'joinedAt'>) => void;
-  updateDeliveryPartner: (partnerId: string, patch: Partial<DeliveryPartnerRecord>) => void;
-  deleteDeliveryPartner: (partnerId: string) => void;
+  /** POST / PATCH / DELETE /api/admin/delivery-partners; resolve false when the server refused (message in lastApiError). */
+  addDeliveryPartner: (partner: DeliveryPartnerInput) => Promise<boolean>;
+  updateDeliveryPartner: (partnerId: string, patch: Partial<DeliveryPartnerInput>) => Promise<boolean>;
+  deleteDeliveryPartner: (partnerId: string) => Promise<boolean>;
 
   // Audit Logs
   auditLogs: AuditLogRecord[];
@@ -504,48 +510,12 @@ const INITIAL_ROLE_PERMISSIONS: RolePermissionMatrix = {
   },
 };
 
-const INITIAL_ADMIN_USERS: AdminUser[] = [
-  {
-    id: 'admin_super_01',
-    name: 'Vikram Singh',
-    email: 'vikram@tazgo.local',
-    phone: '+91 98111 22233',
-    role: 'SUPER_ADMIN',
-    status: 'ACTIVE',
-    assignedVillages: ['ALL'],
-    lastActiveAt: '2026-11-02T09:15:00Z',
-  },
-  {
-    id: 'admin_ops_01',
-    name: 'Meena Verma',
-    email: 'meena.ops@tazgo.local',
-    phone: '+91 98111 22244',
-    role: 'ADMIN_OPS',
-    status: 'ACTIVE',
-    assignedVillages: ['v-rampur', 'v-madhopur', 'v-shivpur'],
-    lastActiveAt: '2026-11-02T08:40:00Z',
-  },
-  {
-    id: 'admin_fin_01',
-    name: 'Rajesh Tiwari',
-    email: 'rajesh.fin@tazgo.local',
-    phone: '+91 98111 22255',
-    role: 'ADMIN_FINANCE',
-    status: 'ACTIVE',
-    assignedVillages: ['ALL'],
-    lastActiveAt: '2026-11-01T18:20:00Z',
-  },
-  {
-    id: 'admin_sup_01',
-    name: 'Pooja Yadav',
-    email: 'pooja.support@tazgo.local',
-    phone: '+91 98111 22266',
-    role: 'ADMIN_SUPPORT',
-    status: 'ACTIVE',
-    assignedVillages: ['v-rampur', 'v-kalyanpur'],
-    lastActiveAt: '2026-11-02T09:05:00Z',
-  },
-];
+const ADMIN_ROLES: AdminRole[] = ['SUPER_ADMIN', 'ADMIN_OPS', 'ADMIN_FINANCE', 'ADMIN_SUPPORT'];
+
+/** Shown when nobody (or a non-admin) is signed in: every permission check fails. */
+const NO_ADMIN: AdminUser = { id: '', name: 'Not signed in', email: '', phone: '', role: 'ADMIN_SUPPORT', status: 'SUSPENDED' };
+
+export type AdminUserInput = Pick<AdminUser, 'name' | 'email' | 'phone' | 'role' | 'status' | 'assignedAreas'>;
 
 // Catalog Masters, sellers, applications, universal products, service areas, routes, delivery partners,
 // audit logs, fee rules, offers, tax slabs, cancellation rules, payouts, transactions, and refunds
@@ -569,7 +539,6 @@ const DEFAULT_PLATFORM_SETTINGS: PlatformSettingsRecord = {
 
 const STORAGE_KEYS = {
   ADMIN_USERS: 'grambazaar_admin_users_v2',
-  CURRENT_ADMIN_ID: 'grambazaar_current_admin_id_v2',
   ROLE_PERMISSIONS: 'grambazaar_role_permissions_v3',
   AUDIT_LOGS: 'grambazaar_admin_audit_logs_v2',
   APPLICATIONS: 'grambazaar_admin_applications_v2',
@@ -602,33 +571,13 @@ const STORAGE_KEYS = {
   DELIVERY_PARTNERS: 'grambazaar_admin_delivery_partners_v1',
 };
 
-function loadStored<T>(key: string, fallback: T): T {
-  try {
-    const item = localStorage.getItem(key);
-    return item ? JSON.parse(item) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function saveStored(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Ignore storage quota errors in demo mode
-  }
-}
-
 const AdminContext = createContext<AdminContextType | null>(null);
 
 export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { authUser, getAuthHeaders } = useAuth();
+  const { authUser, getAuthHeaders, dbProfile } = useAuth();
 
   // Hydrated from PostgreSQL (/api/admin/rbac/summary); only active persona selector is stored locally
-  const [adminUsers, setAdminUsers] = useState<AdminUser[]>(INITIAL_ADMIN_USERS);
-  const [currentAdminId, setCurrentAdminId] = useState<string>(() =>
-    loadStored(STORAGE_KEYS.CURRENT_ADMIN_ID, INITIAL_ADMIN_USERS[0].id)
-  );
+  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
   const [rolePermissions, setRolePermissions] = useState<RolePermissionMatrix>(
     INITIAL_ROLE_PERMISSIONS
   );
@@ -695,7 +644,24 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const clearApiError = useCallback(() => setLastApiError(null), []);
 
-  const currentAdmin = adminUsers.find((u) => u.id === currentAdminId) || adminUsers[0] || INITIAL_ADMIN_USERS[0];
+  // The signed-in user's admin profile. The server enforces every permission; this only decides
+  // which buttons the screens show.
+  const currentAdmin = useMemo<AdminUser>(() => {
+    if (!dbProfile) return NO_ADMIN;
+    const listed = adminUsers.find((u) => u.id === dbProfile.id);
+    if (listed) return listed;
+    if (ADMIN_ROLES.includes(dbProfile.role as AdminRole)) {
+      return {
+        id: dbProfile.id,
+        name: dbProfile.displayName,
+        email: dbProfile.email ?? '',
+        phone: dbProfile.phone,
+        role: dbProfile.role as AdminRole,
+        status: 'ACTIVE',
+      };
+    }
+    return NO_ADMIN;
+  }, [dbProfile, adminUsers]);
 
   const mapDbAdminOrder = useCallback((raw: Record<string, unknown>): Order => {
     const id = String(raw.orderNumber || raw.id || '');
@@ -1092,9 +1058,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           adminUsers?: AdminUser[];
           rolePermissions?: RolePermissionMatrix;
         };
-        if (Array.isArray(rbacData.adminUsers) && rbacData.adminUsers.length > 0) {
-          setAdminUsers(rbacData.adminUsers);
-        }
+        if (Array.isArray(rbacData.adminUsers)) setAdminUsers(rbacData.adminUsers);
         if (rbacData.rolePermissions) {
           setRolePermissions(rbacData.rolePermissions);
         }
@@ -1110,8 +1074,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     void hydrateFromDatabase();
   }, [hydrateFromDatabase, authUser?.uid]);
 
-  // Only active admin persona switcher preference is stored locally; RBAC users, permissions, and all platform data are persisted in PostgreSQL
-  useEffect(() => { saveStored(STORAGE_KEYS.CURRENT_ADMIN_ID, currentAdminId); }, [currentAdminId]);
 
   const logAuditEvent = (
     actionType: string,
@@ -1160,6 +1122,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     module: AdminModuleKey,
     action: 'view' | 'manage' | 'approve' | 'export' = 'view'
   ): boolean => {
+    if (!currentAdmin.id || currentAdmin.status === 'SUSPENDED') return false;
     if (currentAdmin.role === 'SUPER_ADMIN') return true;
     const roleMap = rolePermissions[currentAdmin.role];
     const entry = roleMap?.[module] ?? INITIAL_ROLE_PERMISSIONS[currentAdmin.role]?.[module];
@@ -1167,59 +1130,29 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return Boolean(entry[action]);
   };
 
-  const switchActiveAdmin = (adminId: string) => {
-    const target = adminUsers.find((u) => u.id === adminId);
-    if (!target) return;
-    const nowIso = new Date().toISOString();
-    setCurrentAdminId(adminId);
-    setAdminUsers((prev) =>
-      prev.map((u) => (u.id === adminId ? { ...u, lastActiveAt: nowIso } : u))
-    );
-    void adminRequest<{ adminUser?: AdminUser }>(
-      `/api/admin/rbac/users/${encodeURIComponent(adminId)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({ lastActiveAt: nowIso }),
-      }
-    );
-  };
-
-  const addAdminUser = (user: Omit<AdminUser, 'id' | 'lastActiveAt'>) => {
-    const id = `admin_${Date.now()}`;
-    const nowIso = new Date().toISOString();
-    setAdminUsers((prev) => [
-      { ...user, id, status: user.status || 'ACTIVE', lastActiveAt: nowIso },
-      ...prev,
-    ]);
-    void adminRequest<{ adminUser?: AdminUser }>('/api/admin/rbac/users', {
+  const addAdminUser = async (user: AdminUserInput): Promise<boolean> => {
+    const res = await adminRequest<{ adminUser?: AdminUser }>('/api/admin/rbac/users', {
       method: 'POST',
-      body: JSON.stringify({ ...user, id }),
-    }).then((res) => {
-      if (res?.adminUser) {
-        setAdminUsers((prev) => prev.map((u) => (u.id === id ? res.adminUser! : u)));
-      } else {
-        void hydrateFromDatabase();
-      }
+      body: JSON.stringify({ ...user, assignedAreas: user.assignedAreas ?? 'ALL' }),
     });
-    logAuditEvent('ADMIN_USER_CREATED', 'AdminUser', id, `Created admin account ${user.name} (${user.role})`);
+    if (!res?.adminUser) return false;
+    const created = res.adminUser;
+    setAdminUsers((prev) => [created, ...prev.filter((u) => u.id !== created.id)]);
+    return true;
   };
 
-  const updateAdminUser = (adminId: string, patch: Partial<AdminUser>) => {
-    setAdminUsers((prev) => prev.map((u) => (u.id === adminId ? { ...u, ...patch } : u)));
-    void adminRequest<{ adminUser?: AdminUser }>(
+  const updateAdminUser = async (
+    adminId: string,
+    patch: Partial<Pick<AdminUser, 'name' | 'role' | 'status' | 'assignedAreas'>>
+  ): Promise<boolean> => {
+    const res = await adminRequest<{ adminUser?: AdminUser }>(
       `/api/admin/rbac/users/${encodeURIComponent(adminId)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      }
-    ).then((res) => {
-      if (res?.adminUser) {
-        setAdminUsers((prev) => prev.map((u) => (u.id === adminId ? res.adminUser! : u)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('ADMIN_USER_UPDATED', 'AdminUser', adminId, `Updated admin profile ${adminId}`, undefined, patch as Record<string, unknown>);
+      { method: 'PATCH', body: JSON.stringify(patch) }
+    );
+    if (!res?.adminUser) return false;
+    const updated = res.adminUser;
+    setAdminUsers((prev) => prev.map((u) => (u.id === adminId ? updated : u)));
+    return true;
   };
 
   const updateRolePermission = (
@@ -3315,70 +3248,43 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     logAuditEvent('CANCELLATION_RULE_DELETED', 'CancellationPolicy', ruleId, 'Deleted cancellation rule.');
   };
 
-  const addDeliveryPartner = (
-    partner: Omit<DeliveryPartnerRecord, 'id' | 'completedDeliveries' | 'rating' | 'joinedAt'>
-  ) => {
-    const id = `rid_${Date.now()}`;
-    const created: DeliveryPartnerRecord = {
-      ...partner,
-      id,
-      completedDeliveries: 0,
-      rating: 5.0,
-      joinedAt: new Date().toISOString().split('T')[0],
-    };
-    setDeliveryPartners((prev) => [created, ...prev]);
-    void adminRequest<{ deliveryPartner?: DeliveryPartnerRecord }>('/api/admin/delivery-partners', {
+  // Delivery fleet: the server validates, stores and audits; the list updates from its reply.
+  const addDeliveryPartner = async (partner: DeliveryPartnerInput): Promise<boolean> => {
+    const res = await adminRequest<{ deliveryPartner?: DeliveryPartnerRecord }>('/api/admin/delivery-partners', {
       method: 'POST',
-      body: JSON.stringify({ ...partner, id }),
-    }).then((res) => {
-      if (res?.deliveryPartner) {
-        setDeliveryPartners((prev) => prev.map((d) => (d.id === id ? res.deliveryPartner! : d)));
-      } else {
-        void hydrateFromDatabase();
-      }
+      body: JSON.stringify(partner),
     });
-    logAuditEvent('DELIVERY_PARTNER_ADDED', 'DeliveryPartner', created.id, `Registered delivery partner "${created.name}" (${created.villageName})`);
+    if (!res?.deliveryPartner) return false;
+    const created = res.deliveryPartner;
+    setDeliveryPartners((prev) => [created, ...prev]);
+    return true;
   };
 
-  const updateDeliveryPartner = (partnerId: string, patch: Partial<DeliveryPartnerRecord>) => {
-    setDeliveryPartners((prev) => prev.map((d) => (d.id === partnerId ? { ...d, ...patch } : d)));
-    void adminRequest<{ deliveryPartner?: DeliveryPartnerRecord }>(
+  const updateDeliveryPartner = async (partnerId: string, patch: Partial<DeliveryPartnerInput>): Promise<boolean> => {
+    const res = await adminRequest<{ deliveryPartner?: DeliveryPartnerRecord }>(
       `/api/admin/delivery-partners/${encodeURIComponent(partnerId)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      }
-    ).then((res) => {
-      if (res?.deliveryPartner) {
-        setDeliveryPartners((prev) =>
-          prev.map((d) => (d.id === partnerId ? res.deliveryPartner! : d))
-        );
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('DELIVERY_PARTNER_UPDATED', 'DeliveryPartner', partnerId, `Updated delivery partner ${partnerId}`);
+      { method: 'PATCH', body: JSON.stringify(patch) }
+    );
+    if (!res?.deliveryPartner) return false;
+    const updated = res.deliveryPartner;
+    setDeliveryPartners((prev) => prev.map((d) => (d.id === partnerId ? updated : d)));
+    return true;
   };
 
-  const deleteDeliveryPartner = (partnerId: string) => {
-    setDeliveryPartners((prev) => prev.filter((d) => d.id !== partnerId));
-    void adminRequest<{ deleted?: boolean }>(
+  const deleteDeliveryPartner = async (partnerId: string): Promise<boolean> => {
+    const res = await adminRequest<{ deleted?: boolean }>(
       `/api/admin/delivery-partners/${encodeURIComponent(partnerId)}`,
       { method: 'DELETE' }
-    ).then((res) => {
-      if (!res?.deleted) {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('DELIVERY_PARTNER_DELETED', 'DeliveryPartner', partnerId, 'Removed delivery partner from fleet registry.');
+    );
+    if (!res?.deleted) return false;
+    setDeliveryPartners((prev) => prev.filter((d) => d.id !== partnerId));
+    return true;
   };
 
   const resetAdminData = () => {
     Object.values(STORAGE_KEYS).forEach((k) => {
       try { localStorage.removeItem(k); } catch {}
     });
-    setAdminUsers(INITIAL_ADMIN_USERS);
-    setCurrentAdminId(INITIAL_ADMIN_USERS[0].id);
     setRolePermissions(INITIAL_ROLE_PERMISSIONS);
     void hydrateFromDatabase();
   };
@@ -3396,7 +3302,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       value={{
         adminUsers,
         currentAdmin,
-        switchActiveAdmin,
         addAdminUser,
         updateAdminUser,
         rolePermissions,

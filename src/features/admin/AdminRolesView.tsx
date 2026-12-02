@@ -8,14 +8,13 @@ import {
   ShieldCheck,
   Users,
   Plus,
-  UserCheck,
   CheckCircle2,
   Edit3,
   Lock,
   KeyRound,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
-import { AdminModuleKey, AdminRole, AdminUser } from '../../types/admin';
+import { AdminAreaScope, AdminModuleKey, AdminRole, AdminUser } from '../../types/admin';
 import { Tabs } from '../../components/ui/Tabs';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -64,16 +63,31 @@ const MODULE_LABELS: { key: AdminModuleKey; label: string }[] = [
   { key: 'AUDIT_LOGS', label: 'Audit Logs' },
 ];
 
+/** "Madhya Pradesh / Mandla" lines → area scopes; a line with only a state covers the whole state. */
+function parseAreas(text: string): AdminAreaScope[] {
+  return text
+    .split('\n')
+    .map((line) => line.split('/').map((part) => part.trim()))
+    .filter(([state]) => Boolean(state))
+    .map(([state, city]) => (city ? { state, city } : { state }));
+}
+
+const formatAreas = (areas: AdminUser['assignedAreas']) =>
+  !areas || areas === 'ALL'
+    ? 'All areas'
+    : areas.length === 0
+    ? 'No areas'
+    : areas.map((a) => (a.city ? `${a.city}, ${a.state}` : a.state)).join(' · ');
+
 export const AdminRolesView: React.FC = () => {
   const {
     adminUsers,
     currentAdmin,
-    switchActiveAdmin,
     addAdminUser,
     updateAdminUser,
     rolePermissions,
     updateRolePermission,
-    serviceAreas,
+    lastApiError,
   } = useAdmin();
 
   const [activeTab, setActiveTab] = useState<'USERS' | 'MATRIX'>('USERS');
@@ -89,8 +103,13 @@ export const AdminRolesView: React.FC = () => {
     phone: '',
     role: 'ADMIN_OPS' as AdminRole,
     status: 'ACTIVE' as 'ACTIVE' | 'SUSPENDED',
-    assignedVillages: ['ALL'] as string[],
+    allAreas: true,
+    areasText: '',
   });
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  // The server's message is read live (adminRequest stores it when a save is refused).
+  const modalError = formError || (saveFailed ? lastApiError || 'Could not save. Please try again.' : '');
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -99,6 +118,7 @@ export const AdminRolesView: React.FC = () => {
 
   const openModal = (user?: AdminUser) => {
     setFormError('');
+    setSaveFailed(false);
     if (user) {
       setEditingUser(user);
       setForm({
@@ -107,7 +127,10 @@ export const AdminRolesView: React.FC = () => {
         phone: user.phone,
         role: user.role,
         status: user.status || 'ACTIVE',
-        assignedVillages: user.assignedVillages || ['ALL'],
+        allAreas: !user.assignedAreas || user.assignedAreas === 'ALL',
+        areasText: Array.isArray(user.assignedAreas)
+          ? user.assignedAreas.map((a) => (a.city ? `${a.state} / ${a.city}` : a.state)).join('\n')
+          : '',
       });
     } else {
       setEditingUser(null);
@@ -117,38 +140,48 @@ export const AdminRolesView: React.FC = () => {
         phone: '',
         role: 'ADMIN_OPS',
         status: 'ACTIVE',
-        assignedVillages: ['ALL'],
+        allAreas: true,
+        areasText: '',
       });
     }
     setModalOpen(true);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!form.name.trim() || !form.email.trim() || !form.phone.trim()) {
       setFormError('Full name, email, and phone number are required.');
       return;
     }
-    if (editingUser) {
-      updateAdminUser(editingUser.id, {
-        name: form.name.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        role: form.role,
-        status: form.status,
-        assignedVillages: form.assignedVillages,
-      });
-      showToast(`Updated admin profile for ${form.name}`);
-    } else {
-      addAdminUser({
-        name: form.name.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        role: form.role,
-        status: form.status,
-        assignedVillages: form.assignedVillages,
-      });
-      showToast(`Added admin account for ${form.name}`);
+    const areas = parseAreas(form.areasText);
+    if (!form.allAreas && areas.length === 0) {
+      setFormError('Add at least one state (one per line, optionally "State / City"), or choose all areas.');
+      return;
     }
+    const assignedAreas: AdminUser['assignedAreas'] = form.allAreas ? 'ALL' : areas;
+    setFormError('');
+    setSaveFailed(false);
+    setSaving(true);
+    const ok = editingUser
+      ? await updateAdminUser(editingUser.id, {
+          name: form.name.trim(),
+          role: form.role,
+          status: form.status,
+          assignedAreas,
+        })
+      : await addAdminUser({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          role: form.role,
+          status: form.status,
+          assignedAreas,
+        });
+    setSaving(false);
+    if (!ok) {
+      setSaveFailed(true);
+      return;
+    }
+    showToast(editingUser ? `Updated admin profile for ${form.name}` : `Added admin account for ${form.name}`);
     setModalOpen(false);
   };
 
@@ -228,7 +261,7 @@ export const AdminRolesView: React.FC = () => {
                 <tr className="bg-page border-b border-line text-xs font-bold uppercase tracking-wider text-ink-muted">
                   <th className="py-3.5 px-5">Admin Profile</th>
                   <th className="py-3.5 px-5">Assigned Role</th>
-                  <th className="py-3.5 px-5">Village Scope</th>
+                  <th className="py-3.5 px-5">Area Scope</th>
                   <th className="py-3.5 px-5">Status</th>
                   <th className="py-3.5 px-5 text-right">Actions</th>
                 </tr>
@@ -236,12 +269,7 @@ export const AdminRolesView: React.FC = () => {
               <tbody className="divide-y divide-line text-sm">
                 {adminUsers.map((user) => {
                   const isCurrent = user.id === currentAdmin.id;
-                  const scopeLabel =
-                    !user.assignedVillages || user.assignedVillages.includes('ALL')
-                      ? 'All Villages'
-                      : user.assignedVillages
-                          .map((vid) => serviceAreas.find((v) => v.id === vid)?.name || vid)
-                          .join(', ');
+                  const scopeLabel = formatAreas(user.assignedAreas);
                   return (
                     <tr key={user.id} className="hover:bg-page transition-colors">
                       <td className="py-3.5 px-5">
@@ -269,19 +297,6 @@ export const AdminRolesView: React.FC = () => {
                       </td>
                       <td className="py-3.5 px-5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
-                          {!isCurrent && (user.status || 'ACTIVE') === 'ACTIVE' && (
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => {
-                                switchActiveAdmin(user.id);
-                                showToast(`Switched active admin session to ${user.name} (${ROLE_LABELS[user.role]})`);
-                              }}
-                              leftIcon={<UserCheck className="w-3.5 h-3.5" />}
-                            >
-                              Switch Session
-                            </Button>
-                          )}
                           <Button variant="ghost" size="sm" onClick={() => openModal(user)}>
                             <Edit3 className="w-3.5 h-3.5" />
                           </Button>
@@ -369,12 +384,19 @@ export const AdminRolesView: React.FC = () => {
         footer={
           <>
             <Button variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
-            <Button variant="primary" onClick={handleSave}>Save Account</Button>
+            <Button variant="primary" onClick={() => void handleSave()} isLoading={saving}>Save Account</Button>
           </>
         }
       >
         <div className="space-y-4">
-          {formError && <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{formError}</div>}
+          {modalError && (
+            <div role="alert" className="p-3 rounded-xl bg-error-soft text-error-ink text-xs font-semibold">{modalError}</div>
+          )}
+          {!editingUser && (
+            <p className="text-xs text-ink-muted">
+              The person must already have a Tazgo account with this email; admin access is added to that account.
+            </p>
+          )}
           <Input
             label="Full Name"
             required
@@ -389,6 +411,7 @@ export const AdminRolesView: React.FC = () => {
               type="email"
               placeholder="name@tazgo.local"
               value={form.email}
+              disabled={Boolean(editingUser)}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
             />
             <Input
@@ -396,8 +419,35 @@ export const AdminRolesView: React.FC = () => {
               required
               placeholder="+91 98111 22244"
               value={form.phone}
+              disabled={Boolean(editingUser)}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
             />
+          </div>
+          <div className="space-y-2">
+            <label className="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.allAreas}
+                onChange={(e) => setForm({ ...form, allAreas: e.target.checked })}
+                className="w-4 h-4 accent-brand"
+              />
+              Works in all areas
+            </label>
+            {!form.allAreas && (
+              <div>
+                <label htmlFor="admin-areas" className="block text-xs font-semibold text-ink mb-1.5">
+                  States and cities (one per line)
+                </label>
+                <textarea
+                  id="admin-areas"
+                  rows={3}
+                  value={form.areasText}
+                  onChange={(e) => setForm({ ...form, areasText: e.target.value })}
+                  placeholder={'Madhya Pradesh / Mandla\nUttar Pradesh'}
+                  className="w-full rounded-xl border border-line bg-page px-3 py-2 text-sm text-ink placeholder-ink-subtle focus:outline-none focus:border-brand"
+                />
+              </div>
+            )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Select
