@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation } from '../../contexts/LocationContext';
+import { formatLocation, useLocation } from '../../contexts/LocationContext';
 import { useCart } from '../../contexts/CartContext';
 import { QuickItem, QuickStore } from '../../types/quick';
 import { QuickItemCard, QuickItemStockStatus, QuickQuantityControl } from './components/QuickItemCard';
@@ -209,7 +209,7 @@ export const QuickCommerceView: React.FC<{ vertical: CartVertical; onChooseLocat
     .find((category) => category.id === selectedCategory)?.name || selectedCategory;
   return <main className="mx-auto max-w-6xl space-y-5 px-4 py-5 pb-28 text-left">
     <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-card p-4 shadow-sm border border-line">
-      <div><p className="text-xs uppercase tracking-wide text-ink-muted">Delivering to</p><button type="button" onClick={onChooseLocation} className="mt-1 flex items-center gap-1 text-sm font-semibold text-ink"><MapPin className="h-4 w-4 text-brand-ink"/>{location.addressLine || location.city || location.pincode}, {location.pincode}</button></div>
+      <div><p className="text-xs uppercase tracking-wide text-ink-muted">Delivering to</p><button type="button" onClick={onChooseLocation} className="mt-1 flex items-center gap-1 text-sm font-semibold text-ink"><MapPin className="h-4 w-4 text-brand-ink"/>{formatLocation(location, 'short')}</button></div>
       <button type="button" onClick={onOpenCart} className="rounded-xl bg-brand px-4 py-2 text-sm font-bold text-on-brand hover:bg-brand-hover"><ShoppingCart className="mr-2 inline h-4 w-4"/>Cart ({itemCount(vertical.id)})</button>
     </header>
     <label className="flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-2"><Search className="h-4 w-4 text-ink-muted"/><input aria-label="Search products" value={search} onChange={(event) => { const value = event.target.value; browseController.current?.abort(); browseController.current = null; searchPending.current = value.trim().length >= 2; setLoading(searchPending.current); setSearch(value); setSelectedCategory(null); setItems([]); }} placeholder="Search products" className="min-w-0 flex-1 bg-transparent text-sm outline-none"/>{search && <button type="button" aria-label="Clear search" onClick={() => { browseController.current?.abort(); browseController.current = null; searchPending.current = false; setLoading(false); setSearch(''); }}><X className="h-4 w-4"/></button>}</label>

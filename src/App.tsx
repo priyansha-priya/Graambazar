@@ -24,7 +24,7 @@ import {
 
 // Contexts & Constants
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { LocationProvider, useLocation } from './contexts/LocationContext';
+import { formatLocation, LocationProvider, useLocation } from './contexts/LocationContext';
 import { CartProvider, useCart } from './contexts/CartContext';
 import { OrderProvider, useOrders } from './contexts/OrderContext';
 import { CustomerOrdersProvider, useCustomerOrders } from './contexts/CustomerOrdersContext';
@@ -231,7 +231,7 @@ function MainMarketplaceApp() {
   // The header cart shows the active tab's cart only; every vertical keeps its own cart.
   const activeCartCount = itemCount(activeVerticalId ?? QUICK_VERTICAL_ID);
   const [isVillageModalOpen, setIsVillageModalOpen] = useState(false);
-  const locationLabel = location ? [location.addressLine, location.city, location.pincode].filter(Boolean).join(', ') : 'Add delivery location';
+  const locationLabel = location ? formatLocation(location) : 'Add delivery location';
   const [activeTrackingOrderId, setActiveTrackingOrderId] = useState<string | null>(null);
 
   // Seller sub-navigation & notification dropdown
@@ -322,36 +322,46 @@ function MainMarketplaceApp() {
       .map((part) => part[0]?.toUpperCase() || '')
       .join('') || 'TZ';
 
+  const isSignedIn = Boolean(authUser);
+  const customerName = dbProfile?.displayName || authUser?.displayName || '';
   const activeAccountSummary: AuthAccountSummary =
     activePortalRole === 'ADMIN'
       ? {
+          isSignedIn,
           name: currentAdmin.name,
           identifier: currentAdmin.email,
           roleLabel: currentAdmin.role.replace(/_/g, ' '),
-          locationLabel: 'Multi-Village HQ',
+          locationLabel: 'All areas',
           initials: getInitials(currentAdmin.name),
           portal: 'ADMIN',
         }
       : activePortalRole === 'SELLER'
       ? {
+          isSignedIn,
           name: activeSeller.publicName,
           identifier: activeSeller.contactPhone,
           roleLabel: 'Seller Partner',
-          locationLabel: activeSeller.villageName || locationLabel,
+          locationLabel: activeSeller.villageName || (location ? locationLabel : null),
           initials: getInitials(activeSeller.publicName),
           portal: 'SELLER',
         }
-      : {
-          name: dbProfile?.displayName || authUser?.displayName || 'Ramesh Kumar',
-          identifier:
-            authUser?.email ||
-            (dbProfile?.phone ? `+91 ${dbProfile.phone}` : authUser?.phoneNumber) ||
-            '+91 98765 43210',
+      : isSignedIn
+      ? {
+          isSignedIn,
+          name: customerName || 'Tazgo customer',
+          identifier: authUser?.email || (dbProfile?.phone ? `+91 ${dbProfile.phone}` : authUser?.phoneNumber) || '',
           roleLabel: 'Customer',
-          locationLabel,
-          initials: getInitials(
-            dbProfile?.displayName || authUser?.displayName || 'Ramesh Kumar'
-          ),
+          locationLabel: location ? locationLabel : null,
+          initials: getInitials(customerName || 'Tazgo'),
+          portal: 'CUSTOMER',
+        }
+      : {
+          isSignedIn,
+          name: 'Guest',
+          identifier: 'Not signed in',
+          roleLabel: 'Customer',
+          locationLabel: location ? locationLabel : null,
+          initials: 'G',
           portal: 'CUSTOMER',
         };
 
