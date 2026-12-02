@@ -169,9 +169,10 @@ including checking its own work. Don't skip steps.
    - the shape-change items you'll adopt;
    - risks and open questions.
    Wait for approval.
-3. **Branch** from the latest `main`: `feat/<short-name>`.
+3. **Branch** from the latest `development` (the main stream; it goes to `main` after testing):
+   `feat/<short-name>`.
 4. **Implement** in small chunks, with WIP commits on the branch.
-5. **Self-review** with the checklist below against `git diff main...HEAD` plus uncommitted
+5. **Self-review** with the checklist below against `git diff development...HEAD` plus uncommitted
    changes. Fix what fails.
 6. **Independent review:** the owner (or you, if you can) starts a **fresh session** with
    "Review the current branch per the Review section of AGENTS.md." Fix every confirmed finding.
@@ -206,7 +207,7 @@ including checking its own work. Don't skip steps.
 
 ### Review (for a fresh reviewer session)
 You did not write this code. Find real bugs, not style issues.
-1. Read this file and `../backend/AGENTS.md`. Diff the branch: `git diff main...HEAD` plus uncommitted changes.
+1. Read this file and `../backend/AGENTS.md`. Diff the branch: `git diff development...HEAD` plus uncommitted changes.
 2. Go through the checklist item by item. Also check:
    - wrong or missing API fields against the backend code;
    - stale state after an action (e.g. the cart after the store changes);
