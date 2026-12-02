@@ -92,7 +92,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.phone.trim()) return;
-    if (!/^d{6}$/.test(form.pincode.trim()) || !form.city.trim() || !form.state.trim()) {
+    if (!/^[0-9]{6}$/.test(form.pincode.trim()) || !form.city.trim() || !form.state.trim()) {
       setFormError('Enter a six-digit pincode, the city and the state.');
       return;
     }

@@ -50,6 +50,7 @@ import {
   REFUND_STATUS_META,
   RETURN_STATUS_META,
   computeOrderFinancials,
+  getDeliveryAddressParts,
   getOrderPrimaryVertical,
   mapOrderStatusToWorkflowKey,
   matchesWorkflowFilter,
@@ -71,7 +72,6 @@ export const AdminOrdersView: React.FC = () => {
     recordOrderReturn,
     processOrderRefund,
     logAuditEvent,
-    serviceAreas,
     verticalConfigs,
     platformSettings,
     hasPermission,
@@ -182,14 +182,15 @@ export const AdminOrdersView: React.FC = () => {
     );
   };
 
+  // Delivery pincodes that appear in the orders (pickup orders have none).
   const villageOptions = useMemo(() => {
-    const names = new Set<string>();
-    serviceAreas.forEach((a) => names.add(a.name));
+    const pincodes = new Set<string>();
     orders.forEach((o) => {
-      if (o.deliveryAddress?.villageName) names.add(o.deliveryAddress.villageName);
+      const pincode = getDeliveryAddressParts(o)?.pincode;
+      if (pincode) pincodes.add(pincode);
     });
-    return Array.from(names).sort();
-  }, [serviceAreas, orders]);
+    return Array.from(pincodes).sort();
+  }, [orders]);
 
   // Workflow status counts for dropdown, chips & KPI strip
   const workflowCounts = useMemo(() => {
@@ -230,9 +231,10 @@ export const AdminOrdersView: React.FC = () => {
     startOfToday.setHours(0, 0, 0, 0);
 
     return orders.filter((o) => {
-      const landmark = o.deliveryAddress?.landmark || '';
-      const phone = o.deliveryAddress?.recipientPhone || o.customerPhone || '';
-      const orderVillage = o.deliveryAddress?.villageName || 'Rampur';
+      const address = getDeliveryAddressParts(o);
+      const landmark = [address?.line, address?.landmark, address?.city].filter(Boolean).join(' ');
+      const phone = address?.recipientPhone || o.customerPhone || '';
+      const orderVillage = address?.pincode || '';
       const orderVertical = getOrderPrimaryVertical(o);
 
       const matchesSearch =
@@ -242,6 +244,7 @@ export const AdminOrdersView: React.FC = () => {
         o.sellerName.toLowerCase().includes(q) ||
         o.customerName.toLowerCase().includes(q) ||
         landmark.toLowerCase().includes(q) ||
+        orderVillage.includes(q) ||
         phone.toLowerCase().includes(q);
 
       const matchesStatus = matchesWorkflowFilter(o.status, statusFilter);
@@ -343,13 +346,13 @@ export const AdminOrdersView: React.FC = () => {
         { header: 'Customer Name', accessor: (o) => o.customerName },
         {
           header: 'Customer Phone',
-          accessor: (o) => o.deliveryAddress?.recipientPhone || o.customerPhone,
+          accessor: (o) => getDeliveryAddressParts(o)?.recipientPhone || o.customerPhone,
         },
         { header: 'Merchant Store', accessor: (o) => o.sellerName },
         { header: 'Fulfilment Type', accessor: (o) => o.fulfilmentMode },
         {
-          header: 'Village',
-          accessor: (o) => o.deliveryAddress?.villageName || 'Store Pickup',
+          header: 'Delivery Area',
+          accessor: (o) => getDeliveryAddressParts(o)?.area || 'Store Pickup',
         },
         { header: 'Payment Method', accessor: (o) => o.paymentMethod },
         { header: 'Payment Status', accessor: (o) => o.paymentStatus },
@@ -577,7 +580,7 @@ export const AdminOrdersView: React.FC = () => {
 
           <div>
             <label className="block text-[11px] font-bold text-ink-muted mb-1">
-              Village Territory
+              Delivery Pincode
             </label>
             <select
               value={villageFilter}
@@ -587,7 +590,7 @@ export const AdminOrdersView: React.FC = () => {
               }}
               className="w-full h-9 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
             >
-              <option value="ALL">All Villages</option>
+              <option value="ALL">All pincodes</option>
               {villageOptions.map((name) => (
                 <option key={name} value={name}>
                   {name}
@@ -843,12 +846,12 @@ export const AdminOrdersView: React.FC = () => {
                         <td className="py-3.5 px-4">
                           <p className="font-bold text-ink">{order.customerName}</p>
                           <p className="text-[11px] text-ink-muted">
-                            {order.deliveryAddress?.villageName || 'Store Pickup'} •{' '}
-                            {order.deliveryAddress?.recipientPhone || order.customerPhone}
+                            {getDeliveryAddressParts(order)?.area || 'Store Pickup'} •{' '}
+                            {getDeliveryAddressParts(order)?.recipientPhone || order.customerPhone}
                           </p>
-                          {order.deliveryAddress?.landmark && (
+                          {getDeliveryAddressParts(order)?.line && (
                             <p className="text-[10px] text-ink-subtle truncate max-w-[180px]">
-                              {order.deliveryAddress.landmark}
+                              {getDeliveryAddressParts(order)?.line}
                             </p>
                           )}
                         </td>
@@ -976,7 +979,7 @@ export const AdminOrdersView: React.FC = () => {
                           {order.orderNumber}
                         </p>
                         <p className="text-[11px] text-ink-muted">
-                          {order.customerName} • {order.deliveryAddress?.villageName || 'Pickup'}
+                          {order.customerName} • {getDeliveryAddressParts(order)?.area || 'Pickup'}
                         </p>
                       </div>
                       <OrderStatusWorkflowDropdown

@@ -53,6 +53,7 @@ import {
   REFUND_STATUS_META,
   REFUND_METHOD_LABELS,
   computeOrderFinancials,
+  getDeliveryAddressParts,
   getResolvedCancellationInfo,
 } from './orderManagementHelpers';
 import { formatINR } from '../../../utils/currency';
@@ -112,6 +113,7 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
 
   const canManage = Boolean(onStatusChange || onCancelOrder || onRecordReturn || onProcessRefund);
   const financials = computeOrderFinancials(order);
+  const address = getDeliveryAddressParts(order);
   const cancellationInfo = getResolvedCancellationInfo(order);
   const statusMeta = ORDER_STATUS_META[order.status] || {
     label: order.status.replace(/_/g, ' '),
@@ -173,8 +175,10 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
       `Order No: ${order.orderNumber} (${order.id})`,
       `Store: ${order.sellerName} (${order.sellerPhone})`,
       `Customer: ${order.customerName} (${order.customerPhone})`,
-      `Destination: ${order.deliveryAddress?.landmark || 'Store Pickup'}, ${
-        order.deliveryAddress?.villageName || 'Rampur'
+      `Destination: ${
+        address
+          ? [address.line, address.landmark, address.city, address.pincode].filter(Boolean).join(', ')
+          : 'Store pickup'
       }`,
       `Payment: ${PAYMENT_METHOD_LABELS[order.paymentMethod]} (${paymentStatusMeta.label})`,
       ``,
@@ -347,9 +351,9 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                 <p className="font-semibold text-ink">{formatDateTime(order.createdAt)}</p>
               </div>
               <div>
-                <p className="text-ink-muted text-[11px]">Village Territory</p>
+                <p className="text-ink-muted text-[11px]">Delivery Area</p>
                 <p className="font-semibold text-ink">
-                  {order.deliveryAddress?.villageName || 'Store Counter Pickup'}
+                  {address ? address.area || '—' : 'Store pickup'}
                 </p>
               </div>
               <div>
@@ -483,6 +487,7 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                       </a>
                     </div>
                     {order.deliveryAddress &&
+                      order.deliveryAddress.recipientName &&
                       order.deliveryAddress.recipientName !== order.customerName && (
                         <div className="pt-2 border-t border-line text-[11px] text-ink-muted">
                           <span className="font-semibold text-ink">Alternate Recipient:</span>{' '}
@@ -518,8 +523,8 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                       </a>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-ink-muted">Village Zone</span>
-                      <span className="font-semibold text-ink capitalize">{order.villageId}</span>
+                      <span className="text-ink-muted">Delivery Pincode</span>
+                      <span className="font-semibold text-ink">{address?.pincode || '—'}</span>
                     </div>
                   </div>
                 </div>
@@ -584,18 +589,17 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                     </Badge>
                   </div>
                   <div className="space-y-2.5 text-xs">
-                    {order.deliveryAddress ? (
+                    {address ? (
                       <div className="bg-brand-soft/50 border border-brand/20 rounded-xl p-2.5">
                         <div className="flex items-start gap-1.5 text-brand-ink">
                           <MapPin className="w-4 h-4 shrink-0 mt-0.5" />
                           <div>
-                            <p className="font-bold text-xs">{order.deliveryAddress.landmark}</p>
-                            <p className="text-[11px] text-ink mt-0.5">
-                              {order.deliveryAddress.addressLine1}
-                            </p>
+                            <p className="font-bold text-xs">{address.line || 'Address not given'}</p>
+                            {address.landmark && (
+                              <p className="text-[11px] text-ink mt-0.5">Near {address.landmark}</p>
+                            )}
                             <p className="text-[10px] text-ink-muted mt-0.5">
-                              Village: {order.deliveryAddress.villageName} • Label:{' '}
-                              {order.deliveryAddress.addressLabel}
+                              {[address.city, address.state, address.pincode].filter(Boolean).join(', ')}
                             </p>
                           </div>
                         </div>

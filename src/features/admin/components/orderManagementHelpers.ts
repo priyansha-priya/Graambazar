@@ -512,6 +512,40 @@ export function getResolvedCancellationInfo(order: Order): OrderCancellationInfo
   };
 }
 
+export interface DeliveryAddressParts {
+  line: string;
+  landmark: string;
+  city: string;
+  state: string;
+  pincode: string;
+  /** "City · pincode" for compact cells. */
+  area: string;
+  recipientName: string;
+  recipientPhone: string;
+}
+
+/**
+ * An admin order's delivery address. The server stores `{ addressLine, city, state, pincode }`
+ * (GET /api/admin/orders); older village-style keys are read as a fallback. Null for pickup.
+ */
+export function getDeliveryAddressParts(order: Order): DeliveryAddressParts | null {
+  if (order.fulfilmentMode === 'PICKUP') return null;
+  const raw = (order.deliveryAddress ?? {}) as unknown as Record<string, unknown>;
+  const str = (key: string) => (typeof raw[key] === 'string' ? (raw[key] as string).trim() : '');
+  const city = str('city') || str('villageName');
+  const pincode = str('pincode') || order.villageId || '';
+  return {
+    line: str('addressLine') || str('addressLine1'),
+    landmark: str('landmark'),
+    city,
+    state: str('state'),
+    pincode,
+    area: [city, pincode].filter(Boolean).join(' · '),
+    recipientName: str('recipientName'),
+    recipientPhone: str('recipientPhone'),
+  };
+}
+
 export function getOrderPrimaryVertical(order: Order): string {
   const first = order.items[0]?.catalogueType;
   return first ? first.toUpperCase() : 'FOOD';
