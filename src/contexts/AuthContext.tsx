@@ -19,6 +19,8 @@ export interface AuthUser {
   email: string | null;
   displayName: string | null;
   phoneNumber: string | null;
+  /** Profile photo URL (Cloudinary), or null. */
+  image: string | null;
 }
 
 interface AuthContextValue {
@@ -31,6 +33,16 @@ interface AuthContextValue {
   signInWithGoogle: () => Promise<void>;
   signInWithEmail: (email: string, password: string, rememberMe?: boolean) => Promise<void>;
   signUpWithEmail: (name: string, email: string, password: string) => Promise<void>;
+  /** Mobile number + password (for accounts that have set a password). */
+  signInWithPhonePassword: (mobile: string, password: string, rememberMe?: boolean) => Promise<void>;
+  /** Forgot password by mobile: sends an SMS code (always succeeds for valid numbers). */
+  requestPhonePasswordReset: (mobile: string) => Promise<void>;
+  /** Sets a new password with the SMS code from requestPhonePasswordReset. */
+  resetPhonePassword: (mobile: string, code: string, newPassword: string) => Promise<void>;
+  /** Forgot password by email: emails a link back to /?auth=reset-password (same reply for unknown addresses). */
+  requestEmailPasswordReset: (email: string) => Promise<void>;
+  /** Sets a new password with the token from the emailed link. */
+  resetPasswordWithToken: (token: string, newPassword: string) => Promise<void>;
   /** Sends an SMS code to a 10-digit Indian mobile number. */
   sendPhoneOtp: (mobile: string) => Promise<void>;
   /**
@@ -40,6 +52,8 @@ interface AuthContextValue {
   verifyPhoneOtp: (mobile: string, code: string) => Promise<void>;
   signOutUser: () => Promise<void>;
   refreshProfile: () => Promise<void>;
+  /** Reloads the session (name, email, photo) and the app profile after a settings change. */
+  reloadAccount: () => Promise<void>;
   /** Headers for API calls. The session cookie is sent automatically; null when signed out. */
   getAuthHeaders: () => Promise<Record<string, string> | null>;
 }
@@ -69,6 +83,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         email: visibleEmail(sessionUser.email),
         displayName: sessionUser.name || null,
         phoneNumber: (sessionUser as { phoneNumber?: string | null }).phoneNumber ?? null,
+        image: sessionUser.image ?? null,
       }
     : null;
   const sessionKey = sessionUser
@@ -129,6 +144,42 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (error) throw new Error(authErrorMessage(error, 'Unable to create your account right now.'));
   }, []);
 
+  const signInWithPhonePassword = useCallback(async (mobile: string, password: string, rememberMe = true) => {
+    const { error } = await authClient.signIn.phoneNumber({
+      phoneNumber: requireMobile(mobile),
+      password,
+      rememberMe,
+    });
+    if (error) throw new Error(authErrorMessage(error, 'Unable to sign in right now.'));
+  }, []);
+
+  const requestPhonePasswordReset = useCallback(async (mobile: string) => {
+    const { error } = await authClient.phoneNumber.requestPasswordReset({ phoneNumber: requireMobile(mobile) });
+    if (error) throw new Error(authErrorMessage(error, 'Unable to send the code right now.'));
+  }, []);
+
+  const resetPhonePassword = useCallback(async (mobile: string, code: string, newPassword: string) => {
+    const { error } = await authClient.phoneNumber.resetPassword({
+      phoneNumber: requireMobile(mobile),
+      otp: code.trim(),
+      newPassword,
+    });
+    if (error) throw new Error(authErrorMessage(error, 'Unable to reset your password right now.'));
+  }, []);
+
+  const requestEmailPasswordReset = useCallback(async (email: string) => {
+    const { error } = await authClient.requestPasswordReset({
+      email: email.trim(),
+      redirectTo: `${window.location.origin}/?auth=reset-password`,
+    });
+    if (error) throw new Error(authErrorMessage(error, 'Unable to send the email right now.'));
+  }, []);
+
+  const resetPasswordWithToken = useCallback(async (token: string, newPassword: string) => {
+    const { error } = await authClient.resetPassword({ token, newPassword });
+    if (error) throw new Error(authErrorMessage(error, 'Unable to reset your password right now.'));
+  }, []);
+
   const sendPhoneOtp = useCallback(async (mobile: string) => {
     const { error } = await authClient.phoneNumber.sendOtp({ phoneNumber: requireMobile(mobile) });
     if (error) throw new Error(authErrorMessage(error, 'Unable to send the code right now.'));
@@ -146,6 +197,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     },
     [sessionUser, refreshProfile]
   );
+
+  const reloadAccount = useCallback(async () => {
+    authClient.$store.notify('$sessionSignal');
+    await refreshProfile();
+  }, [refreshProfile]);
 
   const signOutUser = useCallback(async () => {
     await authClient.signOut();
@@ -168,10 +224,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         signInWithGoogle,
         signInWithEmail,
         signUpWithEmail,
+        signInWithPhonePassword,
+        requestPhonePasswordReset,
+        resetPhonePassword,
+        requestEmailPasswordReset,
+        resetPasswordWithToken,
         sendPhoneOtp,
         verifyPhoneOtp,
         signOutUser,
         refreshProfile,
+        reloadAccount,
         getAuthHeaders,
       }}
     >

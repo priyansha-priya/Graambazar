@@ -10,7 +10,10 @@ export interface AuthAccountSummary {
   isSignedIn: boolean;
   name: string;
   identifier: string;
-  roleLabel: string;
+  /** The signed-in user's role in this portal; null for a guest, who has none. */
+  roleLabel: string | null;
+  /** Profile photo of the signed-in user, when they have one. */
+  imageUrl: string | null;
   /** Shown only when there is a location; never a made-up default. */
   locationLabel: string | null;
   initials: string;

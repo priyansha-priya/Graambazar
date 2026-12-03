@@ -39,6 +39,22 @@ export function authErrorMessage(
       return 'Google sign-in is not set up yet. Please use your mobile number or email.';
     case 'PASSWORD_TOO_SHORT':
       return 'Password must be at least 8 characters.';
+    case 'PASSWORD_TOO_LONG':
+      return 'Password can be at most 128 characters.';
+    case 'INVALID_PHONE_NUMBER_OR_PASSWORD':
+      return 'Mobile number or password is incorrect.';
+    case 'INVALID_PASSWORD':
+      return 'Your current password is not correct.';
+    case 'PHONE_NUMBER_EXIST':
+      return 'This mobile number is already used by another account.';
+    case 'OTP_NOT_FOUND':
+      return 'Please request a new code.';
+    case 'INVALID_TOKEN':
+      return 'This reset link is invalid or has expired. Please request a new one.';
+    case 'EMAIL_SEND_FAILED':
+      return "We couldn't send the email. Please try again.";
+    case 'CREDENTIAL_ACCOUNT_NOT_FOUND':
+      return 'You have not set a password yet.';
     default:
       return error.message || fallback;
   }

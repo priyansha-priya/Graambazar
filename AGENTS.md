@@ -62,6 +62,15 @@ town or village. This repo is the React app; the API lives in the separate `back
 - **Seller orders:** `SellerOrdersContext` (`stores` from `GET /api/seller/my-stores`, the chosen
   `store`, its `orders`, `act(orderNumber, status, reason)`, `newOrderCount`). Show only the
   server's `nextActions` as buttons; never hard-code seller transitions.
+- **Profile & settings** (`src/features/profile/`, opened from the account menu in every portal):
+  `GET /api/profile` (`profile` + `features.emailChange` / `features.avatarUpload`), name through
+  `authClient.updateUser`, email through `authClient.changeEmail` (link to the new address, back to
+  `/?profile=email-changed`), mobile through `PhoneOtpForm` (`updatePhoneNumber`), password through
+  `authClient.changePassword` or `POST /api/profile/password` when there is none, photo through
+  `PUT|DELETE /api/profile/avatar` (shrunk in the browser first). After a change call `reloadAccount()`.
+  Sign-in also takes mobile + password. Forgot Password works by mobile OTP or by email link
+  (`authClient.requestPasswordReset`, back to `/?auth=reset-password&token=`, which opens
+  `ResetPasswordScreen`; `authClient.resetPassword`).
 - Public catalog and orders: `src/routes/publicCatalogRoutes.ts` and `orderRoutes.ts` in the backend.
 - Village endpoints were removed from the backend. Locations are now address + pincode + optional lat/lng.
 
@@ -105,6 +114,8 @@ town or village. This repo is the React app; the API lives in the separate `back
       masters (retire packaging), banners and broadcasts, customers, support, reviews, safety (the
       Phase 6 shape changes below). Those screens still call their pincode lists "villages"
       (`serviceAreas` is now built from seller coverage, one entry per shop pincode)
+- [x] **Profile & settings**: account menu item and page (photo, name, mobile, email, password), no
+      role label for guests, mobile + password sign-in, forgot password by mobile OTP or email link
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt
