@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Edit2, Loader2, MapPin, Plus, Trash2 } from 'lucide-react';
+import { Check, Edit2, Loader2, MapPin, Navigation, Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { addressToLocation, type SavedAddress, useLocation } from '../../contexts/LocationContext';
 import { Modal } from '../../components/ui/Modal';
@@ -32,18 +32,19 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
   const { authUser } = useAuth();
   const {
     location, savedAddresses, addressesLoading, addressError, syncAddresses,
-    setDefaultAddress, deleteAddress, needsAddressChoice, dismissAddressChoice,
+    setDefaultAddress, deleteAddress, needsAddressChoice, dismissAddressChoice, locateMe,
   } = useLocation();
   const { applyLocation, checking, message, setMessage } = useApplyLocation();
   const [view, setView] = useState<{ mode: 'list' } | { mode: 'form'; address?: SavedAddress }>({ mode: 'list' });
   const [pincode, setPincode] = useState('');
   const [workingId, setWorkingId] = useState<string | null>(null);
   const [formBusy, setFormBusy] = useState(false);
+  const [locating, setLocating] = useState(false);
 
   const signedIn = Boolean(authUser);
   const showPincode = purpose !== 'checkout';
   // While anything is saving or checking, the modal cannot be closed half-way.
-  const busy = checking || workingId !== null || formBusy;
+  const busy = checking || workingId !== null || formBusy || locating;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -90,6 +91,31 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
     if (await applyLocation({ pincode: value })) {
       dismissAddressChoice();
       onClose();
+    }
+  };
+
+  /** The browser position → pincode, city and state, then the same checks as a typed pincode. */
+  const useCurrentLocation = async () => {
+    setLocating(true);
+    setMessage('');
+    try {
+      const place = await locateMe();
+      setPincode(place.pincode);
+      const applied = await applyLocation({
+        pincode: place.pincode,
+        city: place.city || undefined,
+        state: place.state || undefined,
+        latitude: place.latitude,
+        longitude: place.longitude,
+      });
+      if (applied) {
+        dismissAddressChoice();
+        onClose();
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Could not find your location. Enter your pincode instead.');
+    } finally {
+      setLocating(false);
     }
   };
 
@@ -153,9 +179,19 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
                   className="flex-1 h-11 rounded-xl border border-line bg-page px-3 text-sm placeholder-ink-subtle focus:outline-none focus:border-brand"
                 />
                 <Button type="submit" variant="primary" disabled={busy}>
-                  {checking && workingId === null ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Check'}
+                  {checking && workingId === null && !locating ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Check'}
                 </Button>
               </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => void useCurrentLocation()}
+                disabled={busy}
+                leftIcon={locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Navigation className="w-4 h-4" />}
+              >
+                {locating ? 'Finding your location…' : 'Use my current location'}
+              </Button>
               {signedIn && (
                 <p className="text-xs text-ink-muted">You will be asked for a full address when you check out.</p>
               )}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Loader2, MapPin, Navigation } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { type AddressInput, type SavedAddress, useLocation } from '../../contexts/LocationContext';
@@ -25,7 +25,7 @@ const inputClass =
 /** Add or edit one full delivery address (POST / PATCH /api/addresses). */
 export const AddressForm: React.FC<AddressFormProps> = ({ address, defaultPincode, onSaved, onCancel, onBusyChange }) => {
   const { authUser, dbProfile } = useAuth();
-  const { saveAddress, updateAddress, getCurrentCoordinates } = useLocation();
+  const { saveAddress, updateAddress, getCurrentCoordinates, lookupPlace } = useLocation();
   // Phone-only sign-ins carry the phone number as their display name: prefill only a real name.
   const profileName = [dbProfile?.displayName, authUser?.displayName].find((name) => name && !/^\+?[0-9 ]+$/.test(name)) ?? '';
   const [form, setForm] = useState({
@@ -45,6 +45,9 @@ export const AddressForm: React.FC<AddressFormProps> = ({ address, defaultPincod
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [gpsNote, setGpsNote] = useState('');
+  const formRef = useRef(form);
+  formRef.current = form;
 
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) =>
     setForm((current) => ({ ...current, [key]: event.target.value }));
@@ -52,8 +55,31 @@ export const AddressForm: React.FC<AddressFormProps> = ({ address, defaultPincod
   const useGps = async () => {
     setLocating(true);
     setError('');
+    setGpsNote('');
     try {
-      setCoordinates(await getCurrentCoordinates());
+      const point = await getCurrentCoordinates();
+      setCoordinates(point);
+      // Fill pincode, city and state from the position, but never over what the customer typed.
+      try {
+        const place = await lookupPlace(point.latitude as number, point.longitude as number);
+        // The latest values (the customer may have typed while the position was found).
+        const current = formRef.current;
+        const filled: string[] = [];
+        const next = { ...current };
+        if (!current.pincode.trim()) { next.pincode = place.pincode; filled.push(place.pincode); }
+        if (!current.city.trim() && place.city) { next.city = place.city; filled.push(place.city); }
+        if (!current.state.trim() && place.state) { next.state = place.state; filled.push(place.state); }
+        if (filled.length > 0) setForm(next);
+        setGpsNote(
+          filled.length > 0
+            ? `Filled in ${filled.join(', ')} from your location. Please check them.`
+            : place.pincode !== current.pincode.trim()
+              ? `Your location looks like pincode ${place.pincode}. Check the pincode you entered.`
+              : ''
+        );
+      } catch (lookupError) {
+        setGpsNote(`${lookupError instanceof Error ? lookupError.message : 'Could not find your pincode.'} Your GPS position is still added.`);
+      }
     } catch (gpsError) {
       setError(gpsError instanceof Error ? gpsError.message : 'Unable to get your location.');
     } finally {
@@ -160,9 +186,15 @@ export const AddressForm: React.FC<AddressFormProps> = ({ address, defaultPincod
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={() => void useGps()} disabled={locating || busy}>
-          {locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Navigation className="w-4 h-4" />}
-          {coordinates.latitude !== undefined ? 'Update GPS position' : 'Add GPS position'}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => void useGps()}
+          disabled={locating || busy}
+          leftIcon={locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Navigation className="w-4 h-4" />}
+        >
+          {coordinates.latitude !== undefined ? 'Update from my location' : 'Use my current location'}
         </Button>
         {coordinates.latitude !== undefined && (
           <span className="inline-flex items-center gap-1 text-xs text-ink-muted">
@@ -170,6 +202,7 @@ export const AddressForm: React.FC<AddressFormProps> = ({ address, defaultPincod
           </span>
         )}
       </div>
+      {gpsNote && <p role="status" className="text-xs text-ink-muted">{gpsNote}</p>}
       {error && (
         <p role="alert" className="text-xs text-error-ink bg-error-soft border border-error-line rounded-xl px-3 py-2">
           {error}

@@ -27,6 +27,17 @@ export interface SavedAddress extends Omit<LocationContextValue, 'latitude' | 'l
 
 export interface SellerDeliveryCoverage { available: boolean; distanceKm: number | null; reason?: string }
 
+/** GET /api/location/reverse: the pincode, city and state at a point (Google, looked up on the server). */
+export interface CurrentPlace {
+  pincode: string;
+  city: string;
+  state: string;
+  /** Neighbourhood when known, else ''. */
+  area: string;
+  latitude: number;
+  longitude: number;
+}
+
 interface LocationApi {
   serviceable: boolean;
   reason?: string;
@@ -74,6 +85,10 @@ interface LocationContextType {
   setDefaultAddress: (id: string) => Promise<void>;
   checkCoverage: (point?: LocationContextValue) => Promise<LocationApi>;
   getCurrentCoordinates: () => Promise<Pick<LocationContextValue, 'latitude' | 'longitude'>>;
+  /** Pincode, city and state at a point; rejects with a message to show (no pincode, outside India, …). */
+  lookupPlace: (latitude: number, longitude: number) => Promise<CurrentPlace>;
+  /** The browser's position, then lookupPlace. */
+  locateMe: () => Promise<CurrentPlace>;
 }
 
 /** The location a saved address stands for (it carries `savedAddressId`). */
@@ -267,14 +282,31 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     );
   }), []);
 
+  const lookupPlace = useCallback(async (latitude: number, longitude: number): Promise<CurrentPlace> => {
+    const query = new URLSearchParams({ lat: String(latitude), lng: String(longitude) });
+    let response: Response;
+    try {
+      response = await fetch(`/api/location/reverse?${query.toString()}`);
+    } catch {
+      throw new Error('Could not find your location right now. Enter your pincode instead.');
+    }
+    const data = await readJson(response, 'Could not find your location right now. Enter your pincode instead.');
+    return data.location as CurrentPlace;
+  }, []);
+
+  const locateMe = useCallback(async (): Promise<CurrentPlace> => {
+    const { latitude, longitude } = await getCurrentCoordinates();
+    return lookupPlace(latitude as number, longitude as number);
+  }, [getCurrentCoordinates, lookupPlace]);
+
   const value = useMemo(() => ({
     location, savedAddresses, addressesLoading, addressError, needsAddressChoice, dismissAddressChoice,
     selectLocation, refreshAddresses, syncAddresses: reloadAddressList, saveAddress, updateAddress, deleteAddress, setDefaultAddress,
-    checkCoverage, getCurrentCoordinates,
+    checkCoverage, getCurrentCoordinates, lookupPlace, locateMe,
   }), [
     location, savedAddresses, addressesLoading, addressError, needsAddressChoice, dismissAddressChoice,
     selectLocation, refreshAddresses, reloadAddressList, saveAddress, updateAddress, deleteAddress, setDefaultAddress,
-    checkCoverage, getCurrentCoordinates,
+    checkCoverage, getCurrentCoordinates, lookupPlace, locateMe,
   ]);
   return <LocationContext.Provider value={value}>{children}</LocationContext.Provider>;
 };
