@@ -15,6 +15,8 @@ export interface PhoneOtpFormProps {
   verifyLabel?: string;
   /** Label of the number field (e.g. "New mobile number" when changing it). */
   mobileLabel?: string;
+  /** A number (E.164) that may not be entered, e.g. the current one when changing it. */
+  currentMobile?: string | null;
   onVerified: () => void;
 }
 
@@ -28,6 +30,7 @@ export const PhoneOtpForm: React.FC<PhoneOtpFormProps> = ({
   sendOnMount = false,
   verifyLabel = 'Verify & Continue',
   mobileLabel = 'Mobile Number',
+  currentMobile = null,
   onVerified,
 }) => {
   const { sendPhoneOtp, verifyPhoneOtp } = useAuth();
@@ -46,8 +49,13 @@ export const PhoneOtpForm: React.FC<PhoneOtpFormProps> = ({
 
   const sendCode = async () => {
     setError(undefined);
-    if (!toIndianE164(mobile)) {
+    const e164 = toIndianE164(mobile);
+    if (!e164) {
       setError('Please enter a valid 10-digit Indian mobile number.');
+      return;
+    }
+    if (currentMobile && e164 === currentMobile) {
+      setError('This is already your mobile number.');
       return;
     }
     setBusy(true);

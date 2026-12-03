@@ -352,6 +352,7 @@ const PhoneSection: React.FC<{ profile: ProfileSummary; onChanged: () => Promise
         <div className="space-y-3">
           <PhoneOtpForm
             mobileLabel={profile.phoneNumber ? 'New mobile number' : 'Mobile number'}
+            currentMobile={profile.phoneNumber}
             verifyLabel="Verify & save"
             onVerified={() => {
               setEditing(false);
