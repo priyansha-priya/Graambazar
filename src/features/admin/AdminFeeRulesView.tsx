@@ -45,7 +45,7 @@ export const AdminFeeRulesView: React.FC = () => {
 
   const [form, setForm] = useState({
     name: '',
-    vertical: 'FOOD',
+    vertical: 'ALL',
     commissionPercent: '5.0',
     platformFeeRupees: '2.0',
     effectiveFrom: new Date().toISOString().split('T')[0],
@@ -73,7 +73,7 @@ export const AdminFeeRulesView: React.FC = () => {
       setEditingRule(null);
       setForm({
         name: '',
-        vertical: 'FOOD',
+        vertical: 'ALL',
         commissionPercent: '4.0',
         platformFeeRupees: '2.0',
         effectiveFrom: new Date().toISOString().split('T')[0],

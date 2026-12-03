@@ -44,7 +44,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
   const [deleteTaxId, setDeleteTaxId] = useState<string | null>(null);
   const [taxForm, setTaxForm] = useState({
     name: '',
-    vertical: 'GROCERY',
+    vertical: 'ALL',
     gstPercent: '5',
     hsnPrefix: '',
     isInclusive: true,
@@ -87,7 +87,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
       setEditingTax(null);
       setTaxForm({
         name: '',
-        vertical: 'GROCERY',
+        vertical: 'ALL',
         gstPercent: '5',
         hsnPrefix: '',
         isInclusive: true,
