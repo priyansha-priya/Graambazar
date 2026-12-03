@@ -109,6 +109,17 @@ town or village. This repo is the React app; the API lives in the separate `back
 
 ## Backend shape changes to adopt
 
+- **Admin write fixes (backend):** `POST/PATCH /api/admin/offers` accept `maxDiscountPaise: null` to clear
+  the cap (send `null`, not `undefined`, when the field is emptied: `AdminOffersView.tsx` handleSave).
+  Finance creates and updates now return 409 for duplicate coupon / cancellation rule codes and 400 with
+  a readable `error` for invalid values or an unknown vertical (was 500 "Unable to …"). Masters writes
+  are audited on the server, so the `logAuditEvent` calls for masters in `src/contexts/AdminContext.tsx`
+  write a second audit row for every change: remove them with the masters work in Admin Phase B2.
+- **Reverse geocoding (adopted):** `GET /api/location/reverse?lat=&lng=` returns `{ location: { pincode, city,
+  state, area, latitude, longitude } }` (400 outside India, 404 no pincode, 429 too many, 502/503 unavailable;
+  `error` is a message to show). Used by `lookupPlace` / `locateMe` in `src/contexts/LocationContext.tsx`: the
+  picker's "Use my current location" and the address form fill empty pincode / city / state.
+
 - `GET /api/catalog/masters`: `packagingMasters: [records] → []`; `variantMasters` now represents `catalog_items` (UUID `id`, schema `categoryId`/`unitId`, `family_key` in `productId`, shared catalog MRP). Per-store `sellingPricePaise`, `stockQuantity`, and `lowStockThreshold` are removed from this shared catalog list; store values come from products. Consumers: `src/contexts/AdminContext.tsx`, `src/features/admin/masters/ProductVariantSizeMasterView.tsx`, `src/features/seller/components/SellerAddProductModal.tsx`, and `src/features/seller/SellerCatalogView.tsx`. `src/features/admin/masters/PackagingMasterView.tsx` must be retired or hidden.
 
 ### Phase 6 backend shape changes to adopt
