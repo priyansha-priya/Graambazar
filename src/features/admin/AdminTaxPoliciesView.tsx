@@ -32,6 +32,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
     deleteCancellationRule,
     verticalConfigs,
     hasPermission,
+    lastApiError,
   } = useAdmin();
 
   const canManage = hasPermission('POLICIES_TAX', 'manage');
@@ -54,8 +55,15 @@ export const AdminTaxPoliciesView: React.FC = () => {
   // Cancellation modal state
   const [ruleModalOpen, setRuleModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState('');
-  const SAVE_FAILED = 'The server did not save this change. See the message at the top of the page.';
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  // The server's own message (read at render time) explains a refused save inside the dialog.
+  const saveError = saveFailed ? lastApiError || 'The server did not save this change. Please try again.' : '';
+  const runRowAction = async (id: string, action: (id: string) => Promise<boolean>) => {
+    setBusyId(id);
+    await action(id);
+    setBusyId(null);
+  };
   const [editingRule, setEditingRule] = useState<CancellationPolicyRuleRecord | null>(null);
   const [deleteRuleId, setDeleteRuleId] = useState<string | null>(null);
   const [ruleForm, setRuleForm] = useState({
@@ -94,7 +102,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
         description: '',
       });
     }
-    setSaveError('');
+    setSaveFailed(false);
     setTaxModalOpen(true);
   };
 
@@ -110,11 +118,12 @@ export const AdminTaxPoliciesView: React.FC = () => {
       description: taxForm.description.trim(),
       isActive: editingTax ? editingTax.isActive : true,
     };
+    setSaveFailed(false);
     setSaving(true);
     const ok = editingTax ? await updateTaxSlab(editingTax.id, payload) : await addTaxSlab(payload);
     setSaving(false);
     if (!ok) {
-      setSaveError(SAVE_FAILED);
+      setSaveFailed(true);
       return;
     }
     showToast(editingTax ? `Updated GST slab "${payload.name}".` : `Added ${payload.gstPercent}% GST slab "${payload.name}".`);
@@ -143,7 +152,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
         autoRefundEligible: true,
       });
     }
-    setSaveError('');
+    setSaveFailed(false);
     setRuleModalOpen(true);
   };
 
@@ -159,11 +168,12 @@ export const AdminTaxPoliciesView: React.FC = () => {
       autoRefundEligible: ruleForm.autoRefundEligible,
       isActive: editingRule ? editingRule.isActive : true,
     };
+    setSaveFailed(false);
     setSaving(true);
     const ok = editingRule ? await updateCancellationRule(editingRule.id, payload) : await addCancellationRule(payload);
     setSaving(false);
     if (!ok) {
-      setSaveError(SAVE_FAILED);
+      setSaveFailed(true);
       return;
     }
     showToast(`${editingRule ? 'Updated' : 'Created'} cancellation rule ${payload.code}.`);
@@ -252,7 +262,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
                     {canManage && (
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex gap-1">
-                          <Button variant="ghost" size="sm" onClick={() => void toggleTaxSlabStatus(t.id)}>
+                          <Button variant="ghost" size="sm" disabled={busyId === t.id} onClick={() => runRowAction(t.id, toggleTaxSlabStatus)}>
                             {t.isActive ? 'Disable' : 'Enable'}
                           </Button>
                           <Button variant="ghost" size="sm" onClick={() => openTaxModal(t)}>
@@ -317,7 +327,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
                     {canManage && (
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex gap-1">
-                          <Button variant="ghost" size="sm" onClick={() => void toggleCancellationRuleStatus(r.id)}>
+                          <Button variant="ghost" size="sm" disabled={busyId === r.id} onClick={() => runRowAction(r.id, toggleCancellationRuleStatus)}>
                             {r.isActive ? 'Disable' : 'Enable'}
                           </Button>
                           <Button variant="ghost" size="sm" onClick={() => openRuleModal(r)}>

@@ -911,7 +911,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           void recordOrderReturn(orderId, payload).then((ok) => ok && showFeedback('Order return details recorded.'));
         }}
         onProcessRefund={(orderId, payload) => {
-          void processOrderRefund(orderId, payload).then((ok) => ok && showFeedback('Order refund processed.'));
+          return processOrderRefund(orderId, payload).then((ok) => { if (ok) showFeedback('Order refund processed.'); return ok; });
         }}
       />
 

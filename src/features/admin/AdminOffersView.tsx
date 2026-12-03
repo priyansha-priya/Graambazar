@@ -36,6 +36,7 @@ export const AdminOffersView: React.FC = () => {
     toggleOfferStatus,
     deleteOffer,
     hasPermission,
+    lastApiError,
   } = useAdmin();
 
   const canManage = hasPermission('OFFERS', 'manage');
@@ -48,6 +49,10 @@ export const AdminOffersView: React.FC = () => {
   const [deleteTarget, setDeleteTarget] = useState<OfferCouponRecord | null>(null);
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  // The server's own message (read at render time) explains a refused save inside the dialog.
+  const modalError = formError || (saveFailed ? lastApiError || 'The server did not save this coupon. Please try again.' : '');
   const [form, setForm] = useState({
     code: '',
     title: '',
@@ -79,6 +84,7 @@ export const AdminOffersView: React.FC = () => {
 
   const openModal = (offer?: OfferCouponRecord) => {
     setFormError('');
+    setSaveFailed(false);
     if (offer) {
       setEditingOffer(offer);
       setForm({
@@ -162,11 +168,13 @@ export const AdminOffersView: React.FC = () => {
       isActive: editingOffer ? editingOffer.isActive : true,
     };
 
+    setFormError('');
+    setSaveFailed(false);
     setSaving(true);
     const ok = editingOffer ? await updateOffer(editingOffer.id, payload) : await addOffer(payload);
     setSaving(false);
     if (!ok) {
-      setFormError('The server did not save this coupon. See the message at the top of the page.');
+      setSaveFailed(true);
       return;
     }
     showToast(`${editingOffer ? 'Updated' : 'Created'} coupon ${payload.code}`);
@@ -313,7 +321,16 @@ export const AdminOffersView: React.FC = () => {
                           <Button variant="ghost" size="sm" onClick={() => openModal(offer)}>
                             <Edit3 className="w-3.5 h-3.5" />
                           </Button>
-                          <Button variant="ghost" size="sm" onClick={() => void toggleOfferStatus(offer.id)}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            isLoading={busyId === offer.id}
+                            onClick={async () => {
+                              setBusyId(offer.id);
+                              await toggleOfferStatus(offer.id);
+                              setBusyId(null);
+                            }}
+                          >
                             {offer.isActive ? 'Pause' : 'Activate'}
                           </Button>
                           <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(offer)}>
@@ -344,7 +361,7 @@ export const AdminOffersView: React.FC = () => {
         }
       >
         <div className="space-y-4">
-          {formError && <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{formError}</div>}
+          {modalError && <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{modalError}</div>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               label="Coupon Code"

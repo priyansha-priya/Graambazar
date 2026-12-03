@@ -174,12 +174,13 @@ export const AdminOrdersView: React.FC = () => {
     showToast(`Return record saved (${RETURN_STATUS_META[payload.status].label}).`);
   };
 
-  const handleProcessRefund = async (orderId: string, payload: ProcessOrderRefundPayload) => {
-    if (!canManage) return;
-    if (!(await processOrderRefund(orderId, payload))) return;
+  const handleProcessRefund = async (orderId: string, payload: ProcessOrderRefundPayload): Promise<boolean> => {
+    if (!canManage) return false;
+    if (!(await processOrderRefund(orderId, payload))) return false;
     showToast(
       `Refund ${REFUND_STATUS_META[payload.status].label} (${formatINR(payload.amountPaise)}) recorded.`
     );
+    return true;
   };
 
   // Delivery pincodes that appear in the orders (pickup orders have none).

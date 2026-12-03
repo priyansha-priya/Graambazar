@@ -19,7 +19,7 @@ import { Select } from '../../../../components/ui/Select';
 import { formatINR } from '../../../../utils/currency';
 import { REFUND_CHANNEL_LABELS } from './financeHelpers';
 
-const SAVE_FAILED = 'The server did not save this change. See the message at the top of the page.';
+const SAVE_FAILED = 'The server did not save this change. Please try again.';
 
 /* ============================================================================
  * 1. RECORD SETTLEMENT & UTR CONFIRMATION MODAL
@@ -37,6 +37,8 @@ export interface SettlePayoutModalProps {
       notes?: string;
     }
   ) => Promise<boolean>;
+  /** The server's message for the last refused request, shown when saving fails. */
+  serverError?: string | null;
 }
 
 export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
@@ -44,12 +46,15 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
   isOpen,
   onClose,
   onConfirmSettle,
+  serverError,
 }) => {
   const [paymentMode, setPaymentMode] = useState<SellerPayoutRecord['paymentMode']>('NEFT_IMPS');
   const [utrNumber, setUtrNumber] = useState('');
   const [notes, setNotes] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const shownError = errorMsg || (saveFailed ? serverError || SAVE_FAILED : '');
 
   useEffect(() => {
     if (payout && isOpen) {
@@ -57,6 +62,7 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
       setUtrNumber(payout.utrNumber || '');
       setNotes(payout.notes || '');
       setErrorMsg('');
+      setSaveFailed(false);
     }
   }, [payout, isOpen]);
 
@@ -68,6 +74,7 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
       setErrorMsg('Enter a valid Bank UTR / UPI Reference number before settling.');
       return;
     }
+    setSaveFailed(false);
     setSaving(true);
     const ok = await onConfirmSettle(payout.id, {
       paymentMode,
@@ -76,7 +83,7 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
     });
     setSaving(false);
     if (!ok) {
-      setErrorMsg(SAVE_FAILED);
+      setSaveFailed(true);
       return;
     }
     onClose();
@@ -123,9 +130,9 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
           </div>
         </div>
 
-        {errorMsg && (
+        {shownError && (
           <div className="p-3 rounded-xl bg-error-soft border border-error-line text-error-ink text-xs font-semibold">
-            {errorMsg}
+            {shownError}
           </div>
         )}
 
@@ -187,6 +194,7 @@ export interface MarkProcessingModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirmProcessing: (payoutId: string) => Promise<boolean>;
+  serverError?: string | null;
 }
 
 export const MarkProcessingModal: React.FC<MarkProcessingModalProps> = ({
@@ -194,12 +202,14 @@ export const MarkProcessingModal: React.FC<MarkProcessingModalProps> = ({
   isOpen,
   onClose,
   onConfirmProcessing,
+  serverError,
 }) => {
   const [saving, setSaving] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [saveFailed, setSaveFailed] = useState(false);
+  const shownError = saveFailed ? serverError || SAVE_FAILED : '';
 
   useEffect(() => {
-    if (isOpen) setErrorMsg('');
+    if (isOpen) setSaveFailed(false);
   }, [isOpen, payout?.id]);
 
   if (!payout) return null;
@@ -221,11 +231,12 @@ export const MarkProcessingModal: React.FC<MarkProcessingModalProps> = ({
             size="sm"
             isLoading={saving}
             onClick={async () => {
+              setSaveFailed(false);
               setSaving(true);
               const ok = await onConfirmProcessing(payout.id);
               setSaving(false);
               if (ok) onClose();
-              else setErrorMsg(SAVE_FAILED);
+              else setSaveFailed(true);
             }}
           >
             Mark as Processing
@@ -233,8 +244,8 @@ export const MarkProcessingModal: React.FC<MarkProcessingModalProps> = ({
         </>
       }
     >
-      {errorMsg && (
-        <p className="mb-3 p-2.5 rounded-lg bg-error-soft text-error text-xs font-semibold text-left">{errorMsg}</p>
+      {shownError && (
+        <p className="mb-3 p-2.5 rounded-lg bg-error-soft text-error text-xs font-semibold text-left">{shownError}</p>
       )}
       <div className="flex items-start gap-3 text-left text-xs">
         <div className="w-9 h-9 rounded-full bg-warning-soft text-warning flex items-center justify-center shrink-0">
@@ -268,6 +279,7 @@ export interface RefundDecisionModalProps {
     status: RefundLedgerRecord['status'],
     reason?: string
   ) => Promise<boolean>;
+  serverError?: string | null;
 }
 
 const REJECTION_PRESETS = [
@@ -283,15 +295,19 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
   isOpen,
   onClose,
   onConfirmDecision,
+  serverError,
 }) => {
   const [reason, setReason] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const shownError = errorMsg || (saveFailed ? serverError || SAVE_FAILED : '');
 
   useEffect(() => {
     if (isOpen) {
       setReason('');
       setErrorMsg('');
+      setSaveFailed(false);
     }
   }, [isOpen, refund?.id, mode]);
 
@@ -304,6 +320,7 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
       setErrorMsg('A mandatory rejection reason is required for audit compliance.');
       return;
     }
+    setSaveFailed(false);
     setSaving(true);
     const ok = await onConfirmDecision(
       refund.id,
@@ -317,7 +334,7 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
     );
     setSaving(false);
     if (!ok) {
-      setErrorMsg(SAVE_FAILED);
+      setSaveFailed(true);
       return;
     }
     onClose();
@@ -391,9 +408,9 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
           </div>
         </div>
 
-        {errorMsg && (
+        {shownError && (
           <div className="p-2.5 bg-error-soft text-error rounded-xl font-semibold">
-            {errorMsg}
+            {shownError}
           </div>
         )}
 

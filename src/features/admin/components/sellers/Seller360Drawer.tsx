@@ -495,7 +495,7 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
         onProcessRefund={
           canManageOrders
             ? (orderId, payload) => {
-                void processOrderRefund(orderId, payload).then((ok) => ok && onShowFeedback('Order refund recorded.'));
+                return processOrderRefund(orderId, payload).then((ok) => { if (ok) onShowFeedback('Order refund recorded.'); return ok; });
               }
             : undefined
         }

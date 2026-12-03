@@ -27,6 +27,7 @@ import {
   ProcessOrderRefundPayload,
 } from '../../../contexts/OrderContext';
 import { Modal } from '../../../components/ui/Modal';
+import { useAdmin } from '../../../contexts/AdminContext';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
@@ -47,7 +48,8 @@ export interface ProcessRefundModalProps {
   isOpen: boolean;
   onClose: () => void;
   adminName: string;
-  onConfirmRefund: (orderId: string, payload: ProcessOrderRefundPayload) => void;
+  /** Resolves true when the server recorded the refund. */
+  onConfirmRefund: (orderId: string, payload: ProcessOrderRefundPayload) => Promise<boolean>;
 }
 
 export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
@@ -65,15 +67,23 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
   const [failureReason, setFailureReason] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [confirmStep, setConfirmStep] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const { lastApiError } = useAdmin();
+  // The server's own message (read at render time) explains a refused refund.
+  const shownError = errorMsg || (saveFailed ? lastApiError || 'The server did not record this refund. Please try again.' : '');
 
   useEffect(() => {
     if (order && isOpen) {
       const returnedSum =
         order.returnInfo?.returnedItems.reduce((sum, ri) => sum + ri.refundValuePaise, 0) || 0;
       // Every refund is a new record and the server caps their total at the order total, so the
-      // form starts from what is left: the returned items' value when lower, otherwise the rest.
-      const remaining = Math.max(0, order.totalPaise - (order.refundedPaise ?? 0));
-      const defaultAmountPaise = returnedSum > 0 ? Math.min(returnedSum, remaining) : remaining;
+      // form starts from what is left: the returned items' value while it has not been refunded
+      // yet (and is lower), otherwise the rest.
+      const refunded = order.refundedPaise ?? 0;
+      const remaining = Math.max(0, order.totalPaise - refunded);
+      const defaultAmountPaise =
+        returnedSum > 0 && refunded < returnedSum ? Math.min(returnedSum - refunded, remaining) : remaining;
 
       setAmountRupees((defaultAmountPaise / 100).toFixed(2));
       setMethod(getDefaultRefundMethod(order.paymentMethod));
@@ -83,6 +93,7 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
       setFailureReason('');
       setErrorMsg('');
       setConfirmStep(false);
+      setSaveFailed(false);
     }
   }, [order, isOpen]);
 
@@ -115,8 +126,10 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
     setConfirmStep(true);
   };
 
-  const handleFinalSubmit = () => {
-    onConfirmRefund(order.id, {
+  const handleFinalSubmit = async () => {
+    setSaveFailed(false);
+    setSaving(true);
+    const ok = await onConfirmRefund(order.id, {
       amountPaise: parsedAmountPaise,
       method,
       status,
@@ -125,6 +138,11 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
       initiatedBy: adminName,
       failureReason: status === 'FAILED' ? failureReason.trim() : undefined,
     });
+    setSaving(false);
+    if (!ok) {
+      setSaveFailed(true);
+      return;
+    }
     onClose();
   };
 
@@ -138,13 +156,14 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
       footer={
         confirmStep ? (
           <>
-            <Button variant="secondary" size="sm" onClick={() => setConfirmStep(false)}>
+            <Button variant="secondary" size="sm" disabled={saving} onClick={() => setConfirmStep(false)}>
               Back to Edit
             </Button>
             <Button
               variant={status === 'FAILED' ? 'destructive' : 'primary'}
               size="sm"
               onClick={handleFinalSubmit}
+              isLoading={saving}
               leftIcon={<CheckCircle2 className="w-4 h-4" />}
             >
               Confirm & Apply Refund
@@ -172,13 +191,13 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
         <div className="p-3 bg-info-soft border border-info-line rounded-xl flex items-start gap-2.5 text-xs text-info-ink">
           <Info className="w-4 h-4 shrink-0 mt-0.5 text-info" />
           <p>
-            <strong>Simulated Admin Action:</strong> Updates refund status, order status, and audit trail in local frontend state. Live UPI/Bank gateway settlement requires backend payment integration.
+            <strong>Records the refund only:</strong> the server saves it, updates the order's payment status and writes the audit entry. It does not send money; pay the customer back first.
           </p>
         </div>
 
-        {errorMsg && (
+        {shownError && (
           <div className="p-3 bg-error-soft border border-error-line rounded-xl text-xs font-semibold text-error-ink">
-            {errorMsg}
+            {shownError}
           </div>
         )}
 

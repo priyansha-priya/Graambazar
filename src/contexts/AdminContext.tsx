@@ -2764,8 +2764,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const refund = await writeRecord<RefundLedgerRecord>(`/api/admin/refunds/${encodeURIComponent(refundId)}/status`, 'PATCH', 'refund', { status, reason });
     if (!refund) return false;
     setRefundLedger((prev) => prev.map((r) => (r.id === refundId ? refund : r)));
-    // A processed refund changes the order's payment status on the server.
-    if (status === 'PROCESSED') void refreshAdminOrders();
+    // Any status change can move the order's payment status and refundedPaise on the server.
+    void refreshAdminOrders();
     return true;
   };
 

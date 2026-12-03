@@ -69,7 +69,7 @@ export interface AdminOrderDetailDrawerProps {
   onStatusChange?: (orderId: string, nextStatus: OrderStatus, reason?: string) => void;
   onCancelOrder?: (orderId: string, payload: AdminCancelOrderPayload) => void;
   onRecordReturn?: (orderId: string, payload: RecordOrderReturnPayload) => void;
-  onProcessRefund?: (orderId: string, payload: ProcessOrderRefundPayload) => void;
+  onProcessRefund?: (orderId: string, payload: ProcessOrderRefundPayload) => Promise<boolean>;
 }
 
 export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({

@@ -86,7 +86,7 @@ export const AdminPayoutsView: React.FC = () => {
     hasPermission,
   } = useAdmin();
 
-  const { adminOrders: orders } = useAdmin();
+  const { adminOrders: orders, lastApiError } = useAdmin();
 
   const canManage = hasPermission('PAYOUTS', 'manage');
   const canApprove = hasPermission('PAYOUTS', 'approve');
@@ -610,7 +610,7 @@ export const AdminPayoutsView: React.FC = () => {
             </h2>
             <span className="text-[11px] text-ink-muted flex items-center gap-1">
               <Info className="w-3.5 h-3.5 text-info" />
-              Metrics calculated from local mock/frontend ledger state
+              From recorded payments and refunds
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3.5">
@@ -2146,6 +2146,7 @@ export const AdminPayoutsView: React.FC = () => {
         payout={settlingPayout}
         isOpen={Boolean(settlingPayout)}
         onClose={() => setSettlingPayoutId(null)}
+        serverError={lastApiError}
         onConfirmSettle={async (payoutId, payload) => {
           const target = payouts.find((p) => p.id === payoutId);
           if (!(await settleSellerPayout(payoutId, payload))) return false;
@@ -2162,6 +2163,7 @@ export const AdminPayoutsView: React.FC = () => {
         payout={processingPayout}
         isOpen={Boolean(processingPayout)}
         onClose={() => setProcessingPayoutId(null)}
+        serverError={lastApiError}
         onConfirmProcessing={async (payoutId) => {
           const target = payouts.find((p) => p.id === payoutId);
           if (!(await markPayoutProcessing(payoutId))) return false;
@@ -2177,6 +2179,7 @@ export const AdminPayoutsView: React.FC = () => {
         mode={refundDecision?.mode || null}
         isOpen={Boolean(refundDecision && activeDecisionRefund)}
         onClose={() => setRefundDecision(null)}
+        serverError={lastApiError}
         onConfirmDecision={async (refundId, status, reason) => {
           if (!(await updateRefundStatus(refundId, status, reason))) return false;
           showToast(

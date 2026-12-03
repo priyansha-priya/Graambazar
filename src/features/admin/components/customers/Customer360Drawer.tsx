@@ -1187,7 +1187,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
           void recordOrderReturn(orderId, payload).then((ok) => ok && onShowToast('Order return details recorded.'));
         }}
         onProcessRefund={(orderId, payload) => {
-          void processOrderRefund(orderId, payload).then((ok) => ok && onShowToast('Order refund processed.'));
+          return processOrderRefund(orderId, payload).then((ok) => { if (ok) onShowToast('Order refund processed.'); return ok; });
         }}
       />
 
