@@ -160,6 +160,8 @@ export interface Order {
   cancellation?: OrderCancellationInfo;
   returnInfo?: OrderReturnInfo;
   refundInfo?: OrderRefundInfo;
+  /** Admin orders: refunds that are pending, processing or completed (GET /api/admin/orders). */
+  refundedPaise?: number;
   createdAt: string;
   updatedAt: string;
 }

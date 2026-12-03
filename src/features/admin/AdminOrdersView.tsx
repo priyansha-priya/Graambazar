@@ -366,11 +366,11 @@ export const AdminOrdersView: React.FC = () => {
         },
         { header: 'Total Paid (INR)', accessor: (o) => (o.totalPaise / 100).toFixed(2) },
         {
-          header: 'Refund Amount (INR)',
-          accessor: (o) => ((o.refundInfo?.amountPaise || 0) / 100).toFixed(2),
+          header: 'Refunded Total (INR)',
+          accessor: (o) => ((o.refundedPaise ?? 0) / 100).toFixed(2),
         },
         { header: 'Return Status', accessor: (o) => o.returnInfo?.status || 'NONE' },
-        { header: 'Refund Status', accessor: (o) => o.refundInfo?.status || 'NONE' },
+        { header: 'Latest Refund Status', accessor: (o) => o.refundInfo?.status || 'NONE' },
         { header: 'Order Status', accessor: (o) => ORDER_STATUS_META[o.status]?.label || o.status },
       ],
       filteredOrders

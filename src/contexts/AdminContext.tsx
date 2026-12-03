@@ -637,22 +637,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [cancellationRules, setCancellationRules] = useState<CancellationPolicyRuleRecord[]>([]);
   const [deliveryPartners, setDeliveryPartners] = useState<DeliveryPartnerRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
-  const [rawAdminOrders, setAdminOrders] = useState<Order[]>([]);
-  // GET /api/admin/orders does not return return/refund details yet, so the replies of this
-  // session's return and refund actions are kept and merged in (otherwise a refund would vanish).
-  const [orderActionInfo, setOrderActionInfo] = useState<
-    Record<string, Pick<Order, 'returnInfo' | 'refundInfo'>>
-  >({});
-  const adminOrders = useMemo(
-    () =>
-      rawAdminOrders.map((o) => {
-        const extra = orderActionInfo[o.orderNumber];
-        return extra
-          ? { ...o, returnInfo: o.returnInfo ?? extra.returnInfo, refundInfo: o.refundInfo ?? extra.refundInfo }
-          : o;
-      }),
-    [rawAdminOrders, orderActionInfo]
-  );
+  // Every order from GET /api/admin/orders, with its latest return, latest refund and refundedPaise.
+  const [adminOrders, setAdminOrders] = useState<Order[]>([]);
   const [lastApiError, setLastApiError] = useState<string | null>(null);
   /** True until the first load from the database finishes (later refreshes keep showing data). */
   const [isInitialLoading, setIsInitialLoading] = useState(true);
@@ -746,6 +732,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         raw.refundInfo && typeof raw.refundInfo === 'object'
           ? (raw.refundInfo as Order['refundInfo'])
           : undefined,
+      refundedPaise: Number(raw.refundedPaise) || 0,
       createdAt: String(raw.createdAt || new Date().toISOString()),
       updatedAt: String(raw.updatedAt || raw.createdAt || new Date().toISOString()),
     };
@@ -823,37 +810,15 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const runOrderAction = useCallback(
     async (orderNumber: string, action: 'cancel' | 'return' | 'refund', body: object): Promise<boolean> => {
-      const res = await adminRequest<{
-        order?: { returnInfo?: Order['returnInfo']; refundId?: string; amountPaise?: number; status?: string; method?: string; reason?: string; referenceId?: string };
-      }>(
+      const res = await adminRequest<{ order?: unknown }>(
         `/api/admin/orders/${encodeURIComponent(orderNumber)}/${action}`,
         { method: 'POST', body: JSON.stringify(body) }
       );
       if (!res) return false;
-      const reply = res.order;
-      if (action === 'return' && reply?.returnInfo) {
-        const returnInfo = reply.returnInfo;
-        setOrderActionInfo((prev) => ({ ...prev, [orderNumber]: { ...prev[orderNumber], returnInfo } }));
-      }
-      if (action === 'refund' && reply?.refundId) {
-        const now = new Date().toISOString();
-        const refundInfo = {
-          refundId: reply.refundId,
-          amountPaise: Number(reply.amountPaise) || 0,
-          status: reply.status as NonNullable<Order['refundInfo']>['status'],
-          method: reply.method as NonNullable<Order['refundInfo']>['method'],
-          reason: reply.reason ?? '',
-          referenceId: reply.referenceId,
-          initiatedAt: now,
-          completedAt: reply.status === 'COMPLETED' ? now : undefined,
-          initiatedBy: currentAdmin.name,
-        };
-        setOrderActionInfo((prev) => ({ ...prev, [orderNumber]: { ...prev[orderNumber], refundInfo } }));
-      }
       await refreshAdminOrders();
       return true;
     },
-    [adminRequest, refreshAdminOrders, currentAdmin.name]
+    [adminRequest, refreshAdminOrders]
   );
 
   const adminCancelOrder = useCallback(
@@ -1002,7 +967,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (Array.isArray(data.orders)) setAdminOrders(data.orders.map(mapDbAdminOrder));
       } else if (!hasAuth) {
         setAdminOrders([]);
-        setOrderActionInfo({});
         setApplications([]);
         setDeliveryPartners([]);
         setAuditLogs([]);

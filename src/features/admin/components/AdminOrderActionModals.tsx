@@ -70,21 +70,17 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
     if (order && isOpen) {
       const returnedSum =
         order.returnInfo?.returnedItems.reduce((sum, ri) => sum + ri.refundValuePaise, 0) || 0;
-      const defaultAmountPaise =
-        order.refundInfo?.amountPaise ||
-        (returnedSum > 0 && returnedSum <= order.totalPaise ? returnedSum : order.totalPaise);
+      // Every refund is a new record and the server caps their total at the order total, so the
+      // form starts from what is left: the returned items' value when lower, otherwise the rest.
+      const remaining = Math.max(0, order.totalPaise - (order.refundedPaise ?? 0));
+      const defaultAmountPaise = returnedSum > 0 ? Math.min(returnedSum, remaining) : remaining;
 
       setAmountRupees((defaultAmountPaise / 100).toFixed(2));
-      setMethod(order.refundInfo?.method || getDefaultRefundMethod(order.paymentMethod));
-      setStatus(order.refundInfo?.status === 'PENDING' ? 'COMPLETED' : order.refundInfo?.status || 'COMPLETED');
-      setReason(
-        order.refundInfo?.reason ||
-          order.returnInfo?.reason ||
-          order.cancellation?.reason ||
-          ''
-      );
-      setReferenceId(order.refundInfo?.referenceId || '');
-      setFailureReason(order.refundInfo?.failureReason || '');
+      setMethod(getDefaultRefundMethod(order.paymentMethod));
+      setStatus('COMPLETED');
+      setReason(order.returnInfo?.reason || order.cancellation?.reason || '');
+      setReferenceId('');
+      setFailureReason('');
       setErrorMsg('');
       setConfirmStep(false);
     }
@@ -92,7 +88,8 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
 
   if (!order) return null;
 
-  const maxRefundPaise = order.totalPaise;
+  const refundedPaise = order.refundedPaise ?? 0;
+  const maxRefundPaise = Math.max(0, order.totalPaise - refundedPaise);
   const parsedAmountPaise = Math.round((parseFloat(amountRupees) || 0) * 100);
 
   const validateAndAdvance = () => {
@@ -102,7 +99,7 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
     }
     if (parsedAmountPaise > maxRefundPaise) {
       setErrorMsg(
-        `Refund amount cannot exceed total order value (${formatINR(maxRefundPaise)}).`
+        `Refund amount cannot exceed what is left to refund (${formatINR(maxRefundPaise)} of ${formatINR(order.totalPaise)}).`
       );
       return;
     }
@@ -135,8 +132,8 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={order.refundInfo ? 'Update Order Refund' : 'Process Order Refund'}
-      description={`Order ${order.orderNumber} • ${order.customerName} (${formatINR(order.totalPaise)})`}
+      title="Record a refund"
+      description={`Order ${order.orderNumber} • ${order.customerName} • ${formatINR(refundedPaise)} of ${formatINR(order.totalPaise)} already refunded`}
       size="md"
       footer={
         confirmStep ? (
