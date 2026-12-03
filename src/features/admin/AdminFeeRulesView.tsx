@@ -40,6 +40,7 @@ export const AdminFeeRulesView: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRule, setEditingRule] = useState<FeeRuleRecord | null>(null);
   const [formError, setFormError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const [form, setForm] = useState({
@@ -99,7 +100,7 @@ export const AdminFeeRulesView: React.FC = () => {
     );
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) {
       setFormError('Please provide a descriptive rule name.');
@@ -109,28 +110,22 @@ export const AdminFeeRulesView: React.FC = () => {
     const bps = Math.round((parseFloat(form.commissionPercent) || 0) * 100);
     const feePaise = rupeesToPaise(parseFloat(form.platformFeeRupees) || 0);
 
-    if (editingRule) {
-      updateFeeRule(editingRule.id, {
-        name: form.name.trim(),
-        vertical: form.vertical,
-        commissionBps: bps,
-        platformFeePaise: feePaise,
-        effectiveFrom: form.effectiveFrom,
-        isPilotShadowMode: form.isShadow,
-      });
-      showToast(`Updated fee rule "${form.name.trim()}"`);
-    } else {
-      createFeeRule({
-        name: form.name.trim(),
-        vertical: form.vertical,
-        commissionBps: bps,
-        platformFeePaise: feePaise,
-        effectiveFrom: form.effectiveFrom,
-        isPilotShadowMode: form.isShadow,
-      });
-      showToast(`Created fee rule "${form.name.trim()}"`);
+    const payload = {
+      name: form.name.trim(),
+      vertical: form.vertical,
+      commissionBps: bps,
+      platformFeePaise: feePaise,
+      effectiveFrom: form.effectiveFrom,
+      isPilotShadowMode: form.isShadow,
+    };
+    setSaving(true);
+    const ok = editingRule ? await updateFeeRule(editingRule.id, payload) : await createFeeRule(payload);
+    setSaving(false);
+    if (!ok) {
+      setFormError('The server did not save this rule. See the message at the top of the page.');
+      return;
     }
-
+    showToast(`${editingRule ? 'Updated' : 'Created'} fee rule "${payload.name}"`);
     setIsModalOpen(false);
   };
 
@@ -183,7 +178,7 @@ export const AdminFeeRulesView: React.FC = () => {
         <div className="text-xs text-ink space-y-1">
           <p className="font-bold text-info-ink">Pilot Shadow Mode</p>
           <p className="text-ink-muted leading-relaxed">
-            In <strong>Shadow Mode</strong>, commission calculations are recorded in financial analytics and audit logs while 100% of net order value is settled to local sellers during village onboarding.
+            In <strong>Shadow Mode</strong>, commission calculations are recorded in financial analytics and audit logs while 100% of net order value is settled to local sellers during pilot onboarding.
           </p>
         </div>
       </div>
@@ -243,10 +238,10 @@ export const AdminFeeRulesView: React.FC = () => {
                           <Button variant="ghost" size="sm" onClick={() => openModal(rule)}>
                             <Edit3 className="w-3.5 h-3.5" />
                           </Button>
-                          <Button variant="ghost" size="sm" onClick={() => togglePilotShadowMode(rule.id)}>
+                          <Button variant="ghost" size="sm" onClick={() => void togglePilotShadowMode(rule.id)}>
                             {rule.isPilotShadowMode ? 'Go Live' : 'Shadow'}
                           </Button>
-                          <Button variant="ghost" size="sm" onClick={() => deprecateFeeRule(rule.id)}>
+                          <Button variant="ghost" size="sm" onClick={() => void deprecateFeeRule(rule.id)}>
                             <Archive className="w-3.5 h-3.5 text-ink-muted" />
                           </Button>
                         </div>
@@ -328,7 +323,7 @@ export const AdminFeeRulesView: React.FC = () => {
             <Button variant="secondary" size="sm" type="button" onClick={() => setIsModalOpen(false)}>
               Cancel
             </Button>
-            <Button variant="primary" size="sm" type="submit">
+            <Button variant="primary" size="sm" type="submit" isLoading={saving}>
               {editingRule ? 'Update Rule' : 'Save Rule Version'}
             </Button>
           </div>

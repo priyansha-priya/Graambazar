@@ -53,6 +53,9 @@ export const AdminTaxPoliciesView: React.FC = () => {
 
   // Cancellation modal state
   const [ruleModalOpen, setRuleModalOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const SAVE_FAILED = 'The server did not save this change. See the message at the top of the page.';
   const [editingRule, setEditingRule] = useState<CancellationPolicyRuleRecord | null>(null);
   const [deleteRuleId, setDeleteRuleId] = useState<string | null>(null);
   const [ruleForm, setRuleForm] = useState({
@@ -91,10 +94,11 @@ export const AdminTaxPoliciesView: React.FC = () => {
         description: '',
       });
     }
+    setSaveError('');
     setTaxModalOpen(true);
   };
 
-  const handleSaveTax = (e: React.FormEvent) => {
+  const handleSaveTax = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!taxForm.name.trim()) return;
     const payload = {
@@ -106,13 +110,14 @@ export const AdminTaxPoliciesView: React.FC = () => {
       description: taxForm.description.trim(),
       isActive: editingTax ? editingTax.isActive : true,
     };
-    if (editingTax) {
-      updateTaxSlab(editingTax.id, payload);
-      showToast(`Updated GST slab "${payload.name}".`);
-    } else {
-      addTaxSlab(payload);
-      showToast(`Added ${payload.gstPercent}% GST slab "${payload.name}".`);
+    setSaving(true);
+    const ok = editingTax ? await updateTaxSlab(editingTax.id, payload) : await addTaxSlab(payload);
+    setSaving(false);
+    if (!ok) {
+      setSaveError(SAVE_FAILED);
+      return;
     }
+    showToast(editingTax ? `Updated GST slab "${payload.name}".` : `Added ${payload.gstPercent}% GST slab "${payload.name}".`);
     setTaxModalOpen(false);
   };
 
@@ -138,10 +143,11 @@ export const AdminTaxPoliciesView: React.FC = () => {
         autoRefundEligible: true,
       });
     }
+    setSaveError('');
     setRuleModalOpen(true);
   };
 
-  const handleSaveRule = (e: React.FormEvent) => {
+  const handleSaveRule = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!ruleForm.code.trim() || !ruleForm.label.trim()) return;
     const payload = {
@@ -153,13 +159,14 @@ export const AdminTaxPoliciesView: React.FC = () => {
       autoRefundEligible: ruleForm.autoRefundEligible,
       isActive: editingRule ? editingRule.isActive : true,
     };
-    if (editingRule) {
-      updateCancellationRule(editingRule.id, payload);
-      showToast(`Updated cancellation rule ${payload.code}.`);
-    } else {
-      addCancellationRule(payload);
-      showToast(`Created cancellation rule ${payload.code}.`);
+    setSaving(true);
+    const ok = editingRule ? await updateCancellationRule(editingRule.id, payload) : await addCancellationRule(payload);
+    setSaving(false);
+    if (!ok) {
+      setSaveError(SAVE_FAILED);
+      return;
     }
+    showToast(`${editingRule ? 'Updated' : 'Created'} cancellation rule ${payload.code}.`);
     setRuleModalOpen(false);
   };
 
@@ -245,7 +252,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
                     {canManage && (
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex gap-1">
-                          <Button variant="ghost" size="sm" onClick={() => toggleTaxSlabStatus(t.id)}>
+                          <Button variant="ghost" size="sm" onClick={() => void toggleTaxSlabStatus(t.id)}>
                             {t.isActive ? 'Disable' : 'Enable'}
                           </Button>
                           <Button variant="ghost" size="sm" onClick={() => openTaxModal(t)}>
@@ -310,7 +317,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
                     {canManage && (
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex gap-1">
-                          <Button variant="ghost" size="sm" onClick={() => toggleCancellationRuleStatus(r.id)}>
+                          <Button variant="ghost" size="sm" onClick={() => void toggleCancellationRuleStatus(r.id)}>
                             {r.isActive ? 'Disable' : 'Enable'}
                           </Button>
                           <Button variant="ghost" size="sm" onClick={() => openRuleModal(r)}>
@@ -338,6 +345,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
         size="md"
       >
         <form onSubmit={handleSaveTax} className="space-y-4 text-left">
+          {saveError && <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{saveError}</div>}
           <Input
             label="Slab Name"
             value={taxForm.name}
@@ -389,7 +397,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
             <Button variant="secondary" size="sm" type="button" onClick={() => setTaxModalOpen(false)}>
               Cancel
             </Button>
-            <Button variant="primary" size="sm" type="submit" leftIcon={<Receipt className="w-3.5 h-3.5" />}>
+            <Button variant="primary" size="sm" type="submit" isLoading={saving} leftIcon={<Receipt className="w-3.5 h-3.5" />}>
               {editingTax ? 'Save Slab' : 'Create Slab'}
             </Button>
           </div>
@@ -404,6 +412,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
         size="md"
       >
         <form onSubmit={handleSaveRule} className="space-y-4 text-left">
+          {saveError && <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{saveError}</div>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Select
               label="Initiated By"
@@ -462,7 +471,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
             <Button variant="secondary" size="sm" type="button" onClick={() => setRuleModalOpen(false)}>
               Cancel
             </Button>
-            <Button variant="primary" size="sm" type="submit" leftIcon={<ShieldAlert className="w-3.5 h-3.5" />}>
+            <Button variant="primary" size="sm" type="submit" isLoading={saving} leftIcon={<ShieldAlert className="w-3.5 h-3.5" />}>
               {editingRule ? 'Save Rule' : 'Create Rule'}
             </Button>
           </div>
@@ -472,12 +481,10 @@ export const AdminTaxPoliciesView: React.FC = () => {
       <ConfirmDialog
         isOpen={Boolean(deleteTaxId)}
         onClose={() => setDeleteTaxId(null)}
-        onConfirm={() => {
-          if (deleteTaxId) {
-            deleteTaxSlab(deleteTaxId);
-            showToast('Deleted GST slab.');
-          }
+        onConfirm={async () => {
+          const id = deleteTaxId;
           setDeleteTaxId(null);
+          if (id && (await deleteTaxSlab(id))) showToast('Deleted GST slab.');
         }}
         title="Delete GST Slab?"
         message="This removes the tax slab from Admin configuration."
@@ -488,12 +495,10 @@ export const AdminTaxPoliciesView: React.FC = () => {
       <ConfirmDialog
         isOpen={Boolean(deleteRuleId)}
         onClose={() => setDeleteRuleId(null)}
-        onConfirm={() => {
-          if (deleteRuleId) {
-            deleteCancellationRule(deleteRuleId);
-            showToast('Deleted cancellation policy rule.');
-          }
+        onConfirm={async () => {
+          const id = deleteRuleId;
           setDeleteRuleId(null);
+          if (id && (await deleteCancellationRule(id))) showToast('Deleted cancellation policy rule.');
         }}
         title="Delete Cancellation Rule?"
         message="This removes the policy rule from order cancellation handling."

@@ -781,7 +781,7 @@ export const RelatedOrderSnapshotModal: React.FC<RelatedOrderSnapshotModalProps>
                   <span className="font-bold text-ink">{transaction.sellerName}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-ink-muted">Village</span>
+                  <span className="text-ink-muted">City</span>
                   <span className="font-semibold text-ink">{transaction.villageName}</span>
                 </div>
                 <div className="flex justify-between">
