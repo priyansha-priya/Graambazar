@@ -62,6 +62,8 @@ interface LocationContextType {
   selectLocation: (next: LocationContextValue) => void;
   /** Reloads the account's addresses and selects the default one. */
   refreshAddresses: () => Promise<void>;
+  /** Reloads the address list only (e.g. when a picker opens); the selection stays as it is. */
+  syncAddresses: () => Promise<void>;
   /** POST /api/addresses; returns the new address (not yet selected). */
   saveAddress: (input: AddressInput) => Promise<SavedAddress>;
   /** PATCH /api/addresses/:id; the current location follows when it is this address. */
@@ -253,11 +255,11 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const value = useMemo(() => ({
     location, savedAddresses, addressesLoading, addressError, needsAddressChoice, dismissAddressChoice,
-    selectLocation, refreshAddresses, saveAddress, updateAddress, deleteAddress, setDefaultAddress,
+    selectLocation, refreshAddresses, syncAddresses: reloadAddressList, saveAddress, updateAddress, deleteAddress, setDefaultAddress,
     checkCoverage, getCurrentCoordinates,
   }), [
     location, savedAddresses, addressesLoading, addressError, needsAddressChoice, dismissAddressChoice,
-    selectLocation, refreshAddresses, saveAddress, updateAddress, deleteAddress, setDefaultAddress,
+    selectLocation, refreshAddresses, reloadAddressList, saveAddress, updateAddress, deleteAddress, setDefaultAddress,
     checkCoverage, getCurrentCoordinates,
   ]);
   return <LocationContext.Provider value={value}>{children}</LocationContext.Provider>;

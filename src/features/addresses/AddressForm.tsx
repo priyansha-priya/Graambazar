@@ -22,11 +22,13 @@ const inputClass =
 
 /** Add or edit one full delivery address (POST / PATCH /api/addresses). */
 export const AddressForm: React.FC<AddressFormProps> = ({ address, defaultPincode, onSaved, onCancel }) => {
-  const { authUser } = useAuth();
+  const { authUser, dbProfile } = useAuth();
   const { saveAddress, updateAddress, getCurrentCoordinates } = useLocation();
+  // Phone-only sign-ins carry the phone number as their display name: prefill only a real name.
+  const profileName = [dbProfile?.displayName, authUser?.displayName].find((name) => name && !/^\+?[0-9 ]+$/.test(name)) ?? '';
   const [form, setForm] = useState({
     addressLabel: address?.addressLabel ?? ('Home' as SavedAddress['addressLabel']),
-    recipientName: address?.recipientName ?? authUser?.displayName ?? '',
+    recipientName: address?.recipientName ?? profileName,
     recipientPhone: address?.recipientPhone ?? authUser?.phoneNumber?.replace(/^\+91/, '') ?? '',
     addressLine: address?.addressLine ?? '',
     landmark: address?.landmark ?? '',

@@ -335,11 +335,11 @@ function MainMarketplaceApp() {
     activePortalRole === 'ADMIN'
       ? {
           isSignedIn,
-          name: currentAdmin.name,
-          identifier: currentAdmin.email,
-          roleLabel: currentAdmin.role.replace(/_/g, ' '),
-          locationLabel: 'All areas',
-          initials: getInitials(currentAdmin.name),
+          name: isSignedIn ? currentAdmin.name : 'Guest',
+          identifier: isSignedIn ? currentAdmin.email : 'Not signed in',
+          roleLabel: isSignedIn ? currentAdmin.role.replace(/_/g, ' ') : 'Admin',
+          locationLabel: isSignedIn ? 'All areas' : null,
+          initials: isSignedIn ? getInitials(currentAdmin.name) : 'G',
           portal: 'ADMIN',
         }
       : activePortalRole === 'SELLER'

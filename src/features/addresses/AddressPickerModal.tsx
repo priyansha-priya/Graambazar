@@ -31,7 +31,7 @@ export interface AddressPickerModalProps {
 export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, purpose, onClose }) => {
   const { authUser } = useAuth();
   const {
-    location, savedAddresses, addressesLoading, addressError, refreshAddresses,
+    location, savedAddresses, addressesLoading, addressError, refreshAddresses, syncAddresses,
     setDefaultAddress, deleteAddress, dismissAddressChoice,
   } = useLocation();
   const { applyLocation, checking, message, setMessage } = useApplyLocation();
@@ -48,6 +48,8 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
     setView(signedIn && purpose === 'checkout' && savedAddresses.length === 0 ? { mode: 'form' } : { mode: 'list' });
     setPincode(location?.savedAddressId ? '' : location?.pincode ?? '');
     setMessage('');
+    // Addresses may have changed on another device or tab; the selection is not touched.
+    if (signedIn) void syncAddresses().catch(() => undefined);
     // Only when the modal opens: later list changes must not reset what the customer is doing.
   }, [isOpen]);
 
