@@ -69,7 +69,7 @@ export interface AdminOrderDetailDrawerProps {
   onStatusChange?: (orderId: string, nextStatus: OrderStatus, reason?: string) => void;
   onCancelOrder?: (orderId: string, payload: AdminCancelOrderPayload) => void;
   onRecordReturn?: (orderId: string, payload: RecordOrderReturnPayload) => void;
-  onProcessRefund?: (orderId: string, payload: ProcessOrderRefundPayload) => void;
+  onProcessRefund?: (orderId: string, payload: ProcessOrderRefundPayload) => Promise<boolean>;
 }
 
 export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
@@ -127,10 +127,11 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
 
   const isCancellable = !['cancelled', 'rejected', 'returned', 'refunded'].includes(order.status);
   const isReturnable = ['completed', 'returned', 'delivery_failed'].includes(order.status);
+  // The server's rule: only collected money can be refunded, and refunds (pending, processing or
+  // completed) may not add up to more than the order total.
   const canIssueRefund =
-    order.paymentStatus !== 'refunded' &&
-    (order.refundInfo?.status !== 'COMPLETED' ||
-      (order.refundInfo?.amountPaise || 0) < order.totalPaise);
+    ['collected', 'settled', 'partially_refunded'].includes(order.paymentStatus) &&
+    order.totalPaise - (order.refundedPaise ?? 0) > 0;
 
   const workflowStatusOptions: Array<{ value: OrderStatus; label: string }> = [
     { value: 'placed', label: 'New' },
@@ -283,7 +284,7 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                   onClick={() => setIsRefundModalOpen(true)}
                   leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
                 >
-                  {order.refundInfo ? 'Update Refund' : 'Process Refund'}
+                  {order.refundInfo ? 'Record another refund' : 'Process Refund'}
                 </Button>
               )}
               {onStatusChange && (

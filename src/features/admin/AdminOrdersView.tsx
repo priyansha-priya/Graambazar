@@ -174,12 +174,13 @@ export const AdminOrdersView: React.FC = () => {
     showToast(`Return record saved (${RETURN_STATUS_META[payload.status].label}).`);
   };
 
-  const handleProcessRefund = async (orderId: string, payload: ProcessOrderRefundPayload) => {
-    if (!canManage) return;
-    if (!(await processOrderRefund(orderId, payload))) return;
+  const handleProcessRefund = async (orderId: string, payload: ProcessOrderRefundPayload): Promise<boolean> => {
+    if (!canManage) return false;
+    if (!(await processOrderRefund(orderId, payload))) return false;
     showToast(
       `Refund ${REFUND_STATUS_META[payload.status].label} (${formatINR(payload.amountPaise)}) recorded.`
     );
+    return true;
   };
 
   // Delivery pincodes that appear in the orders (pickup orders have none).
@@ -366,11 +367,11 @@ export const AdminOrdersView: React.FC = () => {
         },
         { header: 'Total Paid (INR)', accessor: (o) => (o.totalPaise / 100).toFixed(2) },
         {
-          header: 'Refund Amount (INR)',
-          accessor: (o) => ((o.refundInfo?.amountPaise || 0) / 100).toFixed(2),
+          header: 'Refunded Total (INR)',
+          accessor: (o) => ((o.refundedPaise ?? 0) / 100).toFixed(2),
         },
         { header: 'Return Status', accessor: (o) => o.returnInfo?.status || 'NONE' },
-        { header: 'Refund Status', accessor: (o) => o.refundInfo?.status || 'NONE' },
+        { header: 'Latest Refund Status', accessor: (o) => o.refundInfo?.status || 'NONE' },
         { header: 'Order Status', accessor: (o) => ORDER_STATUS_META[o.status]?.label || o.status },
       ],
       filteredOrders

@@ -462,21 +462,21 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
             </div>
           </div>
 
-          {/* Village-wise & Seller-wise Breakdowns */}
+          {/* City-wise & Seller-wise Breakdowns */}
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-            {/* Village-wise */}
+            {/* City-wise */}
             <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
               <div className="px-4 py-3.5 border-b border-line bg-page flex items-center justify-between">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-brand-ink" /> Village-wise Breakdown
+                  <MapPin className="w-3.5 h-3.5 text-brand-ink" /> City-wise Breakdown
                 </h3>
-                <span className="text-[11px] text-ink-muted">{villageRows.length} Villages</span>
+                <span className="text-[11px] text-ink-muted">{villageRows.length} Cities</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
                   <thead className="bg-page text-ink-muted border-b border-line">
                     <tr>
-                      <th className="py-2.5 px-4">Village</th>
+                      <th className="py-2.5 px-4">City</th>
                       <th className="py-2.5 px-4 text-right">Orders</th>
                       <th className="py-2.5 px-4 text-right">GMV</th>
                       <th className="py-2.5 px-4 text-right">Commission</th>

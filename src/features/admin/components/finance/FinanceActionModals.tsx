@@ -19,6 +19,8 @@ import { Select } from '../../../../components/ui/Select';
 import { formatINR } from '../../../../utils/currency';
 import { REFUND_CHANNEL_LABELS } from './financeHelpers';
 
+const SAVE_FAILED = 'The server did not save this change. Please try again.';
+
 /* ============================================================================
  * 1. RECORD SETTLEMENT & UTR CONFIRMATION MODAL
  * ========================================================================== */
@@ -34,7 +36,9 @@ export interface SettlePayoutModalProps {
       utrNumber: string;
       notes?: string;
     }
-  ) => void;
+  ) => Promise<boolean>;
+  /** The server's message for the last refused request, shown when saving fails. */
+  serverError?: string | null;
 }
 
 export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
@@ -42,11 +46,15 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
   isOpen,
   onClose,
   onConfirmSettle,
+  serverError,
 }) => {
   const [paymentMode, setPaymentMode] = useState<SellerPayoutRecord['paymentMode']>('NEFT_IMPS');
   const [utrNumber, setUtrNumber] = useState('');
   const [notes, setNotes] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const shownError = errorMsg || (saveFailed ? serverError || SAVE_FAILED : '');
 
   useEffect(() => {
     if (payout && isOpen) {
@@ -54,22 +62,30 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
       setUtrNumber(payout.utrNumber || '');
       setNotes(payout.notes || '');
       setErrorMsg('');
+      setSaveFailed(false);
     }
   }, [payout, isOpen]);
 
   if (!payout) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!utrNumber.trim()) {
       setErrorMsg('Enter a valid Bank UTR / UPI Reference number before settling.');
       return;
     }
-    onConfirmSettle(payout.id, {
+    setSaveFailed(false);
+    setSaving(true);
+    const ok = await onConfirmSettle(payout.id, {
       paymentMode,
       utrNumber: utrNumber.trim().toUpperCase(),
       notes: notes.trim() || undefined,
     });
+    setSaving(false);
+    if (!ok) {
+      setSaveFailed(true);
+      return;
+    }
     onClose();
   };
 
@@ -85,7 +101,7 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
         <div className="p-3 bg-info-soft border border-info-line rounded-xl flex items-start gap-2.5 text-xs text-info-ink">
           <Info className="w-4 h-4 shrink-0 mt-0.5 text-info" />
           <p>
-            <strong>Simulated Ledger Reconciliation:</strong> Records UTR proof and marks this batch as Settled in local frontend state. No live bank transfer is triggered.
+            <strong>Records the transfer only:</strong> saves the UTR proof and marks this batch as Settled. It does not send money; make the bank or UPI transfer first.
           </p>
         </div>
 
@@ -114,9 +130,9 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
           </div>
         </div>
 
-        {errorMsg && (
+        {shownError && (
           <div className="p-3 rounded-xl bg-error-soft border border-error-line text-error-ink text-xs font-semibold">
-            {errorMsg}
+            {shownError}
           </div>
         )}
 
@@ -128,7 +144,7 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
           options={[
             { value: 'NEFT_IMPS', label: 'NEFT / IMPS Bank Transfer' },
             { value: 'UPI', label: 'Direct Merchant UPI' },
-            { value: 'CASH_SETTLEMENT', label: 'Village Cash Settlement' },
+            { value: 'CASH_SETTLEMENT', label: 'Cash Settlement' },
           ]}
         />
 
@@ -158,6 +174,7 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
             variant="primary"
             size="sm"
             type="submit"
+            isLoading={saving}
             leftIcon={<CheckCircle2 className="w-4 h-4" />}
           >
             Confirm &amp; Mark Settled
@@ -176,7 +193,8 @@ export interface MarkProcessingModalProps {
   payout: SellerPayoutRecord | null;
   isOpen: boolean;
   onClose: () => void;
-  onConfirmProcessing: (payoutId: string) => void;
+  onConfirmProcessing: (payoutId: string) => Promise<boolean>;
+  serverError?: string | null;
 }
 
 export const MarkProcessingModal: React.FC<MarkProcessingModalProps> = ({
@@ -184,7 +202,16 @@ export const MarkProcessingModal: React.FC<MarkProcessingModalProps> = ({
   isOpen,
   onClose,
   onConfirmProcessing,
+  serverError,
 }) => {
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const shownError = saveFailed ? serverError || SAVE_FAILED : '';
+
+  useEffect(() => {
+    if (isOpen) setSaveFailed(false);
+  }, [isOpen, payout?.id]);
+
   if (!payout) return null;
 
   return (
@@ -202,9 +229,14 @@ export const MarkProcessingModal: React.FC<MarkProcessingModalProps> = ({
           <Button
             variant="primary"
             size="sm"
-            onClick={() => {
-              onConfirmProcessing(payout.id);
-              onClose();
+            isLoading={saving}
+            onClick={async () => {
+              setSaveFailed(false);
+              setSaving(true);
+              const ok = await onConfirmProcessing(payout.id);
+              setSaving(false);
+              if (ok) onClose();
+              else setSaveFailed(true);
             }}
           >
             Mark as Processing
@@ -212,6 +244,9 @@ export const MarkProcessingModal: React.FC<MarkProcessingModalProps> = ({
         </>
       }
     >
+      {shownError && (
+        <p className="mb-3 p-2.5 rounded-lg bg-error-soft text-error text-xs font-semibold text-left">{shownError}</p>
+      )}
       <div className="flex items-start gap-3 text-left text-xs">
         <div className="w-9 h-9 rounded-full bg-warning-soft text-warning flex items-center justify-center shrink-0">
           <AlertTriangle className="w-4 h-4" />
@@ -243,7 +278,8 @@ export interface RefundDecisionModalProps {
     refundId: string,
     status: RefundLedgerRecord['status'],
     reason?: string
-  ) => void;
+  ) => Promise<boolean>;
+  serverError?: string | null;
 }
 
 const REJECTION_PRESETS = [
@@ -259,14 +295,19 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
   isOpen,
   onClose,
   onConfirmDecision,
+  serverError,
 }) => {
   const [reason, setReason] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const shownError = errorMsg || (saveFailed ? serverError || SAVE_FAILED : '');
 
   useEffect(() => {
     if (isOpen) {
       setReason('');
       setErrorMsg('');
+      setSaveFailed(false);
     }
   }, [isOpen, refund?.id, mode]);
 
@@ -274,12 +315,14 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
 
   const isReject = mode === 'REJECT';
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (isReject && !reason.trim()) {
       setErrorMsg('A mandatory rejection reason is required for audit compliance.');
       return;
     }
-    onConfirmDecision(
+    setSaveFailed(false);
+    setSaving(true);
+    const ok = await onConfirmDecision(
       refund.id,
       isReject ? 'REJECTED' : 'PROCESSED',
       reason.trim() ||
@@ -289,6 +332,11 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
               REFUND_CHANNEL_LABELS[refund.refundChannel]
             }`)
     );
+    setSaving(false);
+    if (!ok) {
+      setSaveFailed(true);
+      return;
+    }
     onClose();
   };
 
@@ -308,6 +356,7 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
             variant={isReject ? 'destructive' : 'primary'}
             size="sm"
             onClick={handleConfirm}
+            isLoading={saving}
             leftIcon={
               isReject ? <XCircle className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />
             }
@@ -330,8 +379,8 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
           <div className="p-3 bg-info-soft border border-info-line rounded-xl flex items-start gap-2.5 text-info-ink">
             <Info className="w-4 h-4 text-info shrink-0 mt-0.5" />
             <p>
-              <strong>Simulated Finance Action:</strong> Marks refund{' '}
-              <strong>{refund.id}</strong> as Completed in local state. Live payment gateway reversal requires backend integration.
+              <strong>Records the refund only:</strong> marks refund{' '}
+              <strong>{refund.id}</strong> as Completed. It does not send money; pay the customer back first.
             </p>
           </div>
         )}
@@ -359,9 +408,9 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
           </div>
         </div>
 
-        {errorMsg && (
+        {shownError && (
           <div className="p-2.5 bg-error-soft text-error rounded-xl font-semibold">
-            {errorMsg}
+            {shownError}
           </div>
         )}
 

@@ -31,12 +31,12 @@ export const AdminOffersView: React.FC = () => {
   const {
     offers,
     verticalConfigs,
-    serviceAreas,
     addOffer,
     updateOffer,
     toggleOfferStatus,
     deleteOffer,
     hasPermission,
+    lastApiError,
   } = useAdmin();
 
   const canManage = hasPermission('OFFERS', 'manage');
@@ -48,6 +48,11 @@ export const AdminOffersView: React.FC = () => {
   const [editingOffer, setEditingOffer] = useState<OfferCouponRecord | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<OfferCouponRecord | null>(null);
   const [formError, setFormError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  // The server's own message (read at render time) explains a refused save inside the dialog.
+  const modalError = formError || (saveFailed ? lastApiError || 'The server did not save this coupon. Please try again.' : '');
   const [form, setForm] = useState({
     code: '',
     title: '',
@@ -56,7 +61,7 @@ export const AdminOffersView: React.FC = () => {
     minOrderRs: '250',
     maxDiscountRs: '150',
     vertical: 'ALL',
-    villageId: 'ALL',
+    pincode: '',
     fundedBy: 'PLATFORM' as 'PLATFORM' | 'SELLER',
     validFrom: '2026-11-01',
     validUntil: '2026-12-31',
@@ -79,6 +84,7 @@ export const AdminOffersView: React.FC = () => {
 
   const openModal = (offer?: OfferCouponRecord) => {
     setFormError('');
+    setSaveFailed(false);
     if (offer) {
       setEditingOffer(offer);
       setForm({
@@ -92,7 +98,7 @@ export const AdminOffersView: React.FC = () => {
         minOrderRs: String(offer.minOrderPaise / 100),
         maxDiscountRs: offer.maxDiscountPaise ? String(offer.maxDiscountPaise / 100) : '',
         vertical: offer.vertical,
-        villageId: offer.villageId,
+        pincode: offer.villageId === 'ALL' ? '' : offer.villageId,
         fundedBy: offer.fundedBy,
         validFrom: offer.validFrom,
         validUntil: offer.validUntil,
@@ -108,7 +114,7 @@ export const AdminOffersView: React.FC = () => {
         minOrderRs: '250',
         maxDiscountRs: '150',
         vertical: 'ALL',
-        villageId: 'ALL',
+        pincode: '',
         fundedBy: 'PLATFORM',
         validFrom: new Date().toISOString().split('T')[0],
         validUntil: '2026-12-31',
@@ -118,9 +124,14 @@ export const AdminOffersView: React.FC = () => {
     setModalOpen(true);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!form.code.trim() || !form.title.trim()) {
       setFormError('Coupon code and title are required.');
+      return;
+    }
+    const pincode = form.pincode.trim();
+    if (pincode && !/^[1-9][0-9]{5}$/.test(pincode)) {
+      setFormError('Enter a 6-digit pincode, or leave it empty for every pincode.');
       return;
     }
     const val = parseFloat(form.discountInput) || 0;
@@ -149,7 +160,7 @@ export const AdminOffersView: React.FC = () => {
           ? Math.round(parseFloat(form.maxDiscountRs) * 100)
           : undefined,
       vertical: form.vertical,
-      villageId: form.villageId,
+      villageId: pincode || 'ALL',
       fundedBy: form.fundedBy,
       validFrom: form.validFrom,
       validUntil: form.validUntil,
@@ -157,20 +168,20 @@ export const AdminOffersView: React.FC = () => {
       isActive: editingOffer ? editingOffer.isActive : true,
     };
 
-    if (editingOffer) {
-      updateOffer(editingOffer.id, payload);
-      showToast(`Updated coupon ${payload.code}`);
-    } else {
-      addOffer(payload);
-      showToast(`Created coupon ${payload.code}`);
+    setFormError('');
+    setSaveFailed(false);
+    setSaving(true);
+    const ok = editingOffer ? await updateOffer(editingOffer.id, payload) : await addOffer(payload);
+    setSaving(false);
+    if (!ok) {
+      setSaveFailed(true);
+      return;
     }
+    showToast(`${editingOffer ? 'Updated' : 'Created'} coupon ${payload.code}`);
     setModalOpen(false);
   };
 
-  const getVillageLabel = (villageId: string) =>
-    villageId === 'ALL'
-      ? 'All Villages'
-      : serviceAreas.find((v) => v.id === villageId)?.name || villageId;
+  const getPincodeLabel = (pincode: string) => (pincode === 'ALL' ? 'All pincodes' : `Pincode ${pincode}`);
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -181,7 +192,7 @@ export const AdminOffersView: React.FC = () => {
             Offers, Coupons & Promotions Master
           </h2>
           <p className="text-sm text-ink-muted mt-0.5">
-            Create village-scoped or vertical-scoped promotional codes with platform or seller funding controls.
+            Create pincode-scoped or vertical-scoped promotional codes with platform or seller funding controls.
           </p>
         </div>
 
@@ -228,7 +239,7 @@ export const AdminOffersView: React.FC = () => {
         <EmptyState
           icon={<Tag className="w-7 h-7" />}
           title="No coupons found"
-          description="Launch flat discounts, percentage sales, or free delivery promos for target villages."
+          description="Launch flat discounts, percentage sales, or free delivery promos for chosen pincodes."
           actionText={canManage ? 'Create Coupon' : undefined}
           onAction={canManage ? () => openModal() : undefined}
         />
@@ -240,7 +251,7 @@ export const AdminOffersView: React.FC = () => {
                 <tr className="bg-page border-b border-line text-xs font-bold uppercase tracking-wider text-ink-muted">
                   <th className="py-3.5 px-5">Code & Campaign</th>
                   <th className="py-3.5 px-5">Benefit & Min Order</th>
-                  <th className="py-3.5 px-5">Scope (Vertical / Village)</th>
+                  <th className="py-3.5 px-5">Scope (Vertical / Pincode)</th>
                   <th className="py-3.5 px-5">Funding & Usage</th>
                   <th className="py-3.5 px-5">Validity & Status</th>
                   {canManage && <th className="py-3.5 px-5 text-right">Actions</th>}
@@ -286,7 +297,7 @@ export const AdminOffersView: React.FC = () => {
                     </td>
                     <td className="py-3.5 px-5">
                       <VerticalBadge vertical={offer.vertical} />
-                      <p className="text-xs text-ink-muted mt-1">{getVillageLabel(offer.villageId)}</p>
+                      <p className="text-xs text-ink-muted mt-1">{getPincodeLabel(offer.villageId)}</p>
                     </td>
                     <td className="py-3.5 px-5">
                       <Badge variant={offer.fundedBy === 'PLATFORM' ? 'info' : 'warning'} size="sm">
@@ -310,7 +321,16 @@ export const AdminOffersView: React.FC = () => {
                           <Button variant="ghost" size="sm" onClick={() => openModal(offer)}>
                             <Edit3 className="w-3.5 h-3.5" />
                           </Button>
-                          <Button variant="ghost" size="sm" onClick={() => toggleOfferStatus(offer.id)}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            isLoading={busyId === offer.id}
+                            onClick={async () => {
+                              setBusyId(offer.id);
+                              await toggleOfferStatus(offer.id);
+                              setBusyId(null);
+                            }}
+                          >
                             {offer.isActive ? 'Pause' : 'Activate'}
                           </Button>
                           <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(offer)}>
@@ -336,12 +356,12 @@ export const AdminOffersView: React.FC = () => {
         footer={
           <>
             <Button variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
-            <Button variant="primary" onClick={handleSave}>Save Coupon</Button>
+            <Button variant="primary" onClick={handleSave} isLoading={saving}>Save Coupon</Button>
           </>
         }
       >
         <div className="space-y-4">
-          {formError && <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{formError}</div>}
+          {modalError && <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{modalError}</div>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               label="Coupon Code"
@@ -394,14 +414,14 @@ export const AdminOffersView: React.FC = () => {
               ]}
               onChange={(e) => setForm({ ...form, vertical: e.target.value })}
             />
-            <Select
-              label="Village Scope"
-              value={form.villageId}
-              options={[
-                { label: 'All Villages', value: 'ALL' },
-                ...serviceAreas.map((v) => ({ label: v.name, value: v.id })),
-              ]}
-              onChange={(e) => setForm({ ...form, villageId: e.target.value })}
+            <Input
+              label="Pincode"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="All pincodes"
+              helperText="Leave empty for every pincode"
+              value={form.pincode}
+              onChange={(e) => setForm({ ...form, pincode: e.target.value.replace(/[^0-9]/g, '') })}
             />
             <Select
               label="Funded By"
@@ -439,12 +459,10 @@ export const AdminOffersView: React.FC = () => {
       <ConfirmDialog
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
-        onConfirm={() => {
-          if (deleteTarget) {
-            deleteOffer(deleteTarget.id);
-            showToast(`Deleted coupon ${deleteTarget.code}`);
-          }
+        onConfirm={async () => {
+          const target = deleteTarget;
           setDeleteTarget(null);
+          if (target && (await deleteOffer(target.id))) showToast(`Deleted coupon ${target.code}`);
         }}
         title="Delete Coupon?"
         message={`Permanently remove coupon "${deleteTarget?.code}"?`}

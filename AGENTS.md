@@ -99,36 +99,21 @@ town or village. This repo is the React app; the API lives in the separate `back
       Villages & Routes; sellers, KYC applications, products, categories, delivery fleet, audit
       log and roles on the new shapes; admin identity comes from the signed-in user (no demo
       personas)
-- [ ] **Admin Phase B**: masters (retire packaging), finance and payouts, offers, tax, banners and
-      broadcasts, customers, support, reviews, safety (the Phase 6 shape changes below). Several of
-      these screens still call their pincode lists "villages" (`serviceAreas` is now built from
-      seller coverage, one entry per shop pincode)
+- [ ] **Admin Phase B**: B1 is done (orders read return / refund info and `refundedPaise`; fee
+      rules, offers, tax slabs, cancellation rules, payouts and refunds save server-first with the
+      server's ids and audit; finance screens say city, offers target a pincode). B2 is left:
+      masters (retire packaging), banners and broadcasts, customers, support, reviews, safety (the
+      Phase 6 shape changes below). Those screens still call their pincode lists "villages"
+      (`serviceAreas` is now built from seller coverage, one entry per shop pincode)
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt
 
 - `GET /api/catalog/masters`: `packagingMasters: [records] → []`; `variantMasters` now represents `catalog_items` (UUID `id`, schema `categoryId`/`unitId`, `family_key` in `productId`, shared catalog MRP). Per-store `sellingPricePaise`, `stockQuantity`, and `lowStockThreshold` are removed from this shared catalog list; store values come from products. Consumers: `src/contexts/AdminContext.tsx`, `src/features/admin/masters/ProductVariantSizeMasterView.tsx`, `src/features/seller/components/SellerAddProductModal.tsx`, and `src/features/seller/SellerCatalogView.tsx`. `src/features/admin/masters/PackagingMasterView.tsx` must be retired or hidden.
 
-### Admin order follow-ups (backend) to adopt
-
-- `GET /api/admin/orders`: each order now has `returnInfo` (latest return with `returnedItems`),
-  `refundInfo` (latest refund; `status` PENDING / PROCESSING / COMPLETED / FAILED) and the new
-  `refundedPaise` (refunds that are initiated, processing or completed). `cancellation.refundEligible`
-  is the stored value. Consumers: `src/contexts/AdminContext.tsx` (drop the `orderActionInfo` session
-  stopgap), `src/features/admin/components/AdminOrderActionModals.tsx` (prefill the refund with
-  `totalPaise - refundedPaise`), `src/features/admin/components/AdminOrderDetailDrawer.tsx`
-  (`canIssueRefund` from `refundedPaise`).
-- `POST /api/admin/orders/:orderNumber/refund` and `PATCH /api/admin/refunds/:id/status`: 409 with a
-  message when nothing was collected or the refunds would exceed the order total; a completed
-  (PROCESSED) refund is final (409); a malformed refund id returns 404. `initiatedBy` in the body is
-  ignored (the server records the signed-in admin).
-- `POST /api/admin/orders/:orderNumber/cancel`: always recorded as ADMIN and audited; `cancelledBy` /
-  `refundEligible` in the body are ignored; an invalid transition returns 409 (was 500).
-- `GET /api/admin/sellers`: `logoBgClass` removed (the admin screens no longer read it).
-
 ### Phase 6 backend shape changes to adopt
 
-- Exact Phase 6 response changes (envelopes and field names are retained): `GET /api/admin/customers` keeps `villageId` / `villageName` but now returns pincode / city; `GET /api/admin/offers` keeps `villageId` but its value is the coupon pincode; `GET /api/admin/cms/banners` and `/api/admin/broadcasts` keep `targetVillage` but return pincode, city, or state; `GET /api/admin/payouts`, `/api/admin/payment-transactions`, and `/api/admin/refunds` keep `villageName` but return city. UUIDs replace legacy IDs in `id` fields on finance, engagement, and safety records. Consumers: `src/contexts/AdminContext.tsx`, `src/features/admin/AdminCustomersView.tsx`, `src/features/admin/AdminCmsBannersView.tsx`, `src/features/admin/AdminBroadcastsView.tsx`, `src/features/admin/AdminFeeRulesView.tsx`, `src/features/admin/AdminOffersView.tsx`, `src/features/admin/AdminTaxPoliciesView.tsx`, `src/features/admin/AdminPayoutsView.tsx`, and `src/features/admin/AdminSupportView.tsx`.
+- Exact Phase 6 response changes still to adopt (envelopes and field names are retained; the finance and offer parts are done): `GET /api/admin/customers` keeps `villageId` / `villageName` but now returns pincode / city; `GET /api/admin/cms/banners` and `/api/admin/broadcasts` keep `targetVillage` but return pincode, city, or state. UUIDs replace legacy IDs in `id` fields on engagement and safety records. Consumers: `src/contexts/AdminContext.tsx`, `src/features/admin/AdminCustomersView.tsx`, `src/features/admin/AdminCmsBannersView.tsx`, `src/features/admin/AdminBroadcastsView.tsx`, and `src/features/admin/AdminSupportView.tsx`.
 - Safety profile keys continue to accept legacy seller aliases such as `seller_gupta_kirana`; `sellerId` matches the requested alias or actual slug. Admin inspection outcome `WARNING` maps to schema value `WARNING_ISSUED` and back to `WARNING` in the response. Consumers: `src/contexts/SafetyContext.tsx` and `src/features/admin/AdminSafetyQualityView.tsx`.
 
 ### Seller portal & guard backend shape changes to adopt

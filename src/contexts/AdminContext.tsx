@@ -245,17 +245,17 @@ interface AdminContextType {
 
   // Fee & Commission Rules Master
   feeRules: FeeRuleRecord[];
-  togglePilotShadowMode: (ruleId: string) => void;
-  createFeeRule: (rule: Omit<FeeRuleRecord, 'id' | 'status'>) => void;
-  updateFeeRule: (ruleId: string, patch: Partial<FeeRuleRecord>) => void;
-  deprecateFeeRule: (ruleId: string) => void;
+  togglePilotShadowMode: (ruleId: string) => Promise<boolean>;
+  createFeeRule: (rule: Omit<FeeRuleRecord, 'id' | 'status'>) => Promise<boolean>;
+  updateFeeRule: (ruleId: string, patch: Partial<FeeRuleRecord>) => Promise<boolean>;
+  deprecateFeeRule: (ruleId: string) => Promise<boolean>;
 
   // Offers & Coupons Master
   offers: OfferCouponRecord[];
-  addOffer: (offer: Omit<OfferCouponRecord, 'id' | 'usedCount'>) => void;
-  updateOffer: (offerId: string, patch: Partial<OfferCouponRecord>) => void;
-  toggleOfferStatus: (offerId: string) => void;
-  deleteOffer: (offerId: string) => void;
+  addOffer: (offer: Omit<OfferCouponRecord, 'id' | 'usedCount'>) => Promise<boolean>;
+  updateOffer: (offerId: string, patch: Partial<OfferCouponRecord>) => Promise<boolean>;
+  toggleOfferStatus: (offerId: string) => Promise<boolean>;
+  deleteOffer: (offerId: string) => Promise<boolean>;
 
   // Support & Disputes
   supportCases: SupportCaseRecord[];
@@ -282,15 +282,15 @@ interface AdminContextType {
   settleSellerPayout: (
     payoutId: string,
     payload: { paymentMode: SellerPayoutRecord['paymentMode']; utrNumber: string; notes?: string }
-  ) => void;
-  markPayoutProcessing: (payoutId: string) => void;
+  ) => Promise<boolean>;
+  markPayoutProcessing: (payoutId: string) => Promise<boolean>;
   paymentTransactions: PaymentTransactionRecord[];
   refundLedger: RefundLedgerRecord[];
   updateRefundStatus: (
     refundId: string,
     status: RefundLedgerRecord['status'],
     reason?: string
-  ) => void;
+  ) => Promise<boolean>;
 
   // CMS Banners, Featured Sellers & Legal Policies
   cmsBanners: CmsBannerRecord[];
@@ -316,15 +316,15 @@ interface AdminContextType {
 
   // Tax/GST Slabs & Cancellation Policies
   taxSlabs: TaxSlabRecord[];
-  addTaxSlab: (slab: Omit<TaxSlabRecord, 'id'>) => void;
-  updateTaxSlab: (slabId: string, patch: Partial<TaxSlabRecord>) => void;
-  toggleTaxSlabStatus: (slabId: string) => void;
-  deleteTaxSlab: (slabId: string) => void;
+  addTaxSlab: (slab: Omit<TaxSlabRecord, 'id'>) => Promise<boolean>;
+  updateTaxSlab: (slabId: string, patch: Partial<TaxSlabRecord>) => Promise<boolean>;
+  toggleTaxSlabStatus: (slabId: string) => Promise<boolean>;
+  deleteTaxSlab: (slabId: string) => Promise<boolean>;
   cancellationRules: CancellationPolicyRuleRecord[];
-  addCancellationRule: (rule: Omit<CancellationPolicyRuleRecord, 'id'>) => void;
-  updateCancellationRule: (ruleId: string, patch: Partial<CancellationPolicyRuleRecord>) => void;
-  toggleCancellationRuleStatus: (ruleId: string) => void;
-  deleteCancellationRule: (ruleId: string) => void;
+  addCancellationRule: (rule: Omit<CancellationPolicyRuleRecord, 'id'>) => Promise<boolean>;
+  updateCancellationRule: (ruleId: string, patch: Partial<CancellationPolicyRuleRecord>) => Promise<boolean>;
+  toggleCancellationRuleStatus: (ruleId: string) => Promise<boolean>;
+  deleteCancellationRule: (ruleId: string) => Promise<boolean>;
 
   // Delivery Partners & Fleet
   deliveryPartners: DeliveryPartnerRecord[];
@@ -637,22 +637,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [cancellationRules, setCancellationRules] = useState<CancellationPolicyRuleRecord[]>([]);
   const [deliveryPartners, setDeliveryPartners] = useState<DeliveryPartnerRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
-  const [rawAdminOrders, setAdminOrders] = useState<Order[]>([]);
-  // GET /api/admin/orders does not return return/refund details yet, so the replies of this
-  // session's return and refund actions are kept and merged in (otherwise a refund would vanish).
-  const [orderActionInfo, setOrderActionInfo] = useState<
-    Record<string, Pick<Order, 'returnInfo' | 'refundInfo'>>
-  >({});
-  const adminOrders = useMemo(
-    () =>
-      rawAdminOrders.map((o) => {
-        const extra = orderActionInfo[o.orderNumber];
-        return extra
-          ? { ...o, returnInfo: o.returnInfo ?? extra.returnInfo, refundInfo: o.refundInfo ?? extra.refundInfo }
-          : o;
-      }),
-    [rawAdminOrders, orderActionInfo]
-  );
+  // Every order from GET /api/admin/orders, with its latest return, latest refund and refundedPaise.
+  const [adminOrders, setAdminOrders] = useState<Order[]>([]);
   const [lastApiError, setLastApiError] = useState<string | null>(null);
   /** True until the first load from the database finishes (later refreshes keep showing data). */
   const [isInitialLoading, setIsInitialLoading] = useState(true);
@@ -746,6 +732,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         raw.refundInfo && typeof raw.refundInfo === 'object'
           ? (raw.refundInfo as Order['refundInfo'])
           : undefined,
+      refundedPaise: Number(raw.refundedPaise) || 0,
       createdAt: String(raw.createdAt || new Date().toISOString()),
       updatedAt: String(raw.updatedAt || raw.createdAt || new Date().toISOString()),
     };
@@ -823,37 +810,15 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const runOrderAction = useCallback(
     async (orderNumber: string, action: 'cancel' | 'return' | 'refund', body: object): Promise<boolean> => {
-      const res = await adminRequest<{
-        order?: { returnInfo?: Order['returnInfo']; refundId?: string; amountPaise?: number; status?: string; method?: string; reason?: string; referenceId?: string };
-      }>(
+      const res = await adminRequest<{ order?: unknown }>(
         `/api/admin/orders/${encodeURIComponent(orderNumber)}/${action}`,
         { method: 'POST', body: JSON.stringify(body) }
       );
       if (!res) return false;
-      const reply = res.order;
-      if (action === 'return' && reply?.returnInfo) {
-        const returnInfo = reply.returnInfo;
-        setOrderActionInfo((prev) => ({ ...prev, [orderNumber]: { ...prev[orderNumber], returnInfo } }));
-      }
-      if (action === 'refund' && reply?.refundId) {
-        const now = new Date().toISOString();
-        const refundInfo = {
-          refundId: reply.refundId,
-          amountPaise: Number(reply.amountPaise) || 0,
-          status: reply.status as NonNullable<Order['refundInfo']>['status'],
-          method: reply.method as NonNullable<Order['refundInfo']>['method'],
-          reason: reply.reason ?? '',
-          referenceId: reply.referenceId,
-          initiatedAt: now,
-          completedAt: reply.status === 'COMPLETED' ? now : undefined,
-          initiatedBy: currentAdmin.name,
-        };
-        setOrderActionInfo((prev) => ({ ...prev, [orderNumber]: { ...prev[orderNumber], refundInfo } }));
-      }
       await refreshAdminOrders();
       return true;
     },
-    [adminRequest, refreshAdminOrders, currentAdmin.name]
+    [adminRequest, refreshAdminOrders]
   );
 
   const adminCancelOrder = useCallback(
@@ -1002,7 +967,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (Array.isArray(data.orders)) setAdminOrders(data.orders.map(mapDbAdminOrder));
       } else if (!hasAuth) {
         setAdminOrders([]);
-        setOrderActionInfo({});
         setApplications([]);
         setDeliveryPartners([]);
         setAuditLogs([]);
@@ -2565,141 +2529,75 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       body: JSON.stringify({ pincode, ...(point ?? {}) }),
     });
 
-  // Fee Rules (PostgreSQL-backed)
-  const togglePilotShadowMode = (ruleId: string) => {
-    const rule = feeRules.find((r) => r.id === ruleId);
-    setFeeRules((prev) =>
-      prev.map((r) => (r.id === ruleId ? { ...r, isPilotShadowMode: !r.isPilotShadowMode } : r))
-    );
-    void adminRequest<{ feeRule?: FeeRuleRecord }>(
-      `/api/admin/fee-rules/${encodeURIComponent(ruleId)}/toggle-shadow`,
-      { method: 'PATCH' }
-    ).then((res) => {
-      if (res?.feeRule) {
-        setFeeRules((prev) => prev.map((r) => (r.id === ruleId ? res.feeRule! : r)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('FEE_SHADOW_MODE_TOGGLED', 'FeeRule', ruleId, `Rule ${rule?.name} shadow mode set to ${!rule?.isPilotShadowMode}`);
+  // Finance writes are server-first: the server validates, stores, audits and returns the record,
+  // and only that reply changes the lists. Each resolves true when the server accepted the change;
+  // when it refused, adminRequest has put its message in lastApiError.
+  const writeRecord = useCallback(
+    async <T,>(path: string, method: string, key: string, body?: unknown): Promise<T | null> => {
+      const res = await adminRequest<Record<string, unknown>>(path, {
+        method,
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+      return (res?.[key] as T | undefined) ?? null;
+    },
+    [adminRequest]
+  );
+
+  // Fee Rules
+  const togglePilotShadowMode = async (ruleId: string): Promise<boolean> => {
+    const rule = await writeRecord<FeeRuleRecord>(`/api/admin/fee-rules/${encodeURIComponent(ruleId)}/toggle-shadow`, 'PATCH', 'feeRule');
+    if (!rule) return false;
+    setFeeRules((prev) => prev.map((r) => (r.id === ruleId ? rule : r)));
+    return true;
   };
 
-  const createFeeRule = (rule: Omit<FeeRuleRecord, 'id' | 'status'>) => {
-    const id = `fee_${Date.now()}`;
-    setFeeRules((prev) => [{ ...rule, id, status: 'ACTIVE' }, ...prev]);
-    void adminRequest<{ feeRule?: FeeRuleRecord }>('/api/admin/fee-rules', {
-      method: 'POST',
-      body: JSON.stringify({ ...rule, id }),
-    }).then((res) => {
-      if (res?.feeRule) {
-        setFeeRules((prev) => prev.map((r) => (r.id === id ? res.feeRule! : r)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('FEE_RULE_CREATED', 'FeeRule', id, `Created fee rule ${rule.name}: ${rule.commissionBps} bps`);
+  const createFeeRule = async (rule: Omit<FeeRuleRecord, 'id' | 'status'>): Promise<boolean> => {
+    const created = await writeRecord<FeeRuleRecord>('/api/admin/fee-rules', 'POST', 'feeRule', rule);
+    if (!created) return false;
+    setFeeRules((prev) => [created, ...prev]);
+    return true;
   };
 
-  const updateFeeRule = (ruleId: string, patch: Partial<FeeRuleRecord>) => {
-    setFeeRules((prev) => prev.map((r) => (r.id === ruleId ? { ...r, ...patch } : r)));
-    void adminRequest<{ feeRule?: FeeRuleRecord }>(
-      `/api/admin/fee-rules/${encodeURIComponent(ruleId)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      }
-    ).then((res) => {
-      if (res?.feeRule) {
-        setFeeRules((prev) => prev.map((r) => (r.id === ruleId ? res.feeRule! : r)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('FEE_RULE_UPDATED', 'FeeRule', ruleId, `Updated fee rule ${ruleId}`);
+  const updateFeeRule = async (ruleId: string, patch: Partial<FeeRuleRecord>): Promise<boolean> => {
+    const rule = await writeRecord<FeeRuleRecord>(`/api/admin/fee-rules/${encodeURIComponent(ruleId)}`, 'PATCH', 'feeRule', patch);
+    if (!rule) return false;
+    setFeeRules((prev) => prev.map((r) => (r.id === ruleId ? rule : r)));
+    return true;
   };
 
-  const deprecateFeeRule = (ruleId: string) => {
-    const rule = feeRules.find((r) => r.id === ruleId);
-    setFeeRules((prev) =>
-      prev.map((r) => (r.id === ruleId ? { ...r, status: r.status === 'ACTIVE' ? 'DEPRECATED' : 'ACTIVE' } : r))
-    );
-    void adminRequest<{ feeRule?: FeeRuleRecord }>(
-      `/api/admin/fee-rules/${encodeURIComponent(ruleId)}/toggle-status`,
-      { method: 'PATCH' }
-    ).then((res) => {
-      if (res?.feeRule) {
-        setFeeRules((prev) => prev.map((r) => (r.id === ruleId ? res.feeRule! : r)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('FEE_RULE_STATUS_CHANGED', 'FeeRule', ruleId, `Toggled status for rule ${rule?.name || ruleId}`);
+  const deprecateFeeRule = async (ruleId: string): Promise<boolean> => {
+    const rule = await writeRecord<FeeRuleRecord>(`/api/admin/fee-rules/${encodeURIComponent(ruleId)}/toggle-status`, 'PATCH', 'feeRule');
+    if (!rule) return false;
+    setFeeRules((prev) => prev.map((r) => (r.id === ruleId ? rule : r)));
+    return true;
   };
 
-  // Offers & Coupons (PostgreSQL-backed)
-  const addOffer = (offer: Omit<OfferCouponRecord, 'id' | 'usedCount'>) => {
-    const id = `off_${Date.now()}`;
-    const normalizedCode = offer.code.trim().toUpperCase();
-    setOffers((prev) => [{ ...offer, id, code: normalizedCode, usedCount: 0 }, ...prev]);
-    void adminRequest<{ offer?: OfferCouponRecord }>('/api/admin/offers', {
-      method: 'POST',
-      body: JSON.stringify({ ...offer, id, code: normalizedCode }),
-    }).then((res) => {
-      if (res?.offer) {
-        setOffers((prev) => prev.map((o) => (o.id === id ? res.offer! : o)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('OFFER_CREATED', 'OfferCoupon', id, `Created coupon ${normalizedCode} (${offer.title})`);
+  // Offers & Coupons
+  const addOffer = async (offer: Omit<OfferCouponRecord, 'id' | 'usedCount'>): Promise<boolean> => {
+    const created = await writeRecord<OfferCouponRecord>('/api/admin/offers', 'POST', 'offer', { ...offer, code: offer.code.trim().toUpperCase() });
+    if (!created) return false;
+    setOffers((prev) => [created, ...prev]);
+    return true;
   };
 
-  const updateOffer = (offerId: string, patch: Partial<OfferCouponRecord>) => {
-    setOffers((prev) => prev.map((o) => (o.id === offerId ? { ...o, ...patch } : o)));
-    void adminRequest<{ offer?: OfferCouponRecord }>(
-      `/api/admin/offers/${encodeURIComponent(offerId)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      }
-    ).then((res) => {
-      if (res?.offer) {
-        setOffers((prev) => prev.map((o) => (o.id === offerId ? res.offer! : o)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('OFFER_UPDATED', 'OfferCoupon', offerId, `Updated offer ${offerId}`);
+  const updateOffer = async (offerId: string, patch: Partial<OfferCouponRecord>): Promise<boolean> => {
+    const offer = await writeRecord<OfferCouponRecord>(`/api/admin/offers/${encodeURIComponent(offerId)}`, 'PATCH', 'offer', patch);
+    if (!offer) return false;
+    setOffers((prev) => prev.map((o) => (o.id === offerId ? offer : o)));
+    return true;
   };
 
-  const toggleOfferStatus = (offerId: string) => {
-    const target = offers.find((o) => o.id === offerId);
-    setOffers((prev) => prev.map((o) => (o.id === offerId ? { ...o, isActive: !o.isActive } : o)));
-    void adminRequest<{ offer?: OfferCouponRecord }>(
-      `/api/admin/offers/${encodeURIComponent(offerId)}/toggle`,
-      { method: 'PATCH' }
-    ).then((res) => {
-      if (res?.offer) {
-        setOffers((prev) => prev.map((o) => (o.id === offerId ? res.offer! : o)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('OFFER_TOGGLED', 'OfferCoupon', offerId, `Coupon ${target?.code} set to ${!target?.isActive}`);
+  const toggleOfferStatus = async (offerId: string): Promise<boolean> => {
+    const offer = await writeRecord<OfferCouponRecord>(`/api/admin/offers/${encodeURIComponent(offerId)}/toggle`, 'PATCH', 'offer');
+    if (!offer) return false;
+    setOffers((prev) => prev.map((o) => (o.id === offerId ? offer : o)));
+    return true;
   };
 
-  const deleteOffer = (offerId: string) => {
-    const target = offers.find((o) => o.id === offerId);
+  const deleteOffer = async (offerId: string): Promise<boolean> => {
+    if (!(await writeRecord<boolean>(`/api/admin/offers/${encodeURIComponent(offerId)}`, 'DELETE', 'deleted'))) return false;
     setOffers((prev) => prev.filter((o) => o.id !== offerId));
-    void adminRequest<{ deleted?: boolean }>(
-      `/api/admin/offers/${encodeURIComponent(offerId)}`,
-      { method: 'DELETE' }
-    ).then((res) => {
-      if (!res?.deleted) {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('OFFER_DELETED', 'OfferCoupon', offerId, `Deleted coupon ${target?.code || offerId}`);
+    return true;
   };
 
   // Support Cases (PostgreSQL-backed)
@@ -2839,147 +2737,36 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     logAuditEvent('CUSTOMER_NOTES_UPDATED', 'Customer', customerId, 'Updated internal admin notes on buyer profile.');
   };
 
-  const settleSellerPayout = (
+
+  // Payouts and refunds: the server records the history entry and the audit row.
+  const settleSellerPayout = async (
     payoutId: string,
     payload: { paymentMode: SellerPayoutRecord['paymentMode']; utrNumber: string; notes?: string }
-  ) => {
-    const nowIso = new Date().toISOString();
-    setPayouts((prev) =>
-      prev.map((p) =>
-        p.id === payoutId
-          ? {
-              ...p,
-              status: 'SETTLED',
-              paymentMode: payload.paymentMode,
-              utrNumber: payload.utrNumber,
-              notes: payload.notes || p.notes,
-              settledAt: nowIso,
-              settlementDate: nowIso,
-              history: [
-                ...(p.history || []),
-                {
-                  status: 'SETTLED',
-                  note: `Settled via ${payload.paymentMode} (UTR: ${payload.utrNumber})${
-                    payload.notes ? ` — ${payload.notes}` : ''
-                  }`,
-                  timestamp: nowIso,
-                  actor: currentAdmin.name,
-                },
-              ],
-            }
-          : p
-      )
-    );
-    void adminRequest<{ payout?: SellerPayoutRecord }>(
-      `/api/admin/payouts/${encodeURIComponent(payoutId)}/settle`,
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      }
-    ).then((res) => {
-      if (res?.payout) {
-        setPayouts((prev) => prev.map((p) => (p.id === payoutId ? res.payout! : p)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent(
-      'SELLER_PAYOUT_SETTLED',
-      'SellerPayout',
-      payoutId,
-      `Settled payout via ${payload.paymentMode} (Ref: ${payload.utrNumber})`,
-      payload.notes
-    );
+  ): Promise<boolean> => {
+    const payout = await writeRecord<SellerPayoutRecord>(`/api/admin/payouts/${encodeURIComponent(payoutId)}/settle`, 'POST', 'payout', payload);
+    if (!payout) return false;
+    setPayouts((prev) => prev.map((p) => (p.id === payoutId ? payout : p)));
+    return true;
   };
 
-  const markPayoutProcessing = (payoutId: string) => {
-    const nowIso = new Date().toISOString();
-    setPayouts((prev) =>
-      prev.map((p) =>
-        p.id === payoutId
-          ? {
-              ...p,
-              status: 'PROCESSING',
-              history: [
-                ...(p.history || []),
-                {
-                  status: 'PROCESSING',
-                  note: 'Moved settlement batch to active bank/UPI processing queue.',
-                  timestamp: nowIso,
-                  actor: currentAdmin.name,
-                },
-              ],
-            }
-          : p
-      )
-    );
-    void adminRequest<{ payout?: SellerPayoutRecord }>(
-      `/api/admin/payouts/${encodeURIComponent(payoutId)}/processing`,
-      { method: 'PATCH' }
-    ).then((res) => {
-      if (res?.payout) {
-        setPayouts((prev) => prev.map((p) => (p.id === payoutId ? res.payout! : p)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('SELLER_PAYOUT_PROCESSING', 'SellerPayout', payoutId, 'Moved payout batch to processing queue.');
+  const markPayoutProcessing = async (payoutId: string): Promise<boolean> => {
+    const payout = await writeRecord<SellerPayoutRecord>(`/api/admin/payouts/${encodeURIComponent(payoutId)}/processing`, 'PATCH', 'payout');
+    if (!payout) return false;
+    setPayouts((prev) => prev.map((p) => (p.id === payoutId ? payout : p)));
+    return true;
   };
 
-  const updateRefundStatus = (
+  const updateRefundStatus = async (
     refundId: string,
     status: RefundLedgerRecord['status'],
     reason?: string
-  ) => {
-    const nowIso = new Date().toISOString();
-    setRefundLedger((prev) =>
-      prev.map((r) =>
-        r.id === refundId
-          ? {
-              ...r,
-              status,
-              rejectionReason: status === 'REJECTED' ? reason || r.rejectionReason : r.rejectionReason,
-              processedAt:
-                status === 'PROCESSED' || status === 'REJECTED' ? nowIso : r.processedAt,
-              history: [
-                ...(r.history || []),
-                {
-                  status,
-                  note:
-                    reason ||
-                    (status === 'PROCESSED'
-                      ? 'Approved and marked completed by Finance Admin.'
-                      : status === 'REJECTED'
-                      ? 'Refund request rejected.'
-                      : `Refund status updated to ${status}.`),
-                  timestamp: nowIso,
-                  actor: currentAdmin.name,
-                },
-              ],
-            }
-          : r
-      )
-    );
-    void adminRequest<{ refund?: RefundLedgerRecord }>(
-      `/api/admin/refunds/${encodeURIComponent(refundId)}/status`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({ status, reason }),
-      }
-    ).then((res) => {
-      if (res?.refund) {
-        setRefundLedger((prev) => prev.map((r) => (r.id === refundId ? res.refund! : r)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent(
-      'REFUND_STATUS_UPDATED',
-      'Refund',
-      refundId,
-      `Updated refund record status to ${status}`,
-      reason
-    );
+  ): Promise<boolean> => {
+    const refund = await writeRecord<RefundLedgerRecord>(`/api/admin/refunds/${encodeURIComponent(refundId)}/status`, 'PATCH', 'refund', { status, reason });
+    if (!refund) return false;
+    setRefundLedger((prev) => prev.map((r) => (r.id === refundId ? refund : r)));
+    // Any status change can move the order's payment status and refundedPaise on the server.
+    void refreshAdminOrders();
+    return true;
   };
 
   const addCmsBanner = (banner: Omit<CmsBannerRecord, 'id'>) => {
@@ -3171,130 +2958,58 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     logAuditEvent('BROADCAST_DELETED', 'Broadcast', broadcastId, 'Deleted broadcast entry.');
   };
 
-  const addTaxSlab = (slab: Omit<TaxSlabRecord, 'id'>) => {
-    const id = `tax_${Date.now()}`;
-    const created: TaxSlabRecord = { ...slab, id };
+  const addTaxSlab = async (slab: Omit<TaxSlabRecord, 'id'>): Promise<boolean> => {
+    const created = await writeRecord<TaxSlabRecord>('/api/admin/tax-slabs', 'POST', 'taxSlab', slab);
+    if (!created) return false;
     setTaxSlabs((prev) => [created, ...prev]);
-    void adminRequest<{ taxSlab?: TaxSlabRecord }>('/api/admin/tax-slabs', {
-      method: 'POST',
-      body: JSON.stringify(created),
-    }).then((res) => {
-      if (res?.taxSlab) {
-        setTaxSlabs((prev) => prev.map((t) => (t.id === id ? res.taxSlab! : t)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('TAX_SLAB_CREATED', 'TaxSlab', created.id, `Added ${created.gstPercent}% GST slab "${created.name}"`);
+    return true;
   };
 
-  const updateTaxSlab = (slabId: string, patch: Partial<TaxSlabRecord>) => {
-    setTaxSlabs((prev) => prev.map((t) => (t.id === slabId ? { ...t, ...patch } : t)));
-    void adminRequest<{ taxSlab?: TaxSlabRecord }>(
-      `/api/admin/tax-slabs/${encodeURIComponent(slabId)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      }
-    ).then((res) => {
-      if (res?.taxSlab) {
-        setTaxSlabs((prev) => prev.map((t) => (t.id === slabId ? res.taxSlab! : t)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('TAX_SLAB_UPDATED', 'TaxSlab', slabId, `Updated GST slab ${slabId}`);
+  const updateTaxSlab = async (slabId: string, patch: Partial<TaxSlabRecord>): Promise<boolean> => {
+    const slab = await writeRecord<TaxSlabRecord>(`/api/admin/tax-slabs/${encodeURIComponent(slabId)}`, 'PATCH', 'taxSlab', patch);
+    if (!slab) return false;
+    setTaxSlabs((prev) => prev.map((t) => (t.id === slabId ? slab : t)));
+    return true;
   };
 
-  const toggleTaxSlabStatus = (slabId: string) => {
-    setTaxSlabs((prev) => prev.map((t) => (t.id === slabId ? { ...t, isActive: !t.isActive } : t)));
-    void adminRequest<{ taxSlab?: TaxSlabRecord }>(
-      `/api/admin/tax-slabs/${encodeURIComponent(slabId)}/toggle`,
-      { method: 'PATCH' }
-    ).then((res) => {
-      if (res?.taxSlab) {
-        setTaxSlabs((prev) => prev.map((t) => (t.id === slabId ? res.taxSlab! : t)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('TAX_SLAB_TOGGLED', 'TaxSlab', slabId, 'Toggled GST slab status.');
+  const toggleTaxSlabStatus = async (slabId: string): Promise<boolean> => {
+    const slab = await writeRecord<TaxSlabRecord>(`/api/admin/tax-slabs/${encodeURIComponent(slabId)}/toggle`, 'PATCH', 'taxSlab');
+    if (!slab) return false;
+    setTaxSlabs((prev) => prev.map((t) => (t.id === slabId ? slab : t)));
+    return true;
   };
 
-  const deleteTaxSlab = (slabId: string) => {
+  const deleteTaxSlab = async (slabId: string): Promise<boolean> => {
+    if (!(await writeRecord<boolean>(`/api/admin/tax-slabs/${encodeURIComponent(slabId)}`, 'DELETE', 'deleted'))) return false;
     setTaxSlabs((prev) => prev.filter((t) => t.id !== slabId));
-    void adminRequest<{ deleted?: boolean }>(
-      `/api/admin/tax-slabs/${encodeURIComponent(slabId)}`,
-      { method: 'DELETE' }
-    ).then((res) => {
-      if (!res?.deleted) {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('TAX_SLAB_DELETED', 'TaxSlab', slabId, 'Deleted GST slab.');
+    return true;
   };
 
-  const addCancellationRule = (rule: Omit<CancellationPolicyRuleRecord, 'id'>) => {
-    const id = `can_${Date.now()}`;
-    const created: CancellationPolicyRuleRecord = { ...rule, id, code: rule.code.trim().toUpperCase() };
+  const addCancellationRule = async (rule: Omit<CancellationPolicyRuleRecord, 'id'>): Promise<boolean> => {
+    const created = await writeRecord<CancellationPolicyRuleRecord>('/api/admin/cancellation-rules', 'POST', 'cancellationRule', { ...rule, code: rule.code.trim().toUpperCase() });
+    if (!created) return false;
     setCancellationRules((prev) => [created, ...prev]);
-    void adminRequest<{ cancellationRule?: CancellationPolicyRuleRecord }>('/api/admin/cancellation-rules', {
-      method: 'POST',
-      body: JSON.stringify(created),
-    }).then((res) => {
-      if (res?.cancellationRule) {
-        setCancellationRules((prev) => prev.map((r) => (r.id === id ? res.cancellationRule! : r)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('CANCELLATION_RULE_CREATED', 'CancellationPolicy', created.id, `Added rule "${created.code}"`);
+    return true;
   };
 
-  const updateCancellationRule = (ruleId: string, patch: Partial<CancellationPolicyRuleRecord>) => {
-    setCancellationRules((prev) => prev.map((r) => (r.id === ruleId ? { ...r, ...patch } : r)));
-    void adminRequest<{ cancellationRule?: CancellationPolicyRuleRecord }>(
-      `/api/admin/cancellation-rules/${encodeURIComponent(ruleId)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      }
-    ).then((res) => {
-      if (res?.cancellationRule) {
-        setCancellationRules((prev) => prev.map((r) => (r.id === ruleId ? res.cancellationRule! : r)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('CANCELLATION_RULE_UPDATED', 'CancellationPolicy', ruleId, `Updated cancellation rule ${ruleId}`);
+  const updateCancellationRule = async (ruleId: string, patch: Partial<CancellationPolicyRuleRecord>): Promise<boolean> => {
+    const rule = await writeRecord<CancellationPolicyRuleRecord>(`/api/admin/cancellation-rules/${encodeURIComponent(ruleId)}`, 'PATCH', 'cancellationRule', patch);
+    if (!rule) return false;
+    setCancellationRules((prev) => prev.map((r) => (r.id === ruleId ? rule : r)));
+    return true;
   };
 
-  const toggleCancellationRuleStatus = (ruleId: string) => {
-    setCancellationRules((prev) => prev.map((r) => (r.id === ruleId ? { ...r, isActive: !r.isActive } : r)));
-    void adminRequest<{ cancellationRule?: CancellationPolicyRuleRecord }>(
-      `/api/admin/cancellation-rules/${encodeURIComponent(ruleId)}/toggle`,
-      { method: 'PATCH' }
-    ).then((res) => {
-      if (res?.cancellationRule) {
-        setCancellationRules((prev) => prev.map((r) => (r.id === ruleId ? res.cancellationRule! : r)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('CANCELLATION_RULE_TOGGLED', 'CancellationPolicy', ruleId, 'Toggled cancellation rule.');
+  const toggleCancellationRuleStatus = async (ruleId: string): Promise<boolean> => {
+    const rule = await writeRecord<CancellationPolicyRuleRecord>(`/api/admin/cancellation-rules/${encodeURIComponent(ruleId)}/toggle`, 'PATCH', 'cancellationRule');
+    if (!rule) return false;
+    setCancellationRules((prev) => prev.map((r) => (r.id === ruleId ? rule : r)));
+    return true;
   };
 
-  const deleteCancellationRule = (ruleId: string) => {
+  const deleteCancellationRule = async (ruleId: string): Promise<boolean> => {
+    if (!(await writeRecord<boolean>(`/api/admin/cancellation-rules/${encodeURIComponent(ruleId)}`, 'DELETE', 'deleted'))) return false;
     setCancellationRules((prev) => prev.filter((r) => r.id !== ruleId));
-    void adminRequest<{ deleted?: boolean }>(
-      `/api/admin/cancellation-rules/${encodeURIComponent(ruleId)}`,
-      { method: 'DELETE' }
-    ).then((res) => {
-      if (!res?.deleted) {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('CANCELLATION_RULE_DELETED', 'CancellationPolicy', ruleId, 'Deleted cancellation rule.');
+    return true;
   };
 
   // Delivery fleet: the server validates, stores and audits; the list updates from its reply.

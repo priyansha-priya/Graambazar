@@ -34,17 +34,28 @@ export const AdminFeeRulesView: React.FC = () => {
     updateFeeRule,
     deprecateFeeRule,
     hasPermission,
+    lastApiError,
   } = useAdmin();
 
   const canManage = hasPermission('FEE_RULES', 'manage');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRule, setEditingRule] = useState<FeeRuleRecord | null>(null);
   const [formError, setFormError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  // The server's own message (read at render time) explains a refused save inside the dialog.
+  const modalError = formError || (saveFailed ? lastApiError || 'The server did not save this rule. Please try again.' : '');
+  const runRowAction = async (id: string, action: (id: string) => Promise<boolean>) => {
+    setBusyId(id);
+    await action(id);
+    setBusyId(null);
+  };
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const [form, setForm] = useState({
     name: '',
-    vertical: 'FOOD',
+    vertical: 'ALL',
     commissionPercent: '5.0',
     platformFeeRupees: '2.0',
     effectiveFrom: new Date().toISOString().split('T')[0],
@@ -58,6 +69,7 @@ export const AdminFeeRulesView: React.FC = () => {
 
   const openModal = (rule?: FeeRuleRecord) => {
     setFormError('');
+    setSaveFailed(false);
     if (rule) {
       setEditingRule(rule);
       setForm({
@@ -72,7 +84,7 @@ export const AdminFeeRulesView: React.FC = () => {
       setEditingRule(null);
       setForm({
         name: '',
-        vertical: 'FOOD',
+        vertical: 'ALL',
         commissionPercent: '4.0',
         platformFeeRupees: '2.0',
         effectiveFrom: new Date().toISOString().split('T')[0],
@@ -99,7 +111,7 @@ export const AdminFeeRulesView: React.FC = () => {
     );
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) {
       setFormError('Please provide a descriptive rule name.');
@@ -109,28 +121,24 @@ export const AdminFeeRulesView: React.FC = () => {
     const bps = Math.round((parseFloat(form.commissionPercent) || 0) * 100);
     const feePaise = rupeesToPaise(parseFloat(form.platformFeeRupees) || 0);
 
-    if (editingRule) {
-      updateFeeRule(editingRule.id, {
-        name: form.name.trim(),
-        vertical: form.vertical,
-        commissionBps: bps,
-        platformFeePaise: feePaise,
-        effectiveFrom: form.effectiveFrom,
-        isPilotShadowMode: form.isShadow,
-      });
-      showToast(`Updated fee rule "${form.name.trim()}"`);
-    } else {
-      createFeeRule({
-        name: form.name.trim(),
-        vertical: form.vertical,
-        commissionBps: bps,
-        platformFeePaise: feePaise,
-        effectiveFrom: form.effectiveFrom,
-        isPilotShadowMode: form.isShadow,
-      });
-      showToast(`Created fee rule "${form.name.trim()}"`);
+    const payload = {
+      name: form.name.trim(),
+      vertical: form.vertical,
+      commissionBps: bps,
+      platformFeePaise: feePaise,
+      effectiveFrom: form.effectiveFrom,
+      isPilotShadowMode: form.isShadow,
+    };
+    setFormError('');
+    setSaveFailed(false);
+    setSaving(true);
+    const ok = editingRule ? await updateFeeRule(editingRule.id, payload) : await createFeeRule(payload);
+    setSaving(false);
+    if (!ok) {
+      setSaveFailed(true);
+      return;
     }
-
+    showToast(`${editingRule ? 'Updated' : 'Created'} fee rule "${payload.name}"`);
     setIsModalOpen(false);
   };
 
@@ -144,7 +152,7 @@ export const AdminFeeRulesView: React.FC = () => {
             <Badge variant="primary">Multi-Vertical Tariff Engine</Badge>
           </div>
           <p className="text-xs text-ink-muted">
-            Define platform commission rates (basis points) and fixed facilitation fees across any vertical, with Pilot Shadow Mode simulation.
+            Define platform commission rates (basis points) and fixed facilitation fees across any vertical, with Pilot Shadow Mode (commission recorded, not deducted).
           </p>
         </div>
 
@@ -183,7 +191,7 @@ export const AdminFeeRulesView: React.FC = () => {
         <div className="text-xs text-ink space-y-1">
           <p className="font-bold text-info-ink">Pilot Shadow Mode</p>
           <p className="text-ink-muted leading-relaxed">
-            In <strong>Shadow Mode</strong>, commission calculations are recorded in financial analytics and audit logs while 100% of net order value is settled to local sellers during village onboarding.
+            In <strong>Shadow Mode</strong>, commission calculations are recorded in financial analytics and audit logs while 100% of net order value is settled to local sellers during pilot onboarding.
           </p>
         </div>
       </div>
@@ -243,10 +251,10 @@ export const AdminFeeRulesView: React.FC = () => {
                           <Button variant="ghost" size="sm" onClick={() => openModal(rule)}>
                             <Edit3 className="w-3.5 h-3.5" />
                           </Button>
-                          <Button variant="ghost" size="sm" onClick={() => togglePilotShadowMode(rule.id)}>
+                          <Button variant="ghost" size="sm" disabled={busyId === rule.id} onClick={() => runRowAction(rule.id, togglePilotShadowMode)}>
                             {rule.isPilotShadowMode ? 'Go Live' : 'Shadow'}
                           </Button>
-                          <Button variant="ghost" size="sm" onClick={() => deprecateFeeRule(rule.id)}>
+                          <Button variant="ghost" size="sm" disabled={busyId === rule.id} onClick={() => runRowAction(rule.id, deprecateFeeRule)}>
                             <Archive className="w-3.5 h-3.5 text-ink-muted" />
                           </Button>
                         </div>
@@ -268,7 +276,7 @@ export const AdminFeeRulesView: React.FC = () => {
         size="md"
       >
         <form onSubmit={handleSave} className="space-y-4 text-left">
-          {formError && <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{formError}</div>}
+          {modalError && <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{modalError}</div>}
           <Input
             label="Rule Name"
             placeholder="e.g. Electronics & Appliances Standard Rule"
@@ -328,7 +336,7 @@ export const AdminFeeRulesView: React.FC = () => {
             <Button variant="secondary" size="sm" type="button" onClick={() => setIsModalOpen(false)}>
               Cancel
             </Button>
-            <Button variant="primary" size="sm" type="submit">
+            <Button variant="primary" size="sm" type="submit" isLoading={saving}>
               {editingRule ? 'Update Rule' : 'Save Rule Version'}
             </Button>
           </div>

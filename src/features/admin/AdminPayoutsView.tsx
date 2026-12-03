@@ -86,7 +86,7 @@ export const AdminPayoutsView: React.FC = () => {
     hasPermission,
   } = useAdmin();
 
-  const { adminOrders: orders } = useAdmin();
+  const { adminOrders: orders, lastApiError } = useAdmin();
 
   const canManage = hasPermission('PAYOUTS', 'manage');
   const canApprove = hasPermission('PAYOUTS', 'approve');
@@ -442,7 +442,7 @@ export const AdminPayoutsView: React.FC = () => {
       [
         { header: 'Seller ID', accessor: (r) => r.key },
         { header: 'Seller Name', accessor: (r) => r.label },
-        { header: 'Village / Vertical', accessor: (r) => r.sublabel || '' },
+        { header: 'City / Vertical', accessor: (r) => r.sublabel || '' },
         { header: 'Orders', accessor: (r) => r.ordersCount },
         { header: 'GMV (INR)', accessor: (r) => (r.gmvPaise / 100).toFixed(2) },
         { header: 'Commission Earned (INR)', accessor: (r) => (r.commissionPaise / 100).toFixed(2) },
@@ -466,7 +466,7 @@ export const AdminPayoutsView: React.FC = () => {
           { header: 'Settlement ID', accessor: (p) => p.id },
           { header: 'Seller Name', accessor: (p) => p.sellerName },
           { header: 'Seller ID', accessor: (p) => p.sellerId },
-          { header: 'Village', accessor: (p) => p.villageName },
+          { header: 'City', accessor: (p) => p.villageName },
           { header: 'Period', accessor: (p) => p.periodLabel },
           { header: 'Orders', accessor: (p) => p.ordersCount },
           { header: 'Gross Sales (INR)', accessor: (p) => (p.grossAmountPaise / 100).toFixed(2) },
@@ -490,7 +490,7 @@ export const AdminPayoutsView: React.FC = () => {
           { header: 'Customer', accessor: (t) => t.customerName },
           { header: 'Mobile', accessor: (t) => t.customerPhone || '' },
           { header: 'Seller', accessor: (t) => t.sellerName },
-          { header: 'Village', accessor: (t) => t.villageName },
+          { header: 'City', accessor: (t) => t.villageName },
           { header: 'Method', accessor: (t) => t.method },
           { header: 'Amount (INR)', accessor: (t) => (t.amountPaise / 100).toFixed(2) },
           { header: 'Gateway Ref', accessor: (t) => t.gatewayRef },
@@ -509,7 +509,7 @@ export const AdminPayoutsView: React.FC = () => {
           { header: 'Customer', accessor: (t) => t.customerName },
           { header: 'Mobile', accessor: (t) => t.customerPhone || '' },
           { header: 'Seller', accessor: (t) => t.sellerName },
-          { header: 'Village', accessor: (t) => t.villageName },
+          { header: 'City', accessor: (t) => t.villageName },
           { header: 'Method', accessor: (t) => t.method },
           { header: 'Amount (INR)', accessor: (t) => (t.amountPaise / 100).toFixed(2) },
           { header: 'Failure Reason', accessor: (t) => t.failureReason || 'Payment failed' },
@@ -573,9 +573,6 @@ export const AdminPayoutsView: React.FC = () => {
                 Payments, Settlements &amp; Finance
               </h1>
               <Badge variant="primary">Finance &amp; Settlements</Badge>
-              <Badge variant="neutral" size="sm">
-                Simulated Frontend Ledger
-              </Badge>
             </div>
             <p className="text-xs text-ink-muted mt-1">
               Reconcile customer UPI/COD/Udhari transactions, investigate failed payments, manage seller settlements with UTR proofs, process refunds, and track net platform earnings.
@@ -613,7 +610,7 @@ export const AdminPayoutsView: React.FC = () => {
             </h2>
             <span className="text-[11px] text-ink-muted flex items-center gap-1">
               <Info className="w-3.5 h-3.5 text-info" />
-              Metrics calculated from local mock/frontend ledger state
+              From recorded payments and refunds
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3.5">
@@ -818,7 +815,7 @@ export const AdminPayoutsView: React.FC = () => {
 
               <div className="xl:col-span-2">
                 <select
-                  aria-label="Filter settlements by village"
+                  aria-label="Filter settlements by city"
                   value={payoutVillageFilter}
                   onChange={(e) => {
                     setPayoutVillageFilter(e.target.value);
@@ -826,7 +823,7 @@ export const AdminPayoutsView: React.FC = () => {
                   }}
                   className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
-                  <option value="ALL">All Villages</option>
+                  <option value="ALL">All Cities</option>
                   {payoutVillages.map((v) => (
                     <option key={v} value={v}>
                       {v}
@@ -905,7 +902,7 @@ export const AdminPayoutsView: React.FC = () => {
             <EmptyState
               icon={<Wallet className="w-6 h-6" />}
               title="No seller settlements match your filters"
-              description="Try adjusting the seller, status, village, or date filters to view settlement batches."
+              description="Try adjusting the seller, status, city, or date filters to view settlement batches."
               actionText={hasPayoutFilters ? 'Reset Filters' : undefined}
               onAction={hasPayoutFilters ? resetPayoutFilters : undefined}
             />
@@ -1206,7 +1203,7 @@ export const AdminPayoutsView: React.FC = () => {
 
               <div className="xl:col-span-2">
                 <select
-                  aria-label="Filter transactions by village"
+                  aria-label="Filter transactions by city"
                   value={txnVillageFilter}
                   onChange={(e) => {
                     setTxnVillageFilter(e.target.value);
@@ -1214,7 +1211,7 @@ export const AdminPayoutsView: React.FC = () => {
                   }}
                   className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
-                  <option value="ALL">All Villages</option>
+                  <option value="ALL">All Cities</option>
                   {txnVillages.map((v) => (
                     <option key={v} value={v}>
                       {v}
@@ -1311,7 +1308,7 @@ export const AdminPayoutsView: React.FC = () => {
                       <tr>
                         <th className="py-3.5 px-4">Txn ID &amp; Order</th>
                         <th className="py-3.5 px-4">Customer &amp; Mobile</th>
-                        <th className="py-3.5 px-4">Seller &amp; Village</th>
+                        <th className="py-3.5 px-4">Seller &amp; City</th>
                         <th className="py-3.5 px-4">Method</th>
                         <th className="py-3.5 px-4">Gateway / Ref</th>
                         <th className="py-3.5 px-4 text-right">Amount</th>
@@ -1501,7 +1498,7 @@ export const AdminPayoutsView: React.FC = () => {
 
               <div className="xl:col-span-2">
                 <select
-                  aria-label="Filter failed payments by village"
+                  aria-label="Filter failed payments by city"
                   value={failedVillageFilter}
                   onChange={(e) => {
                     setFailedVillageFilter(e.target.value);
@@ -1509,7 +1506,7 @@ export const AdminPayoutsView: React.FC = () => {
                   }}
                   className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
-                  <option value="ALL">All Villages</option>
+                  <option value="ALL">All Cities</option>
                   {txnVillages.map((v) => (
                     <option key={v} value={v}>
                       {v}
@@ -1604,7 +1601,7 @@ export const AdminPayoutsView: React.FC = () => {
                       <tr>
                         <th className="py-3.5 px-4">Txn &amp; Order ID</th>
                         <th className="py-3.5 px-4">Customer</th>
-                        <th className="py-3.5 px-4">Seller &amp; Village</th>
+                        <th className="py-3.5 px-4">Seller &amp; City</th>
                         <th className="py-3.5 px-4">Method &amp; Amount</th>
                         <th className="py-3.5 px-4">Failure Reason</th>
                         <th className="py-3.5 px-4">Date &amp; Time</th>
@@ -2149,14 +2146,16 @@ export const AdminPayoutsView: React.FC = () => {
         payout={settlingPayout}
         isOpen={Boolean(settlingPayout)}
         onClose={() => setSettlingPayoutId(null)}
-        onConfirmSettle={(payoutId, payload) => {
+        serverError={lastApiError}
+        onConfirmSettle={async (payoutId, payload) => {
           const target = payouts.find((p) => p.id === payoutId);
-          settleSellerPayout(payoutId, payload);
+          if (!(await settleSellerPayout(payoutId, payload))) return false;
           showToast(
             `Recorded UTR ${payload.utrNumber} and settled ${
               target ? `${formatINR(target.netPayablePaise)} to ${target.sellerName}` : payoutId
             }.`
           );
+          return true;
         }}
       />
 
@@ -2164,12 +2163,14 @@ export const AdminPayoutsView: React.FC = () => {
         payout={processingPayout}
         isOpen={Boolean(processingPayout)}
         onClose={() => setProcessingPayoutId(null)}
-        onConfirmProcessing={(payoutId) => {
+        serverError={lastApiError}
+        onConfirmProcessing={async (payoutId) => {
           const target = payouts.find((p) => p.id === payoutId);
-          markPayoutProcessing(payoutId);
+          if (!(await markPayoutProcessing(payoutId))) return false;
           showToast(
             `Moved ${target ? target.sellerName : payoutId} settlement batch to Processing.`
           );
+          return true;
         }}
       />
 
@@ -2178,13 +2179,15 @@ export const AdminPayoutsView: React.FC = () => {
         mode={refundDecision?.mode || null}
         isOpen={Boolean(refundDecision && activeDecisionRefund)}
         onClose={() => setRefundDecision(null)}
-        onConfirmDecision={(refundId, status, reason) => {
-          updateRefundStatus(refundId, status, reason);
+        serverError={lastApiError}
+        onConfirmDecision={async (refundId, status, reason) => {
+          if (!(await updateRefundStatus(refundId, status, reason))) return false;
           showToast(
             status === 'PROCESSED'
               ? `Approved and marked refund ${refundId} as Completed.`
               : `Rejected refund request ${refundId} with audit reason.`
           );
+          return true;
         }}
       />
     </div>
