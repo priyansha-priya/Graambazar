@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Check, Edit2, Loader2, MapPin, Plus, Trash2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, Edit2, Loader2, MapPin, Navigation, Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { addressToLocation, type SavedAddress, useLocation } from '../../contexts/LocationContext';
 import { Modal } from '../../components/ui/Modal';
@@ -32,21 +32,30 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
   const { authUser } = useAuth();
   const {
     location, savedAddresses, addressesLoading, addressError, syncAddresses,
-    setDefaultAddress, deleteAddress, needsAddressChoice, dismissAddressChoice,
+    setDefaultAddress, deleteAddress, needsAddressChoice, dismissAddressChoice, locateMe,
   } = useLocation();
   const { applyLocation, checking, message, setMessage } = useApplyLocation();
   const [view, setView] = useState<{ mode: 'list' } | { mode: 'form'; address?: SavedAddress }>({ mode: 'list' });
   const [pincode, setPincode] = useState('');
   const [workingId, setWorkingId] = useState<string | null>(null);
   const [formBusy, setFormBusy] = useState(false);
+  const [locating, setLocating] = useState(false);
+  // Each locate gets a number; closing the picker or a newer locate makes an older answer stale.
+  const locateRequest = useRef(0);
 
   const signedIn = Boolean(authUser);
   const showPincode = purpose !== 'checkout';
   // While anything is saving or checking, the modal cannot be closed half-way.
-  const busy = checking || workingId !== null || formBusy;
+  const busy = checking || workingId !== null || formBusy || locating;
+  // Finding the position can wait on the browser's permission prompt, so it never blocks closing.
+  const closeBlocked = checking || workingId !== null || formBusy;
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      locateRequest.current += 1;
+      setLocating(false);
+      return;
+    }
     setView(signedIn && purpose === 'checkout' && savedAddresses.length === 0 ? { mode: 'form' } : { mode: 'list' });
     setPincode(location?.savedAddressId ? '' : location?.pincode ?? '');
     setMessage('');
@@ -93,6 +102,36 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
     }
   };
 
+  /** The browser position → pincode, city and state, then the same checks as a typed pincode. */
+  const useCurrentLocation = async () => {
+    const request = (locateRequest.current += 1);
+    setLocating(true);
+    setMessage('');
+    try {
+      const place = await locateMe();
+      if (request !== locateRequest.current) return;
+      setLocating(false);
+      setPincode(place.pincode);
+      const applied = await applyLocation({
+        pincode: place.pincode,
+        city: place.city || undefined,
+        state: place.state || undefined,
+        latitude: place.latitude,
+        longitude: place.longitude,
+      });
+      if (applied) {
+        dismissAddressChoice();
+        onClose();
+      }
+    } catch (error) {
+      if (request !== locateRequest.current) return;
+      const text = error instanceof Error ? error.message : 'Could not find your location.';
+      setMessage(/pincode/i.test(text) ? text : `${text} Enter your pincode instead.`);
+    } finally {
+      if (request === locateRequest.current) setLocating(false);
+    }
+  };
+
   const removeAddress = async (address: SavedAddress) => {
     if (!window.confirm(`Delete the ${address.addressLabel.toLowerCase()} address "${address.addressLine}"?`)) return;
     setWorkingId(address.id);
@@ -110,7 +149,12 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
   return (
     <Modal
       isOpen={isOpen}
-      onClose={() => !busy && close()}
+      onClose={() => {
+        if (closeBlocked) return;
+        locateRequest.current += 1;
+        setLocating(false);
+        close();
+      }}
       title={view.mode === 'form' ? (view.address ? 'Edit address' : 'Add a delivery address') : copy.title}
       description={view.mode === 'form' ? 'Used for delivery and shared only with the shop delivering your order.' : copy.description}
       size="lg"
@@ -146,6 +190,7 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
                   id="picker-pincode"
                   value={pincode}
                   onChange={(event) => setPincode(event.target.value.replace(/[^0-9]/g, ''))}
+                  disabled={locating}
                   inputMode="numeric"
                   maxLength={6}
                   placeholder="6-digit pincode"
@@ -153,9 +198,19 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
                   className="flex-1 h-11 rounded-xl border border-line bg-page px-3 text-sm placeholder-ink-subtle focus:outline-none focus:border-brand"
                 />
                 <Button type="submit" variant="primary" disabled={busy}>
-                  {checking && workingId === null ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Check'}
+                  {checking && workingId === null && !locating ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Check'}
                 </Button>
               </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => void useCurrentLocation()}
+                disabled={busy}
+                leftIcon={locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Navigation className="w-4 h-4" />}
+              >
+                {locating ? 'Finding your location…' : 'Use my current location'}
+              </Button>
               {signedIn && (
                 <p className="text-xs text-ink-muted">You will be asked for a full address when you check out.</p>
               )}
@@ -230,11 +285,10 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
             <p className="text-xs text-ink-muted">Sign in to save addresses and use them at checkout.</p>
           )}
 
-          {message && (
-            <p role="status" className="text-sm text-ink">
-              {message}
-            </p>
-          )}
+          {/* Always mounted so screen readers announce new messages. */}
+          <p role="status" className={message ? 'text-sm text-ink' : 'sr-only'}>
+            {message}
+          </p>
         </div>
       )}
     </Modal>
