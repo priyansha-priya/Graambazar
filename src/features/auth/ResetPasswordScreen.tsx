@@ -1,5 +1,6 @@
-import React, { FormEvent, useState } from 'react';
+import React, { FormEvent, useEffect, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -7,6 +8,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { useAuth } from '../../contexts/AuthContext';
 import { AuthLayout } from './components/AuthLayout';
 import { AuthPasswordField } from './components/AuthPasswordField';
 import { AuthScreenType } from './types';
@@ -16,10 +18,31 @@ export interface ResetPasswordScreenProps {
   onReturnToMarketplace: () => void;
 }
 
+/** The reset token the emailed link brought back (/?auth=reset-password&token=…, or &error=…). */
+function readResetToken(): string | null {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('auth') !== 'reset-password' || params.has('error')) return null;
+  return params.get('token');
+}
+
+/** Removes the token from the address bar and history once it is in state. */
+function clearResetParams() {
+  const params = new URLSearchParams(window.location.search);
+  if (!params.has('auth') && !params.has('token')) return;
+  ['auth', 'token', 'error'].forEach((key) => params.delete(key));
+  const query = params.toString();
+  window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
+}
+
 export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
   onChangeScreen,
   onReturnToMarketplace,
 }) => {
+  const { resetPasswordWithToken } = useAuth();
+  const [token] = useState(readResetToken);
+  useEffect(clearResetParams, []);
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [errors, setErrors] = useState<{
@@ -29,11 +52,10 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
   const [isResetComplete, setIsResetComplete] = useState(false);
 
   const hasMinLength = newPassword.length >= 8;
-  const hasNumber = /\d/.test(newPassword);
   const passwordsMatch =
     confirmPassword.length > 0 && newPassword === confirmPassword;
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const nextErrors: { newPassword?: string; confirmPassword?: string } = {};
 
@@ -41,8 +63,8 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
       nextErrors.newPassword = 'Please enter a new password.';
     } else if (!hasMinLength) {
       nextErrors.newPassword = 'Password must be at least 8 characters long.';
-    } else if (!hasNumber) {
-      nextErrors.newPassword = 'Include at least one number for better security.';
+    } else if (newPassword.length > 128) {
+      nextErrors.newPassword = 'Password can be at most 128 characters.';
     }
 
     if (!confirmPassword) {
@@ -57,12 +79,21 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
     }
 
     setErrors({});
-    setIsResetComplete(true);
+    if (!token) return;
+    setSubmitting(true);
+    setFormError(null);
+    try {
+      await resetPasswordWithToken(token, newPassword);
+      setIsResetComplete(true);
+    } catch (e) {
+      setFormError(e instanceof Error ? e.message : 'Unable to reset your password right now.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const rules = [
     { label: 'At least 8 characters', met: hasMinLength },
-    { label: 'Contains a number (0–9)', met: hasNumber },
     { label: 'Passwords match', met: passwordsMatch },
   ];
 
@@ -106,6 +137,30 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
               Sign In to Tazgo
             </Button>
           </div>
+        </div>
+      ) : !token ? (
+        <div className="space-y-6 py-2 text-center">
+          <div className="w-14 h-14 rounded-full bg-warning-soft text-warning flex items-center justify-center mx-auto">
+            <AlertTriangle className="w-7 h-7" />
+          </div>
+          <div className="space-y-2">
+            <h1 className="auth-display text-2xl font-extrabold text-ink tracking-tight">
+              This link has expired
+            </h1>
+            <p className="text-sm text-ink-muted leading-relaxed max-w-sm mx-auto">
+              Password reset links work once, for one hour. Request a new one from Forgot Password.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="primary"
+            size="lg"
+            fullWidth
+            rightIcon={<ArrowRight className="w-4 h-4" />}
+            onClick={() => onChangeScreen('FORGOT_PASSWORD')}
+          >
+            Get a new link
+          </Button>
         </div>
       ) : (
         <div className="space-y-6">
@@ -185,15 +240,18 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
               ))}
             </ul>
 
+            {formError && <p className="text-xs font-medium text-error">{formError}</p>}
+
             <div className="pt-2">
               <Button
                 type="submit"
                 variant="primary"
                 size="lg"
                 fullWidth
+                disabled={submitting}
                 rightIcon={<ArrowRight className="w-4 h-4" />}
               >
-                Reset Password
+                {submitting ? 'Please wait...' : 'Reset Password'}
               </Button>
             </div>
           </form>

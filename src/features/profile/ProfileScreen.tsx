@@ -535,7 +535,7 @@ const PasswordSection: React.FC<{ profile: ProfileSummary; onChanged: () => Prom
       title={profile.hasPassword ? 'Change password' : 'Set a password'}
       hint={
         profile.hasPassword
-          ? 'Forgot it? Sign out and use "Forgot password" with your mobile number.'
+          ? 'Forgot it? Sign out and use "Forgot password" with your mobile number or email.'
           : `You sign in with an OTP${profile.providers.includes('google') ? ' or Google' : ''} today. With a password you can also sign in with ${signInHint || 'your mobile number'} and a password.`
       }
     >

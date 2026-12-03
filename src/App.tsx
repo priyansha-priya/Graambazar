@@ -190,7 +190,10 @@ function MainMarketplaceApp() {
   const [activePortalRole, setActivePortalRole] = useState<UserPortalRole>('CUSTOMER');
 
   // Authentication UI View & Logout Modal State (UI-only)
-  const [authScreen, setAuthScreen] = useState<AuthScreenType | null>(null);
+  // The forgot-password email link returns to /?auth=reset-password&token=… (or &error=…).
+  const [authScreen, setAuthScreen] = useState<AuthScreenType | null>(() =>
+    new URLSearchParams(window.location.search).get('auth') === 'reset-password' ? 'RESET_PASSWORD' : null
+  );
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   // Profile & account settings page (full screen, reachable from every portal's account menu).
   // The email change link returns to /?profile=email-changed, which reopens it.

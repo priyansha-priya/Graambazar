@@ -49,6 +49,10 @@ export function authErrorMessage(
       return 'This mobile number is already used by another account.';
     case 'OTP_NOT_FOUND':
       return 'Please request a new code.';
+    case 'INVALID_TOKEN':
+      return 'This reset link is invalid or has expired. Please request a new one.';
+    case 'EMAIL_SEND_FAILED':
+      return "We couldn't send the email. Please try again.";
     case 'CREDENTIAL_ACCOUNT_NOT_FOUND':
       return 'You have not set a password yet.';
     default:

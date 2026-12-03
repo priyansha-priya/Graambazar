@@ -39,6 +39,10 @@ interface AuthContextValue {
   requestPhonePasswordReset: (mobile: string) => Promise<void>;
   /** Sets a new password with the SMS code from requestPhonePasswordReset. */
   resetPhonePassword: (mobile: string, code: string, newPassword: string) => Promise<void>;
+  /** Forgot password by email: emails a link back to /?auth=reset-password (same reply for unknown addresses). */
+  requestEmailPasswordReset: (email: string) => Promise<void>;
+  /** Sets a new password with the token from the emailed link. */
+  resetPasswordWithToken: (token: string, newPassword: string) => Promise<void>;
   /** Sends an SMS code to a 10-digit Indian mobile number. */
   sendPhoneOtp: (mobile: string) => Promise<void>;
   /**
@@ -163,6 +167,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (error) throw new Error(authErrorMessage(error, 'Unable to reset your password right now.'));
   }, []);
 
+  const requestEmailPasswordReset = useCallback(async (email: string) => {
+    const { error } = await authClient.requestPasswordReset({
+      email: email.trim(),
+      redirectTo: `${window.location.origin}/?auth=reset-password`,
+    });
+    if (error) throw new Error(authErrorMessage(error, 'Unable to send the email right now.'));
+  }, []);
+
+  const resetPasswordWithToken = useCallback(async (token: string, newPassword: string) => {
+    const { error } = await authClient.resetPassword({ token, newPassword });
+    if (error) throw new Error(authErrorMessage(error, 'Unable to reset your password right now.'));
+  }, []);
+
   const sendPhoneOtp = useCallback(async (mobile: string) => {
     const { error } = await authClient.phoneNumber.sendOtp({ phoneNumber: requireMobile(mobile) });
     if (error) throw new Error(authErrorMessage(error, 'Unable to send the code right now.'));
@@ -210,6 +227,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         signInWithPhonePassword,
         requestPhonePasswordReset,
         resetPhonePassword,
+        requestEmailPasswordReset,
+        resetPasswordWithToken,
         sendPhoneOtp,
         verifyPhoneOtp,
         signOutUser,

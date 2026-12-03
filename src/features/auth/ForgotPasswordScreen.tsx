@@ -1,5 +1,5 @@
 import React, { FormEvent, useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, KeyRound, RotateCcw, Smartphone } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, KeyRound, Mail, RotateCcw, Smartphone } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { useAuth } from '../../contexts/AuthContext';
@@ -16,24 +16,27 @@ export interface ForgotPasswordScreenProps {
 const RESEND_SECONDS = 30;
 const PASSWORD_MIN = 8;
 
-type Step = 'MOBILE' | 'RESET' | 'DONE';
+type Step = 'MOBILE' | 'RESET' | 'DONE' | 'EMAIL' | 'EMAIL_SENT';
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * Forgot password by mobile number: an SMS code confirms the new password. Email reset needs
- * an email service, which Tazgo does not have yet.
+ * Forgot password by mobile number (an SMS code confirms the new password) or by email (a link
+ * opens the reset screen).
  */
 export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
   onChangeScreen,
   onReturnToMarketplace,
 }) => {
-  const { requestPhonePasswordReset, resetPhonePassword } = useAuth();
+  const { requestPhonePasswordReset, resetPhonePassword, requestEmailPasswordReset } = useAuth();
   const [step, setStep] = useState<Step>('MOBILE');
   const [mobile, setMobile] = useState('');
+  const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
-  const [errors, setErrors] = useState<{ mobile?: string; code?: string; password?: string; confirm?: string; form?: string }>({});
+  const [errors, setErrors] = useState<{ mobile?: string; email?: string; code?: string; password?: string; confirm?: string; form?: string }>({});
   const [resendIn, setResendIn] = useState(0);
 
   useEffect(() => {
@@ -65,6 +68,41 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
     event.preventDefault();
     void sendCode();
   };
+
+  const handleEmailSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!EMAIL_PATTERN.test(email.trim())) {
+      setErrors({ email: 'Please enter a valid email address.' });
+      return;
+    }
+    setErrors({});
+    setBusy(true);
+    try {
+      await requestEmailPasswordReset(email);
+      setStep('EMAIL_SENT');
+    } catch (e) {
+      setErrors({ email: e instanceof Error ? e.message : 'Unable to send the email right now.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const methodButton = (value: 'MOBILE' | 'EMAIL', label: string, icon: React.ReactNode) => (
+    <button
+      type="button"
+      onClick={() => {
+        setStep(value);
+        setErrors({});
+      }}
+      className={`flex-1 h-9 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+        step === value ? 'bg-card text-ink shadow-sm' : 'text-ink-muted hover:text-ink'
+      }`}
+      aria-pressed={step === value}
+    >
+      {icon}
+      {label}
+    </button>
+  );
 
   const handleResetSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -110,7 +148,30 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
       onChangeScreen={onChangeScreen}
       onReturnToMarketplace={onReturnToMarketplace}
     >
-      {step === 'DONE' ? (
+      {step === 'EMAIL_SENT' ? (
+        <div className="space-y-6 py-2 text-center animate-fade-in">
+          <div className="w-14 h-14 rounded-full bg-brand-soft text-brand-ink flex items-center justify-center mx-auto">
+            <Mail className="w-7 h-7" />
+          </div>
+          <div className="space-y-2">
+            <h1 className="auth-display text-2xl font-extrabold text-ink tracking-tight">Check your email</h1>
+            <p className="text-sm text-ink-muted leading-relaxed max-w-sm mx-auto">
+              If a Tazgo account uses <span className="font-semibold text-ink break-all">{email.trim()}</span>, we sent it
+              a link to choose a new password. The link works for one hour.
+            </p>
+          </div>
+          <div className="flex items-center justify-center gap-4 text-xs">
+            <button
+              type="button"
+              onClick={() => setStep('EMAIL')}
+              className="font-semibold text-brand-ink hover:underline cursor-pointer"
+            >
+              Use another email
+            </button>
+          </div>
+          {backToSignIn}
+        </div>
+      ) : step === 'DONE' ? (
         <div className="space-y-6 py-2 text-center animate-fade-in">
           <div className="w-14 h-14 rounded-full bg-brand-soft text-brand-ink flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-7 h-7" />
@@ -145,12 +206,49 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
               <p className="text-sm text-ink-muted leading-relaxed">
                 {step === 'MOBILE'
                   ? "Enter the mobile number of your Tazgo account. We'll send an SMS code to set a new password."
+                  : step === 'EMAIL'
+                  ? "Enter the email of your Tazgo account. We'll send a link to set a new password."
                   : 'Enter the code we sent and choose a new password.'}
               </p>
             </div>
           </div>
 
-          {step === 'MOBILE' ? (
+          {(step === 'MOBILE' || step === 'EMAIL') && (
+            <div className="flex gap-1 p-1 rounded-xl bg-surface-muted">
+              {methodButton('MOBILE', 'Mobile', <Smartphone className="w-3.5 h-3.5" />)}
+              {methodButton('EMAIL', 'Email', <Mail className="w-3.5 h-3.5" />)}
+            </div>
+          )}
+
+          {step === 'EMAIL' ? (
+            <form onSubmit={handleEmailSubmit} noValidate className="space-y-5">
+              <Input
+                label="Account Email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="name@example.com"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setErrors({});
+                }}
+                leftIcon={<Mail className="w-4 h-4" />}
+                error={errors.email}
+                required
+              />
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                fullWidth
+                disabled={busy}
+                rightIcon={<ArrowRight className="w-4 h-4" />}
+              >
+                {busy ? 'Please wait...' : 'Send reset link'}
+              </Button>
+            </form>
+          ) : step === 'MOBILE' ? (
             <form onSubmit={handleMobileSubmit} noValidate className="space-y-5">
               <Input
                 label="Registered Mobile Number"
@@ -166,7 +264,6 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
                 }}
                 leftIcon={<Smartphone className="w-4 h-4" />}
                 error={errors.mobile}
-                helperText="Signed up with email only? Sign in with Google or a mobile OTP for now."
                 required
               />
               <Button
