@@ -49,8 +49,9 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
   }
 
   const delivery = cart.vertical.kind === 'QUICK' || cart.fulfilmentMode === 'DELIVERY';
-  const selectedAddress =
-    savedAddresses.find((a) => a.id === location?.savedAddressId) ?? savedAddresses.find((a) => a.isDefault);
+  // Only the address the customer chose: with just a pincode selected, checkout asks for one
+  // (never a default address from another pincode than the cart was priced for).
+  const selectedAddress = savedAddresses.find((a) => a.id === location?.savedAddressId);
   const ready =
     Boolean(authUser) &&
     !authLoading &&
@@ -132,9 +133,11 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-bold text-ink">Delivery address</h2>
-              <Button variant="outline" size="sm" leftIcon={<MapPin className="h-4 w-4" />} onClick={onChooseLocation}>
-                Add or change
-              </Button>
+              {selectedAddress && (
+                <Button variant="outline" size="sm" leftIcon={<MapPin className="h-4 w-4" />} onClick={onChooseLocation}>
+                  Change
+                </Button>
+              )}
             </div>
             {addressesLoading ? (
               <AddressSkeleton />
@@ -153,9 +156,23 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                 <p className="text-xs text-ink-muted">+91 {selectedAddress.recipientPhone}</p>
               </div>
             ) : (
-              <p className="mt-3 rounded-lg bg-warning-soft p-3 text-sm text-warning-ink">
-                {authUser ? 'Add a delivery address to continue.' : 'Sign in and add a delivery address to continue.'}
-              </p>
+              <div className="mt-3 rounded-xl bg-warning-soft border border-warning-line p-3 text-sm text-warning-ink space-y-2">
+                <p>
+                  {!authUser
+                    ? 'Sign in to choose a delivery address.'
+                    : savedAddresses.length
+                    ? 'Choose the address to deliver this order to.'
+                    : 'Add the address to deliver this order to.'}
+                </p>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  leftIcon={<MapPin className="h-4 w-4" />}
+                  onClick={authUser ? onChooseLocation : () => onRequireAuth()}
+                >
+                  {!authUser ? 'Sign in' : savedAddresses.length ? 'Choose address' : 'Add address'}
+                </Button>
+              </div>
             )}
           </>
         ) : (

@@ -34,16 +34,65 @@ interface LocationApi {
   sellers?: Array<{ id: string; name: string; delivery?: SellerDeliveryCoverage }>;
 }
 
+/** Fields of POST /api/addresses (PATCH /api/addresses/:id takes any subset). */
+export interface AddressInput {
+  recipientName: string;
+  recipientPhone: string;
+  addressLine: string;
+  landmark: string;
+  city: string;
+  state: string;
+  pincode: string;
+  addressLabel: SavedAddress['addressLabel'];
+  latitude?: number;
+  longitude?: number;
+}
+
 interface LocationContextType {
   location: LocationContextValue | null;
   savedAddresses: SavedAddress[];
   addressesLoading: boolean;
   addressError: string | null;
+  /**
+   * True after sign-in when the account has several addresses and none is the default: the app
+   * asks the customer to choose one (or check a pincode) instead of guessing.
+   */
+  needsAddressChoice: boolean;
+  dismissAddressChoice: () => void;
   selectLocation: (next: LocationContextValue) => void;
+  /** Reloads the account's addresses and selects the default one. */
   refreshAddresses: () => Promise<void>;
-  saveAddress: (input: Record<string, unknown>) => Promise<SavedAddress>;
+  /** Reloads the address list only (e.g. when a picker opens); the selection stays as it is. */
+  syncAddresses: () => Promise<void>;
+  /** POST /api/addresses; returns the new address (not yet selected). */
+  saveAddress: (input: AddressInput) => Promise<SavedAddress>;
+  /** PATCH /api/addresses/:id; the current location follows when it is this address. */
+  updateAddress: (id: string, input: Partial<AddressInput>) => Promise<SavedAddress>;
+  /** DELETE /api/addresses/:id; a deleted current address leaves no location selected. */
+  deleteAddress: (id: string) => Promise<void>;
+  /** PATCH /api/addresses/:id/default: the chosen address is selected again at the next sign-in. */
+  setDefaultAddress: (id: string) => Promise<void>;
   checkCoverage: (point?: LocationContextValue) => Promise<LocationApi>;
   getCurrentCoordinates: () => Promise<Pick<LocationContextValue, 'latitude' | 'longitude'>>;
+}
+
+/** The location a saved address stands for (it carries `savedAddressId`). */
+export function addressToLocation(address: SavedAddress): LocationContextValue {
+  return {
+    pincode: address.pincode,
+    latitude: address.latitude ?? undefined,
+    longitude: address.longitude ?? undefined,
+    city: address.city,
+    state: address.state,
+    addressLine: address.addressLine,
+    savedAddressId: address.id,
+  };
+}
+
+async function readJson(response: Response, fallback: string) {
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error((data as { error?: string }).error || fallback);
+  return data as Record<string, unknown>;
 }
 
 const LocationContext = createContext<LocationContextType | undefined>(undefined);
@@ -74,6 +123,11 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
   const [addressesLoading, setAddressesLoading] = useState(false);
   const [addressError, setAddressError] = useState<string | null>(null);
+  const [needsAddressChoice, setNeedsAddressChoice] = useState(false);
+  // The current location for callbacks that must not re-run when it changes.
+  const locationRef = useRef(location);
+  locationRef.current = location;
+  const dismissAddressChoice = useCallback(() => setNeedsAddressChoice(false), []);
 
   const selectLocation = useCallback((next: LocationContextValue) => {
     setLocation(next);
@@ -90,6 +144,7 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (!signedIn) {
       setSavedAddresses([]);
       setAddressError(null);
+      setNeedsAddressChoice(false);
       return;
     }
     setAddressesLoading(true);
@@ -101,19 +156,18 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       if (!response.ok) throw new Error(data.error || 'Unable to load saved addresses.');
       const addresses = (data.addresses || []) as SavedAddress[];
       setSavedAddresses(addresses);
-      const chosen = addresses.find((address) => address.isDefault) || addresses[0];
-      // A signed-in customer only ever sees their own addresses: with none saved, the location
-      // picked earlier as a guest is dropped and they choose again.
-      if (!chosen) setLocation(null);
-      else selectLocation({
-        pincode: chosen.pincode,
-        latitude: chosen.latitude ?? undefined,
-        longitude: chosen.longitude ?? undefined,
-        city: chosen.city,
-        state: chosen.state,
-        addressLine: chosen.addressLine,
-        savedAddressId: chosen.id,
-      });
+      // A signed-in customer only ever sees their own addresses: the default one (the last one they
+      // chose), their only one, or, with several and no default, none until they choose. The
+      // location picked earlier as a guest is never carried over.
+      const chosen = addresses.find((address) => address.isDefault) ?? (addresses.length === 1 ? addresses[0] : undefined);
+      // Someone who picked a pincode as a guest (and may have filled a cart for it) is not moved to
+      // a default address in another pincode without asking: they choose, and the choice goes
+      // through the cart check.
+      const guest = locationRef.current && !locationRef.current.savedAddressId ? locationRef.current : null;
+      const askInstead = Boolean(chosen && guest && guest.pincode !== chosen.pincode);
+      if (chosen && !askInstead) selectLocation(addressToLocation(chosen));
+      else setLocation(null);
+      setNeedsAddressChoice(askInstead || (!chosen && addresses.length > 1));
     } catch (error) {
       if (request !== addressRequest.current) return;
       setAddressError(error instanceof Error ? error.message : 'Unable to load saved addresses.');
@@ -135,22 +189,50 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     wasSignedIn.current = signedIn;
   }, [signedIn]);
 
-  const saveAddress = useCallback(async (input: Record<string, unknown>) => {
-    const response = await fetch('/api/addresses', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(input),
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Unable to save address.');
+  // Address edits keep the list in step with the server's reply without re-selecting a location:
+  // only the screen that chose an address decides what is selected.
+  const reloadAddressList = useCallback(async () => {
+    const data = await readJson(await fetch('/api/addresses'), 'Unable to load saved addresses.');
+    setSavedAddresses((data.addresses || []) as SavedAddress[]);
+  }, []);
+
+  const saveAddress = useCallback(async (input: AddressInput) => {
+    const data = await readJson(
+      await fetch('/api/addresses', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
+      'Unable to save address.'
+    );
+    await reloadAddressList();
+    return data.address as SavedAddress;
+  }, [reloadAddressList]);
+
+  const updateAddress = useCallback(async (id: string, input: Partial<AddressInput>) => {
+    const data = await readJson(
+      await fetch(`/api/addresses/${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
+      'Unable to update address.'
+    );
     const address = data.address as SavedAddress;
-    await refreshAddresses();
-    selectLocation({
-      pincode: address.pincode, latitude: address.latitude ?? undefined, longitude: address.longitude ?? undefined,
-      city: address.city, state: address.state, addressLine: address.addressLine, savedAddressId: address.id,
+    await reloadAddressList();
+    // The selected address follows the edit only within the same pincode. A new pincode must go
+    // through the cart check (the picker does that); until then the location keeps its pincode and
+    // is no longer tied to this address, so checkout asks again instead of mixing the two.
+    setLocation((current) => {
+      if (current?.savedAddressId !== id) return current;
+      return current.pincode === address.pincode ? addressToLocation(address) : { ...current, savedAddressId: undefined };
     });
     return address;
-  }, [refreshAddresses, selectLocation]);
+  }, [reloadAddressList]);
+
+  const deleteAddress = useCallback(async (id: string) => {
+    await readJson(await fetch(`/api/addresses/${encodeURIComponent(id)}`, { method: 'DELETE' }), 'Unable to delete address.');
+    await reloadAddressList();
+    setLocation((current) => (current?.savedAddressId === id ? null : current));
+  }, [reloadAddressList]);
+
+  const setDefaultAddress = useCallback(async (id: string) => {
+    await readJson(await fetch(`/api/addresses/${encodeURIComponent(id)}/default`, { method: 'PATCH' }), 'Unable to set the default address.');
+    setNeedsAddressChoice(false);
+    await reloadAddressList();
+  }, [reloadAddressList]);
 
   const checkCoverage = useCallback(async (point = location || undefined): Promise<LocationApi> => {
     if (!point?.pincode) throw new Error('Enter a 6-digit pincode to check delivery.');
@@ -185,7 +267,15 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     );
   }), []);
 
-  const value = useMemo(() => ({ location, savedAddresses, addressesLoading, addressError, selectLocation, refreshAddresses, saveAddress, checkCoverage, getCurrentCoordinates }), [location, savedAddresses, addressesLoading, addressError, selectLocation, refreshAddresses, saveAddress, checkCoverage, getCurrentCoordinates]);
+  const value = useMemo(() => ({
+    location, savedAddresses, addressesLoading, addressError, needsAddressChoice, dismissAddressChoice,
+    selectLocation, refreshAddresses, syncAddresses: reloadAddressList, saveAddress, updateAddress, deleteAddress, setDefaultAddress,
+    checkCoverage, getCurrentCoordinates,
+  }), [
+    location, savedAddresses, addressesLoading, addressError, needsAddressChoice, dismissAddressChoice,
+    selectLocation, refreshAddresses, reloadAddressList, saveAddress, updateAddress, deleteAddress, setDefaultAddress,
+    checkCoverage, getCurrentCoordinates,
+  ]);
   return <LocationContext.Provider value={value}>{children}</LocationContext.Provider>;
 };
 
