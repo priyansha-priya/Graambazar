@@ -46,7 +46,7 @@ import { AdminSidebar, AdminViewType, MASTER_VIEW_KEYS } from './components/layo
 import { AllSectionsMenuModal } from './components/layout/AllSectionsMenuModal';
 
 // Customer Feature Views
-import { VillageSelectorModal } from './features/customer/components/VillageSelectorModal';
+import { AddressPickerModal, type AddressPickerPurpose } from './features/addresses/AddressPickerModal';
 import { CustomerHome } from './features/verticals/CustomerHome';
 import { PageSkeleton, PortalPageSkeleton } from './components/feedback/Skeletons';
 const CartView = lazy(() => import('./features/cart/CartView').then((module) => ({ default: module.CartView })));
@@ -151,7 +151,7 @@ const QUICK_VERTICAL_ID = 'QUICK';
 
 function MainMarketplaceApp() {
   const { authUser, dbProfile, authLoading, needsPhoneVerification, signOutUser } = useAuth();
-  const { location } = useLocation();
+  const { location, needsAddressChoice } = useLocation();
   const { itemCount } = useCart();
   const {
     orders,
@@ -230,7 +230,14 @@ function MainMarketplaceApp() {
   const phoneHiddenInCustomer = 'hidden lg:flex';
   // The header cart shows the active tab's cart only; every vertical keeps its own cart.
   const activeCartCount = itemCount(activeVerticalId ?? QUICK_VERTICAL_ID);
-  const [isVillageModalOpen, setIsVillageModalOpen] = useState(false);
+  // Which address picker is open: change location, choose a checkout address, or the sign-in prompt.
+  const [addressPicker, setAddressPicker] = useState<AddressPickerPurpose | null>(null);
+  // After sign-in with several addresses and no default, ask which one to deliver to.
+  useEffect(() => {
+    if (needsAddressChoice && activePortalRole === 'CUSTOMER') {
+      setAddressPicker((current) => current ?? 'signin');
+    }
+  }, [needsAddressChoice, activePortalRole]);
   const locationLabel = location ? formatLocation(location) : 'Add delivery location';
   const [activeTrackingOrderId, setActiveTrackingOrderId] = useState<string | null>(null);
 
@@ -509,7 +516,7 @@ function MainMarketplaceApp() {
               <>
                 {/* Dynamic Location Badge */}
                 <button
-                  onClick={() => setIsVillageModalOpen(true)}
+                  onClick={() => setAddressPicker('location')}
                   className="hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-surface-muted hover:bg-line border border-line rounded-full text-xs font-semibold text-ink transition-all cursor-pointer select-none"
                 >
                   <MapPin className="w-3.5 h-3.5 text-brand-ink" />
@@ -924,14 +931,14 @@ function MainMarketplaceApp() {
                 verticalId={activeVerticalId ?? QUICK_VERTICAL_ID}
                 onBackToShopping={() => setCustomerView('MARKETPLACE')}
                 onProceedToCheckout={() => setCustomerView('CHECKOUT')}
-                onChooseLocation={() => setIsVillageModalOpen(true)}
+                onChooseLocation={() => setAddressPicker('location')}
                 onSwitchVertical={handleSelectVertical}
               />
             ) : customerView === 'CHECKOUT' ? (
               <CheckoutView
                 verticalId={activeVerticalId ?? QUICK_VERTICAL_ID}
                 onBackToCart={() => setCustomerView('CART')}
-                onChooseLocation={() => setIsVillageModalOpen(true)}
+                onChooseLocation={() => setAddressPicker('checkout')}
                 onRequireAuth={(verifyPhone) => setAuthScreen(verifyPhone ? 'VERIFY_PHONE' : 'LOGIN')}
                 onOrderSuccess={(orderNumber) => {
                   void refreshCustomerOrders();
@@ -970,7 +977,7 @@ function MainMarketplaceApp() {
               <CustomerHome
                 activeVerticalId={activeVerticalId}
                 onSelectVertical={handleSelectVertical}
-                onChooseLocation={() => setIsVillageModalOpen(true)}
+                onChooseLocation={() => setAddressPicker('location')}
                 onOpenCart={() => setCustomerView('CART')}
               />
             )
@@ -992,7 +999,7 @@ function MainMarketplaceApp() {
           setActiveTrackingOrderId(orderId);
           setCustomerView('ORDER_TRACKING');
         }}
-        onOpenVillageModal={() => setIsVillageModalOpen(true)}
+        onOpenVillageModal={() => setAddressPicker('location')}
         onOpenAllSections={() => setIsAllSectionsOpen(true)}
         onSwitchToSeller={(view) => {
           setActivePortalRole('SELLER');
@@ -1032,7 +1039,7 @@ function MainMarketplaceApp() {
         }}
         onOpenVillageModal={() => {
           setActivePortalRole('CUSTOMER');
-          setIsVillageModalOpen(true);
+          setAddressPicker('location');
         }}
         onNavigateSeller={(view) => {
           setActivePortalRole('SELLER');
@@ -1047,10 +1054,11 @@ function MainMarketplaceApp() {
         }}
       />
 
-      {/* Multi-Village Selector Modal */}
-      <VillageSelectorModal
-        isOpen={isVillageModalOpen}
-        onClose={() => setIsVillageModalOpen(false)}
+      {/* Location and address picker (change location, checkout address, sign-in prompt) */}
+      <AddressPickerModal
+        isOpen={addressPicker !== null}
+        purpose={addressPicker ?? 'location'}
+        onClose={() => setAddressPicker(null)}
       />
 
       {/* Logout Confirmation Modal */}
