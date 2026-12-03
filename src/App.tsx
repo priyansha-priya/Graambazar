@@ -104,6 +104,7 @@ const AvailabilityStockConfigMasterView = lazy(() => import('./features/admin/ma
 // Authentication UI Suite (Design / UI Layer)
 const AuthExperience = lazy(() => import('./features/auth/AuthExperience').then((module) => ({ default: module.AuthExperience })));
 import { AccountDropdown } from './features/auth/components/AccountDropdown';
+import { ProfileScreen, type ProfileNotice } from './features/profile/ProfileScreen';
 import { LogoutConfirmModal } from './features/auth/components/LogoutConfirmModal';
 import { AuthAccountSummary, AuthScreenType } from './features/auth/types';
 
@@ -191,6 +192,16 @@ function MainMarketplaceApp() {
   // Authentication UI View & Logout Modal State (UI-only)
   const [authScreen, setAuthScreen] = useState<AuthScreenType | null>(null);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  // Profile & account settings page (full screen, reachable from every portal's account menu).
+  // The email change link returns to /?profile=email-changed, which reopens it.
+  const [isProfileOpen, setIsProfileOpen] = useState(
+    () => new URLSearchParams(window.location.search).get('profile') === 'email-changed'
+  );
+  const [profileNotice, setProfileNotice] = useState<ProfileNotice | null>(null);
+  const openLoginFromProfile = useCallback(() => {
+    setIsProfileOpen(false);
+    setAuthScreen('LOGIN');
+  }, []);
 
   // Email/Google accounts need a verified mobile number before the API accepts their orders:
   // ask once per signed-in account (they can choose "Do this later"). Not while an auth screen
@@ -267,6 +278,21 @@ function MainMarketplaceApp() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
+  // Back from the email change link: say how it went and tidy the address bar.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('profile') !== 'email-changed') return;
+    setProfileNotice(
+      params.has('error')
+        ? { tone: 'error', text: 'That email link is invalid or has expired. Please request a new one.' }
+        : { tone: 'success', text: 'Your email address is updated.' }
+    );
+    params.delete('profile');
+    params.delete('error');
+    const query = params.toString();
+    window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
+  }, []);
+
   // Section colours follow the home tab (Quick = emerald, other sections = tangerine); the seller
   // and admin portals use tangerine. The Udhari screens still use hardcoded light colours, so they
   // force the light scheme.
@@ -341,7 +367,8 @@ function MainMarketplaceApp() {
           isSignedIn,
           name: isSignedIn ? currentAdmin.name : 'Guest',
           identifier: isSignedIn ? currentAdmin.email : 'Not signed in',
-          roleLabel: isSignedIn ? currentAdmin.role.replace(/_/g, ' ') : 'Admin',
+          roleLabel: isSignedIn ? currentAdmin.role.replace(/_/g, ' ') : null,
+          imageUrl: authUser?.image ?? null,
           locationLabel: isSignedIn ? 'All areas' : null,
           initials: isSignedIn ? getInitials(currentAdmin.name) : 'G',
           portal: 'ADMIN',
@@ -351,7 +378,8 @@ function MainMarketplaceApp() {
           isSignedIn,
           name: activeSeller.publicName,
           identifier: activeSeller.contactPhone,
-          roleLabel: 'Seller Partner',
+          roleLabel: isSignedIn ? 'Seller Partner' : null,
+          imageUrl: null,
           locationLabel: activeSeller.villageName || (location ? locationLabel : null),
           initials: getInitials(activeSeller.publicName),
           portal: 'SELLER',
@@ -362,6 +390,7 @@ function MainMarketplaceApp() {
           name: customerName || 'Tazgo customer',
           identifier: authUser?.email || (dbProfile?.phone ? `+91 ${dbProfile.phone}` : authUser?.phoneNumber) || '',
           roleLabel: 'Customer',
+          imageUrl: authUser?.image ?? null,
           locationLabel: location ? locationLabel : null,
           initials: getInitials(customerName || 'Tazgo'),
           portal: 'CUSTOMER',
@@ -370,11 +399,25 @@ function MainMarketplaceApp() {
           isSignedIn,
           name: 'Guest',
           identifier: 'Not signed in',
-          roleLabel: 'Customer',
+          roleLabel: null,
+          imageUrl: null,
           locationLabel: location ? locationLabel : null,
           initials: 'G',
           portal: 'CUSTOMER',
         };
+
+  if (isProfileOpen && authScreen === null) {
+    return (
+      <ProfileScreen
+        notice={profileNotice}
+        onBack={() => {
+          setIsProfileOpen(false);
+          setProfileNotice(null);
+        }}
+        onRequireLogin={openLoginFromProfile}
+      />
+    );
+  }
 
   if (authScreen !== null) {
     return (
@@ -732,6 +775,7 @@ function MainMarketplaceApp() {
               account={activeAccountSummary}
               onOpenAuthScreen={(screen) => setAuthScreen(screen)}
               onRequestLogout={() => setIsLogoutModalOpen(true)}
+              onOpenProfile={() => setIsProfileOpen(true)}
             />
           </div>
         </div>

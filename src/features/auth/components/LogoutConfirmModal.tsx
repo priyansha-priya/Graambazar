@@ -65,7 +65,8 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
               {account.name}
             </p>
             <p className="text-[11px] text-ink-muted truncate">
-              {account.identifier} &middot; {account.roleLabel}
+              {account.identifier}
+              {account.roleLabel && <> &middot; {account.roleLabel}</>}
             </p>
           </div>
           {account.locationLabel && (

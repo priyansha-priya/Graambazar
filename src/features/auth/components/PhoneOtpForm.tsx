@@ -13,6 +13,8 @@ export interface PhoneOtpFormProps {
   /** Skip straight to the code step for `initialMobile` (code is sent on mount). */
   sendOnMount?: boolean;
   verifyLabel?: string;
+  /** Label of the number field (e.g. "New mobile number" when changing it). */
+  mobileLabel?: string;
   onVerified: () => void;
 }
 
@@ -25,6 +27,7 @@ export const PhoneOtpForm: React.FC<PhoneOtpFormProps> = ({
   initialMobile = '',
   sendOnMount = false,
   verifyLabel = 'Verify & Continue',
+  mobileLabel = 'Mobile Number',
   onVerified,
 }) => {
   const { sendPhoneOtp, verifyPhoneOtp } = useAuth();
@@ -91,7 +94,7 @@ export const PhoneOtpForm: React.FC<PhoneOtpFormProps> = ({
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
       <Input
-        label="Mobile Number"
+        label={mobileLabel}
         name="mobile"
         type="tel"
         inputMode="numeric"
