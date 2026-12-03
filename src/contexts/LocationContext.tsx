@@ -124,6 +124,9 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [addressesLoading, setAddressesLoading] = useState(false);
   const [addressError, setAddressError] = useState<string | null>(null);
   const [needsAddressChoice, setNeedsAddressChoice] = useState(false);
+  // The current location for callbacks that must not re-run when it changes.
+  const locationRef = useRef(location);
+  locationRef.current = location;
   const dismissAddressChoice = useCallback(() => setNeedsAddressChoice(false), []);
 
   const selectLocation = useCallback((next: LocationContextValue) => {
@@ -157,9 +160,14 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       // chose), their only one, or, with several and no default, none until they choose. The
       // location picked earlier as a guest is never carried over.
       const chosen = addresses.find((address) => address.isDefault) ?? (addresses.length === 1 ? addresses[0] : undefined);
-      if (chosen) selectLocation(addressToLocation(chosen));
+      // Someone who picked a pincode as a guest (and may have filled a cart for it) is not moved to
+      // a default address in another pincode without asking: they choose, and the choice goes
+      // through the cart check.
+      const guest = locationRef.current && !locationRef.current.savedAddressId ? locationRef.current : null;
+      const askInstead = Boolean(chosen && guest && guest.pincode !== chosen.pincode);
+      if (chosen && !askInstead) selectLocation(addressToLocation(chosen));
       else setLocation(null);
-      setNeedsAddressChoice(!chosen && addresses.length > 1);
+      setNeedsAddressChoice(askInstead || (!chosen && addresses.length > 1));
     } catch (error) {
       if (request !== addressRequest.current) return;
       setAddressError(error instanceof Error ? error.message : 'Unable to load saved addresses.');
@@ -204,7 +212,13 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     );
     const address = data.address as SavedAddress;
     await reloadAddressList();
-    setLocation((current) => (current?.savedAddressId === id ? addressToLocation(address) : current));
+    // The selected address follows the edit only within the same pincode. A new pincode must go
+    // through the cart check (the picker does that); until then the location keeps its pincode and
+    // is no longer tied to this address, so checkout asks again instead of mixing the two.
+    setLocation((current) => {
+      if (current?.savedAddressId !== id) return current;
+      return current.pincode === address.pincode ? addressToLocation(address) : { ...current, savedAddressId: undefined };
+    });
     return address;
   }, [reloadAddressList]);
 

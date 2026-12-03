@@ -238,6 +238,10 @@ function MainMarketplaceApp() {
       setAddressPicker((current) => current ?? 'signin');
     }
   }, [needsAddressChoice, activePortalRole]);
+  // Signing out ends the account-only pickers (sign-in prompt, checkout address).
+  useEffect(() => {
+    if (!authUser) setAddressPicker((current) => (current === 'location' ? current : null));
+  }, [authUser]);
   const locationLabel = location ? formatLocation(location) : 'Add delivery location';
   const [activeTrackingOrderId, setActiveTrackingOrderId] = useState<string | null>(null);
 

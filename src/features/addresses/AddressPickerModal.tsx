@@ -31,17 +31,19 @@ export interface AddressPickerModalProps {
 export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, purpose, onClose }) => {
   const { authUser } = useAuth();
   const {
-    location, savedAddresses, addressesLoading, addressError, refreshAddresses, syncAddresses,
-    setDefaultAddress, deleteAddress, dismissAddressChoice,
+    location, savedAddresses, addressesLoading, addressError, syncAddresses,
+    setDefaultAddress, deleteAddress, needsAddressChoice, dismissAddressChoice,
   } = useLocation();
   const { applyLocation, checking, message, setMessage } = useApplyLocation();
   const [view, setView] = useState<{ mode: 'list' } | { mode: 'form'; address?: SavedAddress }>({ mode: 'list' });
   const [pincode, setPincode] = useState('');
   const [workingId, setWorkingId] = useState<string | null>(null);
+  const [formBusy, setFormBusy] = useState(false);
 
   const signedIn = Boolean(authUser);
   const showPincode = purpose !== 'checkout';
-  const busy = checking || workingId !== null;
+  // While anything is saving or checking, the modal cannot be closed half-way.
+  const busy = checking || workingId !== null || formBusy;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -54,7 +56,8 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
   }, [isOpen]);
 
   const close = () => {
-    if (purpose === 'signin') dismissAddressChoice();
+    // Closing any picker answers a pending sign-in prompt, so it does not reopen later.
+    if (needsAddressChoice) dismissAddressChoice();
     onClose();
   };
 
@@ -117,10 +120,18 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
           address={view.address}
           defaultPincode={view.address ? undefined : (location?.pincode ?? pincode) || undefined}
           onCancel={() => setView({ mode: 'list' })}
+          onBusyChange={setFormBusy}
           onSaved={(saved) => {
+            const edited = view.address;
             setView({ mode: 'list' });
-            // A new address is used right away (and becomes the default); an edited one stays as chosen.
-            if (!view.address) void chooseAddress(saved);
+            if (!isOpen) return;
+            // A new address is used right away (and becomes the default). An edited one stays as
+            // chosen; if it was the selected address and moved to another pincode, the new pincode
+            // goes through the cart check like any other location change.
+            if (!edited) void chooseAddress(saved);
+            else if (edited.id === location?.savedAddressId && edited.pincode !== saved.pincode) {
+              void applyLocation(addressToLocation(saved));
+            }
           }}
         />
       ) : (
@@ -164,7 +175,7 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
               ) : addressError ? (
                 <div className="flex items-center justify-between gap-2 rounded-xl bg-error-soft border border-error-line px-3 py-2">
                   <p className="text-error-ink text-xs">{addressError}</p>
-                  <Button variant="ghost" size="sm" onClick={() => void refreshAddresses()}>Retry</Button>
+                  <Button variant="ghost" size="sm" onClick={() => void syncAddresses().catch(() => undefined)}>Retry</Button>
                 </div>
               ) : savedAddresses.length === 0 ? (
                 <p className="text-ink-muted">No saved addresses yet.</p>

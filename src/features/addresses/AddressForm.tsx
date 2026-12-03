@@ -15,13 +15,15 @@ export interface AddressFormProps {
   defaultPincode?: string;
   onSaved: (address: SavedAddress) => void;
   onCancel: () => void;
+  /** Told while the address is being saved, so the surrounding modal can stay open. */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 const inputClass =
   'mt-1 w-full h-11 rounded-xl border border-line bg-page px-3 text-sm text-ink placeholder-ink-subtle focus:outline-none focus:border-brand';
 
 /** Add or edit one full delivery address (POST / PATCH /api/addresses). */
-export const AddressForm: React.FC<AddressFormProps> = ({ address, defaultPincode, onSaved, onCancel }) => {
+export const AddressForm: React.FC<AddressFormProps> = ({ address, defaultPincode, onSaved, onCancel, onBusyChange }) => {
   const { authUser, dbProfile } = useAuth();
   const { saveAddress, updateAddress, getCurrentCoordinates } = useLocation();
   // Phone-only sign-ins carry the phone number as their display name: prefill only a real name.
@@ -79,10 +81,14 @@ export const AddressForm: React.FC<AddressFormProps> = ({ address, defaultPincod
     if (!PINCODE.test(input.pincode)) return setError('Enter a valid 6-digit pincode.');
     setError('');
     setBusy(true);
+    onBusyChange?.(true);
     try {
-      onSaved(address ? await updateAddress(address.id, input) : await saveAddress(input));
+      const saved = address ? await updateAddress(address.id, input) : await saveAddress(input);
+      onBusyChange?.(false);
+      onSaved(saved);
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : 'Unable to save the address.');
+      onBusyChange?.(false);
     } finally {
       setBusy(false);
     }
