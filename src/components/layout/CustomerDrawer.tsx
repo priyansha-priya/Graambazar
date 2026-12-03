@@ -34,7 +34,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTheme, type ColorSchemePreference } from '../../contexts/ThemeContext';
-import { useLocation } from '../../contexts/LocationContext';
+import { formatLocation, useLocation } from '../../contexts/LocationContext';
 import { useCart } from '../../contexts/CartContext';
 import { useCustomerOrders } from '../../contexts/CustomerOrdersContext';
 import { useUdhari } from '../../contexts/UdhariContext';
@@ -77,7 +77,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
   onSwitchToAdmin,
 }) => {
   const { location } = useLocation();
-  const locationLabel = location ? [location.addressLine, location.city, location.pincode].filter(Boolean).join(', ') : 'Add delivery location';
+  const locationLabel = location ? formatLocation(location) : 'Add delivery location';
   const { totalItemCount: cartItemCount } = useCart();
   const { orders, activeOrders, pastOrders } = useCustomerOrders();
   const { getCustomerLedgersGrouped } = useUdhari();

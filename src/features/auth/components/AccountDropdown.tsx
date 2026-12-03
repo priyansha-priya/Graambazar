@@ -5,7 +5,6 @@ import {
   LogIn,
   LogOut,
   MapPin,
-  ShieldCheck,
   UserPlus,
 } from 'lucide-react';
 import { AuthAccountSummary, AuthScreenType } from '../types';
@@ -134,20 +133,34 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
               <span className="font-semibold text-brand-ink">
                 {account.roleLabel}
               </span>
-              <span aria-hidden="true">&middot;</span>
-              <span className="inline-flex items-center gap-1 truncate">
-                <MapPin className="w-3 h-3 text-brand-ink shrink-0" />
-                <span className="truncate">{account.locationLabel}</span>
-              </span>
+              {account.locationLabel && (
+                <>
+                  <span aria-hidden="true">&middot;</span>
+                  <span className="inline-flex items-center gap-1 truncate">
+                    <MapPin className="w-3 h-3 text-brand-ink shrink-0" />
+                    <span className="truncate">{account.locationLabel}</span>
+                  </span>
+                </>
+              )}
             </div>
           </div>
 
-          {/* Auth Screen Navigation Items */}
-          <div className="p-1.5">
-            <p className="px-3 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-ink-subtle text-left">
-              Account &amp; Security Screens
-            </p>
-
+          {account.isSignedIn ? (
+            /* Signed in: the only account action here is signing out. */
+            <div className="p-1.5 border-t border-line">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={handleLogoutClick}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-error hover:bg-error-soft transition-colors cursor-pointer"
+              >
+                <LogOut className="w-4 h-4 text-error" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          ) : (
+            /* Guest: sign in, create an account or recover a password. */
+            <div className="p-1.5 border-t border-line">
             <button
               type="button"
               role="menuitem"
@@ -155,9 +168,8 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-medium text-ink hover:bg-page hover:text-brand-ink transition-colors cursor-pointer"
             >
               <LogIn className="w-4 h-4 text-ink-muted" />
-              <span>Sign In Page</span>
+              <span>Sign In</span>
             </button>
-
             <button
               type="button"
               role="menuitem"
@@ -165,9 +177,8 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-medium text-ink hover:bg-page hover:text-brand-ink transition-colors cursor-pointer"
             >
               <UserPlus className="w-4 h-4 text-ink-muted" />
-              <span>Create Account (Sign Up)</span>
+              <span>Create Account</span>
             </button>
-
             <button
               type="button"
               role="menuitem"
@@ -177,30 +188,8 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
               <KeyRound className="w-4 h-4 text-ink-muted" />
               <span>Forgot Password</span>
             </button>
-
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => handleNavigate('RESET_PASSWORD')}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-medium text-ink hover:bg-page hover:text-brand-ink transition-colors cursor-pointer"
-            >
-              <ShieldCheck className="w-4 h-4 text-ink-muted" />
-              <span>Reset Password</span>
-            </button>
-          </div>
-
-          {/* Logout Action */}
-          <div className="p-1.5 border-t border-line">
-            <button
-              type="button"
-              role="menuitem"
-              onClick={handleLogoutClick}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-error hover:bg-error-soft transition-colors cursor-pointer"
-            >
-              <LogOut className="w-4 h-4 text-error" />
-              <span>Sign Out</span>
-            </button>
-          </div>
+            </div>
+          )}
         </div>
       )}
     </div>

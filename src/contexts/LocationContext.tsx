@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from './AuthContext';
 
 export interface LocationContextValue {
@@ -49,6 +49,17 @@ interface LocationContextType {
 const LocationContext = createContext<LocationContextType | undefined>(undefined);
 const STORAGE_KEY = 'grambazaar_location';
 
+/**
+ * "House 12, Unnao, 209801" (long) or "House 12, 209801" (short). A part that repeats another
+ * (e.g. a pincode-only location whose city is empty) is shown once.
+ */
+export function formatLocation(location: LocationContextValue, form: 'long' | 'short' = 'long'): string {
+  const parts = form === 'long'
+    ? [location.addressLine, location.city, location.pincode]
+    : [location.addressLine || location.city, location.pincode];
+  return [...new Set(parts.map((part) => part?.trim()).filter(Boolean))].join(', ');
+}
+
 export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { authUser } = useAuth();
   const signedIn = Boolean(authUser);
@@ -70,7 +81,12 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     else localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   }, [signedIn]);
 
+  // Each load gets a number; a reply that is no longer the latest (the user signed out or another
+  // account signed in meanwhile) is ignored, so it can never put an old account's address back.
+  const addressRequest = useRef(0);
+
   const refreshAddresses = useCallback(async () => {
+    const request = ++addressRequest.current;
     if (!signedIn) {
       setSavedAddresses([]);
       setAddressError(null);
@@ -81,11 +97,15 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       const response = await fetch('/api/addresses');
       const data = await response.json();
+      if (request !== addressRequest.current) return;
       if (!response.ok) throw new Error(data.error || 'Unable to load saved addresses.');
       const addresses = (data.addresses || []) as SavedAddress[];
       setSavedAddresses(addresses);
       const chosen = addresses.find((address) => address.isDefault) || addresses[0];
-      if (chosen) selectLocation({
+      // A signed-in customer only ever sees their own addresses: with none saved, the location
+      // picked earlier as a guest is dropped and they choose again.
+      if (!chosen) setLocation(null);
+      else selectLocation({
         pincode: chosen.pincode,
         latitude: chosen.latitude ?? undefined,
         longitude: chosen.longitude ?? undefined,
@@ -95,14 +115,25 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         savedAddressId: chosen.id,
       });
     } catch (error) {
+      if (request !== addressRequest.current) return;
       setAddressError(error instanceof Error ? error.message : 'Unable to load saved addresses.');
+      // Without the account's addresses, a location that is not one of them (picked as a guest)
+      // must not be used for this account.
+      setLocation((current) => (current?.savedAddressId ? current : null));
     } finally {
-      setAddressesLoading(false);
+      if (request === addressRequest.current) setAddressesLoading(false);
     }
   }, [signedIn, selectLocation]);
 
   useEffect(() => { void refreshAddresses(); }, [refreshAddresses]);
   useEffect(() => { if (signedIn) localStorage.removeItem(STORAGE_KEY); }, [signedIn]);
+
+  // Signing out must not leave the account's address on screen for the next guest.
+  const wasSignedIn = useRef(signedIn);
+  useEffect(() => {
+    if (wasSignedIn.current && !signedIn) setLocation(null);
+    wasSignedIn.current = signedIn;
+  }, [signedIn]);
 
   const saveAddress = useCallback(async (input: Record<string, unknown>) => {
     const response = await fetch('/api/addresses', {

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Bike, Clock, MapPin, Search, Star, Store, X } from 'lucide-react';
 import { ShopListSkeleton } from '../../components/feedback/Skeletons';
-import type { LocationContextValue } from '../../contexts/LocationContext';
+import { formatLocation, type LocationContextValue } from '../../contexts/LocationContext';
 import type { PublicShop, PublicVertical } from '../../types/verticals';
 import { Button } from '../../components/ui/Button';
 import { fetchVerticalShops, isAbort } from './verticalApi';
@@ -80,7 +80,7 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, lo
   }
 
   const Icon = verticalIcon(vertical);
-  const locationText = [location.addressLine || location.city, location.pincode].filter(Boolean).join(', ');
+  const locationText = formatLocation(location, 'short');
 
   return (
     <section id="vertical-panel" role="tabpanel" aria-labelledby={`vertical-tab-${vertical.id}`} className="space-y-4">
