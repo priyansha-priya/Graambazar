@@ -69,7 +69,15 @@ export const AddressForm: React.FC<AddressFormProps> = ({ address, defaultPincod
         if (!current.pincode.trim()) { next.pincode = place.pincode; filled.push(place.pincode); }
         if (!current.city.trim() && place.city) { next.city = place.city; filled.push(place.city); }
         if (!current.state.trim() && place.state) { next.state = place.state; filled.push(place.state); }
-        if (filled.length > 0) setForm(next);
+        // Re-check each field when applying, so nothing typed in the meantime is replaced.
+        if (filled.length > 0) {
+          setForm((latest) => ({
+            ...latest,
+            pincode: latest.pincode.trim() ? latest.pincode : next.pincode,
+            city: latest.city.trim() ? latest.city : next.city,
+            state: latest.state.trim() ? latest.state : next.state,
+          }));
+        }
         setGpsNote(
           filled.length > 0
             ? `Filled in ${filled.join(', ')} from your location. Please check them.`
@@ -202,7 +210,8 @@ export const AddressForm: React.FC<AddressFormProps> = ({ address, defaultPincod
           </span>
         )}
       </div>
-      {gpsNote && <p role="status" className="text-xs text-ink-muted">{gpsNote}</p>}
+      {/* Always mounted so screen readers announce the note. */}
+      <p role="status" className={gpsNote ? 'text-xs text-ink-muted' : 'sr-only'}>{gpsNote}</p>
       {error && (
         <p role="alert" className="text-xs text-error-ink bg-error-soft border border-error-line rounded-xl px-3 py-2">
           {error}

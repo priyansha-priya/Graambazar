@@ -275,9 +275,18 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       reject(new Error('Location access is not available in this browser.'));
       return;
     }
+    // The browser's own timeout starts only after permission is given; an unanswered prompt would
+    // otherwise wait forever, so the whole request gives up after 20 seconds.
+    const giveUp = window.setTimeout(() => reject(new Error('Could not get your location in time.')), 20000);
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => resolve({ latitude: coords.latitude, longitude: coords.longitude }),
-      (error) => reject(new Error(error.code === error.PERMISSION_DENIED ? 'Location permission was denied.' : 'Unable to get your current location.')),
+      ({ coords }) => {
+        window.clearTimeout(giveUp);
+        resolve({ latitude: coords.latitude, longitude: coords.longitude });
+      },
+      (error) => {
+        window.clearTimeout(giveUp);
+        reject(new Error(error.code === error.PERMISSION_DENIED ? 'Location permission was denied.' : 'Unable to get your current location.'));
+      },
       { enableHighAccuracy: true, timeout: 10000 }
     );
   }), []);
@@ -290,8 +299,11 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } catch {
       throw new Error('Could not find your location right now. Enter your pincode instead.');
     }
-    const data = await readJson(response, 'Could not find your location right now. Enter your pincode instead.');
-    return data.location as CurrentPlace;
+    const fallback = 'Could not find your location right now. Enter your pincode instead.';
+    const data = await readJson(response, fallback);
+    const place = data.location as CurrentPlace | undefined;
+    if (!place?.pincode) throw new Error(fallback);
+    return place;
   }, []);
 
   const locateMe = useCallback(async (): Promise<CurrentPlace> => {
