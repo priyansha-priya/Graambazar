@@ -154,11 +154,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ notice, onBack, on
             <Notice tone={notice.tone}>{notice.text}</Notice>
           </div>
         )}
-        {loading || authLoading ? (
+        {/* Only the first load replaces the page: refreshes after a save keep the forms and
+            their messages on screen. */}
+        {!profile && (loading || authLoading) ? (
           <div className="flex items-center justify-center gap-2 py-20 text-sm text-ink-muted">
             <Loader2 className="w-4 h-4 animate-spin" /> Loading your profile…
           </div>
-        ) : loadError || !profile || !features ? (
+        ) : !profile || !features ? (
           <div className="bg-card border border-line rounded-2xl p-6 text-center space-y-3">
             <p className="text-sm text-error">{loadError ?? 'Unable to load your profile right now.'}</p>
             <Button variant="secondary" size="sm" leftIcon={<RotateCcw className="w-3.5 h-3.5" />} onClick={() => void load()}>
@@ -167,6 +169,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ notice, onBack, on
           </div>
         ) : (
           <>
+            {loadError && (
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-card px-4 py-3">
+                <Notice tone="error">{loadError}</Notice>
+                <Button variant="secondary" size="sm" onClick={() => void load()}>
+                  Retry
+                </Button>
+              </div>
+            )}
             <PhotoSection profile={profile} features={features} onChanged={refreshAll} />
             <NameSection profile={profile} onChanged={refreshAll} />
             <PhoneSection profile={profile} onChanged={refreshAll} />
@@ -275,6 +285,11 @@ const NameSection: React.FC<{ profile: ProfileSummary; onChanged: () => Promise<
   const [status, setStatus] = useState<Status>(null);
   const trimmed = name.replace(/\s+/g, ' ').trim();
 
+  // Show the saved form of the name (e.g. extra spaces removed) once the profile reloads.
+  useEffect(() => {
+    setName(profile.name);
+  }, [profile.name]);
+
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (!trimmed) {
@@ -285,8 +300,8 @@ const NameSection: React.FC<{ profile: ProfileSummary; onChanged: () => Promise<
     setStatus(null);
     try {
       await updateName(trimmed);
-      await onChanged();
       setStatus({ tone: 'success', text: 'Name saved.' });
+      void onChanged();
     } catch (e) {
       setStatus({ tone: 'error', text: errorText(e, 'Unable to save your name right now.') });
     } finally {
@@ -497,8 +512,8 @@ const PasswordSection: React.FC<{ profile: ProfileSummary; onChanged: () => Prom
       setCurrent('');
       setNext('');
       setConfirm('');
-      await onChanged();
       setStatus({ tone: 'success', text: profile.hasPassword ? 'Password changed.' : 'Password set.' });
+      void onChanged();
     } catch (e) {
       setStatus({ tone: 'error', text: errorText(e, 'Unable to save your password right now.') });
     } finally {
