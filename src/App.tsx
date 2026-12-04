@@ -16,7 +16,6 @@ import {
   BookOpen,
   Shield,
   Menu,
-  ShieldCheck,
   Bell,
   LayoutGrid,
   X,
@@ -89,6 +88,7 @@ const AdminBroadcastsView = lazy(() => import('./features/admin/AdminBroadcastsV
 const AdminTaxPoliciesView = lazy(() => import('./features/admin/AdminTaxPoliciesView').then((module) => ({ default: module.AdminTaxPoliciesView })));
 const AdminDeliveryFleetView = lazy(() => import('./features/admin/AdminDeliveryFleetView').then((module) => ({ default: module.AdminDeliveryFleetView })));
 const AdminSafetyQualityView = lazy(() => import('./features/admin/AdminSafetyQualityView').then((module) => ({ default: module.AdminSafetyQualityView })));
+import { AdminAccessGate } from './features/admin/AdminAccessGate';
 const AdminHeaderTools = lazy(() => import('./features/admin/components/AdminHeaderTools').then((module) => ({ default: module.AdminHeaderTools })));
 
 // Centralized Masters Views
@@ -279,6 +279,10 @@ function MainMarketplaceApp() {
     }
   }, [activePortalRole, adminView, currentAdmin.id, hasPermission]);
 
+  // Only an active admin sees admin screens; everyone else gets the access gate.
+  const isActiveAdmin = Boolean(currentAdmin.id) && currentAdmin.status !== 'SUSPENDED';
+  const showAdminPortal = activePortalRole === 'ADMIN' && !authLoading && isActiveAdmin;
+
   // Notification toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -373,12 +377,17 @@ function MainMarketplaceApp() {
     activePortalRole === 'ADMIN'
       ? {
           isSignedIn,
-          name: isSignedIn ? currentAdmin.name : 'Guest',
-          identifier: isSignedIn ? currentAdmin.email : 'Not signed in',
-          roleLabel: isSignedIn ? currentAdmin.role.replace(/_/g, ' ') : null,
+          // A signed-in non-admin keeps their own name and gets no admin role label.
+          name: !isSignedIn ? 'Guest' : isActiveAdmin ? currentAdmin.name : customerName || 'Your account',
+          identifier: !isSignedIn
+            ? 'Not signed in'
+            : isActiveAdmin
+            ? currentAdmin.email || currentAdmin.phone
+            : authUser?.email || dbProfile?.phone || '',
+          roleLabel: isSignedIn && isActiveAdmin ? currentAdmin.role.replace(/_/g, ' ') : null,
           imageUrl: authUser?.image ?? null,
-          locationLabel: isSignedIn ? 'All areas' : null,
-          initials: isSignedIn ? getInitials(currentAdmin.name) : 'G',
+          locationLabel: isSignedIn && isActiveAdmin ? 'All areas' : null,
+          initials: !isSignedIn ? 'G' : getInitials(isActiveAdmin ? currentAdmin.name : customerName || 'TZ'),
           portal: 'ADMIN',
         }
       : activePortalRole === 'SELLER'
@@ -474,7 +483,7 @@ function MainMarketplaceApp() {
               >
                 <Menu className="w-5 h-5" />
               </button>
-            ) : (
+            ) : showAdminPortal ? (
               <button
                 onClick={() => setIsAdminMobileOpen(true)}
                 className="md:hidden w-9 h-9 rounded-xl hover:bg-surface-muted text-ink flex items-center justify-center transition-colors cursor-pointer border border-line"
@@ -482,7 +491,7 @@ function MainMarketplaceApp() {
               >
                 <Menu className="w-5 h-5" />
               </button>
-            )}
+            ) : null}
 
             {/* Logo */}
             <button
@@ -782,10 +791,10 @@ function MainMarketplaceApp() {
                   )}
                 </button>
               </>
-            ) : (
+            ) : showAdminPortal ? (
               /* Super Admin Portal Header Controls */
               <AdminHeaderTools onSelectView={setAdminView} />
-            )}
+            ) : null}
 
             {/* Unified User Profile & Account Dropdown */}
             <AccountDropdown
@@ -801,7 +810,7 @@ function MainMarketplaceApp() {
       {/* Main Body Shell with Sidebars */}
       <div className="flex">
         {/* Persistent Collapsible Sidebar for Admin */}
-        {activePortalRole === 'ADMIN' && (
+        {showAdminPortal && (
           <AdminSidebar
             currentView={adminView}
             onSelectView={setAdminView}
@@ -828,7 +837,16 @@ function MainMarketplaceApp() {
             activePortalRole === 'ADMIN' ? 'max-w-[1600px]' : 'max-w-7xl'
           }`}
         >
-          {activePortalRole === 'ADMIN' ? (
+          {activePortalRole === 'ADMIN' && authLoading ? (
+            <PortalPageSkeleton />
+          ) : activePortalRole === 'ADMIN' && !isActiveAdmin ? (
+            <AdminAccessGate
+              signedInAs={authUser ? authUser.email || dbProfile?.phone || 'this account' : null}
+              isSuspended={Boolean(currentAdmin.id) && currentAdmin.status === 'SUSPENDED'}
+              onSignIn={() => setAuthScreen('LOGIN')}
+              onBackToShopping={() => setActivePortalRole('CUSTOMER')}
+            />
+          ) : activePortalRole === 'ADMIN' ? (
             /* SUPER ADMIN GOVERNANCE SUITE VIEWS */
             <div className="space-y-4">
               <Breadcrumbs
@@ -848,30 +866,6 @@ function MainMarketplaceApp() {
                       ]
                 }
               />
-
-              {(!authUser ||
-                !['SUPER_ADMIN', 'ADMIN_OPS', 'ADMIN_FINANCE', 'ADMIN_SUPPORT'].includes(
-                  dbProfile?.role || ''
-                )) && (
-                <div className="bg-warning-soft border border-warning-line rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-start sm:items-center gap-2.5 text-xs text-warning-ink">
-                    <ShieldCheck className="w-4 h-4 text-warning-ink shrink-0 mt-0.5 sm:mt-0" />
-                    <p className="font-medium">
-                      {!authUser
-                        ? 'Admin account se sign in karein taaki sabhi changes aur private admin data save ho sakein.'
-                        : `Signed in as ${authUser.email || dbProfile?.phone || 'user'} (${dbProfile?.role || 'CUSTOMER'}). Admin changes ke liye Super Admin account se sign in karein.`}
-                    </p>
-                  </div>
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    disabled={authLoading}
-                    onClick={() => setAuthScreen('LOGIN')}
-                  >
-                    {authLoading ? 'Loading...' : authUser ? 'Switch account' : 'Sign in'}
-                  </Button>
-                </div>
-              )}
 
               {lastApiError && (
                 <div
