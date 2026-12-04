@@ -1161,7 +1161,7 @@ function MainMarketplaceApp() {
       <CustomerDrawer
         isOpen={isCustomerDrawerOpen}
         onClose={() => setIsCustomerDrawerOpen(false)}
-        onNavigate={(view, category) => setCustomerView(view, legacyVerticalId(category))}
+        onNavigate={(view, verticalId) => setCustomerView(view, verticalId ?? activeVerticalId)}
         onTrackOrder={(orderId) => openOrderTracking(orderId)}
         onOpenVillageModal={() => setAddressPicker('location')}
         onOpenAllSections={() => setIsAllSectionsOpen(true)}

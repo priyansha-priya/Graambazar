@@ -118,6 +118,14 @@ export const AdminSettingsView: React.FC = () => {
               onChange={(e) => setForm({ ...form, whatsappSupport: e.target.value })}
             />
           </div>
+          <Input
+            label="Support Email"
+            type="email"
+            disabled={!canManage}
+            value={form.supportEmail}
+            placeholder="support@tazgo.in"
+            onChange={(e) => setForm({ ...form, supportEmail: e.target.value })}
+          />
         </div>
 
         {/* Fulfillment & SLA Controls */}

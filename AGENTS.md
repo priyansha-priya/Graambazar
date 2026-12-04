@@ -46,7 +46,7 @@ town or village. This repo is the React app; the API lives in the separate `back
 - **Carts:** one cart per vertical, all through one engine. `CartContext` (`carts[verticalId]`,
   `addToCart` with a replace-cart prompt, `setQuantity`, `clearCart`, …), `features/cart/cartApi.ts`
   (`requestCartQuote` picks the quick or shop quote and returns one `CartQuote` shape;
-  `placeCartOrder`), `useCartQuote`, and the shared `CartView` / `CheckoutView` / `CartBar`, all given
+  `placeCartOrder`), `useCartQuote`, and the shared `CartView` / `CheckoutView` (each tab's header has the Cart button), all given
   the active tab's `verticalId`. A new vertical needs no cart code. Payment is COD only; online is
   shown as "coming soon".
 - **Admin:** `AdminContext` loads the admin lists with the session cookie when signed in

@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation as useRouterLocation, useNavigate } from 'react-router-dom';
-import { Bike, Clock, MapPin, Search, Star, Store, X } from 'lucide-react';
+import { Bike, Clock, Search, Star, Store, X } from 'lucide-react';
 import { ShopListSkeleton } from '../../components/feedback/Skeletons';
 import { formatLocation, type LocationContextValue } from '../../contexts/LocationContext';
 import type { PublicShop, PublicVertical } from '../../types/verticals';
 import { Button } from '../../components/ui/Button';
 import { fetchVerticalShops, isAbort } from './verticalApi';
-import { verticalIcon } from './VerticalTabs';
+import { DeliveryHeader } from './DeliveryHeader';
+import { useCart } from '../../contexts/CartContext';
 import { ShopMenuView } from './ShopMenuView';
 import { homePath, shopPath, type ReturnState } from '../../routing/routes';
 
@@ -35,9 +36,11 @@ interface VerticalShopListProps {
   shopSlug: string | null;
   location: LocationContextValue;
   onChooseLocation: () => void;
+  onOpenCart: () => void;
 }
 
-export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, shopSlug, location, onChooseLocation }) => {
+export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, shopSlug, location, onChooseLocation, onOpenCart }) => {
+  const { itemCount } = useCart();
   const navigate = useNavigate();
   const routerLocation = useRouterLocation();
   const listPath = homePath(vertical.id);
@@ -115,34 +118,11 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, sh
     );
   }
 
-  const Icon = verticalIcon(vertical);
-  const locationText = formatLocation(location, 'short');
 
   return (
     <section id="vertical-panel" role="tabpanel" aria-labelledby={`vertical-tab-${vertical.id}`} className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-card p-4 shadow-sm">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand-ink">
-            <Icon className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <h1 className="truncate text-lg font-bold text-ink">{vertical.name}</h1>
-            {vertical.description && <p className="line-clamp-2 text-xs text-ink-muted">{vertical.description}</p>}
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={onChooseLocation}
-          className="flex min-h-[44px] max-w-full items-center gap-1.5 rounded-xl border border-line bg-page px-3 py-2 text-left text-sm cursor-pointer hover:border-brand/40"
-        >
-          <MapPin className="h-4 w-4 shrink-0 text-brand-ink" aria-hidden="true" />
-          <span className="min-w-0">
-            <span className="block text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Delivering to</span>
-            <span className="block truncate font-semibold text-ink">{locationText}</span>
-          </span>
-          <span className="pl-1 text-xs font-bold text-brand-ink">Change</span>
-        </button>
-      </header>
+      <h1 className="sr-only">{vertical.name}</h1>
+      <DeliveryHeader location={location} onChooseLocation={onChooseLocation} cartCount={itemCount(vertical.id)} onOpenCart={onOpenCart} />
 
       {!loading && !error && shops.length > 0 && (
         <label className="flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-2.5">

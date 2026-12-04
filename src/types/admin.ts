@@ -568,6 +568,7 @@ export interface PlatformSettingsRecord {
   tagline: string;
   supportPhone: string;
   whatsappSupport: string;
+  supportEmail: string;
   defaultDeliveryEnabled: boolean;
   defaultPickupEnabled: boolean;
   allowMultiVerticalSellers: boolean;
