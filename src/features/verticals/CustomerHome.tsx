@@ -6,7 +6,6 @@ import type { PublicVertical } from '../../types/verticals';
 import type { HomePage } from '../../routing/routes';
 import { Button } from '../../components/ui/Button';
 import { QuickCommerceView } from '../quick/QuickCommerceView';
-import { CartBar } from '../cart/CartBar';
 import { fetchVerticals, isAbort } from './verticalApi';
 import { VerticalTabs } from './VerticalTabs';
 import { VerticalShopList } from './VerticalShopList';
@@ -96,8 +95,6 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
           </p>
         )}
       </div>
-
-      <CartBar verticalId={active.id} onOpenCart={onOpenCart} />
 
       {active.kind === 'QUICK' ? (
         <div id="vertical-panel" role="tabpanel" aria-labelledby={`vertical-tab-${active.id}`}>
