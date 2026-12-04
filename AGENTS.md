@@ -117,6 +117,9 @@ town or village. This repo is the React app; the API lives in the separate `back
       Villages & Routes; sellers, KYC applications, products, categories, delivery fleet, audit
       log and roles on the new shapes; admin identity comes from the signed-in user (no demo
       personas)
+- [x] **Admin access gate**: the admin portal shows "Admins only" (`AdminAccessGate`) to anyone who
+      is not an active admin: no sidebar, header tools or admin screens; signed-out, non-admin and
+      suspended wording; the account menu keeps a non-admin's own name with no admin role
 - [ ] **Admin Phase B**: B1 is done (orders read return / refund info and `refundedPaise`; fee
       rules, offers, tax slabs, cancellation rules, payouts and refunds save server-first with the
       server's ids and audit; finance screens say city, offers target a pincode). B2 is left:
