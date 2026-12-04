@@ -30,7 +30,8 @@ interface AuthContextValue {
   needsPhoneVerification: boolean;
   authLoading: boolean;
   /** Redirects to Google; the page reloads signed in. */
-  signInWithGoogle: () => Promise<void>;
+  /** Google sign-in; comes back to `returnPath` (default: the current page). */
+  signInWithGoogle: (returnPath?: string) => Promise<void>;
   signInWithEmail: (email: string, password: string, rememberMe?: boolean) => Promise<void>;
   signUpWithEmail: (name: string, email: string, password: string) => Promise<void>;
   /** Mobile number + password (for accounts that have set a password). */
@@ -39,7 +40,7 @@ interface AuthContextValue {
   requestPhonePasswordReset: (mobile: string) => Promise<void>;
   /** Sets a new password with the SMS code from requestPhonePasswordReset. */
   resetPhonePassword: (mobile: string, code: string, newPassword: string) => Promise<void>;
-  /** Forgot password by email: emails a link back to /?auth=reset-password (same reply for unknown addresses). */
+  /** Forgot password by email: emails a link back to /reset-password (same reply for unknown addresses). */
   requestEmailPasswordReset: (email: string) => Promise<void>;
   /** Sets a new password with the token from the emailed link. */
   resetPasswordWithToken: (token: string, newPassword: string) => Promise<void>;
@@ -126,10 +127,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [sessionKey, refreshProfile]);
 
-  const signInWithGoogle = useCallback(async () => {
+  const signInWithGoogle = useCallback(async (returnPath?: string) => {
     const { error } = await authClient.signIn.social({
       provider: 'google',
-      callbackURL: window.location.href,
+      callbackURL: returnPath ? `${window.location.origin}${returnPath}` : window.location.href,
     });
     if (error) throw new Error(authErrorMessage(error, 'Google sign-in is not available right now.'));
   }, []);
@@ -174,7 +175,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const requestEmailPasswordReset = useCallback(async (email: string) => {
     const { error } = await authClient.requestPasswordReset({
       email: email.trim(),
-      redirectTo: `${window.location.origin}/?auth=reset-password`,
+      redirectTo: `${window.location.origin}/reset-password`,
     });
     if (error) throw new Error(authErrorMessage(error, 'Unable to send the email right now.'));
   }, []);
