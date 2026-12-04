@@ -26,7 +26,7 @@ interface SellerOrdersContextType {
   newOrderCount: number;
   refresh: () => Promise<void>;
   act: (orderNumber: string, status: string, reason?: string) => Promise<void>;
-  /** Pauses or resumes the chosen store (`PATCH /api/seller/:sellerCode/status`). */
+  /** Pauses or resumes the chosen store (`PATCH /api/seller/:sellerCode/pause`). */
   setPaused: (paused: boolean) => Promise<void>;
 }
 
@@ -175,7 +175,7 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const setPaused = useCallback(
     async (paused: boolean) => {
       if (!store) return;
-      const response = await fetch(`/api/seller/${encodeURIComponent(store.id)}/status`, {
+      const response = await fetch(`/api/seller/${encodeURIComponent(store.id)}/pause`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isPaused: paused }),

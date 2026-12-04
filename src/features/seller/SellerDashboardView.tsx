@@ -99,7 +99,10 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
     }
   };
 
-  const place = [store.addressLine, store.locality, store.city].filter(Boolean).join(', ');
+  // The street line often already names the locality ("…, Bavdhan"): don't repeat it.
+  const locality =
+    store.locality && !store.addressLine.toLowerCase().includes(store.locality.toLowerCase()) ? store.locality : null;
+  const place = [store.addressLine, locality, store.city].filter(Boolean).join(', ');
   const loadingFigures = ordersLoading && orders.length === 0;
   const figure = (value: string) => (loadingFigures ? '…' : value);
 
