@@ -174,6 +174,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         {mode === 'MOBILE' && mobileMethod === 'OTP' ? (
           <div className="space-y-4">
             <PhoneOtpForm
+              purpose="signIn"
               verifyLabel="Verify & Sign In"
               onVerified={() => onAuthComplete('Welcome to Tazgo!')}
             />
