@@ -116,6 +116,7 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
             shopSlug={page.kind === 'shop' ? page.shop : null}
             location={location}
             onChooseLocation={onChooseLocation}
+            onOpenCart={onOpenCart}
           />
         </div>
       ) : (
