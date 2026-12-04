@@ -24,10 +24,9 @@ export const VerifyPhoneScreen: React.FC<VerifyPhoneScreenProps> = ({
   return (
     <AuthLayout
       activeScreen="VERIFY_PHONE"
-      visualVariant="marketplace"
-      editorialEyebrow="Village Food & Grocery Marketplace"
+      editorialEyebrow="Instant Delivery · Food & Restaurants"
       editorialHeading="Shops reach you on your mobile."
-      editorialSubtext="Your number is used for order updates and delivery calls from your village stores."
+      editorialSubtext="Your number is used for order updates and delivery calls from your stores and restaurants."
       onChangeScreen={onChangeScreen}
       onReturnToMarketplace={onReturnToMarketplace}
     >

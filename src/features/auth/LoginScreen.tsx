@@ -136,10 +136,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   return (
     <AuthLayout
       activeScreen="LOGIN"
-      visualVariant="marketplace"
-      editorialEyebrow="Village Food & Grocery Marketplace"
-      editorialHeading="Fresh groceries & homestyle meals, straight from your village."
-      editorialSubtext="Connect with trusted nearby kirana stores, dhabas, and village kitchens with transparent prices and doorstep delivery."
+      editorialEyebrow="Instant Delivery · Food & Restaurants"
+      editorialHeading="Groceries in minutes, hot meals from kitchens near you."
+      editorialSubtext="Order daily essentials and food from stores and restaurants that deliver to your address, with clear prices and cash on delivery."
       onChangeScreen={onChangeScreen}
       onReturnToMarketplace={onReturnToMarketplace}
     >
@@ -153,7 +152,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             Sign in to Tazgo
           </h1>
           <p className="text-sm text-ink-muted leading-relaxed">
-            Use your mobile number or email to continue shopping from your nearby village stores.
+            Use your mobile number or email to continue shopping on Tazgo.
           </p>
         </div>
 

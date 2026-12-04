@@ -141,10 +141,9 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
   return (
     <AuthLayout
       activeScreen="FORGOT_PASSWORD"
-      visualVariant="marketplace"
       editorialEyebrow="Account Recovery"
-      editorialHeading="Get back to your local marketplace in moments."
-      editorialSubtext="Your saved delivery addresses, order history, and village store preferences stay protected while you recover access."
+      editorialHeading="Get back to your Tazgo account in moments."
+      editorialSubtext="Your saved delivery addresses and order history stay protected while you recover access."
       onChangeScreen={onChangeScreen}
       onReturnToMarketplace={onReturnToMarketplace}
     >

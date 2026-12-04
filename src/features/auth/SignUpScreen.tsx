@@ -115,10 +115,9 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
   return (
     <AuthLayout
       activeScreen="SIGNUP"
-      visualVariant="culinary"
-      editorialEyebrow="Join Your Local Community"
-      editorialHeading="One account for every trusted shop in your village."
-      editorialSubtext="Order daily essentials, fresh seasonal vegetables, and warm restaurant meals with simple village-first delivery."
+      editorialEyebrow="Join Tazgo"
+      editorialHeading="One account for every store and restaurant near you."
+      editorialSubtext="Order daily essentials, fresh vegetables and restaurant meals, delivered to your door."
       onChangeScreen={onChangeScreen}
       onReturnToMarketplace={onReturnToMarketplace}
     >
