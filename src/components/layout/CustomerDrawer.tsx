@@ -7,9 +7,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { lockBodyScroll } from '../../utils/scrollLock';
 import {
+  Mail,
+  MessageCircle,
   X,
   Home,
-  Utensils,
   ShoppingBag,
   ClipboardList,
   BookOpen,
@@ -38,8 +39,12 @@ import { formatLocation, useLocation } from '../../contexts/LocationContext';
 import { useCart } from '../../contexts/CartContext';
 import { useCustomerOrders } from '../../contexts/CustomerOrdersContext';
 import { useUdhari } from '../../contexts/UdhariContext';
+import { useAdmin } from '../../contexts/AdminContext';
 import { formatINR } from '../../utils/currency';
 import { formatDateTime } from '../../utils/dates';
+import type { PublicVertical } from '../../types/verticals';
+import { fetchVerticals, isAbort } from '../../features/verticals/verticalApi';
+import { verticalIcon } from '../../features/verticals/VerticalTabs';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 
@@ -48,7 +53,8 @@ interface CustomerDrawerProps {
   onClose: () => void;
   onNavigate: (
     view: 'MARKETPLACE' | 'CART' | 'CHECKOUT' | 'ORDER_HISTORY' | 'MY_UDHAR',
-    category?: 'FOOD' | 'GROCERY'
+    /** A section (vertical id from GET /api/catalog/verticals) to open; the current one when absent. */
+    verticalId?: string
   ) => void;
   onTrackOrder: (orderId: string) => void;
   onOpenVillageModal: () => void;
@@ -82,8 +88,26 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
   const { orders, activeOrders, pastOrders } = useCustomerOrders();
   const { getCustomerLedgersGrouped } = useUdhari();
   const { colorScheme, setColorScheme } = useTheme();
+  // Tagline and support numbers come from Admin → Settings (platform_settings, public to everyone).
+  const { platformSettings } = useAdmin();
+  const tagline = platformSettings.tagline.trim() || 'Fresh food. Fast essentials.';
+  const helpline = platformSettings.supportPhone.trim();
+  const whatsapp = platformSettings.whatsappSupport.trim();
+  const supportEmail = platformSettings.supportEmail?.trim() ?? '';
 
   const [activeTab, setActiveTab] = useState<DrawerTab>('MENU');
+  // The sections offered at this location (same list as the home tabs), loaded when the drawer opens.
+  const [verticals, setVerticals] = useState<PublicVertical[]>([]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const controller = new AbortController();
+    fetchVerticals(location, controller.signal)
+      .then(setVerticals)
+      .catch((err) => {
+        if (!isAbort(err)) setVerticals([]);
+      });
+    return () => controller.abort();
+  }, [isOpen, location]);
   const [orderFilter, setOrderFilter] = useState<OrderListFilter>('ALL');
 
   const onCloseRef = useRef(onClose);
@@ -131,18 +155,15 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
       icon: <Home className="w-4 h-4 text-brand-ink" />,
       action: () => onNavigate('MARKETPLACE'),
     },
-    {
-      label: 'Food Delivery',
-      hindiLabel: 'होटल व ढाबा डिलीवरी',
-      icon: <Utensils className="w-4 h-4 text-warning" />,
-      action: () => onNavigate('MARKETPLACE', 'FOOD'),
-    },
-    {
-      label: 'Grocery & Essentials',
-      hindiLabel: 'किराना व दैनिक सामान',
-      icon: <ShoppingBag className="w-4 h-4 text-brand-ink" />,
-      action: () => onNavigate('MARKETPLACE', 'GROCERY'),
-    },
+    ...verticals.map((vertical) => {
+      const Icon = verticalIcon(vertical);
+      return {
+        label: vertical.name,
+        hindiLabel: vertical.hindiName ?? '',
+        icon: <Icon className="w-4 h-4 text-brand-ink" />,
+        action: () => onNavigate('MARKETPLACE', vertical.id),
+      };
+    }),
   ];
 
   const accountOrderItems = [
@@ -152,12 +173,6 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
       icon: <ShoppingBag className="w-4 h-4 text-info" />,
       badge: cartItemCount > 0 ? `${cartItemCount} items` : undefined,
       action: () => onNavigate('CART'),
-    },
-    {
-      label: 'Checkout & Payment',
-      hindiLabel: 'चेकआउट व भुगतान',
-      icon: <CreditCard className="w-4 h-4 text-brand-ink" />,
-      action: () => onNavigate('CHECKOUT'),
     },
     {
       label: 'My Orders & Live Tracking',
@@ -222,7 +237,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
               <h3 className="font-extrabold text-base tracking-tight leading-none">
                 Tazgo
               </h3>
-              <p className="text-[11px] text-white/80 mt-1">Village Food &amp; Grocery</p>
+              <p className="text-[11px] text-white/80 mt-1">{tagline}</p>
             </div>
           </div>
 
@@ -354,7 +369,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                     </div>
                     <div>
                       <p className="text-xs font-bold text-ink">{item.label}</p>
-                      <p className="text-[10px] text-ink-muted">{item.hindiLabel}</p>
+                      {item.hindiLabel && <p className="text-[10px] text-ink-muted">{item.hindiLabel}</p>}
                     </div>
                   </div>
                   <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
@@ -530,15 +545,40 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
               <div className="p-3 bg-page rounded-xl border border-line space-y-2">
                 <div className="flex items-center gap-2 text-xs font-semibold text-ink">
                   <ShieldCheck className="w-4 h-4 text-brand-ink" />
-                  <span>Local Village Trust Guarantee</span>
+                  <span>Straight from shops near you</span>
                 </div>
                 <p className="text-[11px] text-ink-muted leading-relaxed">
-                  Direct village delivery by shop&apos;s runners. Cash on Delivery and Direct UPI supported.
+                  Orders go directly to the shop, delivered by its own riders. Pay with Cash on Delivery.
                 </p>
-                <div className="flex items-center gap-2 pt-1 text-[11px] text-brand-ink font-bold">
-                  <Phone className="w-3.5 h-3.5" />
-                  <span>Helpline: +91 98111 22233</span>
-                </div>
+                {helpline && (
+                  <a
+                    href={`tel:${helpline.replace(/[^\d+]/g, '')}`}
+                    className="flex items-center gap-2 pt-1 text-[11px] text-brand-ink font-bold hover:underline"
+                  >
+                    <Phone className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Helpline: {helpline}</span>
+                  </a>
+                )}
+                {whatsapp && (
+                  <a
+                    href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-[11px] text-brand-ink font-bold hover:underline"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>WhatsApp: {whatsapp}</span>
+                  </a>
+                )}
+                {supportEmail && (
+                  <a
+                    href={`mailto:${supportEmail}`}
+                    className="flex items-center gap-2 text-[11px] text-brand-ink font-bold hover:underline break-all"
+                  >
+                    <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Email: {supportEmail}</span>
+                  </a>
+                )}
               </div>
             </div>
           </div>
