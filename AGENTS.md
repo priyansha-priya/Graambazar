@@ -130,15 +130,18 @@ town or village. This repo is the React app; the API lives in the separate `back
       (`serviceAreas` is now built from seller coverage, one entry per shop pincode)
 - [x] **Profile & settings**: account menu item and page (photo, name, mobile, email, password), no
       role label for guests, mobile + password sign-in, forgot password by mobile OTP or email link
-- [ ] **URL routing**: step 1 done: `react-router-dom` (`BrowserRouter` in `main.tsx`); every portal,
+- [x] **URL routing**: `react-router-dom` (`BrowserRouter` in `main.tsx`); every portal,
       customer screen, account screen and Profile has a path (`src/routing/routes.ts`: `/`, `/cart`,
       `/checkout`, `/orders`, `/orders/:orderNumber`, `/login`, `/signup`, `/forgot-password`,
       `/reset-password`, `/verify-phone`, `/profile`, `/seller/…`, `/admin/…`), unknown paths show
       Page not found. `App.tsx` derives the screen from the URL and its old setters navigate.
       Account screens and Profile go back to the page that opened them (`state.from`, history back);
       reset / email-change links use `/reset-password` and `/profile?email=changed` (old query links
-      are rewritten in `main.tsx`). Step 2 left: home tabs, shop menus, quick category / item /
-      search pages in the URL
+      are rewritten in `main.tsx`). Inside the home: `/t/:vertical` (tab; ids lower-cased, `_` → `-`),
+      `/t/:vertical/shop/:shopSlug` (menu; a slug not in this location's list shows "not available here"),
+      quick store `/t/quick/c/:category`, `/t/quick/search?q=` and `?item=:id` for the item sheet;
+      `/cart/:vertical`, `/checkout/:vertical`. `/` shows the remembered tab (`grambazaar_vertical`).
+      Inner pages opened in-app pass `state.from` so their Back is a history back
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt

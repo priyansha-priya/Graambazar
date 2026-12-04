@@ -1,7 +1,9 @@
 /**
  * The app's URLs: every portal screen, customer screen, account screen and Profile has a path.
  * `parseRoute` turns a pathname into the screen to show; the `*Path` helpers build paths.
- * Inner screens (home tabs, shop menus, quick category / item pages) still use state.
+ * Home tabs, shop menus and the quick store's category / search / item pages have paths too:
+ *   /t/:vertical, /t/:vertical/shop/:shop, /t/:vertical/c/:category, /t/:vertical/search?q=…,
+ *   and ?item=:id on any quick page for the item sheet. Cart and checkout: /cart/:vertical, /checkout/:vertical.
  */
 import type { SellerViewType } from '../components/layout/SellerSidebar';
 import type { AdminModuleKey } from '../types/admin';
@@ -83,8 +85,45 @@ export const authPath = (screen: AuthScreenType) => AUTH_PATHS[screen];
 export const orderTrackingPath = (orderNumber: string) => `/orders/${encodeURIComponent(orderNumber)}`;
 export const customerPath = (view: Exclude<CustomerView, 'ORDER_TRACKING'>) => CUSTOMER_PATHS[view];
 
+/** Vertical ids are upper case (QUICK, FOOD, HOME_SERVICES); paths use `quick`, `food`, `home-services`. */
+export const verticalSlug = (verticalId: string) => verticalId.toLowerCase().replace(/_/g, '-');
+const verticalFromSlug = (slug: string) => decodeURIComponent(slug).toUpperCase().replace(/-/g, '_');
+const tab = (verticalId: string) => `/t/${encodeURIComponent(verticalSlug(verticalId))}`;
+
+export const homePath = (verticalId: string | null) => (verticalId ? tab(verticalId) : '/');
+export const shopPath = (verticalId: string, shopSlug: string) => `${tab(verticalId)}/shop/${encodeURIComponent(shopSlug)}`;
+export const quickCategoryPath = (verticalId: string, category: string) => `${tab(verticalId)}/c/${encodeURIComponent(category)}`;
+export const quickSearchPath = (verticalId: string, query: string) =>
+  `${tab(verticalId)}/search?${new URLSearchParams({ q: query }).toString()}`;
+export const cartPath = (verticalId: string | null) => (verticalId ? `/cart/${encodeURIComponent(verticalSlug(verticalId))}` : '/cart');
+export const checkoutPath = (verticalId: string | null) =>
+  verticalId ? `/checkout/${encodeURIComponent(verticalSlug(verticalId))}` : '/checkout';
+
+/** The quick store's item sheet is `?item=:id` on top of whichever quick page opened it. */
+export function withItem(pathname: string, search: string, itemId: string | null): string {
+  const params = new URLSearchParams(search);
+  if (itemId) params.set('item', itemId);
+  else params.delete('item');
+  const query = params.toString();
+  return query ? `${pathname}?${query}` : pathname;
+}
+
+/** The page inside a home tab. */
+export type HomePage =
+  | { kind: 'tab' }
+  | { kind: 'shop'; shop: string }
+  | { kind: 'category'; category: string }
+  | { kind: 'search' };
+
 export type ParsedRoute =
-  | { kind: 'customer'; view: CustomerView; orderNumber: string | null }
+  | {
+      kind: 'customer';
+      view: CustomerView;
+      orderNumber: string | null;
+      /** The vertical named in the path (home tab, cart, checkout); null for `/`, `/cart`, … */
+      vertical: string | null;
+      home: HomePage;
+    }
   | { kind: 'seller'; view: SellerViewType }
   | { kind: 'admin'; view: AdminModuleKey }
   | { kind: 'auth'; screen: AuthScreenType }
@@ -93,6 +132,8 @@ export type ParsedRoute =
 
 const findKey = <K extends string>(segments: Record<K, string>, segment: string): K | undefined =>
   (Object.keys(segments) as K[]).find((key) => segments[key] === segment);
+
+const TAB: HomePage = { kind: 'tab' };
 
 /** The screen for a pathname (trailing slashes ignored). Unknown paths are `notFound`. */
 export function parseRoute(pathname: string): ParsedRoute {
@@ -112,10 +153,26 @@ export function parseRoute(pathname: string): ParsedRoute {
   if (path === PROFILE_PATH) return { kind: 'profile' };
 
   const customer = findKey(CUSTOMER_PATHS, path);
-  if (customer) return { kind: 'customer', view: customer, orderNumber: null };
+  if (customer) return { kind: 'customer', view: customer, orderNumber: null, vertical: null, home: TAB };
   const tracking = /^\/orders\/([^/]+)$/.exec(path);
   if (tracking) {
-    return { kind: 'customer', view: 'ORDER_TRACKING', orderNumber: decodeURIComponent(tracking[1]) };
+    return { kind: 'customer', view: 'ORDER_TRACKING', orderNumber: decodeURIComponent(tracking[1]), vertical: null, home: TAB };
+  }
+  const basket = /^\/(cart|checkout)\/([^/]+)$/.exec(path);
+  if (basket) {
+    return { kind: 'customer', view: basket[1] === 'cart' ? 'CART' : 'CHECKOUT', orderNumber: null, vertical: verticalFromSlug(basket[2]), home: TAB };
+  }
+  const home = /^\/t\/([^/]+)(?:\/(shop|c)\/([^/]+)|\/(search))?$/.exec(path);
+  if (home) {
+    const [, slug, kind, value, search] = home;
+    const page: HomePage = search
+      ? { kind: 'search' }
+      : kind === 'shop'
+        ? { kind: 'shop', shop: decodeURIComponent(value) }
+        : kind === 'c'
+          ? { kind: 'category', category: decodeURIComponent(value) }
+          : TAB;
+    return { kind: 'customer', view: 'MARKETPLACE', orderNumber: null, vertical: verticalFromSlug(slug), home: page };
   }
   return { kind: 'notFound', portal: 'CUSTOMER' };
 }

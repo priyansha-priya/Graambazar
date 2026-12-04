@@ -3,6 +3,7 @@ import { MapPin } from 'lucide-react';
 import { PageSkeleton } from '../../components/feedback/Skeletons';
 import { useLocation } from '../../contexts/LocationContext';
 import type { PublicVertical } from '../../types/verticals';
+import type { HomePage } from '../../routing/routes';
 import { Button } from '../../components/ui/Button';
 import { QuickCommerceView } from '../quick/QuickCommerceView';
 import { CartBar } from '../cart/CartBar';
@@ -13,7 +14,11 @@ import { VerticalShopList } from './VerticalShopList';
 interface CustomerHomeProps {
   /** The chosen vertical id; null or an unknown id falls back to the first tab. */
   activeVerticalId: string | null;
+  /** The page inside the tab, from the URL (shop menu, quick category / search). */
+  page: HomePage;
   onSelectVertical: (id: string) => void;
+  /** Called with the first tab when the chosen one is not offered here. */
+  onFallbackVertical: (id: string) => void;
   onChooseLocation: () => void;
   onOpenCart: () => void;
 }
@@ -21,7 +26,9 @@ interface CustomerHomeProps {
 /** Customer home: section tabs from `GET /api/catalog/verticals`, then the chosen section. */
 export const CustomerHome: React.FC<CustomerHomeProps> = ({
   activeVerticalId,
+  page,
   onSelectVertical,
+  onFallbackVertical,
   onChooseLocation,
   onOpenCart,
 }) => {
@@ -47,8 +54,8 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
   const fallbackId = verticals?.[0]?.id;
   const knownId = verticals?.some((v) => v.id === activeVerticalId) ?? false;
   useEffect(() => {
-    if (fallbackId && !knownId) onSelectVertical(fallbackId);
-  }, [fallbackId, knownId, onSelectVertical]);
+    if (fallbackId && !knownId) onFallbackVertical(fallbackId);
+  }, [fallbackId, knownId, onFallbackVertical]);
 
   if (!verticals) {
     return error ? (
@@ -96,13 +103,20 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
         <div id="vertical-panel" role="tabpanel" aria-labelledby={`vertical-tab-${active.id}`}>
           <QuickCommerceView
             vertical={{ id: active.id, name: active.name, kind: 'QUICK' }}
+            page={page}
             onChooseLocation={onChooseLocation}
             onOpenCart={onOpenCart}
           />
         </div>
       ) : location ? (
         <div className="mx-auto max-w-6xl px-4 py-5 pb-28">
-          <VerticalShopList key={active.id} vertical={active} location={location} onChooseLocation={onChooseLocation} />
+          <VerticalShopList
+            key={active.id}
+            vertical={active}
+            shopSlug={page.kind === 'shop' ? page.shop : null}
+            location={location}
+            onChooseLocation={onChooseLocation}
+          />
         </div>
       ) : (
         <div id="vertical-panel" role="tabpanel" aria-labelledby={`vertical-tab-${active.id}`} className="mx-auto max-w-xl p-6 text-center">

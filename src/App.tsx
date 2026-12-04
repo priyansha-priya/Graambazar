@@ -8,7 +8,10 @@ import { useLocation as useRouterLocation, useNavigate } from 'react-router-dom'
 import {
   adminPath,
   authPath,
+  cartPath,
+  checkoutPath,
   customerPath,
+  homePath,
   orderTrackingPath,
   parseRoute,
   portalOf,
@@ -242,10 +245,6 @@ function MainMarketplaceApp() {
     [navigate, currentPath]
   );
   const setActivePortalRole = useCallback((role: UserPortalRole) => go(lastPortalPath.current[role]), [go]);
-  const setCustomerView = useCallback(
-    (view: CustomerView) => go(customerPath(view === 'ORDER_TRACKING' ? 'ORDER_HISTORY' : view)),
-    [go]
-  );
   const openOrderTracking = useCallback(
     (orderNumber: string, options?: { replace?: boolean }) => go(orderTrackingPath(orderNumber), options),
     [go]
@@ -307,14 +306,39 @@ function MainMarketplaceApp() {
   const [isSellerMobileOpen, setIsSellerMobileOpen] = useState(false);
   const [isAdminMobileOpen, setIsAdminMobileOpen] = useState(false);
 
-  // Home section tab (a vertical id from GET /api/catalog/verticals), remembered on this device.
-  const [activeVerticalId, setActiveVerticalId] = useState<string | null>(() => {
+  // Home section tab (a vertical id from GET /api/catalog/verticals): the one in the URL
+  // (/t/:vertical, /cart/:vertical, /checkout/:vertical), else the last one, remembered on this device.
+  const [storedVerticalId, setStoredVerticalId] = useState<string | null>(() => {
     try {
       return localStorage.getItem(VERTICAL_STORAGE_KEY);
     } catch {
       return null;
     }
   });
+  const urlVerticalId = route.kind === 'customer' ? route.vertical : null;
+  const activeVerticalId = urlVerticalId ?? storedVerticalId;
+  const rememberVertical = useCallback((id: string) => {
+    setStoredVerticalId(id);
+    try {
+      localStorage.setItem(VERTICAL_STORAGE_KEY, id);
+    } catch {
+      // Remembering the tab is only a convenience.
+    }
+  }, []);
+  useEffect(() => {
+    if (urlVerticalId) rememberVertical(urlVerticalId);
+  }, [urlVerticalId, rememberVertical]);
+
+  // Customer screens. Home, cart and checkout carry the vertical (the active one unless given).
+  const setCustomerView = useCallback(
+    (view: CustomerView, verticalId: string | null = activeVerticalId) => {
+      if (view === 'MARKETPLACE') go(homePath(verticalId));
+      else if (view === 'CART') go(cartPath(verticalId));
+      else if (view === 'CHECKOUT') go(checkoutPath(verticalId));
+      else go(customerPath(view === 'ORDER_TRACKING' ? 'ORDER_HISTORY' : view));
+    },
+    [go, activeVerticalId]
+  );
   // Below lg (1024px) the customer header is too wide with every control, so the role switcher and
   // the All Sections button live only in the customer drawer there (it offers both).
   // The seller and admin sidebars have their own "All Sections Menu", so the header button can go too.
@@ -385,19 +409,21 @@ function MainMarketplaceApp() {
     );
   }, [activePortalRole, activeVerticalId, sellerView, adminView, setThemeMode, setLightOnly]);
 
-  const handleSelectVertical = useCallback((id: string) => {
-    setActiveVerticalId(id);
-    try {
-      localStorage.setItem(VERTICAL_STORAGE_KEY, id);
-    } catch {
-      // Remembering the tab is only a convenience.
-    }
-  }, []);
+  // Choosing a tab opens its page. The home screen's own fallback (the URL's vertical is not offered
+  // at this location) replaces the URL; on `/` it only remembers the tab shown.
+  const handleSelectVertical = useCallback((id: string) => go(homePath(id)), [go]);
+  const handleFallbackVertical = useCallback(
+    (id: string) => {
+      if (urlVerticalId) navigate(homePath(id), { replace: true });
+      else rememberVertical(id);
+    },
+    [urlVerticalId, navigate, rememberVertical]
+  );
 
   // The drawer and the all-sections menu still name the old Food / Grocery sections;
   // grocery now lives in the Quick section.
-  const handleSwitchVertical = (legacyVertical: 'FOOD' | 'GROCERY') =>
-    handleSelectVertical(legacyVertical === 'FOOD' ? 'FOOD' : QUICK_VERTICAL_ID);
+  const legacyVerticalId = (legacyVertical?: 'FOOD' | 'GROCERY') =>
+    legacyVertical ? (legacyVertical === 'FOOD' ? 'FOOD' : QUICK_VERTICAL_ID) : activeVerticalId;
 
   // The seller's real queue: new + in-progress orders, and new orders waiting to be accepted.
   const sellerPendingCount = sellerOrders.filter((o) => {
@@ -1067,7 +1093,7 @@ function MainMarketplaceApp() {
                 onBackToShopping={() => setCustomerView('MARKETPLACE')}
                 onProceedToCheckout={() => setCustomerView('CHECKOUT')}
                 onChooseLocation={() => setAddressPicker('location')}
-                onSwitchVertical={handleSelectVertical}
+                onSwitchVertical={(id) => setCustomerView('CART', id)}
               />
             ) : customerView === 'CHECKOUT' ? (
               <CheckoutView
@@ -1108,7 +1134,9 @@ function MainMarketplaceApp() {
             ) : (
               <CustomerHome
                 activeVerticalId={activeVerticalId}
+                page={route.kind === 'customer' ? route.home : { kind: 'tab' }}
                 onSelectVertical={handleSelectVertical}
+                onFallbackVertical={handleFallbackVertical}
                 onChooseLocation={() => setAddressPicker('location')}
                 onOpenCart={() => setCustomerView('CART')}
               />
@@ -1121,12 +1149,7 @@ function MainMarketplaceApp() {
       <CustomerDrawer
         isOpen={isCustomerDrawerOpen}
         onClose={() => setIsCustomerDrawerOpen(false)}
-        onNavigate={(view, category) => {
-          setCustomerView(view);
-          if (category) {
-            handleSwitchVertical(category);
-          }
-        }}
+        onNavigate={(view, category) => setCustomerView(view, legacyVerticalId(category))}
         onTrackOrder={(orderId) => openOrderTracking(orderId)}
         onOpenVillageModal={() => setAddressPicker('location')}
         onOpenAllSections={() => setIsAllSectionsOpen(true)}
@@ -1143,12 +1166,7 @@ function MainMarketplaceApp() {
         customerVertical={activeVerticalId === 'FOOD' ? 'FOOD' : 'GROCERY'}
         sellerView={sellerView}
         adminView={adminView}
-        onNavigateCustomer={(view, vertical) => {
-          setCustomerView(view);
-          if (vertical) {
-            handleSwitchVertical(vertical);
-          }
-        }}
+        onNavigateCustomer={(view, vertical) => setCustomerView(view, legacyVerticalId(vertical))}
         onTrackLatestOrder={() => {
           const targetOrder = customerActiveOrders[0] || customerOrders[0];
           if (targetOrder) {
