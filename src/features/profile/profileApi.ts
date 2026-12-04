@@ -46,7 +46,7 @@ export async function updateName(name: string): Promise<void> {
 export async function requestEmailChange(newEmail: string): Promise<void> {
   const { error } = await authClient.changeEmail({
     newEmail: newEmail.trim(),
-    callbackURL: `${window.location.origin}/?profile=email-changed`,
+    callbackURL: `${window.location.origin}/profile?email=changed`,
   });
   if (error) throw new Error(authErrorMessage(error, 'Unable to change your email right now.'));
 }

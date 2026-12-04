@@ -3,7 +3,22 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation as useRouterLocation, useNavigate } from 'react-router-dom';
+import {
+  adminPath,
+  authPath,
+  customerPath,
+  orderTrackingPath,
+  parseRoute,
+  portalOf,
+  PROFILE_PATH,
+  sellerPath,
+  type CustomerView,
+  type ReturnState,
+  type UserPortalRole,
+} from './routing/routes';
+import { NotFoundScreen } from './routing/NotFoundScreen';
 import {
   ShoppingBag,
   Store,
@@ -144,8 +159,6 @@ const ADMIN_VIEW_LABELS: Record<AdminViewType, string> = {
   AUDIT_LOGS: 'Immutable Audit Trail',
 };
 
-type UserPortalRole = 'CUSTOMER' | 'SELLER' | 'ADMIN';
-type CustomerView = 'MARKETPLACE' | 'CART' | 'CHECKOUT' | 'ORDER_TRACKING' | 'ORDER_HISTORY' | 'MY_UDHAR';
 
 const VERTICAL_STORAGE_KEY = 'grambazaar_vertical';
 const QUICK_VERTICAL_ID = 'QUICK';
@@ -192,25 +205,85 @@ function MainMarketplaceApp() {
     isInitialLoading: isAdminDataLoading,
   } = useAdmin();
 
-  // Master Portal Mode (Customer vs Seller vs Admin)
-  const [activePortalRole, setActivePortalRole] = useState<UserPortalRole>('CUSTOMER');
+  // The screen comes from the URL (src/routing/routes.ts): the portal, each portal's screen, the
+  // account screens and Profile. The setters below navigate; the old names are kept.
+  const routerLocation = useRouterLocation();
+  const navigate = useNavigate();
+  const route = useMemo(() => parseRoute(routerLocation.pathname), [routerLocation.pathname]);
+  const activePortalRole: UserPortalRole = portalOf(route);
+  const customerView: CustomerView = route.kind === 'customer' ? route.view : 'MARKETPLACE';
+  const activeTrackingOrderId = route.kind === 'customer' ? route.orderNumber : null;
+  const sellerView: SellerViewType = route.kind === 'seller' ? route.view : 'DASHBOARD';
+  const adminView: AdminViewType = route.kind === 'admin' ? route.view : 'DASHBOARD';
+  const authScreen: AuthScreenType | null = route.kind === 'auth' ? route.screen : null;
+  const isProfileOpen = route.kind === 'profile';
+  const currentPath = `${routerLocation.pathname}${routerLocation.search}`;
+  // The page an account screen or Profile was opened from (absent when the URL was opened directly).
+  const returnTo = (routerLocation.state as ReturnState | null)?.from;
 
-  // Authentication UI View & Logout Modal State (UI-only)
-  // The forgot-password email link returns to /?auth=reset-password&token=… (or &error=…).
-  const [authScreen, setAuthScreen] = useState<AuthScreenType | null>(() =>
-    new URLSearchParams(window.location.search).get('auth') === 'reset-password' ? 'RESET_PASSWORD' : null
+  // Each portal reopens on its last screen when you switch back to it.
+  const lastPortalPath = useRef<Record<UserPortalRole, string>>({ CUSTOMER: '/', SELLER: '/seller', ADMIN: '/admin' });
+  useEffect(() => {
+    if (route.kind === 'customer' || route.kind === 'seller' || route.kind === 'admin') {
+      lastPortalPath.current[portalOf(route)] = currentPath;
+    }
+  }, [route, currentPath]);
+
+  // A new screen starts at the top.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [routerLocation.pathname]);
+
+  // Going to the page already open adds no history entry (e.g. clicking the current portal tab).
+  const go = useCallback(
+    (path: string, options?: { replace?: boolean }) => {
+      if (path !== currentPath) navigate(path, options);
+    },
+    [navigate, currentPath]
   );
+  const setActivePortalRole = useCallback((role: UserPortalRole) => go(lastPortalPath.current[role]), [go]);
+  const setCustomerView = useCallback(
+    (view: CustomerView) => go(customerPath(view === 'ORDER_TRACKING' ? 'ORDER_HISTORY' : view)),
+    [go]
+  );
+  const openOrderTracking = useCallback(
+    (orderNumber: string, options?: { replace?: boolean }) => go(orderTrackingPath(orderNumber), options),
+    [go]
+  );
+  const setSellerView = useCallback((view: SellerViewType) => go(sellerPath(view)), [go]);
+  const setAdminView = useCallback((view: AdminViewType) => go(adminPath(view)), [go]);
+
+  // Account screens and Profile go back to the page they were opened from (history back, so the
+  // browser's Back button and this agree); opened directly, they go home.
+  const closeOverlay = useCallback(() => {
+    if (returnTo) navigate(-1);
+    else navigate('/', { replace: true });
+  }, [navigate, returnTo]);
+  const setAuthScreen = useCallback(
+    (screen: AuthScreenType | null) => {
+      if (screen === null) {
+        closeOverlay();
+      } else if (route.kind === 'auth') {
+        // Moving between account screens keeps one history entry and the same page to return to.
+        navigate(authPath(screen), { replace: true, state: routerLocation.state });
+      } else {
+        navigate(authPath(screen), { state: { from: currentPath } satisfies ReturnState });
+      }
+    },
+    [closeOverlay, navigate, route.kind, routerLocation.state, currentPath]
+  );
+  const setIsProfileOpen = useCallback(
+    (open: boolean) => {
+      if (!open) closeOverlay();
+      else if (route.kind !== 'profile') navigate(PROFILE_PATH, { state: { from: currentPath } satisfies ReturnState });
+    },
+    [closeOverlay, navigate, route.kind, currentPath]
+  );
+
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
-  // Profile & account settings page (full screen, reachable from every portal's account menu).
-  // The email change link returns to /?profile=email-changed, which reopens it.
-  const [isProfileOpen, setIsProfileOpen] = useState(
-    () => new URLSearchParams(window.location.search).get('profile') === 'email-changed'
-  );
   const [profileNotice, setProfileNotice] = useState<ProfileNotice | null>(null);
-  const openLoginFromProfile = useCallback(() => {
-    setIsProfileOpen(false);
-    setAuthScreen('LOGIN');
-  }, []);
+  // Profile → sign in → back to Profile (the login screen returns to the page that opened it).
+  const openLoginFromProfile = useCallback(() => setAuthScreen('LOGIN'), [setAuthScreen]);
 
   // Email/Google accounts need a verified mobile number before the API accepts their orders:
   // ask once per signed-in account (they can choose "Do this later"). Not while an auth screen
@@ -234,8 +307,6 @@ function MainMarketplaceApp() {
   const [isSellerMobileOpen, setIsSellerMobileOpen] = useState(false);
   const [isAdminMobileOpen, setIsAdminMobileOpen] = useState(false);
 
-  // Customer sub-navigation
-  const [customerView, setCustomerView] = useState<CustomerView>('MARKETPLACE');
   // Home section tab (a vertical id from GET /api/catalog/verticals), remembered on this device.
   const [activeVerticalId, setActiveVerticalId] = useState<string | null>(() => {
     try {
@@ -263,25 +334,21 @@ function MainMarketplaceApp() {
     if (!authUser) setAddressPicker((current) => (current === 'location' ? current : null));
   }, [authUser]);
   const locationLabel = location ? formatLocation(location) : 'Add delivery location';
-  const [activeTrackingOrderId, setActiveTrackingOrderId] = useState<string | null>(null);
 
-  // Seller sub-navigation & notification dropdown
-  const [sellerView, setSellerView] = useState<SellerViewType>('DASHBOARD');
+  // Seller notification dropdown
   const [isSellerNotifOpen, setIsSellerNotifOpen] = useState(false);
-
-  // Admin sub-navigation
-  const [adminView, setAdminView] = useState<AdminViewType>('DASHBOARD');
-
-  // If active admin switches to a role without view access to the current module, fall back to DASHBOARD
-  useEffect(() => {
-    if (activePortalRole === 'ADMIN' && !hasPermission(adminView, 'view')) {
-      setAdminView('DASHBOARD');
-    }
-  }, [activePortalRole, adminView, currentAdmin.id, hasPermission]);
 
   // Only an active admin sees admin screens; everyone else gets the access gate.
   const isActiveAdmin = Boolean(currentAdmin.id) && currentAdmin.status !== 'SUSPENDED';
   const showAdminPortal = activePortalRole === 'ADMIN' && !authLoading && isActiveAdmin;
+
+  // An admin URL for a module this admin's role cannot view goes to the dashboard. Only once the
+  // admin is known: before that every check fails, and a deep link must not be thrown away.
+  useEffect(() => {
+    if (route.kind === 'admin' && !authLoading && isActiveAdmin && !hasPermission(adminView, 'view')) {
+      navigate(adminPath('DASHBOARD'), { replace: true });
+    }
+  }, [route.kind, adminView, authLoading, isActiveAdmin, currentAdmin.id, hasPermission, navigate]);
 
   // Notification toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -291,20 +358,19 @@ function MainMarketplaceApp() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // Back from the email change link: say how it went and tidy the address bar.
+  // Back from the email change link (/profile?email=changed, or &error=…): say how it went and
+  // tidy the address bar.
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('profile') !== 'email-changed') return;
+    if (route.kind !== 'profile') return;
+    const params = new URLSearchParams(routerLocation.search);
+    if (params.get('email') !== 'changed') return;
     setProfileNotice(
       params.has('error')
         ? { tone: 'error', text: 'That email link is invalid or has expired. Please request a new one.' }
         : { tone: 'success', text: 'Your email address is updated.' }
     );
-    params.delete('profile');
-    params.delete('error');
-    const query = params.toString();
-    window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
-  }, []);
+    navigate(PROFILE_PATH, { replace: true, state: routerLocation.state });
+  }, [route.kind, routerLocation.search, routerLocation.state, navigate]);
 
   // Section colours follow the home tab (Quick = emerald, other sections = tangerine); the seller
   // and admin portals use tangerine. The Udhari screens still use hardcoded light colours, so they
@@ -348,7 +414,6 @@ function MainMarketplaceApp() {
   const handleOpenSellerOrderTerminal = (sellerId: string, notifId?: string) => {
     // Notifications name a store; open it only if it is one of the user's own stores.
     if (sellerStores.some((s) => s.id === sellerId)) selectSellerStore(sellerId);
-    setActivePortalRole('SELLER');
     setSellerView('TERMINAL');
     setIsSellerNotifOpen(false);
     dismissLatestNotification();
@@ -432,13 +497,23 @@ function MainMarketplaceApp() {
           portal: 'CUSTOMER',
         };
 
+  if (route.kind === 'notFound') {
+    const home = route.portal === 'SELLER' ? sellerPath('DASHBOARD') : route.portal === 'ADMIN' ? adminPath('DASHBOARD') : '/';
+    return (
+      <NotFoundScreen
+        homeLabel={route.portal === 'CUSTOMER' ? 'Go to Tazgo home' : `Go to the ${route.portal === 'SELLER' ? 'seller' : 'admin'} dashboard`}
+        onGoHome={() => navigate(home, { replace: true })}
+      />
+    );
+  }
+
   if (isProfileOpen && authScreen === null) {
     return (
       <ProfileScreen
         notice={profileNotice}
         onBack={() => {
-          setIsProfileOpen(false);
           setProfileNotice(null);
+          setIsProfileOpen(false);
         }}
         onRequireLogin={openLoginFromProfile}
       />
@@ -1002,8 +1077,8 @@ function MainMarketplaceApp() {
                 onRequireAuth={(verifyPhone) => setAuthScreen(verifyPhone ? 'VERIFY_PHONE' : 'LOGIN')}
                 onOrderSuccess={(orderNumber) => {
                   void refreshCustomerOrders();
-                  setActiveTrackingOrderId(orderNumber);
-                  setCustomerView('ORDER_TRACKING');
+                  // Replace checkout: Back from the new order goes to the cart's page, not an empty checkout.
+                  openOrderTracking(orderNumber, { replace: true });
                   showToast(`Order ${orderNumber} placed successfully.`);
                 }}
               />
@@ -1021,10 +1096,7 @@ function MainMarketplaceApp() {
                 onBackToHome={() => {
                   setCustomerView('MARKETPLACE');
                 }}
-                onTrackOrder={(orderKey) => {
-                  setActiveTrackingOrderId(orderKey);
-                  setCustomerView('ORDER_TRACKING');
-                }}
+                onTrackOrder={(orderKey) => openOrderTracking(orderKey)}
                 onRequireAuth={() => setAuthScreen('LOGIN')}
               />
             ) : customerView === 'MY_UDHAR' ? (
@@ -1055,20 +1127,11 @@ function MainMarketplaceApp() {
             handleSwitchVertical(category);
           }
         }}
-        onTrackOrder={(orderId) => {
-          setActiveTrackingOrderId(orderId);
-          setCustomerView('ORDER_TRACKING');
-        }}
+        onTrackOrder={(orderId) => openOrderTracking(orderId)}
         onOpenVillageModal={() => setAddressPicker('location')}
         onOpenAllSections={() => setIsAllSectionsOpen(true)}
-        onSwitchToSeller={(view) => {
-          setActivePortalRole('SELLER');
-          setSellerView(view);
-        }}
-        onSwitchToAdmin={() => {
-          setActivePortalRole('ADMIN');
-          setAdminView('DASHBOARD');
-        }}
+        onSwitchToSeller={(view) => setSellerView(view)}
+        onSwitchToAdmin={() => setAdminView('DASHBOARD')}
       />
 
       {/* Universal All Sections Directory Menu */}
@@ -1081,18 +1144,15 @@ function MainMarketplaceApp() {
         sellerView={sellerView}
         adminView={adminView}
         onNavigateCustomer={(view, vertical) => {
-          setActivePortalRole('CUSTOMER');
           setCustomerView(view);
           if (vertical) {
             handleSwitchVertical(vertical);
           }
         }}
         onTrackLatestOrder={() => {
-          setActivePortalRole('CUSTOMER');
           const targetOrder = customerActiveOrders[0] || customerOrders[0];
           if (targetOrder) {
-            setActiveTrackingOrderId(targetOrder.orderNumber);
-            setCustomerView('ORDER_TRACKING');
+            openOrderTracking(targetOrder.orderNumber);
           } else {
             setCustomerView('ORDER_HISTORY');
           }
@@ -1101,14 +1161,8 @@ function MainMarketplaceApp() {
           setActivePortalRole('CUSTOMER');
           setAddressPicker('location');
         }}
-        onNavigateSeller={(view) => {
-          setActivePortalRole('SELLER');
-          setSellerView(view);
-        }}
-        onNavigateAdmin={(view) => {
-          setActivePortalRole('ADMIN');
-          setAdminView(view);
-        }}
+        onNavigateSeller={(view) => setSellerView(view)}
+        onNavigateAdmin={(view) => setAdminView(view)}
         onOpenAuthScreen={(screen) => {
           setAuthScreen(screen);
         }}
