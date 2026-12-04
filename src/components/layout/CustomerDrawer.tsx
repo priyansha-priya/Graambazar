@@ -9,7 +9,6 @@ import { lockBodyScroll } from '../../utils/scrollLock';
 import {
   X,
   Home,
-  Utensils,
   ShoppingBag,
   ClipboardList,
   BookOpen,
@@ -40,6 +39,9 @@ import { useCustomerOrders } from '../../contexts/CustomerOrdersContext';
 import { useUdhari } from '../../contexts/UdhariContext';
 import { formatINR } from '../../utils/currency';
 import { formatDateTime } from '../../utils/dates';
+import type { PublicVertical } from '../../types/verticals';
+import { fetchVerticals, isAbort } from '../../features/verticals/verticalApi';
+import { verticalIcon } from '../../features/verticals/VerticalTabs';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 
@@ -48,7 +50,8 @@ interface CustomerDrawerProps {
   onClose: () => void;
   onNavigate: (
     view: 'MARKETPLACE' | 'CART' | 'CHECKOUT' | 'ORDER_HISTORY' | 'MY_UDHAR',
-    category?: 'FOOD' | 'GROCERY'
+    /** A section (vertical id from GET /api/catalog/verticals) to open; the current one when absent. */
+    verticalId?: string
   ) => void;
   onTrackOrder: (orderId: string) => void;
   onOpenVillageModal: () => void;
@@ -84,6 +87,18 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
   const { colorScheme, setColorScheme } = useTheme();
 
   const [activeTab, setActiveTab] = useState<DrawerTab>('MENU');
+  // The sections offered at this location (same list as the home tabs), loaded when the drawer opens.
+  const [verticals, setVerticals] = useState<PublicVertical[]>([]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const controller = new AbortController();
+    fetchVerticals(location, controller.signal)
+      .then(setVerticals)
+      .catch((err) => {
+        if (!isAbort(err)) setVerticals([]);
+      });
+    return () => controller.abort();
+  }, [isOpen, location]);
   const [orderFilter, setOrderFilter] = useState<OrderListFilter>('ALL');
 
   const onCloseRef = useRef(onClose);
@@ -131,18 +146,15 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
       icon: <Home className="w-4 h-4 text-brand-ink" />,
       action: () => onNavigate('MARKETPLACE'),
     },
-    {
-      label: 'Food Delivery',
-      hindiLabel: 'होटल व ढाबा डिलीवरी',
-      icon: <Utensils className="w-4 h-4 text-warning" />,
-      action: () => onNavigate('MARKETPLACE', 'FOOD'),
-    },
-    {
-      label: 'Grocery & Essentials',
-      hindiLabel: 'किराना व दैनिक सामान',
-      icon: <ShoppingBag className="w-4 h-4 text-brand-ink" />,
-      action: () => onNavigate('MARKETPLACE', 'GROCERY'),
-    },
+    ...verticals.map((vertical) => {
+      const Icon = verticalIcon(vertical);
+      return {
+        label: vertical.name,
+        hindiLabel: vertical.hindiName ?? '',
+        icon: <Icon className="w-4 h-4 text-brand-ink" />,
+        action: () => onNavigate('MARKETPLACE', vertical.id),
+      };
+    }),
   ];
 
   const accountOrderItems = [
@@ -222,7 +234,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
               <h3 className="font-extrabold text-base tracking-tight leading-none">
                 Tazgo
               </h3>
-              <p className="text-[11px] text-white/80 mt-1">Village Food &amp; Grocery</p>
+              <p className="text-[11px] text-white/80 mt-1">Fresh food. Fast essentials.</p>
             </div>
           </div>
 
@@ -354,7 +366,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                     </div>
                     <div>
                       <p className="text-xs font-bold text-ink">{item.label}</p>
-                      <p className="text-[10px] text-ink-muted">{item.hindiLabel}</p>
+                      {item.hindiLabel && <p className="text-[10px] text-ink-muted">{item.hindiLabel}</p>}
                     </div>
                   </div>
                   <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
