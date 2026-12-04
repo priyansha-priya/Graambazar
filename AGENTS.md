@@ -71,6 +71,8 @@ town or village. This repo is the React app; the API lives in the separate `back
   `/?profile=email-changed`), mobile through `PhoneOtpForm` (`updatePhoneNumber`), password through
   `authClient.changePassword` or `POST /api/profile/password` when there is none, photo through
   `PUT|DELETE /api/profile/avatar` (shrunk in the browser first). After a change call `reloadAccount()`.
+  `PhoneOtpForm purpose="signIn"` (login screen) signs in as the number's account even when someone
+  is signed in (switch account); elsewhere it adds the number to the signed-in account.
   Sign-in also takes mobile + password. Forgot Password works by mobile OTP or by email link
   (`authClient.requestPasswordReset`, back to `/?auth=reset-password&token=`, which opens
   `ResetPasswordScreen`; `authClient.resetPassword`).
