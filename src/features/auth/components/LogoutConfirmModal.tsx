@@ -50,7 +50,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
               Confirm ending your current session
             </p>
             <p className="text-xs text-ink-muted leading-relaxed">
-              Your saved village preferences, local orders, and udhari records remain safely preserved for your next visit.
+              Your saved addresses and orders stay safe for your next visit.
             </p>
           </div>
         </div>

@@ -100,10 +100,9 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
   return (
     <AuthLayout
       activeScreen="RESET_PASSWORD"
-      visualVariant="marketplace"
       editorialEyebrow="Account Security"
       editorialHeading="Set a fresh password and shop with peace of mind."
-      editorialSubtext="A strong password keeps your personal orders, saved addresses, and local store udhari records safe."
+      editorialSubtext="A strong password keeps your orders and saved addresses safe."
       onChangeScreen={onChangeScreen}
       onReturnToMarketplace={onReturnToMarketplace}
     >
