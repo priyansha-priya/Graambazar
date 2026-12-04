@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { MOCK_SELLERS } from '../constants/mockData';
 import {
   PASSING_EXAM_SCORE_PERCENT,
@@ -22,6 +22,8 @@ import {
   SellerSafetyTrack,
 } from '../types/safety';
 import { useAuth } from './AuthContext';
+import { useSeller } from './SellerContext';
+import type { Seller } from '../types/merchant';
 
 function getTodayDateKey(): string {
   const now = new Date();
@@ -35,8 +37,9 @@ function getDaysFromNowIso(daysAhead: number): string {
   return new Date(Date.now() + daysAhead * 86400_000).toISOString();
 }
 
-function resolveSellerTrack(sellerId: string): SellerSafetyTrack {
-  const found = MOCK_SELLERS.find((s) => s.id === sellerId);
+/** Food or grocery track, from the seller list (which includes the real store being followed). */
+function resolveSellerTrack(sellerId: string, sellers: Seller[] = MOCK_SELLERS): SellerSafetyTrack {
+  const found = sellers.find((s) => s.id === sellerId) ?? MOCK_SELLERS.find((s) => s.id === sellerId);
   return found?.primaryVertical === 'FOOD' ? 'FOOD' : 'GROCERY';
 }
 
@@ -150,6 +153,9 @@ const SafetyContext = createContext<SafetyContextValue | undefined>(undefined);
 
 export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { authUser, getAuthHeaders } = useAuth();
+  const { allSellers } = useSeller();
+  const sellersRef = useRef(allSellers);
+  sellersRef.current = allSellers;
   const [profiles, setProfiles] = useState<Record<string, SellerSafetyProfile>>({});
 
   const safetyRequest = useCallback(
@@ -215,7 +221,7 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (profiles[sellerId]) return profiles[sellerId];
       return {
         sellerId,
-        track: resolveSellerTrack(sellerId),
+        track: resolveSellerTrack(sellerId, allSellers),
         completedModuleIds: [],
         checklistSubmissions: [],
         examAttempts: [],
@@ -224,7 +230,7 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         suspendedForSafety: false,
       };
     },
-    [profiles]
+    [profiles, allSellers]
   );
 
   const getSellerMetrics = useCallback(
@@ -236,7 +242,7 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const toggleModuleCompletion = useCallback(
     (sellerId: string, moduleId: string) => {
-      const track = resolveSellerTrack(sellerId);
+      const track = resolveSellerTrack(sellerId, sellersRef.current);
       setProfiles((prev) => {
         const current = prev[sellerId] ?? {
           sellerId,
@@ -280,7 +286,7 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const markModuleCompleted = useCallback(
     (sellerId: string, moduleId: string) => {
-      const track = resolveSellerTrack(sellerId);
+      const track = resolveSellerTrack(sellerId, sellersRef.current);
       setProfiles((prev) => {
         const current = prev[sellerId] ?? {
           sellerId,

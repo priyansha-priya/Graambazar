@@ -5,8 +5,16 @@ export interface ManagedStore {
   status: string;
   isPaused: boolean;
   city: string;
+  locality: string | null;
+  addressLine: string;
+  pincode: string;
+  contactPhone: string;
+  /** True for the store's owner; false when an admin opens it for support. */
+  isOwner: boolean;
   /** Primary vertical first. */
   verticals: string[];
+  /** Display name of the primary vertical, e.g. "Food & Restaurants". */
+  primaryVerticalName: string | null;
   offersDelivery: boolean;
   offersPickup: boolean;
 }
