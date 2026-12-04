@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { Seller } from '../types/merchant';
+import type { ManagedStore } from '../types/sellerOrders';
 import { MOCK_SELLERS } from '../constants/mockData';
 import { useAuth } from './AuthContext';
 
@@ -27,7 +28,8 @@ interface SellerContextType {
   activeSeller: Seller;
   allSellers: Seller[];
   setActiveSellerId: (sellerId: string) => void;
-  toggleShopOpenState: () => void;
+  /** Makes the real store chosen in SellerOrdersContext the active seller (name, address, pause). */
+  followStore: (store: ManagedStore) => void;
   updateSellerProfile: (
     patch: SellerProfileUpdatePayload
   ) => Promise<{ success: boolean; message: string }>;
@@ -47,32 +49,7 @@ interface SellerContextType {
 
 const SellerContext = createContext<SellerContextType | undefined>(undefined);
 
-const FALLBACK_RUNNERS: InHouseRunner[] = [
-  {
-    id: 'run_1',
-    name: 'Ramesh Patel',
-    phone: '9876543220',
-    role: 'Shop Runner',
-    activeOrdersCount: 1,
-    isAvailable: true,
-  },
-  {
-    id: 'run_2',
-    name: 'Mahesh Kumar',
-    phone: '9876543221',
-    role: 'Delivery Staff',
-    activeOrdersCount: 0,
-    isAvailable: true,
-  },
-  {
-    id: 'run_3',
-    name: 'Sonu Sharma',
-    phone: '9876543222',
-    role: 'Family Helper',
-    activeOrdersCount: 0,
-    isAvailable: true,
-  },
-];
+
 
 export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { authUser, getAuthHeaders } = useAuth();
@@ -84,7 +61,7 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   // Base seller metadata hydrated with live operational profiles from PostgreSQL
   const [sellers, setSellers] = useState<Seller[]>(MOCK_SELLERS);
   const [isBuzzerEnabled, setIsBuzzerEnabled] = useState<boolean>(true);
-  const [runners, setRunners] = useState<InHouseRunner[]>(FALLBACK_RUNNERS);
+  const [runners, setRunners] = useState<InHouseRunner[]>([]);
 
   const hydrateSellerProfiles = useCallback(async () => {
     try {
@@ -134,10 +111,8 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   }, []);
 
   const refreshSellerRunners = useCallback(async () => {
-    if (!authUser) {
-      setRunners(FALLBACK_RUNNERS);
-      return;
-    }
+    setRunners([]);
+    if (!authUser) return;
     try {
       const headers = await getAuthHeaders();
       if (!headers) return;
@@ -170,62 +145,58 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   const activeSeller =
     sellers.find((s) => s.id === activeSellerId) || sellers[0];
 
-  const toggleShopOpenState = () => {
-    const current = sellers.find((s) => s.id === activeSellerId);
-    if (!current) return;
-    const nextPaused = !current.isPaused;
-    const targetId = current.id;
-
-    setSellers((prev) =>
-      prev.map((s) =>
-        s.id === targetId
-          ? {
-              ...s,
-              isPaused: nextPaused,
-              isOpenNow: !nextPaused,
-            }
-          : s
-      )
-    );
-
-    void (async () => {
-      try {
-        const headers = await getAuthHeaders();
-        if (!headers) {
-          void hydrateSellerProfiles();
-          return;
-        }
-        const res = await fetch(`/api/seller/${encodeURIComponent(targetId)}/status`, {
-          method: 'PATCH',
-          headers,
-          body: JSON.stringify({ isPaused: nextPaused }),
-        });
-        if (res.ok) {
-          const data = (await res.json()) as {
-            status?: { id: string; isOpenNow: boolean; isPaused: boolean };
-          };
-          if (data.status) {
-            setSellers((prev) =>
-              prev.map((s) =>
-                s.id === targetId
-                  ? {
-                      ...s,
-                      isOpenNow: data.status!.isOpenNow,
-                      isPaused: data.status!.isPaused,
-                    }
-                  : s
-              )
-            );
-            return;
-          }
-        }
-        void hydrateSellerProfiles();
-      } catch (error) {
-        console.error('Failed to persist seller availability status:', error);
-        void hydrateSellerProfiles();
+  const followStore = useCallback((store: ManagedStore) => {
+    const villageName = store.locality || store.city;
+    const primaryVertical: Seller['primaryVertical'] = store.verticals[0] === 'FOOD' ? 'FOOD' : 'GROCERY';
+    setSellers((prev) => {
+      const known = prev.some((s) => s.id === store.id);
+      if (known) {
+        return prev.map((s) =>
+          s.id === store.id
+            ? {
+                ...s,
+                publicName: store.name,
+                contactPhone: store.contactPhone,
+                addressLine: store.addressLine,
+                villageName,
+                primaryVertical,
+                isPaused: store.isPaused,
+              }
+            : s
+        );
       }
-    })();
-  };
+      // A real store the demo list doesn't have: only the fields the screens show are real.
+      const seller: Seller = {
+        id: store.id,
+        ownerUserId: '',
+        publicName: store.name,
+        sellerType: primaryVertical === 'FOOD' ? 'RESTAURANT' : 'KIRANA',
+        primaryVertical,
+        contactPhone: store.contactPhone,
+        villageId: store.pincode,
+        villageName,
+        serviceableVillageIds: [store.pincode],
+        addressLine: store.addressLine,
+        status: 'APPROVED',
+        isOpenNow: !store.isPaused,
+        isPaused: store.isPaused,
+        fulfilmentModes: [
+          ...(store.offersDelivery ? (['DELIVERY'] as const) : []),
+          ...(store.offersPickup ? (['PICKUP'] as const) : []),
+        ],
+        deliveryRadiusKm: 0,
+        minimumOrderPaise: 0,
+        packagingFeePaise: 0,
+        deliveryFeePaise: 0,
+        operatingHours: { openingTime: '', closingTime: '', closedDays: [] },
+        rating: 0,
+        reviewCount: 0,
+        createdAt: '',
+      };
+      return [...prev, seller];
+    });
+    setActiveSellerId(store.id);
+  }, []);
 
   const updateSellerProfile = async (
     patch: SellerProfileUpdatePayload
@@ -424,7 +395,7 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         activeSeller,
         allSellers: sellers,
         setActiveSellerId,
-        toggleShopOpenState,
+        followStore,
         updateSellerProfile,
         isBuzzerEnabled,
         toggleBuzzer,

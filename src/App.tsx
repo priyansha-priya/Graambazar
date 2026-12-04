@@ -169,8 +169,14 @@ function MainMarketplaceApp() {
     activeOrders: customerActiveOrders,
     refresh: refreshCustomerOrders,
   } = useCustomerOrders();
-  const { orders: sellerOrders, newOrderCount: sellerNewOrderCount, store: sellerStore } = useSellerOrders();
-  const { activeSeller, setActiveSellerId } = useSeller();
+  const {
+    orders: sellerOrders,
+    newOrderCount: sellerNewOrderCount,
+    store: sellerStore,
+    stores: sellerStores,
+    selectStore: selectSellerStore,
+  } = useSellerOrders();
+  const { activeSeller } = useSeller();
   const { getCustomerLedgersGrouped } = useUdhari();
   const {
     currentAdmin,
@@ -329,16 +335,15 @@ function MainMarketplaceApp() {
     return group === 'NEW' || group === 'IN_PROGRESS';
   }).length;
   const incomingOrdersCount = sellerNewOrderCount;
-  // The orders, products and stock screens run on the real store; the other seller screens still
-  // show the demo store until they move to the real endpoints.
-  const sellerScreenStoreName =
-    ['TERMINAL', 'CATALOG', 'INVENTORY'].includes(sellerView) && sellerStore ? sellerStore.name : activeSeller.publicName;
+  // Every seller screen works on the signed-in user's real store (SellerContext follows it).
+  const sellerScreenStoreName = sellerStore?.name ?? 'Seller portal';
 
   const unreadSellerNotifs = sellerNotifications.filter((n) => !n.read);
   const sellerHeaderBadgeCount = Math.max(sellerPendingCount, incomingOrdersCount);
 
   const handleOpenSellerOrderTerminal = (sellerId: string, notifId?: string) => {
-    setActiveSellerId(sellerId);
+    // Notifications name a store; open it only if it is one of the user's own stores.
+    if (sellerStores.some((s) => s.id === sellerId)) selectSellerStore(sellerId);
     setActivePortalRole('SELLER');
     setSellerView('TERMINAL');
     setIsSellerNotifOpen(false);
@@ -379,12 +384,21 @@ function MainMarketplaceApp() {
       : activePortalRole === 'SELLER'
       ? {
           isSignedIn,
-          name: activeSeller.publicName,
-          identifier: activeSeller.contactPhone,
-          roleLabel: isSignedIn ? 'Seller Partner' : null,
-          imageUrl: null,
-          locationLabel: activeSeller.villageName || (location ? locationLabel : null),
-          initials: getInitials(activeSeller.publicName),
+          // The signed-in person, not the store; the role follows their real stores.
+          name: isSignedIn ? customerName || 'Tazgo seller' : 'Guest',
+          identifier: isSignedIn
+            ? authUser?.email || (dbProfile?.phone ? `+91 ${dbProfile.phone}` : authUser?.phoneNumber) || ''
+            : 'Not signed in',
+          roleLabel: !isSignedIn
+            ? null
+            : sellerStores.some((s) => s.isOwner)
+            ? 'Seller Partner'
+            : sellerStores.length > 0
+            ? 'Admin (support)'
+            : null,
+          imageUrl: authUser?.image ?? null,
+          locationLabel: sellerStore ? sellerStore.locality || sellerStore.city : null,
+          initials: isSignedIn ? getInitials(customerName || 'Tazgo') : 'G',
           portal: 'SELLER',
         }
       : isSignedIn
@@ -963,6 +977,7 @@ function MainMarketplaceApp() {
                   onOpenTerminal={() => setSellerView('TERMINAL')}
                   onOpenDispatch={() => setSellerView('DISPATCH')}
                   onOpenAnalytics={() => setSellerView('ANALYTICS')}
+                  onRequireAuth={() => setAuthScreen('LOGIN')}
                 />
               )}
               {sellerView === 'ANALYTICS' && <SellerAnalyticsView />}

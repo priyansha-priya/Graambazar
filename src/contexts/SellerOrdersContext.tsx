@@ -26,6 +26,8 @@ interface SellerOrdersContextType {
   newOrderCount: number;
   refresh: () => Promise<void>;
   act: (orderNumber: string, status: string, reason?: string) => Promise<void>;
+  /** Pauses or resumes the chosen store (`PATCH /api/seller/:sellerCode/status`). */
+  setPaused: (paused: boolean) => Promise<void>;
 }
 
 const SellerOrdersContext = createContext<SellerOrdersContextType | undefined>(undefined);
@@ -53,7 +55,7 @@ function playNewOrderSound() {
 
 export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { authUser, authLoading } = useAuth();
-  const { isBuzzerEnabled } = useSeller();
+  const { isBuzzerEnabled, followStore } = useSeller();
   const userId = authUser?.uid ?? null;
 
   const [stores, setStores] = useState<ManagedStore[]>([]);
@@ -98,6 +100,11 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
   }, [userId, authLoading]);
 
   const store = stores.find((s) => s.id === storeId) ?? stores[0] ?? null;
+
+  // The other seller screens (SellerContext) work on the same store.
+  useEffect(() => {
+    if (store) followStore(store);
+  }, [store, followStore]);
 
   const selectStore = useCallback((id: string) => {
     setStoreId(id);
@@ -165,6 +172,22 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
     [store, refresh]
   );
 
+  const setPaused = useCallback(
+    async (paused: boolean) => {
+      if (!store) return;
+      const response = await fetch(`/api/seller/${encodeURIComponent(store.id)}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isPaused: paused }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { status?: { isPaused: boolean }; error?: string };
+      if (!response.ok || !data.status) throw new Error(data.error || 'Unable to change the store status.');
+      const isPaused = data.status.isPaused;
+      setStores((prev) => prev.map((s) => (s.id === store.id ? { ...s, isPaused } : s)));
+    },
+    [store]
+  );
+
   const value = useMemo<SellerOrdersContextType>(
     () => ({
       stores,
@@ -178,8 +201,9 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
       newOrderCount: orders.filter((o) => sellerOrderGroup(o.status) === 'NEW').length,
       refresh,
       act,
+      setPaused,
     }),
-    [stores, storesLoading, store, selectStore, orders, ordersLoading, error, lastUpdated, refresh, act]
+    [stores, storesLoading, store, selectStore, orders, ordersLoading, error, lastUpdated, refresh, act, setPaused]
   );
 
   return <SellerOrdersContext.Provider value={value}>{children}</SellerOrdersContext.Provider>;

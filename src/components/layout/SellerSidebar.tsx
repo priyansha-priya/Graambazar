@@ -74,12 +74,28 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
     if (!isMobileOpen) return;
     return lockBodyScroll();
   }, [isMobileOpen]);
-  const { activeSeller, toggleShopOpenState, isBuzzerEnabled, toggleBuzzer } = useSeller();
-  const { orders: storeOrders } = useSellerOrders();
+  const { activeSeller, isBuzzerEnabled, toggleBuzzer } = useSeller();
+  const { orders: storeOrders, store, setPaused } = useSellerOrders();
   const { getSellerMetrics } = useSafety();
+  const [pausing, setPausing] = useState(false);
+  const [pauseError, setPauseError] = useState('');
 
-  const isStoreOpen = activeSeller.isOpenNow && !activeSeller.isPaused;
+  // The signed-in user's real store (SellerOrdersContext); no store = nothing to switch.
+  const isStoreOpen = Boolean(store && !store.isPaused);
   const safetyMetrics = getSellerMetrics(activeSeller.id);
+
+  const togglePause = async () => {
+    if (!store) return;
+    setPausing(true);
+    setPauseError('');
+    try {
+      await setPaused(!store.isPaused);
+    } catch (err) {
+      setPauseError(err instanceof Error ? err.message : 'Unable to change the store status.');
+    } finally {
+      setPausing(false);
+    }
+  };
 
   // The real store's new and in-progress orders.
   const pendingCount = storeOrders.filter((o) => ['NEW', 'IN_PROGRESS'].includes(sellerOrderGroup(o.status))).length;
@@ -176,11 +192,13 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
           {!isCollapsed && (
             <div className="truncate text-left">
               <h2 className="font-extrabold text-white text-xs truncate">
-                {activeSeller.publicName}
+                {store ? store.name : 'No store yet'}
               </h2>
-              <span className="text-[10px] font-semibold text-brand-vivid block">
-                {activeSeller.primaryVertical === 'FOOD' ? 'Restaurant & Dhaba' : 'Kirana & Essentials'}
-              </span>
+              {store?.primaryVerticalName && (
+                <span className="text-[10px] font-semibold text-brand-vivid block truncate">
+                  {store.primaryVerticalName}
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -205,19 +223,29 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
                 }`}
               />
               <span className="text-xs font-bold text-white">
-                {isStoreOpen ? 'Accepting Orders' : 'Store Paused'}
+                {!store ? 'No store linked' : isStoreOpen ? 'Accepting Orders' : 'Store Paused'}
               </span>
             </div>
-            <button
-              onClick={toggleShopOpenState}
-              className={`p-1.5 rounded-full transition-colors cursor-pointer ${
-                isStoreOpen ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30' : 'bg-green-500/20 text-green-400 hover:bg-green-500/30'
-              }`}
-              title={isStoreOpen ? 'Pause Store' : 'Open Store'}
-            >
-              <Power className="w-3.5 h-3.5" />
-            </button>
+            {store && (
+              <button
+                type="button"
+                onClick={() => void togglePause()}
+                disabled={pausing}
+                className={`p-1.5 rounded-full transition-colors cursor-pointer disabled:opacity-50 ${
+                  isStoreOpen ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30' : 'bg-green-500/20 text-green-400 hover:bg-green-500/30'
+                }`}
+                title={isStoreOpen ? 'Pause Store' : 'Open Store'}
+                aria-label={isStoreOpen ? 'Pause store' : 'Resume store'}
+              >
+                <Power className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
+          {pauseError && (
+            <p role="alert" className="mt-1 text-[11px] font-semibold text-red-400">
+              {pauseError}
+            </p>
+          )}
 
           <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
             <span>Audio Buzzer</span>
