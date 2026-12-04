@@ -166,12 +166,6 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
       action: () => onNavigate('CART'),
     },
     {
-      label: 'Checkout & Payment',
-      hindiLabel: 'चेकआउट व भुगतान',
-      icon: <CreditCard className="w-4 h-4 text-brand-ink" />,
-      action: () => onNavigate('CHECKOUT'),
-    },
-    {
       label: 'My Orders & Live Tracking',
       hindiLabel: 'मेरे आर्डर व लाइव ट्रैकिंग',
       icon: <ClipboardList className="w-4 h-4 text-brand-ink" />,
