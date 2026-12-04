@@ -7,6 +7,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { lockBodyScroll } from '../../utils/scrollLock';
 import {
+  MessageCircle,
   X,
   Home,
   ShoppingBag,
@@ -37,6 +38,7 @@ import { formatLocation, useLocation } from '../../contexts/LocationContext';
 import { useCart } from '../../contexts/CartContext';
 import { useCustomerOrders } from '../../contexts/CustomerOrdersContext';
 import { useUdhari } from '../../contexts/UdhariContext';
+import { useAdmin } from '../../contexts/AdminContext';
 import { formatINR } from '../../utils/currency';
 import { formatDateTime } from '../../utils/dates';
 import type { PublicVertical } from '../../types/verticals';
@@ -85,6 +87,11 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
   const { orders, activeOrders, pastOrders } = useCustomerOrders();
   const { getCustomerLedgersGrouped } = useUdhari();
   const { colorScheme, setColorScheme } = useTheme();
+  // Tagline and support numbers come from Admin → Settings (platform_settings, public to everyone).
+  const { platformSettings } = useAdmin();
+  const tagline = platformSettings.tagline.trim() || 'Fresh food. Fast essentials.';
+  const helpline = platformSettings.supportPhone.trim();
+  const whatsapp = platformSettings.whatsappSupport.trim();
 
   const [activeTab, setActiveTab] = useState<DrawerTab>('MENU');
   // The sections offered at this location (same list as the home tabs), loaded when the drawer opens.
@@ -228,7 +235,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
               <h3 className="font-extrabold text-base tracking-tight leading-none">
                 Tazgo
               </h3>
-              <p className="text-[11px] text-white/80 mt-1">Fresh food. Fast essentials.</p>
+              <p className="text-[11px] text-white/80 mt-1">{tagline}</p>
             </div>
           </div>
 
@@ -536,15 +543,31 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
               <div className="p-3 bg-page rounded-xl border border-line space-y-2">
                 <div className="flex items-center gap-2 text-xs font-semibold text-ink">
                   <ShieldCheck className="w-4 h-4 text-brand-ink" />
-                  <span>Local Village Trust Guarantee</span>
+                  <span>Straight from shops near you</span>
                 </div>
                 <p className="text-[11px] text-ink-muted leading-relaxed">
-                  Direct village delivery by shop&apos;s runners. Cash on Delivery and Direct UPI supported.
+                  Orders go directly to the shop, delivered by its own riders. Pay with Cash on Delivery.
                 </p>
-                <div className="flex items-center gap-2 pt-1 text-[11px] text-brand-ink font-bold">
-                  <Phone className="w-3.5 h-3.5" />
-                  <span>Helpline: +91 98111 22233</span>
-                </div>
+                {helpline && (
+                  <a
+                    href={`tel:${helpline.replace(/[^\d+]/g, '')}`}
+                    className="flex items-center gap-2 pt-1 text-[11px] text-brand-ink font-bold hover:underline"
+                  >
+                    <Phone className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Helpline: {helpline}</span>
+                  </a>
+                )}
+                {whatsapp && (
+                  <a
+                    href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-[11px] text-brand-ink font-bold hover:underline"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>WhatsApp: {whatsapp}</span>
+                  </a>
+                )}
               </div>
             </div>
           </div>

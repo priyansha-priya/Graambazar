@@ -524,8 +524,8 @@ export type AdminUserInput = Pick<AdminUser, 'name' | 'email' | 'phone' | 'role'
 const DEFAULT_PLATFORM_SETTINGS: PlatformSettingsRecord = {
   platformName: 'Tazgo',
   tagline: 'Fresh food. Fast essentials.',
-  supportPhone: '+91 1800-120-4455',
-  whatsappSupport: '+91 98111 22200',
+  supportPhone: '',
+  whatsappSupport: '',
   defaultDeliveryEnabled: true,
   defaultPickupEnabled: true,
   allowMultiVerticalSellers: true,
