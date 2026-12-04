@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocation as useRouterLocation, useNavigate } from 'react-router-dom';
 import { Bike, Clock, MapPin, Search, Star, Store, X } from 'lucide-react';
 import { ShopListSkeleton } from '../../components/feedback/Skeletons';
 import { formatLocation, type LocationContextValue } from '../../contexts/LocationContext';
@@ -7,6 +8,7 @@ import { Button } from '../../components/ui/Button';
 import { fetchVerticalShops, isAbort } from './verticalApi';
 import { verticalIcon } from './VerticalTabs';
 import { ShopMenuView } from './ShopMenuView';
+import { homePath, shopPath, type ReturnState } from '../../routing/routes';
 
 const BUSINESS_TYPE_LABELS: Record<string, string> = {
   RESTAURANT: 'Restaurant',
@@ -29,16 +31,20 @@ const distanceLabel = (km: number | null | undefined) =>
 
 interface VerticalShopListProps {
   vertical: PublicVertical;
+  /** The shop whose menu is open (`/t/:vertical/shop/:shop`), or null for the list. */
+  shopSlug: string | null;
   location: LocationContextValue;
   onChooseLocation: () => void;
 }
 
-export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, location, onChooseLocation }) => {
+export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, shopSlug, location, onChooseLocation }) => {
+  const navigate = useNavigate();
+  const routerLocation = useRouterLocation();
+  const listPath = homePath(vertical.id);
   const [shops, setShops] = useState<PublicShop[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
-  const [openShop, setOpenShop] = useState<PublicShop | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const retry = useCallback(() => setReloadKey((key) => key + 1), []);
 
@@ -47,7 +53,6 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, lo
     setLoading(true);
     setError('');
     setSearch('');
-    setOpenShop(null);
     fetchVerticalShops(location, vertical.id, controller.signal)
       .then((list) => setShops(list))
       .catch((err) => {
@@ -71,10 +76,41 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, lo
     );
   }, [shops, search]);
 
-  if (openShop) {
+  // A shop opened from the list goes back to it (history back); opened from a link, Back shows the list.
+  const openShop = (shop: PublicShop) =>
+    navigate(shopPath(vertical.id, shop.id), { state: { from: listPath } satisfies ReturnState });
+  const backToList = () => {
+    if ((routerLocation.state as ReturnState | null)?.from === listPath) navigate(-1);
+    else navigate(listPath, { replace: true });
+  };
+
+  if (shopSlug) {
+    const shop = shops.find((s) => s.id === shopSlug);
     return (
       <div id="vertical-panel" role="tabpanel" aria-labelledby={`vertical-tab-${vertical.id}`}>
-        <ShopMenuView vertical={vertical} shop={openShop} onBack={() => setOpenShop(null)} />
+        {shop ? (
+          <ShopMenuView vertical={vertical} shop={shop} onBack={backToList} />
+        ) : loading ? (
+          <ShopListSkeleton />
+        ) : (
+          <div className="mx-auto max-w-xl rounded-2xl border border-line bg-card p-6 text-center">
+            <Store className="mx-auto h-8 w-8 text-brand-ink" aria-hidden="true" />
+            <h1 className="mt-3 text-lg font-bold text-ink">{error ? 'Unable to load this shop' : 'This shop isn’t available here'}</h1>
+            <p className="mt-1 text-sm text-ink-muted">
+              {error || `It doesn’t deliver to ${formatLocation(location, 'short')} right now, or the link is old.`}
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              {error && (
+                <Button variant="outline" onClick={retry}>
+                  Retry
+                </Button>
+              )}
+              <Button variant="primary" onClick={backToList}>
+                See {vertical.name.toLowerCase()} shops
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -159,7 +195,7 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, lo
             <ul className="grid gap-3 md:grid-cols-2">
               {visibleShops.map((shop) => (
                 <li key={shop.id}>
-                  <ShopCard shop={shop} onOpen={() => setOpenShop(shop)} />
+                  <ShopCard shop={shop} onOpen={() => openShop(shop)} />
                 </li>
               ))}
             </ul>

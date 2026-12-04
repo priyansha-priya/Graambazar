@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
+import type { ReturnState } from '../../../routing/routes';
 
 /** "Continue with Google": redirects to Google and back, signed in. */
 export const GoogleSignInButton: React.FC = () => {
   const { signInWithGoogle } = useAuth();
+  // Back from Google to the page the sign-in screen was opened from, not to /login.
+  const returnPath = (useLocation().state as ReturnState | null)?.from ?? '/';
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | undefined>();
 
@@ -11,7 +15,7 @@ export const GoogleSignInButton: React.FC = () => {
     setError(undefined);
     setLoading(true);
     try {
-      await signInWithGoogle(); // navigates away on success
+      await signInWithGoogle(returnPath); // navigates away on success
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Google sign-in is not available right now.');
       setLoading(false);

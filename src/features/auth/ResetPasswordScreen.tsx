@@ -18,20 +18,23 @@ export interface ResetPasswordScreenProps {
   onReturnToMarketplace: () => void;
 }
 
-/** The reset token the emailed link brought back (/?auth=reset-password&token=…, or &error=…). */
+/** The reset token the emailed link brought back (/reset-password?token=…, or ?error=…). */
 function readResetToken(): string | null {
   const params = new URLSearchParams(window.location.search);
-  if (params.get('auth') !== 'reset-password' || params.has('error')) return null;
+  if (params.has('error')) return null;
   return params.get('token');
 }
 
-/** Removes the token from the address bar and history once it is in state. */
+/**
+ * Removes the token from the address bar once it is in state. Keeps history.state, which the
+ * router uses (its own location keeps the old query; nothing reads it).
+ */
 function clearResetParams() {
   const params = new URLSearchParams(window.location.search);
-  if (!params.has('auth') && !params.has('token')) return;
-  ['auth', 'token', 'error'].forEach((key) => params.delete(key));
+  if (!params.has('token') && !params.has('error')) return;
+  ['token', 'error'].forEach((key) => params.delete(key));
   const query = params.toString();
-  window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
+  window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
 }
 
 export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
