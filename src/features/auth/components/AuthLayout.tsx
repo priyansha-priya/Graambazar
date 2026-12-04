@@ -1,12 +1,10 @@
 import React, { ReactNode, useState } from 'react';
-import { ArrowLeft, MapPin, ShieldCheck, Store } from 'lucide-react';
-import villageHeroImg from '../../../assets/images/auth_village_marketplace_hero_1795426740149.jpg';
-import thaliGroceryImg from '../../../assets/images/auth_thali_grocery_stilllife_1795426742404.jpg';
+import { ArrowLeft, Banknote, UtensilsCrossed, Zap } from 'lucide-react';
+import heroImg from '../../../assets/images/auth_thali_grocery_stilllife_1795426742404.jpg';
 import { AuthScreenType } from '../types';
 
 export interface AuthLayoutProps {
   activeScreen: AuthScreenType;
-  visualVariant?: 'marketplace' | 'culinary';
   editorialEyebrow: string;
   editorialHeading: string;
   editorialSubtext: string;
@@ -24,7 +22,6 @@ const SCREEN_PREVIEW_LINKS: { id: AuthScreenType; label: string }[] = [
 
 export const AuthLayout: React.FC<AuthLayoutProps> = ({
   activeScreen,
-  visualVariant = 'marketplace',
   editorialEyebrow,
   editorialHeading,
   editorialSubtext,
@@ -34,12 +31,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
 }) => {
   const [imageFailed, setImageFailed] = useState(false);
 
-  const heroSrc =
-    visualVariant === 'culinary' ? thaliGroceryImg : villageHeroImg;
-  const heroAlt =
-    visualVariant === 'culinary'
-      ? 'Traditional Indian vegetarian thali served with fresh local produce, spices, and household groceries on natural stone'
-      : 'Sunlit modern Indian village marketplace stall with woven cane baskets of fresh vegetables, grains, spices, and local goods';
+  const heroAlt = 'An Indian thali with fresh vegetables, spices and everyday groceries';
 
   return (
     <div className="auth-surface min-h-screen bg-page text-ink flex flex-col lg:grid lg:grid-cols-12">
@@ -57,7 +49,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
 
         {!imageFailed && (
           <img
-            src={heroSrc}
+            src={heroImg}
             alt={heroAlt}
             referrerPolicy="no-referrer"
             onError={() => setImageFailed(true)}
@@ -102,7 +94,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
           </button>
         </div>
 
-        {/* Bottom Editorial Copy & Village Trust Highlights */}
+        {/* Bottom Editorial Copy & Highlights */}
         <div className="relative z-10 px-6 pb-6 pt-8 sm:px-8 sm:pb-8 lg:px-10 lg:pb-12 space-y-5">
           <div className="space-y-2.5 max-w-md">
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-turmeric-500">
@@ -121,29 +113,29 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
             <div className="grid grid-cols-3 gap-4 text-xs text-white/90">
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 text-white font-semibold">
-                  <Store className="w-3.5 h-3.5 text-green-300 shrink-0" />
-                  <span>Local Shops</span>
+                  <Zap className="w-3.5 h-3.5 text-green-300 shrink-0" aria-hidden="true" />
+                  <span>Instant Delivery</span>
                 </div>
                 <p className="text-[11px] text-white/70 leading-snug">
-                  Trusted kirana &amp; village kitchens
+                  Groceries &amp; essentials in minutes
                 </p>
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 text-white font-semibold">
-                  <MapPin className="w-3.5 h-3.5 text-green-300 shrink-0" />
-                  <span>Nearby Delivery</span>
+                  <UtensilsCrossed className="w-3.5 h-3.5 text-green-300 shrink-0" aria-hidden="true" />
+                  <span>Food &amp; Restaurants</span>
                 </div>
                 <p className="text-[11px] text-white/70 leading-snug">
-                  Doorstep drop or store pickup
+                  Hot meals from kitchens near you
                 </p>
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 text-white font-semibold">
-                  <ShieldCheck className="w-3.5 h-3.5 text-green-300 shrink-0" />
-                  <span>Direct Trust</span>
+                  <Banknote className="w-3.5 h-3.5 text-green-300 shrink-0" aria-hidden="true" />
+                  <span>Cash on Delivery</span>
                 </div>
                 <p className="text-[11px] text-white/70 leading-snug">
-                  Fair pricing &amp; udhari support
+                  Pay when your order arrives
                 </p>
               </div>
             </div>
@@ -164,9 +156,6 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
             <span>Back to Tazgo Marketplace</span>
           </button>
 
-          <p className="text-[11px] font-medium text-ink-muted tracking-wide ml-auto">
-            Rampur Kalan &middot; Devgarh &middot; Local Marketplace
-          </p>
         </div>
 
         {/* Single-Elevation Form Card */}
