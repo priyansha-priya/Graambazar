@@ -17,13 +17,18 @@ export interface PhoneOtpFormProps {
   mobileLabel?: string;
   /** A number (E.164) that may not be entered, e.g. the current one when changing it. */
   currentMobile?: string | null;
+  /**
+   * `signIn` (login screen): sign in as the account that owns the number, also when another
+   * account is signed in (switch account). `addToAccount` (default): a signed-in user gets the
+   * verified number on their own account; signed out it signs in.
+   */
+  purpose?: 'signIn' | 'addToAccount';
   onVerified: () => void;
 }
 
 /**
  * Two steps: enter a mobile number and get an SMS code, then enter the code.
- * Signed out this signs in (creating the account on first use); signed in it adds the
- * verified number to the current account.
+ * Signed out this signs in (creating the account on first use); see `purpose` for signed in.
  */
 export const PhoneOtpForm: React.FC<PhoneOtpFormProps> = ({
   initialMobile = '',
@@ -31,6 +36,7 @@ export const PhoneOtpForm: React.FC<PhoneOtpFormProps> = ({
   verifyLabel = 'Verify & Continue',
   mobileLabel = 'Mobile Number',
   currentMobile = null,
+  purpose = 'addToAccount',
   onVerified,
 }) => {
   const { sendPhoneOtp, verifyPhoneOtp } = useAuth();
@@ -90,7 +96,7 @@ export const PhoneOtpForm: React.FC<PhoneOtpFormProps> = ({
     setError(undefined);
     setBusy(true);
     try {
-      await verifyPhoneOtp(mobile, code);
+      await verifyPhoneOtp(mobile, code, { signIn: purpose === 'signIn' });
       onVerified();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to verify the code right now.');

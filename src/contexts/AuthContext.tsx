@@ -49,7 +49,11 @@ interface AuthContextValue {
    * Checks the SMS code. Signed out: signs in (creating the account on first use).
    * Signed in: adds the verified number to the current account.
    */
-  verifyPhoneOtp: (mobile: string, code: string) => Promise<void>;
+  /**
+   * Checks the SMS code. `signIn`: sign in as the number's account (switching account if someone
+   * is signed in). Otherwise a signed-in user gets the number added to their own account.
+   */
+  verifyPhoneOtp: (mobile: string, code: string, options?: { signIn?: boolean }) => Promise<void>;
   signOutUser: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   /** Reloads the session (name, email, photo) and the app profile after a settings change. */
@@ -186,11 +190,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const verifyPhoneOtp = useCallback(
-    async (mobile: string, code: string) => {
+    async (mobile: string, code: string, options?: { signIn?: boolean }) => {
       const { error } = await authClient.phoneNumber.verify({
         phoneNumber: requireMobile(mobile),
         code: code.trim(),
-        updatePhoneNumber: Boolean(sessionUser),
+        updatePhoneNumber: !options?.signIn && Boolean(sessionUser),
       });
       if (error) throw new Error(authErrorMessage(error, 'Unable to verify the code right now.'));
       await refreshProfile();
