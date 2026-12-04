@@ -60,8 +60,11 @@ town or village. This repo is the React app; the API lives in the separate `back
   states from the server) and `canCancel`; never hard-code order steps or cancel rules. The demo
   `OrderContext` is still used by the other seller screens and the admin screens.
 - **Seller orders:** `SellerOrdersContext` (`stores` from `GET /api/seller/my-stores`, the chosen
-  `store`, its `orders`, `act(orderNumber, status, reason)`, `newOrderCount`). Show only the
-  server's `nextActions` as buttons; never hard-code seller transitions.
+  `store`, its `orders`, `act(orderNumber, status, reason)`, `newOrderCount`,
+  `setPaused(paused)` → `PATCH /api/seller/:sellerCode/pause`). Show only the
+  server's `nextActions` as buttons; never hard-code seller transitions. `SellerContext` follows the
+  chosen store (`followStore`), so the screens still on demo data use the same store id; the
+  dashboard, sidebar store card and seller account menu read the real store and the signed-in user.
 - **Profile & settings** (`src/features/profile/`, opened from the account menu in every portal):
   `GET /api/profile` (`profile` + `features.emailChange` / `features.avatarUpload`), name through
   `authClient.updateUser`, email through `authClient.changeEmail` (link to the new address, back to
@@ -96,7 +99,13 @@ town or village. This repo is the React app; the API lives in the separate `back
 - [x] **Seller orders**: Live Orders Queue
       on `GET /api/seller/my-stores` + `/api/seller/:sellerCode/orders` (`SellerOrdersContext`,
       15 s refresh, new-order sound when the buzzer is on), buttons from `nextActions`, reason
-      prompt for reject / cancel. Dashboard, analytics, dispatch and settings still use demo data
+      prompt for reject / cancel
+- [x] **Seller real store**: dashboard (store header, pause / resume, figures from real orders,
+      runners), sidebar store card and pause, and the seller account menu use the signed-in user's
+      real store (`my-stores`); signed-out and no-store states. Every seller screen follows the one
+      store choice (Analytics and Safety switchers list the real stores, shown with 2+; the safety
+      track comes from the store's vertical); signing out drops it. Analytics figures, dispatch
+      details, settings and safety progress are still demo data
 - [x] **Seller stock & menu**: Menu &
       Products and Inventory & Stock on `/api/seller/:sellerCode/products` (+ `catalog-listings` for
       quick stores) via `useStoreProducts`; edit price / MRP / stock / prep time / max per order,

@@ -26,6 +26,8 @@ interface SellerOrdersContextType {
   newOrderCount: number;
   refresh: () => Promise<void>;
   act: (orderNumber: string, status: string, reason?: string) => Promise<void>;
+  /** Pauses or resumes the chosen store (`PATCH /api/seller/:sellerCode/pause`). */
+  setPaused: (paused: boolean) => Promise<void>;
 }
 
 const SellerOrdersContext = createContext<SellerOrdersContextType | undefined>(undefined);
@@ -53,7 +55,7 @@ function playNewOrderSound() {
 
 export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { authUser, authLoading } = useAuth();
-  const { isBuzzerEnabled } = useSeller();
+  const { isBuzzerEnabled, followStore, clearStore, activeSeller } = useSeller();
   const userId = authUser?.uid ?? null;
 
   const [stores, setStores] = useState<ManagedStore[]>([]);
@@ -98,6 +100,23 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
   }, [userId, authLoading]);
 
   const store = stores.find((s) => s.id === storeId) ?? stores[0] ?? null;
+  const currentStoreId = store?.id ?? null;
+  // The chosen store for callbacks, so a change to its fields (pause) doesn't restart polling.
+  const storeRef = useRef(store);
+  storeRef.current = store;
+
+  // The other seller screens (SellerContext) work on the same store; with no store (signed out,
+  // or an account without one) SellerContext drops the previous user's store.
+  useEffect(() => {
+    if (authLoading || storesLoading) return;
+    if (store) {
+      if (activeSeller.id !== store.id || activeSeller.isPaused !== store.isPaused || activeSeller.publicName !== store.name) {
+        followStore(store);
+      }
+    } else {
+      clearStore();
+    }
+  }, [store, authLoading, storesLoading, activeSeller.id, activeSeller.isPaused, activeSeller.publicName, followStore, clearStore]);
 
   const selectStore = useCallback((id: string) => {
     setStoreId(id);
@@ -109,10 +128,11 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
   }, []);
 
   const refresh = useCallback(async () => {
-    if (!store) return;
+    const current = storeRef.current;
+    if (!current) return;
     const id = ++requestId.current;
     try {
-      const response = await fetch(`/api/seller/${encodeURIComponent(store.id)}/orders`);
+      const response = await fetch(`/api/seller/${encodeURIComponent(current.id)}/orders`);
       const data = (await response.json().catch(() => ({}))) as { orders?: SellerOrder[]; error?: string };
       if (!response.ok) throw new Error(data.error || 'Unable to load orders.');
       if (id !== requestId.current) return;
@@ -128,27 +148,28 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
     } finally {
       if (id === requestId.current) setOrdersLoading(false);
     }
-  }, [store]);
+  }, []);
 
-  // Load the chosen store's orders, then keep them fresh.
+  // Load the chosen store's orders, then keep them fresh (only a different store starts over).
   useEffect(() => {
     requestId.current += 1;
     seenNew.current = null;
     setOrders([]);
     setError('');
     setLastUpdated(null);
-    if (!store) return;
+    if (!currentStoreId) return;
     setOrdersLoading(true);
     void refresh();
     const timer = window.setInterval(() => void refresh(), POLL_MS);
     return () => window.clearInterval(timer);
-  }, [store, refresh]);
+  }, [currentStoreId, refresh]);
 
   const act = useCallback(
     async (orderNumber: string, status: string, reason?: string) => {
-      if (!store) return;
+      const current = storeRef.current;
+      if (!current) return;
       const response = await fetch(
-        `/api/seller/${encodeURIComponent(store.id)}/orders/${encodeURIComponent(orderNumber)}/status`,
+        `/api/seller/${encodeURIComponent(current.id)}/orders/${encodeURIComponent(orderNumber)}/status`,
         {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
@@ -162,7 +183,24 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
       }
       await refresh();
     },
-    [store, refresh]
+    [refresh]
+  );
+
+  const setPaused = useCallback(
+    async (paused: boolean) => {
+      const current = storeRef.current;
+      if (!current) return;
+      const response = await fetch(`/api/seller/${encodeURIComponent(current.id)}/pause`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isPaused: paused }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { status?: { isPaused: boolean }; error?: string };
+      if (!response.ok || !data.status) throw new Error(data.error || 'Unable to change the store status.');
+      const isPaused = data.status.isPaused;
+      setStores((prev) => prev.map((s) => (s.id === current.id ? { ...s, isPaused } : s)));
+    },
+    []
   );
 
   const value = useMemo<SellerOrdersContextType>(
@@ -178,8 +216,9 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
       newOrderCount: orders.filter((o) => sellerOrderGroup(o.status) === 'NEW').length,
       refresh,
       act,
+      setPaused,
     }),
-    [stores, storesLoading, store, selectStore, orders, ordersLoading, error, lastUpdated, refresh, act]
+    [stores, storesLoading, store, selectStore, orders, ordersLoading, error, lastUpdated, refresh, act, setPaused]
   );
 
   return <SellerOrdersContext.Provider value={value}>{children}</SellerOrdersContext.Provider>;
