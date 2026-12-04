@@ -526,6 +526,7 @@ const DEFAULT_PLATFORM_SETTINGS: PlatformSettingsRecord = {
   tagline: 'Fresh food. Fast essentials.',
   supportPhone: '',
   whatsappSupport: '',
+  supportEmail: '',
   defaultDeliveryEnabled: true,
   defaultPickupEnabled: true,
   allowMultiVerticalSellers: true,

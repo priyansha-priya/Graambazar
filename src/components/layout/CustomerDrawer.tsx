@@ -7,6 +7,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { lockBodyScroll } from '../../utils/scrollLock';
 import {
+  Mail,
   MessageCircle,
   X,
   Home,
@@ -92,6 +93,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
   const tagline = platformSettings.tagline.trim() || 'Fresh food. Fast essentials.';
   const helpline = platformSettings.supportPhone.trim();
   const whatsapp = platformSettings.whatsappSupport.trim();
+  const supportEmail = platformSettings.supportEmail?.trim() ?? '';
 
   const [activeTab, setActiveTab] = useState<DrawerTab>('MENU');
   // The sections offered at this location (same list as the home tabs), loaded when the drawer opens.
@@ -566,6 +568,15 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                   >
                     <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>WhatsApp: {whatsapp}</span>
+                  </a>
+                )}
+                {supportEmail && (
+                  <a
+                    href={`mailto:${supportEmail}`}
+                    className="flex items-center gap-2 text-[11px] text-brand-ink font-bold hover:underline break-all"
+                  >
+                    <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Email: {supportEmail}</span>
                   </a>
                 )}
               </div>
