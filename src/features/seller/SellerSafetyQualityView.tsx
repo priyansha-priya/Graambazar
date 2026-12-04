@@ -27,6 +27,7 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import { useSeller } from '../../contexts/SellerContext';
+import { useSellerOrders } from '../../contexts/SellerOrdersContext';
 import { useSafety } from '../../contexts/SafetyContext';
 import {
   PASSING_EXAM_SCORE_PERCENT,
@@ -42,7 +43,9 @@ import { Modal } from '../../components/ui/Modal';
 type SafetyTab = 'OVERVIEW' | 'TRAINING' | 'CHECKLIST' | 'EXAM';
 
 export const SellerSafetyQualityView: React.FC = () => {
-  const { activeSeller, allSellers, setActiveSellerId } = useSeller();
+  const { activeSeller } = useSeller();
+  // The real stores this user manages (the same choice as the other seller screens).
+  const { stores, store, selectStore } = useSellerOrders();
   const {
     getSellerProfile,
     getSellerMetrics,
@@ -199,22 +202,25 @@ export const SellerSafetyQualityView: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          {/* Quick Switch Between Food & Grocery Shops */}
-          <div className="flex items-center gap-2 bg-page border border-line rounded-full px-3 h-10">
-            <Store className="w-4 h-4 text-brand-ink shrink-0" />
-            <select
-              aria-label="Switch active shop"
-              value={activeSeller.id}
-              onChange={(e) => setActiveSellerId(e.target.value)}
-              className="bg-transparent text-xs font-bold text-ink outline-none pr-1 max-w-[200px] cursor-pointer"
-            >
-              {allSellers.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.publicName} ({s.primaryVertical === 'FOOD' ? 'Food' : 'Grocery'})
-                </option>
-              ))}
-            </select>
-          </div>
+          {/* Store switcher: only for someone with more than one real store */}
+          {store && stores.length > 1 && (
+            <div className="flex items-center gap-2 bg-page border border-line rounded-full px-3 h-10">
+              <Store className="w-4 h-4 text-brand-ink shrink-0" />
+              <select
+                aria-label="Switch active shop"
+                value={store.id}
+                onChange={(e) => selectStore(e.target.value)}
+                className="bg-transparent text-xs font-bold text-ink outline-none pr-1 max-w-[200px] cursor-pointer"
+              >
+                {stores.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                    {s.primaryVerticalName ? ` (${s.primaryVerticalName})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {metrics.isCertified && profile.certificateNumber && (
             <Button

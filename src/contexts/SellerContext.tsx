@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { Seller } from '../types/merchant';
 import type { ManagedStore } from '../types/sellerOrders';
 import { MOCK_SELLERS } from '../constants/mockData';
@@ -30,6 +30,8 @@ interface SellerContextType {
   setActiveSellerId: (sellerId: string) => void;
   /** Makes the real store chosen in SellerOrdersContext the active seller (name, address, pause). */
   followStore: (store: ManagedStore) => void;
+  /** Forgets the real store (signed out, or no store): back to the demo default. */
+  clearStore: () => void;
   updateSellerProfile: (
     patch: SellerProfileUpdatePayload
   ) => Promise<{ success: boolean; message: string }>;
@@ -110,7 +112,10 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     }
   }, []);
 
+  const runnersRequest = useRef(0);
   const refreshSellerRunners = useCallback(async () => {
+    // Only the latest request may set the list (a slow reply for the previous store is ignored).
+    const requestId = ++runnersRequest.current;
     setRunners([]);
     if (!authUser) return;
     try {
@@ -120,9 +125,9 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         `/api/seller/${encodeURIComponent(activeSellerId)}/runners`,
         { headers }
       );
-      if (!res.ok) return;
+      if (!res.ok || requestId !== runnersRequest.current) return;
       const data = (await res.json()) as { runners?: InHouseRunner[] };
-      if (Array.isArray(data.runners)) {
+      if (requestId === runnersRequest.current && Array.isArray(data.runners)) {
         setRunners(data.runners);
       }
     } catch (error) {
@@ -149,8 +154,17 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     const villageName = store.locality || store.city;
     const primaryVertical: Seller['primaryVertical'] = store.verticals[0] === 'FOOD' ? 'FOOD' : 'GROCERY';
     setSellers((prev) => {
-      const known = prev.some((s) => s.id === store.id);
-      if (known) {
+      const current = prev.find((s) => s.id === store.id);
+      if (current) {
+        const unchanged =
+          current.publicName === store.name &&
+          current.contactPhone === store.contactPhone &&
+          current.addressLine === store.addressLine &&
+          current.villageName === villageName &&
+          current.primaryVertical === primaryVertical &&
+          current.isPaused === store.isPaused;
+        // Same values: keep the same array, so screens keyed on activeSeller don't reset.
+        if (unchanged) return prev;
         return prev.map((s) =>
           s.id === store.id
             ? {
@@ -196,6 +210,12 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       return [...prev, seller];
     });
     setActiveSellerId(store.id);
+  }, []);
+
+  const clearStore = useCallback(() => {
+    const demoIds = new Set(MOCK_SELLERS.map((s) => s.id));
+    setSellers((prev) => (prev.every((s) => demoIds.has(s.id)) ? prev : prev.filter((s) => demoIds.has(s.id))));
+    setActiveSellerId((prev) => (demoIds.has(prev) ? prev : MOCK_SELLERS[0].id));
   }, []);
 
   const updateSellerProfile = async (
@@ -396,6 +416,7 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         allSellers: sellers,
         setActiveSellerId,
         followStore,
+        clearStore,
         updateSellerProfile,
         isBuzzerEnabled,
         toggleBuzzer,

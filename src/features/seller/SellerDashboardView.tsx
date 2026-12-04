@@ -35,7 +35,7 @@ function summarize(orders: SellerOrder[]) {
   const newOrders = orders.filter((o) => sellerOrderGroup(o.status) === 'NEW');
   const deliveredToday = orders.filter((o) => o.status === 'completed' && isToday(completedAt(o)));
   const outForDelivery = orders.filter((o) => o.status === 'out_for_delivery');
-  const codToCollect = outForDelivery.filter((o) => o.paymentMethod === 'COD' && o.paymentStatus !== 'PAID');
+  const codToCollect = outForDelivery.filter((o) => o.paymentMethod === 'COD' && o.paymentStatus === 'pending');
   const sum = (list: SellerOrder[]) => list.reduce((acc, o) => acc + o.totalPaise, 0);
   return {
     needingAction: needingAction.length,

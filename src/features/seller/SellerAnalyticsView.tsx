@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSeller } from '../../contexts/SellerContext';
+import { useSellerOrders } from '../../contexts/SellerOrdersContext';
 import { useOrders } from '../../contexts/OrderContext';
 import { formatINR } from '../../utils/currency';
 import { KPICard } from '../../components/data-display/KPICard';
@@ -74,7 +75,9 @@ interface LiveSellerAnalytics {
 
 export const SellerAnalyticsView: React.FC = () => {
   const { authUser, getAuthHeaders } = useAuth();
-  const { activeSeller, allSellers, setActiveSellerId } = useSeller();
+  const { activeSeller } = useSeller();
+  // The real stores this user manages (the same choice as the other seller screens).
+  const { stores, store, selectStore } = useSellerOrders();
   const { orders } = useOrders();
 
   const [timeRange, setTimeRange] = useState<TimeRange>('7D');
@@ -464,18 +467,21 @@ export const SellerAnalyticsView: React.FC = () => {
               Store Analytics & Insights
             </h1>
 
-            {/* Store Switcher */}
-            <select
-              value={activeSeller.id}
-              onChange={(e) => setActiveSellerId(e.target.value)}
-              className="text-xs font-semibold px-2.5 py-1 bg-surface-muted border border-line-strong rounded-lg outline-none text-ink cursor-pointer"
-            >
-              {allSellers.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.publicName} ({s.villageName})
-                </option>
-              ))}
-            </select>
+            {/* Store switcher: only for someone with more than one real store */}
+            {store && stores.length > 1 && (
+              <select
+                aria-label="Switch store"
+                value={store.id}
+                onChange={(e) => selectStore(e.target.value)}
+                className="text-xs font-semibold px-2.5 py-1 bg-surface-muted border border-line-strong rounded-lg outline-none text-ink cursor-pointer"
+              >
+                {stores.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.city})
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
           <p className="text-xs text-ink-muted mt-0.5">
