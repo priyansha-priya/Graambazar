@@ -463,6 +463,12 @@ function MainMarketplaceApp() {
       .join('') || 'TZ';
 
   const isSignedIn = Boolean(authUser);
+  // The seller and admin portals are offered only to people who can use them: a signed-in person
+  // with a store (or admin support access to one), and an active admin. Everyone else shops.
+  const canUseSeller = isSignedIn && sellerStores.length > 0;
+  const canUseAdmin = isActiveAdmin;
+  // The switcher stays while a portal is open (e.g. the Admins-only screen), to get back to shopping.
+  const showPortalSwitcher = canUseSeller || canUseAdmin || activePortalRole !== 'CUSTOMER';
   const customerName = dbProfile?.displayName || authUser?.displayName || '';
   const activeAccountSummary: AuthAccountSummary =
     activePortalRole === 'ADMIN'
@@ -630,6 +636,7 @@ function MainMarketplaceApp() {
           </div>
 
           {/* MASTER ROLE SWITCHER PILL (Customer vs Seller Portal vs Super Admin) */}
+          {showPortalSwitcher && (
           <div
             className={`${activePortalRole === 'CUSTOMER' ? 'hidden lg:inline-flex' : 'inline-flex'} items-center p-1 bg-surface-muted rounded-full border border-line-strong shadow-xs`}
           >
@@ -645,6 +652,7 @@ function MainMarketplaceApp() {
               <span className="hidden sm:inline">Customer</span>
             </button>
 
+            {(canUseSeller || activePortalRole === 'SELLER') && (
             <button
               onClick={() => setActivePortalRole('SELLER')}
               className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
@@ -665,7 +673,9 @@ function MainMarketplaceApp() {
                 </span>
               )}
             </button>
+            )}
 
+            {(canUseAdmin || activePortalRole === 'ADMIN') && (
             <button
               onClick={() => setActivePortalRole('ADMIN')}
               className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
@@ -682,7 +692,9 @@ function MainMarketplaceApp() {
                 </span>
               )}
             </button>
+            )}
           </div>
+          )}
 
           {/* Contextual Header Actions + Account Dropdown */}
           <div className="flex items-center gap-1.5 sm:gap-2.5">
@@ -1153,8 +1165,8 @@ function MainMarketplaceApp() {
         onTrackOrder={(orderId) => openOrderTracking(orderId)}
         onOpenVillageModal={() => setAddressPicker('location')}
         onOpenAllSections={() => setIsAllSectionsOpen(true)}
-        onSwitchToSeller={(view) => setSellerView(view)}
-        onSwitchToAdmin={() => setAdminView('DASHBOARD')}
+        onSwitchToSeller={canUseSeller ? (view) => setSellerView(view) : undefined}
+        onSwitchToAdmin={canUseAdmin ? () => setAdminView('DASHBOARD') : undefined}
       />
 
       {/* Universal All Sections Directory Menu */}
@@ -1179,6 +1191,8 @@ function MainMarketplaceApp() {
           setActivePortalRole('CUSTOMER');
           setAddressPicker('location');
         }}
+        showSeller={canUseSeller}
+        showAdmin={canUseAdmin}
         onNavigateSeller={(view) => setSellerView(view)}
         onNavigateAdmin={(view) => setAdminView(view)}
         onOpenAuthScreen={(screen) => {
@@ -1201,7 +1215,12 @@ function MainMarketplaceApp() {
         onConfirmLogout={() => {
           void signOutUser();
           setIsLogoutModalOpen(false);
-          setAuthScreen('LOGIN');
+          // The next sign-in may be someone else: it lands on the shopping home, never back in the
+          // portal page that was open (the page behind the login screen becomes home), and every
+          // portal starts again on its first screen.
+          lastPortalPath.current = { CUSTOMER: '/', SELLER: sellerPath('DASHBOARD'), ADMIN: adminPath('DASHBOARD') };
+          navigate('/', { replace: true });
+          navigate(authPath('LOGIN'), { state: { from: '/' } satisfies ReturnState });
           showToast('Signed out of Tazgo.');
         }}
       />
