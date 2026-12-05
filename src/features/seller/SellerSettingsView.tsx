@@ -207,8 +207,9 @@ export const SellerSettingsView: React.FC = () => {
             <h1 className="text-xl font-black text-ink">Store Settings</h1>
             {store.primaryVerticalName && <Badge variant="primary">{store.primaryVerticalName}</Badge>}
             {profile && (
-              <Badge variant={profile.isPaused ? 'warning' : profile.isOpenNow ? 'success' : 'neutral'} size="sm">
-                {profile.isPaused ? 'Paused' : profile.isOpenNow ? 'Open now' : 'Closed now'}
+              // Pause / resume happens in the sidebar, which updates the store, not this profile.
+              <Badge variant={store.isPaused ? 'warning' : profile.isOpenNow ? 'success' : 'neutral'} size="sm">
+                {store.isPaused ? 'Paused' : profile.isOpenNow ? 'Open now' : 'Closed now'}
               </Badge>
             )}
           </div>
@@ -309,9 +310,7 @@ export const SellerSettingsView: React.FC = () => {
                     label="Delivery distance"
                     type="number"
                     inputMode="decimal"
-                    min={0.5}
-                    max={50}
-                    step={0.5}
+                    step="any"
                     rightAddon="km"
                     value={form.deliveryRadiusKm}
                     onChange={setField('deliveryRadiusKm')}

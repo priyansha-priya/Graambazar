@@ -33,8 +33,12 @@ function fullAddress(order: SellerOrder): string {
 }
 
 export const SellerDispatchView: React.FC = () => {
-  const { runners, addRunner, toggleRunnerAvailability, deleteRunner, refreshSellerRunners } = useSeller();
+  const { activeSeller, runners: loadedRunners, addRunner, toggleRunnerAvailability, deleteRunner, refreshSellerRunners } =
+    useSeller();
   const { store, storesLoading, orders, ordersLoading, error, refresh } = useSellerOrders();
+  // Runners follow SellerContext's store, which catches up a moment after a store switch: until
+  // then they belong to the previous store, so none are offered.
+  const runners = store && activeSeller.id === store.id ? loadedRunners : [];
 
   const [showAddRunner, setShowAddRunner] = useState(false);
   const [runnerName, setRunnerName] = useState('');
@@ -190,7 +194,7 @@ export const SellerDispatchView: React.FC = () => {
                   <div className="min-w-0">
                     <p className="font-bold text-sm text-ink truncate">{runner.name}</p>
                     <p className="text-[11px] text-ink-muted">{runner.role}</p>
-                    <a href={`tel:${runner.phone}`} className="text-[11px] font-semibold text-brand-ink">
+                    <a href={`tel:+91${runner.phone}`} className="text-[11px] font-semibold text-brand-ink">
                       +91 {runner.phone}
                     </a>
                   </div>
@@ -375,7 +379,7 @@ const DispatchCard: React.FC<{ order: SellerOrder; runners: InHouseRunner[]; onA
             className="min-w-[10rem] px-2.5 py-2 text-xs rounded-lg border border-line-strong bg-card text-ink outline-none focus:border-brand disabled:opacity-60"
           >
             <option value="" disabled>
-              {choices.length === 0 ? 'No runner on duty' : 'Choose a runner'}
+              {runners.length === 0 ? 'Add a runner first' : choices.length === 0 ? 'No runner on duty' : 'Choose a runner'}
             </option>
             {choices.map((r) => (
               <option key={r.id} value={r.id}>
@@ -399,7 +403,7 @@ const DispatchCard: React.FC<{ order: SellerOrder; runners: InHouseRunner[]; onA
 
       <div className="flex flex-wrap items-center gap-2 shrink-0">
         <a
-          href={`tel:${order.customerPhone}`}
+          href={`tel:+91${order.customerPhone}`}
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-card border border-line text-ink hover:bg-surface-muted font-semibold text-xs"
         >
           <Phone className="w-3.5 h-3.5 text-brand-ink" />
@@ -425,6 +429,7 @@ const DispatchCard: React.FC<{ order: SellerOrder; runners: InHouseRunner[]; onA
           action={asking}
           orderNumber={order.orderNumber}
           busy={busy === asking.status}
+          error={error}
           onCancel={() => setAsking(null)}
           onConfirm={(reason) => void run(asking, reason)}
         />
