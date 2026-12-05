@@ -242,7 +242,7 @@ export const AdminCustomersView: React.FC = () => {
         <KPICard
           title="Active Buyer Udhari"
           value={formatINR(totalUdhariPaise)}
-          helperText="Across seller-segregated khatas"
+          helperText="Across partner-segregated khatas"
           icon={<BookOpen className="w-5 h-5" />}
           iconBgClass="bg-warning-soft text-warning"
           onClick={() => {

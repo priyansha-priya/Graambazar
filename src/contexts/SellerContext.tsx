@@ -108,7 +108,7 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         })
       );
     } catch (error) {
-      console.error('Failed to hydrate seller profiles from PostgreSQL:', error);
+      console.error('Failed to hydrate partner profiles from PostgreSQL:', error);
     }
   }, []);
 
@@ -131,7 +131,7 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         setRunners(data.runners);
       }
     } catch (error) {
-      console.error('Failed to load seller runners from PostgreSQL:', error);
+      console.error('Failed to load partner runners from PostgreSQL:', error);
     }
   }, [activeSellerId, authUser, getAuthHeaders]);
 
@@ -277,7 +277,7 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
 
       return { success: true, message: 'Store profile saved to database.' };
     } catch (error) {
-      console.error('Failed to update seller profile:', error);
+      console.error('Failed to update partner profile:', error);
       return { success: false, message: 'Network error while saving store profile.' };
     }
   };

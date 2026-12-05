@@ -19,6 +19,9 @@ town or village. This repo is the React app; the API lives in the separate `back
 - Node is installed with nvm-windows. If `node` / `npm` are not found in your shell, prepend the
   real folder: `C:\Users\nisha\AppData\Local\nvm\v24.13.0`.
 - Udhari screens and `UdhariContext` are skipped: don't touch them.
+- **Sellers are called "Partners" in everything users see** (titles, labels, messages, URLs:
+  `/partner/…`, `/admin/partners`; old `/seller/…` and `/admin/sellers` links redirect). Code,
+  file names, context names and the API keep "seller" (`/api/seller/…`, `SellerContext`, `SELLER`).
 - WIP commits **on the feature branch** are allowed after each working chunk. Never commit on
   `main`, never push, merge or rewrite history unless asked.
 
@@ -133,7 +136,7 @@ town or village. This repo is the React app; the API lives in the separate `back
 - [x] **URL routing**: `react-router-dom` (`BrowserRouter` in `main.tsx`); every portal,
       customer screen, account screen and Profile has a path (`src/routing/routes.ts`: `/`, `/cart`,
       `/checkout`, `/orders`, `/orders/:orderNumber`, `/login`, `/signup`, `/forgot-password`,
-      `/reset-password`, `/verify-phone`, `/profile`, `/seller/…`, `/admin/…`), unknown paths show
+      `/reset-password`, `/verify-phone`, `/profile`, `/partner/…`, `/admin/…`), unknown paths show
       Page not found. `App.tsx` derives the screen from the URL and its old setters navigate.
       Account screens and Profile go back to the page that opened them (`state.from`, history back);
       reset / email-change links use `/reset-password` and `/profile?email=changed` (old query links

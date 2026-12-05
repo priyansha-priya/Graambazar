@@ -191,7 +191,7 @@ export const AdminFeeRulesView: React.FC = () => {
         <div className="text-xs text-ink space-y-1">
           <p className="font-bold text-info-ink">Pilot Shadow Mode</p>
           <p className="text-ink-muted leading-relaxed">
-            In <strong>Shadow Mode</strong>, commission calculations are recorded in financial analytics and audit logs while 100% of net order value is settled to local sellers during pilot onboarding.
+            In <strong>Shadow Mode</strong>, commission calculations are recorded in financial analytics and audit logs while 100% of net order value is settled to local partners during pilot onboarding.
           </p>
         </div>
       </div>
@@ -323,7 +323,7 @@ export const AdminFeeRulesView: React.FC = () => {
           <div className="p-3 bg-page rounded-xl border border-line flex items-center justify-between">
             <div>
               <p className="text-xs font-bold text-ink">Enable Shadow Mode</p>
-              <p className="text-[11px] text-ink-muted">Track in reports without charging rural sellers</p>
+              <p className="text-[11px] text-ink-muted">Track in reports without charging rural partners</p>
             </div>
             <input
               type="checkbox"

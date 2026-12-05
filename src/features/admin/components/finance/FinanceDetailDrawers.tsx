@@ -167,7 +167,7 @@ export const TransactionDetailDrawer: React.FC<TransactionDetailDrawerProps> = (
           <div className="p-4 bg-card border border-line rounded-2xl space-y-2">
             <div className="flex items-center gap-1.5 font-bold text-ink pb-2 border-b border-line">
               <Store className="w-4 h-4 text-brand-ink" />
-              <span>Seller Details</span>
+              <span>Partner Details</span>
             </div>
             <p className="font-bold text-ink">{transaction.sellerName}</p>
             {transaction.sellerId && (
@@ -305,7 +305,7 @@ export const SettlementDetailDrawer: React.FC<SettlementDetailDrawerProps> = ({
             <div>
               <p className="font-black text-base text-ink">{payout.sellerName}</p>
               <p className="text-ink-muted mt-0.5">
-                Seller ID: <span className="font-mono font-semibold">{payout.sellerId}</span> •{' '}
+                Partner ID: <span className="font-mono font-semibold">{payout.sellerId}</span> •{' '}
                 {payout.villageName} • {payout.vertical || 'GROCERY'}
               </p>
             </div>
@@ -345,7 +345,7 @@ export const SettlementDetailDrawer: React.FC<SettlementDetailDrawerProps> = ({
             <span>Settlement Financial Breakdown ({payout.ordersCount} Orders)</span>
           </div>
           <div className="flex justify-between text-ink-muted">
-            <span>Gross Marketplace Sales (Seller Orders)</span>
+            <span>Gross Marketplace Sales (Partner Orders)</span>
             <span className="font-bold text-ink">{formatINR(payout.grossAmountPaise)}</span>
           </div>
           <div className="flex justify-between text-ink-muted">
@@ -368,7 +368,7 @@ export const SettlementDetailDrawer: React.FC<SettlementDetailDrawerProps> = ({
           </div>
           <div className="pt-3 border-t border-line flex items-center justify-between">
             <div>
-              <p className="text-sm font-black text-ink">Net Payable to Seller</p>
+              <p className="text-sm font-black text-ink">Net Payable to Partner</p>
               {payout.settledAt && (
                 <p className="text-[11px] text-ink-muted">
                   Settled on {formatDateTime(payout.settledAt)}
@@ -609,7 +609,7 @@ export const RefundDetailDrawer: React.FC<RefundDetailDrawerProps> = ({
 
           <div className="p-4 bg-card border border-line rounded-2xl space-y-1.5">
             <p className="font-bold text-ink flex items-center gap-1.5">
-              <Store className="w-4 h-4 text-brand-ink" /> Seller
+              <Store className="w-4 h-4 text-brand-ink" /> Partner
             </p>
             <p className="font-semibold text-ink">{refund.sellerName}</p>
             <p className="text-ink-muted">Requested: {formatDateTime(refund.requestedAt)}</p>
@@ -725,7 +725,7 @@ export const RelatedOrderSnapshotModal: React.FC<RelatedOrderSnapshotModalProps>
                 <p className="text-[11px] text-ink-muted">{order.customerPhone}</p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Seller</p>
+                <p className="text-[11px] text-ink-muted">Partner</p>
                 <p className="font-bold text-ink">{order.sellerName}</p>
                 <p className="text-[11px] text-ink-muted">{order.sellerPhone}</p>
               </div>
@@ -777,7 +777,7 @@ export const RelatedOrderSnapshotModal: React.FC<RelatedOrderSnapshotModalProps>
                   <span className="font-bold text-ink">{transaction.customerName}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-ink-muted">Seller</span>
+                  <span className="text-ink-muted">Partner</span>
                   <span className="font-bold text-ink">{transaction.sellerName}</span>
                 </div>
                 <div className="flex justify-between">

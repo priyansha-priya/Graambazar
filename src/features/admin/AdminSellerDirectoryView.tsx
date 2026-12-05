@@ -441,8 +441,8 @@ export const AdminSellerDirectoryView: React.FC = () => {
     exportToCsv(
       `grambazaar_sellers_360_${new Date().toISOString().split('T')[0]}`,
       [
-        { header: 'Seller ID', accessor: (s) => s.id },
-        { header: 'Shop / Seller Name', accessor: (s) => s.name },
+        { header: 'Partner ID', accessor: (s) => s.id },
+        { header: 'Shop / Partner Name', accessor: (s) => s.name },
         { header: 'Owner Name', accessor: (s) => s.ownerName },
         { header: 'Phone Number', accessor: (s) => s.phone },
         { header: 'Locality', accessor: (s) => s.villageName },
@@ -556,7 +556,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
   const kpiCards = [
     {
       key: 'TOTAL' as const,
-      label: 'Total Sellers',
+      label: 'Total Partners',
       value: kpiStats.total,
       sub: 'All registered merchants',
       icon: Store,
@@ -566,7 +566,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
     },
     {
       key: 'ACTIVE' as const,
-      label: 'Active Sellers',
+      label: 'Active Partners',
       value: kpiStats.active,
       sub: 'Live & taking orders',
       icon: CheckCircle2,
@@ -593,7 +593,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
     },
     {
       key: 'APPROVED' as const,
-      label: 'Approved Sellers',
+      label: 'Approved Partners',
       value: kpiStats.approved,
       sub: 'KYC verified stores',
       icon: ShieldCheck,
@@ -602,7 +602,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
     },
     {
       key: 'REJECTED' as const,
-      label: 'Rejected Sellers',
+      label: 'Rejected Partners',
       value: kpiStats.rejected,
       sub: 'Failed compliance review',
       icon: XCircle,
@@ -627,7 +627,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
     onClick: () => void;
   }[] = [
     {
-      label: 'All Sellers',
+      label: 'All Partners',
       count: kpiStats.total,
       active: statusFilter === 'ALL' && kycFilter === 'ALL' && !pendingDocsOnly,
       onClick: () => applyKpiFilter('TOTAL'),
@@ -712,7 +712,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
           items={[
             { label: 'Admin Panel' },
             { label: 'Operations' },
-            { label: 'Seller Management', active: true },
+            { label: 'Partner Management', active: true },
           ]}
         />
 
@@ -720,10 +720,10 @@ export const AdminSellerDirectoryView: React.FC = () => {
           <div>
             <div className="flex items-center gap-2.5 mb-1 flex-wrap">
               <h1 className="text-xl font-black text-ink">
-                Seller Management (Seller 360°)
+                Partner Management (Partner 360°)
               </h1>
               <Badge variant="primary" size="sm">
-                {sellers.length} Registered Sellers
+                {sellers.length} Registered Partners
               </Badge>
               {kpiStats.withPendingDocs > 0 && (
                 <Badge variant="warning" size="sm" dot>
@@ -732,7 +732,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
               )}
             </div>
             <p className="text-xs text-ink-muted">
-              Monitor village merchants, verify KYC documents, inspect Seller 360° profiles, and govern store lifecycle statuses.
+              Monitor village merchants, verify KYC documents, inspect Partner 360° profiles, and govern store lifecycle statuses.
             </p>
           </div>
 
@@ -844,7 +844,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
           </div>
           <span className="text-[11px] text-ink-muted">
             Showing <strong className="text-ink">{filteredSellers.length}</strong> of{' '}
-            <strong className="text-ink">{sellers.length}</strong> sellers
+            <strong className="text-ink">{sellers.length}</strong> partners
           </span>
         </div>
       </div>
@@ -859,7 +859,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search shop name, owner, mobile, Seller ID..."
+              placeholder="Search shop name, owner, mobile, Partner ID..."
               className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand focus:bg-card transition-colors"
             />
           </div>
@@ -969,12 +969,12 @@ export const AdminSellerDirectoryView: React.FC = () => {
           )}
 
           <select
-            aria-label="Filter by seller performance"
+            aria-label="Filter by partner performance"
             value={performanceFilter}
             onChange={(e) => setPerformanceFilter(e.target.value as PerformanceFilterValue)}
             className="h-9 px-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand cursor-pointer"
           >
-            <option value="ALL">Performance: All Sellers</option>
+            <option value="ALL">Performance: All Partners</option>
             <option value="TOP_RATED">Top Rated (4.7★+)</option>
             <option value="HIGH_GMV">High Sales (₹25,000+)</option>
             <option value="NEEDS_ATTENTION">Needs Attention</option>
@@ -996,7 +996,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
       {filteredSellers.length === 0 ? (
         <EmptyState
           icon={<Store className="w-7 h-7" />}
-          title="No sellers match your filters"
+          title="No partners match your filters"
           description="Try broadening your search, KYC status, village, registration date, or performance filters."
           actionText="Reset All Filters"
           onAction={clearAllFilters}
@@ -1009,7 +1009,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
               <table className="w-full text-xs text-left">
                 <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                   <tr>
-                    <th className="py-3.5 px-4">Shop / Seller</th>
+                    <th className="py-3.5 px-4">Shop / Partner</th>
                     <th className="py-3.5 px-3">Owner</th>
                     <th className="py-3.5 px-3">Phone</th>
                     <th className="py-3.5 px-3">Location</th>
@@ -1317,7 +1317,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
                       onClick={() => setSelectedSellerId(seller.id)}
                       leftIcon={<Eye className="w-3.5 h-3.5" />}
                     >
-                      View Seller 360°
+                      View Partner 360°
                     </Button>
                     {renderPrimaryRowAction(seller)}
                   </div>

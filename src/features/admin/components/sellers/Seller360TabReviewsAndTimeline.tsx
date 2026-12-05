@@ -66,7 +66,7 @@ export const Seller360TabReviews: React.FC<Seller360TabReviewsProps> = ({
           <EmptyState
             icon={<MessageSquare className="w-6 h-6" />}
             title="No customer reviews yet"
-            description="Verified customer ratings and feedback for this seller will appear here."
+            description="Verified customer ratings and feedback for this partner will appear here."
           />
         ) : (
           <div className="space-y-3">
@@ -119,7 +119,7 @@ export const Seller360TabReviews: React.FC<Seller360TabReviewsProps> = ({
                         variant="secondary"
                         size="sm"
                         onClick={() =>
-                          onModerateReview(rev.id, 'PUBLISHED', 'Approved from Seller 360°')
+                          onModerateReview(rev.id, 'PUBLISHED', 'Approved from Partner 360°')
                         }
                         leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
                       >
@@ -170,7 +170,7 @@ export const Seller360TabReviews: React.FC<Seller360TabReviewsProps> = ({
           <EmptyState
             icon={<CheckCircle2 className="w-6 h-6" />}
             title="No complaints or disputes reported"
-            description="This seller currently has a clean record with zero open or historical customer disputes."
+            description="This partner currently has a clean record with zero open or historical customer disputes."
           />
         ) : (
           <div className="space-y-3">
@@ -268,7 +268,7 @@ export const Seller360TabTimeline: React.FC<Seller360TabTimelineProps> = ({ even
       <EmptyState
         icon={<Clock className="w-6 h-6" />}
         title="No activity recorded yet"
-        description="Seller registration, KYC, product, order, settlement, and admin events will appear chronologically here."
+        description="Partner registration, KYC, product, order, settlement, and admin events will appear chronologically here."
       />
     );
   }
@@ -277,7 +277,7 @@ export const Seller360TabTimeline: React.FC<Seller360TabTimelineProps> = ({ even
     <div className="space-y-4 text-left text-xs">
       <div className="flex items-center justify-between">
         <h4 className="text-sm font-black text-ink flex items-center gap-1.5">
-          <Clock className="w-4 h-4 text-brand-ink" /> Complete Seller Activity Timeline
+          <Clock className="w-4 h-4 text-brand-ink" /> Complete Partner Activity Timeline
         </h4>
         <Badge variant="neutral" size="sm">
           {events.length} Events

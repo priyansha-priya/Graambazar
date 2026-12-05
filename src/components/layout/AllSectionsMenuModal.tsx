@@ -330,14 +330,14 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
       {
         id: 'seller_portal',
         category: 'SELLER',
-        title: 'Seller Portal',
+        title: 'Partner Portal',
         subtitle: `Managing ${activeSeller.publicName} — orders, catalog, bulk inventory, and compliance`,
         items: [
           {
             id: 'seller_dashboard',
             label: 'Store Dashboard',
             description: 'Daily sales KPIs, pending alerts & store overview',
-            keywords: 'seller dashboard home summary kpi sales',
+            keywords: 'partner seller dashboard home summary kpi sales',
             icon: <LayoutDashboard className="w-4 h-4 text-brand-ink" />,
             isActive: activePortalRole === 'SELLER' && sellerView === 'DASHBOARD',
             onSelect: () => runAndClose(() => onNavigateSeller('DASHBOARD')),
@@ -346,7 +346,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             id: 'seller_analytics',
             label: 'Store Analytics',
             description: 'Revenue trends, top items & fulfillment speed',
-            keywords: 'seller analytics reports charts performance revenue',
+            keywords: 'partner seller analytics reports charts performance revenue',
             icon: <BarChart3 className="w-4 h-4 text-info" />,
             isActive: activePortalRole === 'SELLER' && sellerView === 'ANALYTICS',
             onSelect: () => runAndClose(() => onNavigateSeller('ANALYTICS')),
@@ -355,7 +355,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             id: 'seller_terminal',
             label: 'Live Orders Queue & Terminal',
             description: 'Accept incoming orders with 5:00 countdown & pack',
-            keywords: 'seller orders queue terminal kitchen packing accept timer',
+            keywords: 'partner seller orders queue terminal kitchen packing accept timer',
             icon: <Clock className="w-4 h-4 text-error" />,
             metaText: sellerPendingCount > 0 ? `${sellerPendingCount} pending` : 'Clear',
             isActive: activePortalRole === 'SELLER' && sellerView === 'TERMINAL',
@@ -365,7 +365,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             id: 'seller_dispatch',
             label: 'In-House Delivery Fleet',
             description: 'Assign shop runners and track village dispatch',
-            keywords: 'seller delivery fleet runner dispatch riders',
+            keywords: 'partner seller delivery fleet runner dispatch riders',
             icon: <Truck className="w-4 h-4 text-brand-ink" />,
             isActive: activePortalRole === 'SELLER' && sellerView === 'DISPATCH',
             onSelect: () => runAndClose(() => onNavigateSeller('DISPATCH')),
@@ -374,7 +374,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             id: 'seller_catalog',
             label: 'Menu & Products',
             description: 'Add new dishes/groceries and manage store catalog',
-            keywords: 'seller menu products catalog add product items dishes',
+            keywords: 'partner seller menu products catalog add product items dishes',
             icon: <UtensilsCrossed className="w-4 h-4 text-warning" />,
             isActive: activePortalRole === 'SELLER' && sellerView === 'CATALOG',
             onSelect: () => runAndClose(() => onNavigateSeller('CATALOG')),
@@ -383,7 +383,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             id: 'seller_inventory',
             label: 'Inventory & Stock (Bulk Update)',
             description: 'Stock counts, availability toggles & bulk price/stock editor',
-            keywords: 'seller inventory stock bulk update price quantity out of stock',
+            keywords: 'partner seller inventory stock bulk update price quantity out of stock',
             icon: <SlidersHorizontal className="w-4 h-4 text-brand-ink" />,
             metaText: 'Bulk edit',
             isActive: activePortalRole === 'SELLER' && sellerView === 'INVENTORY',
@@ -393,7 +393,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             id: 'seller_udhari',
             label: 'Customer Udhari Khata',
             description: 'Approve village credit limits and record repayments',
-            keywords: 'seller udhari khata credit ledger customers due',
+            keywords: 'partner seller udhari khata credit ledger customers due',
             icon: <BookOpen className="w-4 h-4 text-warning" />,
             isActive: activePortalRole === 'SELLER' && sellerView === 'UDHARI',
             onSelect: () => runAndClose(() => onNavigateSeller('UDHARI')),
@@ -402,7 +402,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             id: 'seller_safety',
             label: 'Safety, Quality & Exam',
             description: 'Hygiene training, checklists & certification assessment',
-            keywords: 'seller safety quality hygiene training exam certificate checklist',
+            keywords: 'partner seller safety quality hygiene training exam certificate checklist',
             icon: <ShieldCheck className="w-4 h-4 text-success" />,
             isActive: activePortalRole === 'SELLER' && sellerView === 'SAFETY_QUALITY',
             onSelect: () => runAndClose(() => onNavigateSeller('SAFETY_QUALITY')),
@@ -411,7 +411,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             id: 'seller_settings',
             label: 'Store Settings & UPI QR',
             description: 'Operating hours, UPI ID, delivery radius & alerts',
-            keywords: 'seller settings upi qr hours timings store profile',
+            keywords: 'partner seller settings upi qr hours timings store profile',
             icon: <Settings className="w-4 h-4 text-ink-muted" />,
             isActive: activePortalRole === 'SELLER' && sellerView === 'SETTINGS',
             onSelect: () => runAndClose(() => onNavigateSeller('SETTINGS')),
@@ -455,23 +455,23 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
           ),
           makeAdminItem(
             'APPLICATIONS',
-            'Seller KYC & Review',
+            'Partner KYC & Review',
             'Verify documents and approve new village merchants',
-            'admin seller applications kyc onboarding approve',
+            'admin partner applications kyc onboarding approve',
             <UserCheck className="w-4 h-4 text-error" />,
             pendingApplicationsCount > 0 ? `${pendingApplicationsCount} pending` : undefined
           ),
           makeAdminItem(
             'SELLERS',
-            'Master Seller Directory',
+            'Master Partner Directory',
             'Manage all registered shops, statuses & commissions',
-            'admin sellers directory shops merchants list',
+            'admin partners directory shops merchants list',
             <Store className="w-4 h-4 text-brand-ink" />
           ),
           makeAdminItem(
             'SAFETY_QUALITY',
             'Safety, Quality & Audits',
-            'Review seller exams, inspection scores & compliance',
+            'Review partner exams, inspection scores & compliance',
             'admin safety quality audits exams certificates hygiene',
             <ShieldCheck className="w-4 h-4 text-success" />
           ),
@@ -484,7 +484,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
           ),
           makeAdminItem(
             'SELLER_COVERAGE',
-            'Seller Coverage',
+            'Partner Coverage',
             'Manage villages, pin codes & inter-village routes',
             'admin villages service areas routes delivery zones',
             <MapPin className="w-4 h-4 text-brand-ink" />
@@ -517,7 +517,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
         id: 'admin_masters',
         category: 'MASTERS',
         title: 'Product Masters (8)',
-        subtitle: 'Centralized catalog taxonomy shared across Admin and Seller portals',
+        subtitle: 'Centralized catalog taxonomy shared across Admin and Partner portals',
         items: [
           makeAdminItem(
             'MASTER_CATEGORIES',
@@ -614,7 +614,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
           ),
           makeAdminItem(
             'PAYOUTS',
-            'Payments & Seller Payouts',
+            'Payments & Partner Payouts',
             'Verify settlement batches, UTRs & customer refunds',
             'admin payouts payments settlements refunds utr',
             <Wallet className="w-4 h-4 text-brand-ink" />,
@@ -677,7 +677,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
                 {
                   id: 'auth_login',
                   label: 'Sign In / Login',
-                  description: 'Customer, Seller & Admin login screen',
+                  description: 'Customer, Partner & Admin login screen',
                   keywords: 'auth login sign in account password otp',
                   icon: <LogIn className="w-4 h-4 text-brand-ink" />,
                   isActive: false,
@@ -686,7 +686,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
                 {
                   id: 'auth_signup',
                   label: 'Create Account / Sign Up',
-                  description: 'Register a new buyer or seller account',
+                  description: 'Register a new buyer or partner account',
                   keywords: 'auth signup register create account join',
                   icon: <UserPlus className="w-4 h-4 text-info" />,
                   isActive: false,
@@ -786,7 +786,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
     },
     {
       key: 'SELLER',
-      label: 'Seller',
+      label: 'Partner',
       count: sectionGroups
         .filter((g) => g.category === 'SELLER')
         .reduce((s, g) => s + g.items.length, 0),
@@ -840,7 +840,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
                 All Sections Menu
               </h2>
               <p className="text-xs text-ink-muted mt-0.5 truncate">
-                Jump directly to any screen across Customer, Seller, Admin &amp; Product Masters ({totalSectionCount} sections)
+                Jump directly to any screen across Customer, Partner, Admin &amp; Product Masters ({totalSectionCount} sections)
               </p>
             </div>
           </div>

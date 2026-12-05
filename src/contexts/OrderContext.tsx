@@ -366,7 +366,7 @@ const getInitialMockOrders = (): Order[] => {
           fromStatus: 'placed',
           toStatus: 'placed',
           actorRole: 'CUSTOMER',
-          reason: 'Order placed online with Seller UPI payment verified',
+          reason: 'Order placed online with Partner UPI payment verified',
           timestamp: minsAgo(6),
         },
       ],
@@ -825,7 +825,7 @@ const getInitialMockOrders = (): Order[] => {
           fromStatus: 'placed',
           toStatus: 'placed',
           actorRole: 'CUSTOMER',
-          reason: 'Order placed via Seller UPI',
+          reason: 'Order placed via Partner UPI',
           timestamp: hoursAgo(9),
         },
         {
@@ -919,7 +919,7 @@ const getInitialMockOrders = (): Order[] => {
         reason: 'Paneer batch curdled / sour upon delivery',
         requestedAt: hoursAgo(21),
         updatedAt: hoursAgo(19),
-        notes: 'Seller confirmed quality issue and approved full refund.',
+        notes: 'Partner confirmed quality issue and approved full refund.',
         returnedItems: [
           {
             orderItemId: 'item_rfd_1',
@@ -991,7 +991,7 @@ const getInitialMockOrders = (): Order[] => {
           fromStatus: 'placed',
           toStatus: 'placed',
           actorRole: 'CUSTOMER',
-          reason: 'Order placed via Seller UPI',
+          reason: 'Order placed via Partner UPI',
           timestamp: daysAgo(1),
         },
         {
@@ -1138,7 +1138,7 @@ const getInitialMockOrders = (): Order[] => {
           fromStatus: 'placed',
           toStatus: 'placed',
           actorRole: 'CUSTOMER',
-          reason: 'Order placed with Seller UPI payment',
+          reason: 'Order placed with Partner UPI payment',
           timestamp: hoursAgo(4),
         },
         {
@@ -1535,7 +1535,7 @@ export const OrderProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       fromStatus: 'placed',
       toStatus: 'placed',
       actorRole: 'CUSTOMER',
-      reason: 'Order placed by customer via checkout — sent to Seller Terminal with 5 min accept timer',
+      reason: 'Order placed by customer via checkout — sent to Partner Terminal with 5 min accept timer',
       timestamp,
     };
 
@@ -1626,7 +1626,7 @@ export const OrderProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     if (target.status !== 'placed') {
       return {
         success: false,
-        message: 'Order has already been accepted by the seller and cannot be self-cancelled.',
+        message: 'Order has already been accepted by the partner and cannot be self-cancelled.',
       };
     }
 

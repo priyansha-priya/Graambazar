@@ -119,7 +119,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
       <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-ink">Seller Applications & Vertical KYC Review</h1>
+            <h1 className="text-xl font-black text-ink">Partner Applications & Vertical KYC Review</h1>
             <Badge variant="primary">Conditional KYC Engine</Badge>
           </div>
           <p className="text-xs text-ink-muted">
@@ -181,8 +181,8 @@ export const AdminSellerApplicationsView: React.FC = () => {
       {filteredApps.length === 0 ? (
         <EmptyState
           icon={<UserCheck className="w-7 h-7" />}
-          title="No seller applications found"
-          description="All matching seller onboarding applications have been processed or filtered out."
+          title="No partner applications found"
+          description="All matching partner onboarding applications have been processed or filtered out."
         />
       ) : (
         <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">

@@ -41,7 +41,7 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
       <div className="p-3 rounded-xl bg-info-soft border border-info-line text-info-ink flex items-start gap-2">
         <Info className="w-4 h-4 text-info shrink-0 mt-0.5" />
         <p>
-          <strong>Read-Only Seller Financial Ledger:</strong> Displays seller-specific GMV, commission, refunds, adjustments, and settlement cycles from the Payments &amp; Finance ledger. Real bank disbursements are not triggered here.
+          <strong>Read-Only Partner Financial Ledger:</strong> Displays partner-specific GMV, commission, refunds, adjustments, and settlement cycles from the Payments &amp; Finance ledger. Real bank disbursements are not triggered here.
         </p>
       </div>
 
@@ -130,7 +130,7 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
           <EmptyState
             icon={<Wallet className="w-6 h-6" />}
             title="No settlement batches recorded yet"
-            description="Weekly or cycle-based seller settlement batches will appear here once orders settle."
+            description="Weekly or cycle-based partner settlement batches will appear here once orders settle."
           />
         ) : (
           <>

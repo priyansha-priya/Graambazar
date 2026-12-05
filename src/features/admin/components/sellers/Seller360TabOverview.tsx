@@ -151,7 +151,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-line">
           <div className="flex items-center gap-2">
             <Store className="w-4 h-4 text-brand-ink" />
-            <h3 className="text-sm font-black text-ink">Seller Business Summary</h3>
+            <h3 className="text-sm font-black text-ink">Partner Business Summary</h3>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge variant={statusMeta.variant} size="sm" dot>
@@ -340,7 +340,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
           </h4>
           <dl className="grid grid-cols-2 gap-y-2.5 gap-x-3">
             <div>
-              <dt className="text-[11px] text-ink-muted">Seller ID</dt>
+              <dt className="text-[11px] text-ink-muted">Partner ID</dt>
               <dd className="font-mono font-bold text-ink">{seller.id}</dd>
             </div>
             <div>
@@ -509,7 +509,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
 
             <p className="text-[11px] text-ink-muted">
               Delivery radius and service pincodes are edited in{' '}
-              <span className="font-semibold text-ink">Seller Coverage</span>.
+              <span className="font-semibold text-ink">Partner Coverage</span>.
             </p>
 
             <div className="flex items-center justify-between flex-wrap gap-3 pt-2 border-t border-line">

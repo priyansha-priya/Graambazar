@@ -502,7 +502,7 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                 <div className="bg-card border border-line rounded-2xl p-4 space-y-3">
                   <div className="flex items-center gap-2 pb-2 border-b border-line">
                     <Store className="w-4 h-4 text-brand-ink" />
-                    <h4 className="text-xs font-bold text-ink">Seller / Shop Details</h4>
+                    <h4 className="text-xs font-bold text-ink">Partner / Shop Details</h4>
                   </div>
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between gap-2">
@@ -510,7 +510,7 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                       <span className="font-bold text-ink text-right">{order.sellerName}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-ink-muted">Seller ID</span>
+                      <span className="text-ink-muted">Partner ID</span>
                       <span className="font-mono text-[11px] text-ink-muted">{order.sellerId}</span>
                     </div>
                     <div className="flex justify-between gap-2">

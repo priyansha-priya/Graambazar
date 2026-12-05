@@ -22,6 +22,7 @@ import { Drawer } from '../../components/ui/Drawer';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { exportToCsv } from '../../utils/exportCsv';
+import { partnerLabel } from '../../utils/partnerLabel';
 
 export const AdminAuditLogsView: React.FC = () => {
   const { auditLogs, clearAuditLogs, hasPermission } = useAdmin();
@@ -52,10 +53,12 @@ export const AdminAuditLogsView: React.FC = () => {
     return auditLogs.filter((log) => {
       const matchesSearch =
         !q ||
-        log.actionType.toLowerCase().includes(q) ||
+        // Both the stored "seller" words and the "partner" ones shown on screen match.
+        [log.actionType, log.actorRole, log.targetEntity].some(
+          (value) => value.toLowerCase().includes(q) || partnerLabel(value).toLowerCase().includes(q)
+        ) ||
         log.actor.toLowerCase().includes(q) ||
         log.details.toLowerCase().includes(q) ||
-        log.targetEntity.toLowerCase().includes(q) ||
         log.targetId.toLowerCase().includes(q);
       const matchesRole = roleFilter === 'ALL' || log.actorRole === roleFilter;
       const matchesEntity = entityFilter === 'ALL' || log.targetEntity === entityFilter;
@@ -79,9 +82,9 @@ export const AdminAuditLogsView: React.FC = () => {
         { header: 'Event ID', accessor: (l) => l.id },
         { header: 'Exact Timestamp', accessor: (l) => l.timestamp },
         { header: 'Actor Name', accessor: (l) => l.actor },
-        { header: 'Actor Role', accessor: (l) => l.actorRole },
-        { header: 'Action Event', accessor: (l) => l.actionType },
-        { header: 'Target Entity', accessor: (l) => l.targetEntity },
+        { header: 'Actor Role', accessor: (l) => partnerLabel(l.actorRole) },
+        { header: 'Action Event', accessor: (l) => partnerLabel(l.actionType) },
+        { header: 'Target Entity', accessor: (l) => partnerLabel(l.targetEntity) },
         { header: 'Target ID', accessor: (l) => l.targetId },
         { header: 'IP Address', accessor: (l) => l.ipAddress },
         { header: 'Audit Details', accessor: (l) => l.details },
@@ -113,7 +116,7 @@ export const AdminAuditLogsView: React.FC = () => {
             </Badge>
           </div>
           <p className="text-xs text-ink-muted">
-            Every privileged action, RBAC change, catalog moderation, seller status change, fee rule update, and KYC decision is immutably timestamped.
+            Every privileged action, RBAC change, catalog moderation, partner status change, fee rule update, and KYC decision is immutably timestamped.
           </p>
         </div>
 
@@ -166,7 +169,7 @@ export const AdminAuditLogsView: React.FC = () => {
               <option value="ALL">All Roles</option>
               {actorRoles.map((role) => (
                 <option key={role} value={role}>
-                  {role.replace(/_/g, ' ')}
+                  {partnerLabel(role).replace(/_/g, ' ')}
                 </option>
               ))}
             </select>
@@ -182,7 +185,7 @@ export const AdminAuditLogsView: React.FC = () => {
               <option value="ALL">All Entities</option>
               {targetEntities.map((entity) => (
                 <option key={entity} value={entity}>
-                  {entity}
+                  {partnerLabel(entity)}
                 </option>
               ))}
             </select>
@@ -231,16 +234,16 @@ export const AdminAuditLogsView: React.FC = () => {
                     <td className="py-3.5 px-4">
                       <p className="font-bold text-ink">{log.actor}</p>
                       <span className="text-[10px] text-brand-ink font-semibold">
-                        {log.actorRole}
+                        {partnerLabel(log.actorRole)}
                       </span>
                     </td>
                     <td className="py-3.5 px-4 font-mono font-bold text-ink">
                       <span className="px-2 py-0.5 rounded-md bg-surface-muted text-ink">
-                        {log.actionType}
+                        {partnerLabel(log.actionType)}
                       </span>
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="font-mono text-ink-muted">{log.targetEntity}</span>
+                      <span className="font-mono text-ink-muted">{partnerLabel(log.targetEntity)}</span>
                       <span className="text-[10px] text-ink-subtle block font-mono">
                         #{log.targetId}
                       </span>
@@ -315,7 +318,7 @@ export const AdminAuditLogsView: React.FC = () => {
               <div className="flex justify-between gap-2">
                 <span className="text-ink-muted">Actor Identity:</span>
                 <span className="font-bold text-ink">
-                  {selectedLog.actor} ({selectedLog.actorRole})
+                  {selectedLog.actor} ({partnerLabel(selectedLog.actorRole)})
                 </span>
               </div>
             </div>
@@ -326,11 +329,11 @@ export const AdminAuditLogsView: React.FC = () => {
               </span>
               <div className="p-3 bg-card rounded-xl border border-line space-y-1">
                 <p className="font-mono font-bold text-ink text-sm">
-                  {selectedLog.actionType}
+                  {partnerLabel(selectedLog.actionType)}
                 </p>
                 <p className="text-ink-muted">
                   Target Entity:{' '}
-                  <strong className="text-ink">{selectedLog.targetEntity}</strong> • ID:{' '}
+                  <strong className="text-ink">{partnerLabel(selectedLog.targetEntity)}</strong> • ID:{' '}
                   <span className="font-mono">{selectedLog.targetId}</span>
                 </p>
               </div>

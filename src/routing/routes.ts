@@ -38,7 +38,7 @@ const ADMIN_SEGMENTS: Record<AdminModuleKey, string> = {
   MASTER_AVAILABILITY: 'masters/availability',
   PRODUCTS: 'products',
   APPLICATIONS: 'applications',
-  SELLERS: 'sellers',
+  SELLERS: 'partners',
   SAFETY_QUALITY: 'safety',
   SELLER_COVERAGE: 'coverage',
   ORDERS: 'orders',
@@ -79,7 +79,29 @@ export const PROFILE_PATH = '/profile';
 
 const join = (base: string, segment: string) => (segment ? `${base}/${segment}` : base);
 
-export const sellerPath = (view: SellerViewType) => join('/seller', SELLER_SEGMENTS[view]);
+/** The partner (seller) portal. Users see "Partner"; code and API keep the name "seller". */
+export const PARTNER_BASE = '/partner';
+/** The portal's old address; its links redirect to the same page under /partner. */
+const LEGACY_SELLER_BASE = '/seller';
+
+export const sellerPath = (view: SellerViewType) => join(PARTNER_BASE, SELLER_SEGMENTS[view]);
+
+const underBase = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
+
+/** Admin pages that were renamed: old segment → new segment. */
+const LEGACY_ADMIN_SEGMENTS = new Map<string, string>([['sellers', 'partners']]);
+
+/**
+ * Old "seller" addresses → the same page at its new address (null for any other path):
+ * `/seller/…` → `/partner/…`, `/admin/sellers` → `/admin/partners`.
+ */
+export function legacySellerRedirect(pathname: string): string | null {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  if (underBase(path, LEGACY_SELLER_BASE)) return `${PARTNER_BASE}${path.slice(LEGACY_SELLER_BASE.length)}`;
+  const admin = /^\/admin\/([^/]+)$/.exec(path);
+  const moved = admin && LEGACY_ADMIN_SEGMENTS.get(admin[1]);
+  return moved ? `/admin/${moved}` : null;
+}
 export const adminPath = (view: AdminModuleKey) => join('/admin', ADMIN_SEGMENTS[view]);
 export const authPath = (screen: AuthScreenType) => AUTH_PATHS[screen];
 export const orderTrackingPath = (orderNumber: string) => `/orders/${encodeURIComponent(orderNumber)}`;
@@ -139,12 +161,16 @@ const TAB: HomePage = { kind: 'tab' };
 export function parseRoute(pathname: string): ParsedRoute {
   const path = pathname.replace(/\/+$/, '') || '/';
 
-  if (path === '/seller' || path.startsWith('/seller/')) {
-    const view = findKey(SELLER_SEGMENTS, path.slice('/seller'.length).replace(/^\//, ''));
+  // Old /seller links show the same screen until App rewrites the address to /partner.
+  const portalBase = underBase(path, PARTNER_BASE) ? PARTNER_BASE : underBase(path, LEGACY_SELLER_BASE) ? LEGACY_SELLER_BASE : null;
+  if (portalBase) {
+    const view = findKey(SELLER_SEGMENTS, path.slice(portalBase.length).replace(/^\//, ''));
     return view ? { kind: 'seller', view } : { kind: 'notFound', portal: 'SELLER' };
   }
   if (path === '/admin' || path.startsWith('/admin/')) {
-    const view = findKey(ADMIN_SEGMENTS, path.slice('/admin'.length).replace(/^\//, ''));
+    const segment = path.slice('/admin'.length).replace(/^\//, '');
+    // Renamed pages show the same screen until App rewrites the address.
+    const view = findKey(ADMIN_SEGMENTS, LEGACY_ADMIN_SEGMENTS.get(segment) ?? segment);
     return view ? { kind: 'admin', view } : { kind: 'notFound', portal: 'ADMIN' };
   }
 

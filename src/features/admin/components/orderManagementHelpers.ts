@@ -388,7 +388,7 @@ export const PAYMENT_STATUS_META: Record<
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   COD: 'Cash on Delivery (COD)',
-  SELLER_UPI: 'Seller UPI',
+  SELLER_UPI: 'Partner UPI',
   UDHAR: 'Village Udhari Credit',
 };
 
@@ -505,7 +505,7 @@ export function getResolvedCancellationInfo(order: Order): OrderCancellationInfo
     reason:
       cancelEv?.reason ||
       (order.status === 'rejected'
-        ? 'Order rejected by seller before preparation'
+        ? 'Order rejected by partner before preparation'
         : 'Order cancelled'),
     cancelledAt: cancelEv?.timestamp || order.updatedAt,
     refundEligible,

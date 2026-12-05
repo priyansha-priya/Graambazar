@@ -20,6 +20,7 @@ import {
 } from '../../../../types/admin';
 import { Order, OrderStatus } from '../../../../types/order';
 import { formatINR } from '../../../../utils/currency';
+import { partnerLabel } from '../../../../utils/partnerLabel';
 import {
   FinanceOverviewMetrics,
   computeFinanceOverview,
@@ -658,11 +659,11 @@ export function computePendingAdminAlerts(params: {
   const alerts: PendingAdminAlertItem[] = [
     {
       id: 'pending_seller_kyc',
-      title: 'Pending Seller KYC',
+      title: 'Pending Partner KYC',
       description:
         kpis.pendingApplicationsCount > 0
-          ? `${kpis.pendingSellerKyc} seller KYC review(s) & ${kpis.pendingApplicationsCount} onboarding app(s)`
-          : 'Sellers awaiting KYC or document verification',
+          ? `${kpis.pendingSellerKyc} partner KYC review(s) & ${kpis.pendingApplicationsCount} onboarding app(s)`
+          : 'Partners awaiting KYC or document verification',
       count: kpis.pendingSellerKyc,
       severity: 'WARNING',
       targetView: 'SELLERS',
@@ -706,7 +707,7 @@ export function computePendingAdminAlerts(params: {
     },
     {
       id: 'pending_settlements',
-      title: 'Pending Seller Settlements',
+      title: 'Pending Partner Settlements',
       description:
         kpis.finance.failedSettlementsCount > 0
           ? `${formatINR(kpis.finance.pendingSellerSettlementsPaise)} pending (${kpis.finance.failedSettlementsCount} failed batch)`
@@ -859,7 +860,7 @@ export function buildDashboardActivityFeed(params: {
         id: `act_sel_reg_${seller.id}`,
         kind: 'SELLER_REGISTERED',
         category: 'SELLERS',
-        title: `New Seller Registration • ${seller.name}`,
+        title: `New Partner Registration • ${seller.name}`,
         description: `${seller.ownerName} registered in ${seller.villageName} (${seller.vertical})`,
         actor: seller.ownerName,
         timestamp: seller.joinedAt,
@@ -878,7 +879,7 @@ export function buildDashboardActivityFeed(params: {
           id: `act_sel_app_${seller.id}_${approvalEv.id}`,
           kind: 'SELLER_APPROVED',
           category: 'SELLERS',
-          title: `Seller Approved • ${seller.name}`,
+          title: `Partner Approved • ${seller.name}`,
           description: approvalEv.description,
           actor: approvalEv.actor || 'Admin',
           timestamp: approvalEv.timestamp,
@@ -999,7 +1000,7 @@ export function buildDashboardActivityFeed(params: {
         id: `act_audit_${log.id}`,
         kind: 'ADMIN_ACTION',
         category: 'ADMIN',
-        title: `Admin Action • ${log.actionType.replace(/_/g, ' ')}`,
+        title: `Admin Action • ${partnerLabel(log.actionType).replace(/_/g, ' ')}`,
         description: `${log.details}${log.reason ? ` — ${log.reason}` : ''}`,
         actor: log.actor,
         timestamp: log.timestamp,

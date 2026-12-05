@@ -432,7 +432,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
               }
               options={[
                 { value: 'CUSTOMER', label: 'Customer' },
-                { value: 'SELLER', label: 'Seller' },
+                { value: 'SELLER', label: 'Partner' },
                 { value: 'DELIVERY_FAILED', label: 'Delivery Failed' },
               ]}
             />

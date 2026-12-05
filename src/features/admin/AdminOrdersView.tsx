@@ -614,7 +614,7 @@ export const AdminOrdersView: React.FC = () => {
             >
               <option value="ALL">All Methods</option>
               <option value="COD">Cash on Delivery (COD)</option>
-              <option value="SELLER_UPI">Seller UPI</option>
+              <option value="SELLER_UPI">Partner UPI</option>
               <option value="UDHAR">Village Udhari Credit</option>
             </select>
           </div>

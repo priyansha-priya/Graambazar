@@ -157,7 +157,7 @@ export const AdminSettingsView: React.FC = () => {
           <div className="space-y-2.5 pt-1">
             <label className="flex items-center justify-between p-3 rounded-xl bg-page border border-line cursor-pointer">
               <div>
-                <p className="text-sm font-semibold text-ink">Seller-Managed Home Delivery</p>
+                <p className="text-sm font-semibold text-ink">Partner-Managed Home Delivery</p>
                 <p className="text-xs text-ink-muted">Enable home delivery option by default for newly approved stores</p>
               </div>
               <input
@@ -183,7 +183,7 @@ export const AdminSettingsView: React.FC = () => {
             </label>
             <label className="flex items-center justify-between p-3 rounded-xl bg-page border border-line cursor-pointer">
               <div>
-                <p className="text-sm font-semibold text-ink">Multi-Vertical Seller Support</p>
+                <p className="text-sm font-semibold text-ink">Multi-Vertical Partner Support</p>
                 <p className="text-xs text-ink-muted">Allow a single village shop to list across multiple verticals (e.g. Hardware + Electronics)</p>
               </div>
               <input
