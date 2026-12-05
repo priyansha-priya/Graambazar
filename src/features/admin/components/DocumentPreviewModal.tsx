@@ -143,6 +143,24 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  /** The link only works for a few minutes: past (or near) its expiry, open a fresh one instead. */
+  const openFresh = async (event: React.MouseEvent, link: DocumentLink) => {
+    if (Date.now() < Date.parse(link.expiresAt) - 15_000) return;
+    event.preventDefault();
+    const tab = window.open('about:blank', '_blank');
+    const result = await getDocumentLink(application.id, currentTab.id);
+    if ('error' in result) {
+      tab?.close();
+      setFile({ state: 'error', message: result.error });
+      return;
+    }
+    setFile({ state: 'ready', link: result });
+    if (tab) {
+      tab.opener = null;
+      tab.location.href = result.url;
+    }
+  };
+
   const handleToggle = async () => {
     if (!onToggleVerified || toggling) return;
     setToggling(true);
@@ -369,6 +387,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
                 href={file.link.url}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => void openFresh(e, file.link)}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-brand-ink hover:underline px-2"
               >
                 <ExternalLink className="w-3.5 h-3.5" /> Open in new tab

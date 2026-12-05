@@ -131,7 +131,10 @@ export const PartnerChecklist: React.FC<PartnerChecklistProps> = ({ application,
     <section className="bg-card border border-line rounded-2xl p-4 sm:p-5">
       <h2 className="text-sm font-bold mb-3">Your setup checklist</h2>
       <ol className="space-y-2">
-        {progress.steps.map((step) => {
+        {progress.steps.map((listed) => {
+          // Changes requested: it has to be sent again, so "Sent for review" is not done yet.
+          const step =
+            listed.key === 'SUBMITTED' && application.status === 'CHANGES_REQUESTED' ? { ...listed, done: false } : listed;
           const isNext = step.key === progress.nextStep;
           const flagged = missing.has(step.key);
           const icon = step.done ? (

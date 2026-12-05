@@ -520,7 +520,9 @@ export const AdminSellerApplicationsView: React.FC = () => {
               </label>
               {selectedApp.reviewNotes && (
                 <p className="text-[11px] text-ink-muted">
-                  Last note{selectedApp.reviewedBy ? ` by ${selectedApp.reviewedBy}` : ''}: {selectedApp.reviewNotes}
+                  Last note
+                  {selectedApp.reviewedAt ? ` (${new Date(selectedApp.reviewedAt).toLocaleDateString('en-IN')})` : ''}:{' '}
+                  {selectedApp.reviewNotes}
                 </p>
               )}
               {reviewError && (
