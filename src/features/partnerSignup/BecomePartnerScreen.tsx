@@ -78,6 +78,8 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
+  const [forceOwnerName, setForceOwnerName] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -88,13 +90,13 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
       setSections(data.verticals);
       setLoaded(true);
     } catch (e) {
-      if (e instanceof PartnerSignupError && e.status === 401) onRequireLogin();
+      if (e instanceof PartnerSignupError && e.status === 401) setSessionExpired(true);
       else if (e instanceof PartnerSignupError && e.code === 'PHONE_VERIFICATION_REQUIRED') setPhoneRequired(true);
       else setLoadError(e instanceof Error ? e.message : 'Unable to load your partner registration right now.');
     } finally {
       setLoading(false);
     }
-  }, [onRequireLogin]);
+  }, []);
 
   // Wait for the first store list only; later refreshes must not hide the form.
   const [storeKnown, setStoreKnown] = useState(!checkingStore);
@@ -120,7 +122,8 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
   }, [authLoading, userId, needsPhoneVerification, load]);
 
   const accountName = dbProfile?.displayName || authUser?.displayName || '';
-  const needsOwnerName = isPlaceholderName(accountName);
+  // Same source as the backend (the stored account name); NAME_REQUIRED from the server also shows the field.
+  const needsOwnerName = forceOwnerName || isPlaceholderName(dbProfile ? dbProfile.displayName : accountName);
   const accountPhone = dbProfile?.phone || authUser?.phoneNumber || '';
   const sectionName = (id: string) => sections.find((s) => s.id === id)?.name ?? id;
 
@@ -154,11 +157,14 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
       setApplication(started);
     } catch (e) {
       if (e instanceof PartnerSignupError) {
-        if (e.status === 401) onRequireLogin();
+        if (e.status === 401) setSessionExpired(true);
         else if (e.code === 'PHONE_VERIFICATION_REQUIRED') setPhoneRequired(true);
         else if (e.code === 'ALREADY_SELLER') setAlreadyPartner(true);
         else if (e.code === 'APPLICATION_EXISTS') await load();
-        else if (e.field && e.field in { businessName: 1, verticalId: 1, pincode: 1, ownerName: 1 }) {
+        else if (e.field === 'ownerName') {
+          setForceOwnerName(true);
+          setFieldErrors({ ownerName: e.message });
+        } else if (e.field === 'businessName' || e.field === 'verticalId' || e.field === 'pincode') {
           setFieldErrors({ [e.field]: e.message });
         } else setSubmitError(e.message);
       } else {
@@ -197,7 +203,7 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
           <div className="flex items-center justify-center gap-2 py-20 text-sm text-ink-muted" role="status">
             <Loader2 className="w-4 h-4 animate-spin" /> Loading your partner registration…
           </div>
-        ) : !signedIn ? (
+        ) : !signedIn || sessionExpired ? (
           <Card className="text-center space-y-3">
             <Store className="w-8 h-8 mx-auto text-brand-ink" />
             <h2 className="text-sm font-bold">Sign in to become a partner</h2>

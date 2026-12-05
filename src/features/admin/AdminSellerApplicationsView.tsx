@@ -110,6 +110,8 @@ export const AdminSellerApplicationsView: React.FC = () => {
     });
   }, [applications, statusFilter, verticalFilter, searchQuery]);
 
+  const neverSubmitted = Boolean(selectedApp && !selectedApp.submittedAt);
+
   const handleSaveAssistNotes = async () => {
     if (!selectedApp || assistState === 'saving') return;
     setAssistState('saving');
@@ -509,18 +511,18 @@ export const AdminSellerApplicationsView: React.FC = () => {
               />
             </div>
 
-            {canApprove && (
+            {/* Never sent for review (a draft, or a rejected draft): the server only allows rejecting it. */}
+            {canApprove && !(neverSubmitted && selectedApp.status === 'REJECTED') && (
               <div className="pt-4 border-t border-line flex flex-wrap items-center justify-end gap-2.5">
-                {/* A draft was never sent for review: the server only allows rejecting it. */}
-                {selectedApp.status !== 'DRAFT' && (
+                {!neverSubmitted && (
                   <Button variant="secondary" size="sm" onClick={() => handleDecision('CHANGES_REQUESTED')}>
                     Request Changes
                   </Button>
                 )}
                 <Button variant="destructive" size="sm" onClick={() => handleDecision('REJECTED')}>
-                  {selectedApp.status === 'DRAFT' ? 'Reject registration' : 'Reject KYC'}
+                  {neverSubmitted ? 'Reject registration' : 'Reject KYC'}
                 </Button>
-                {selectedApp.status !== 'DRAFT' && (
+                {!neverSubmitted && (
                   <Button
                     variant="primary"
                     size="sm"
