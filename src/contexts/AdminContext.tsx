@@ -97,12 +97,19 @@ interface AdminContextType {
   // Applications & KYC
   applications: SellerApplication[];
   pendingApplicationsCount: number;
+  /** Server-first: the list changes only from the server's answer; an error keeps the old state. */
   reviewApplication: (
     applicationId: string,
     status: ApplicationStatus,
     notes: string
-  ) => { success: boolean; message: string };
-  toggleApplicationDocVerified: (applicationId: string, docCode: string) => void;
+  ) => Promise<{ success: boolean; message: string; createdSeller?: MasterSellerRecord }>;
+  /** Server-first, like `reviewApplication`. */
+  toggleApplicationDocVerified: (applicationId: string, docCode: string) => Promise<{ success: boolean; message: string }>;
+  /** A 5-minute link to a partner's uploaded document: fetch it when opened, never keep it. */
+  getApplicationDocumentLink: (
+    applicationId: string,
+    docCode: string
+  ) => Promise<{ url: string; expiresAt: string; fileName: string } | { error: string; code?: string }>;
   /** Saves the team's notes for helping a partner finish registering; true when saved. */
   saveApplicationAssistNotes: (applicationId: string, notes: string) => Promise<boolean>;
 
@@ -1209,86 +1216,79 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   // Applications & KYC (PostgreSQL-backed CRUD)
-  const reviewApplication = (
-    applicationId: string,
-    status: ApplicationStatus,
-    notes: string
-  ) => {
-    const app = applications.find((a) => a.id === applicationId);
-    if (!app) return { success: false, message: 'Application not found' };
-
-    setApplications((prev) =>
-      prev.map((a) =>
-        a.id === applicationId
-          ? {
-              ...a,
-              status,
-              reviewNotes: notes,
-              reviewedBy: currentAdmin.name,
-              reviewedAt: new Date().toISOString(),
-            }
-          : a
-      )
-    );
-
-    void adminRequest<{ application?: SellerApplication; createdSeller?: MasterSellerRecord }>(
-      `/api/admin/applications/${encodeURIComponent(applicationId)}/review`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({ status, notes, reviewedBy: currentAdmin.name }),
-      }
-    ).then((res) => {
-      if (res?.application) {
-        setApplications((prev) =>
-          prev.map((a) => (a.id === applicationId ? res.application! : a))
-        );
-        if (res.createdSeller) {
-          setSellers((prev) => [res.createdSeller!, ...prev]);
+  /**
+   * An applications call that keeps the server's `error` text and `code` (the review 409s explain
+   * themselves). Reviews and document checks are audited on the server, so no client audit row.
+   */
+  const applicationRequest = useCallback(
+    async <T,>(path: string, init: RequestInit = {}): Promise<{ data: T } | { error: string; code?: string; status: number }> => {
+      try {
+        const authHeaders = await getAuthHeaders();
+        if (!authHeaders) return { error: 'Please sign in with an admin account first.', status: 401 };
+        const res = await fetch(path, {
+          ...init,
+          headers: { ...authHeaders, ...(init.body ? { 'Content-Type': 'application/json' } : {}) },
+        });
+        if (!res.ok) {
+          const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
+          const fallback =
+            res.status === 401
+              ? 'Your session has expired. Please sign in again.'
+              : res.status === 403
+              ? 'Your admin role does not allow this.'
+              : 'Could not save the change. Please try again.';
+          return { error: body.error || fallback, code: body.code, status: res.status };
         }
-      } else {
-        void hydrateFromDatabase();
+        return { data: (await res.json()) as T };
+      } catch {
+        return { error: 'Could not reach the server. Please try again.', status: 0 };
       }
-    });
+    },
+    [getAuthHeaders]
+  );
 
-    logAuditEvent(
-      `APPLICATION_${status}`,
-      'SellerApplication',
-      applicationId,
-      `Application for ${app.businessName} marked as ${status}. Notes: ${notes}`,
-      notes
+  const replaceApplication = (application: SellerApplication) =>
+    setApplications((prev) => prev.map((a) => (a.id === application.id ? application : a)));
+
+  const reviewApplication = async (applicationId: string, status: ApplicationStatus, notes: string) => {
+    const result = await applicationRequest<{ application?: SellerApplication; createdSeller?: MasterSellerRecord }>(
+      `/api/admin/applications/${encodeURIComponent(applicationId)}/review`,
+      { method: 'PATCH', body: JSON.stringify({ status, notes }) }
     );
-
-    return { success: true, message: `Application ${applicationId} marked as ${status}.` };
+    if ('error' in result) return { success: false, message: result.error };
+    const { application, createdSeller } = result.data;
+    if (application) replaceApplication(application);
+    else void hydrateFromDatabase();
+    if (createdSeller) {
+      setSellers((prev) => [createdSeller, ...prev.filter((s) => s.id !== createdSeller.id)]);
+    }
+    return { success: true, message: `Application marked as ${status.replace(/_/g, ' ').toLowerCase()}.`, createdSeller };
   };
 
-  const toggleApplicationDocVerified = (applicationId: string, docCode: string) => {
-    setApplications((prev) =>
-      prev.map((a) => {
-        if (a.id !== applicationId) return a;
-        const current = a.verifiedDocs?.[docCode] ?? false;
-        return {
-          ...a,
-          verifiedDocs: {
-            ...(a.verifiedDocs || {}),
-            [docCode]: !current,
-          },
-        };
-      })
-    );
-    void adminRequest<{ application?: SellerApplication }>(
+  const toggleApplicationDocVerified = async (applicationId: string, docCode: string) => {
+    const result = await applicationRequest<{ application?: SellerApplication }>(
       `/api/admin/applications/${encodeURIComponent(applicationId)}/docs/${encodeURIComponent(docCode)}/toggle`,
       { method: 'PATCH' }
-    ).then((res) => {
-      if (res?.application) {
-        setApplications((prev) =>
-          prev.map((a) => (a.id === applicationId ? res.application! : a))
-        );
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('KYC_DOCUMENT_TOGGLED', 'SellerApplication', applicationId, `Toggled KYC verification for ${docCode}`);
+    );
+    if ('error' in result) {
+      return { success: false, message: result.status === 404 ? 'This document has not been uploaded.' : result.error };
+    }
+    if (result.data.application) replaceApplication(result.data.application);
+    else void hydrateFromDatabase();
+    return { success: true, message: 'Saved.' };
   };
+
+  // Stable, so the preview fetches a link only when the shown document changes.
+  const getApplicationDocumentLink = useCallback(
+    async (applicationId: string, docCode: string) => {
+      const result = await applicationRequest<{ url: string; expiresAt: string; fileName: string }>(
+        `/api/admin/applications/${encodeURIComponent(applicationId)}/documents/${encodeURIComponent(docCode)}/link`
+      );
+      if ('error' in result) return { error: result.error, code: result.code };
+      return result.data;
+    },
+    [applicationRequest]
+  );
 
   const saveApplicationAssistNotes = async (applicationId: string, notes: string) => {
     const res = await adminRequest<{ application?: SellerApplication }>(
@@ -3096,6 +3096,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         pendingApplicationsCount,
         reviewApplication,
         toggleApplicationDocVerified,
+        getApplicationDocumentLink,
         saveApplicationAssistNotes,
         sellers,
         updateSellerStatus,

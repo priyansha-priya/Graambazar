@@ -15,6 +15,8 @@ const STORE_KEY = 'grambazaar_seller_store';
 interface SellerOrdersContextType {
   stores: ManagedStore[];
   storesLoading: boolean;
+  /** Loads `my-stores` again (e.g. after a partner registration was approved). */
+  reloadStores: () => void;
   store: ManagedStore | null;
   selectStore: (storeId: string) => void;
   orders: SellerOrder[];
@@ -60,6 +62,8 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   const [stores, setStores] = useState<ManagedStore[]>([]);
   const [storesLoading, setStoresLoading] = useState(true);
+  const [storesVersion, setStoresVersion] = useState(0);
+  const reloadStores = useCallback(() => setStoresVersion((v) => v + 1), []);
   const [storeId, setStoreId] = useState<string | null>(() => {
     try {
       return localStorage.getItem(STORE_KEY);
@@ -97,7 +101,7 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
     return () => {
       cancelled = true;
     };
-  }, [userId, authLoading]);
+  }, [userId, authLoading, storesVersion]);
 
   const store = stores.find((s) => s.id === storeId) ?? stores[0] ?? null;
   const currentStoreId = store?.id ?? null;
@@ -207,6 +211,7 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
     () => ({
       stores,
       storesLoading,
+      reloadStores,
       store,
       selectStore,
       orders,
@@ -218,7 +223,7 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
       act,
       setPaused,
     }),
-    [stores, storesLoading, store, selectStore, orders, ordersLoading, error, lastUpdated, refresh, act, setPaused]
+    [stores, storesLoading, reloadStores, store, selectStore, orders, ordersLoading, error, lastUpdated, refresh, act, setPaused]
   );
 
   return <SellerOrdersContext.Provider value={value}>{children}</SellerOrdersContext.Provider>;

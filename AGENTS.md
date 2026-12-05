@@ -98,10 +98,23 @@ town or village. This repo is the React app; the API lives in the separate `back
   `percent`, plus the `verticals` to choose from) and `POST /api/seller-applications`
   `{ businessName, verticalId, pincode, ownerName? }` (400 `{ error, field, code }`, 403
   `PHONE_VERIFICATION_REQUIRED`, 409 `APPLICATION_EXISTS` / `ALREADY_SELLER`). The phone and name come
-  from the login; `ownerName` only when the account name is empty or a phone number. Admin: drafts
-  (`status: DRAFT`) show the checklist and team notes (`PATCH /api/admin/applications/:id/assist-notes`
+  from the login; `ownerName` only when the account name is empty or a phone number. `/mine` also has
+  `features { documentUpload, bankDetails }` (false = "not available yet" instead of that form) and the
+  application `editable`, `shop`, `licences` (PAN / Aadhaar masked), `bank` (last 4 only), `documents`,
+  `requiredDocuments` (which documents and numbers to ask for: never hard-code per section) and
+  `sellerSlug` once approved. Steps (`PartnerChecklist` + `steps/`, forms only while `editable`):
+  `PATCH …/mine/shop`, `…/mine/licences` (Aadhaar: last 4 digits only), `…/mine/bank` (number typed
+  twice, sent once), `PUT|DELETE …/mine/documents/:docCode` (raw file body, JPEG / PNG / WebP / PDF ≤ 5 MB
+  checked in the browser first), `POST …/mine/submit` (400 `INCOMPLETE` + `missing` steps). Every save
+  returns the whole `application`; 409 `NOT_EDITABLE` reloads it read-only. `APPROVED` shows "store
+  starts paused" + Open partner portal and calls `reloadStores` (`SellerOrdersContext`).
+  Admin: drafts (`status: DRAFT`) show the checklist and team notes (`PATCH /api/admin/applications/:id/assist-notes`
   `{ notes }`) and can only be rejected (409 `DRAFT_NOT_SUBMITTED` otherwise); bank, address, city and
-  state can be absent on a draft.
+  state can be absent on a draft. Approve only for `PENDING_REVIEW`, no decisions once `APPROVED`;
+  `reviewApplication` / `toggleApplicationDocVerified` are server-first and show the server's `error`
+  (409 codes); approve returns `createdSeller` (store opens paused). Documents open through
+  `getApplicationDocumentLink` (`GET /api/admin/applications/:id/documents/:docCode/link`, a 5-minute
+  link fetched per view, never stored; `hasFile` false = demo row without a file).
 - Public catalog and orders: `src/routes/publicCatalogRoutes.ts` and `orderRoutes.ts` in the backend.
 - Village endpoints were removed from the backend. Locations are now address + pincode + optional lat/lng.
 
@@ -172,7 +185,12 @@ town or village. This repo is the React app; the API lives in the separate `back
       owner name only when the account has none), then the setup checklist with "Coming soon" steps;
       signed-out, verify-mobile, already-a-partner and rejected ("Start again") states; entry points in
       the account menu, customer drawer and no-store screens; admin Draft filter / badge, checklist,
-      team notes, reject-only for drafts. Next phases: shop address, licences, documents, bank, submit
+      team notes, reject-only for drafts
+- [x] **Partner self-registration, phases 2 and 3**: checklist step forms (shop address with current
+      location, licences and ID numbers, documents upload / replace / remove, bank), send for review,
+      under review / changes requested / approved ("store starts paused", Open partner portal) screens;
+      admin: real document preview by signed link, Approve only in review, server-first review and
+      document check with the server's 409 messages, `createdSeller` added to the partners list
 - [x] **Phone OTP switched off** (no SMS provider yet, `GET /api/auth/features`): email / Google
       sign-in only, mobile number saved without a code at sign-up and in Profile, no verify-mobile
       prompts; everything returns when the backend sets `PHONE_OTP_ENABLED=1`

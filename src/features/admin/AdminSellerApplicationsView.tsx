@@ -52,6 +52,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
     verticalConfigs,
     reviewApplication,
     toggleApplicationDocVerified,
+    getApplicationDocumentLink,
     saveApplicationAssistNotes,
     lastApiError,
     hasPermission,
@@ -64,6 +65,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
   const [reviewNotes, setReviewNotes] = useState('');
   const [reviewError, setReviewError] = useState('');
+  const [deciding, setDeciding] = useState<ApplicationStatus | null>(null);
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
   const [assistNotes, setAssistNotes] = useState('');
   const [assistState, setAssistState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
@@ -78,6 +80,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
   );
 
   const getRequiredDocs = (app: SellerApplication): KycDocCode[] => {
+    if (app.requiredDocuments?.length) return app.requiredDocuments;
     const vCfg = verticalConfigs.find((v) => v.id === app.vertical);
     if (vCfg?.requiredKycDocs?.length) return vCfg.requiredKycDocs;
     return app.vertical === 'FOOD'
@@ -119,26 +122,39 @@ export const AdminSellerApplicationsView: React.FC = () => {
     setAssistState(ok ? 'saved' : 'error');
   };
 
-  const handleDecision = (status: ApplicationStatus) => {
-    if (!selectedApp) return;
+  const handleDecision = async (status: ApplicationStatus) => {
+    if (!selectedApp || deciding) return;
     if ((status === 'REJECTED' || status === 'CHANGES_REQUESTED') && !reviewNotes.trim()) {
       setReviewError('Please provide mandatory review notes explaining the rejection or required changes.');
       return;
     }
 
-    const res = reviewApplication(
+    setDeciding(status);
+    setReviewError('');
+    const res = await reviewApplication(
       selectedApp.id,
       status,
       reviewNotes.trim() || `Approved on ${new Date().toLocaleDateString()}`
     );
+    setDeciding(null);
 
-    if (res.success) {
-      setFeedbackMsg(res.message);
-      setSelectedAppId(null);
-      setReviewNotes('');
-      setReviewError('');
-      setTimeout(() => setFeedbackMsg(null), 4000);
+    if (!res.success) {
+      setReviewError(res.message);
+      return;
     }
+    const email = 'The partner will get an email.';
+    setFeedbackMsg(
+      res.createdSeller
+        ? `Store ${res.createdSeller.name} created (paused). ${email}`
+        : status === 'APPROVED'
+        ? `${selectedApp.businessName} approved. ${email}`
+        : status === 'CHANGES_REQUESTED'
+        ? `Changes requested from ${selectedApp.businessName}. ${email}`
+        : `${selectedApp.businessName} rejected. ${email}`
+    );
+    setSelectedAppId(null);
+    setReviewNotes('');
+    setTimeout(() => setFeedbackMsg(null), 6000);
   };
 
   return (
@@ -279,7 +295,8 @@ export const AdminSellerApplicationsView: React.FC = () => {
                           size="sm"
                           onClick={() => {
                             setSelectedAppId(app.id);
-                            setReviewNotes(app.reviewNotes || '');
+                            // Notes belong to one decision: start empty (the last note is shown above the box).
+                            setReviewNotes('');
                             setReviewError('');
                             setAssistNotes(app.assistNotes || '');
                             setAssistState('idle');
@@ -436,6 +453,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
               <div className="space-y-2">
                 {getRequiredDocs(selectedApp).map((docCode) => {
                   const isVerified = Boolean(selectedApp.verifiedDocs?.[docCode]);
+                  const uploaded = selectedApp.documents?.find((d) => d.docCode === docCode);
                   return (
                     <div
                       key={docCode}
@@ -450,7 +468,13 @@ export const AdminSellerApplicationsView: React.FC = () => {
                         <div>
                           <p className="text-xs font-bold text-ink">{DOC_LABELS[docCode]}</p>
                           <p className="text-[11px] text-ink-muted">
-                            {isVerified ? 'Verified & Logged' : 'Pending inspection'}
+                            {isVerified
+                              ? 'Verified & Logged'
+                              : !uploaded
+                              ? 'Not uploaded yet'
+                              : uploaded.hasFile
+                              ? 'Uploaded · pending inspection'
+                              : 'No stored file (demo record)'}
                           </p>
                         </div>
                       </div>
@@ -494,6 +518,13 @@ export const AdminSellerApplicationsView: React.FC = () => {
               <label className="text-xs font-bold text-ink block">
                 Official Review Notes & Audit Remarks
               </label>
+              {selectedApp.reviewNotes && (
+                <p className="text-[11px] text-ink-muted">
+                  Last note
+                  {selectedApp.reviewedAt ? ` (${new Date(selectedApp.reviewedAt).toLocaleDateString('en-IN')})` : ''}:{' '}
+                  {selectedApp.reviewNotes}
+                </p>
+              )}
               {reviewError && (
                 <div className="p-2.5 bg-error-soft text-error text-xs font-semibold rounded-xl">
                   {reviewError}
@@ -511,25 +542,45 @@ export const AdminSellerApplicationsView: React.FC = () => {
               />
             </div>
 
-            {/* Never sent for review (a draft, or a rejected draft): the server only allows rejecting it. */}
-            {canApprove && !(neverSubmitted && selectedApp.status === 'REJECTED') && (
+            {/* Never sent for review (a draft, or a rejected draft): the server only allows rejecting it.
+                Approved: the store is open, so the decision can't change (suspend the store instead). */}
+            {selectedApp.status === 'APPROVED' && (
+              <p className="pt-4 border-t border-line text-[11px] text-ink-muted">
+                Approved: the partner's store has been created. To stop it, suspend the store from Partners.
+              </p>
+            )}
+            {canApprove && selectedApp.status !== 'APPROVED' && !(neverSubmitted && selectedApp.status === 'REJECTED') && (
               <div className="pt-4 border-t border-line flex flex-wrap items-center justify-end gap-2.5">
                 {!neverSubmitted && (
-                  <Button variant="secondary" size="sm" onClick={() => handleDecision('CHANGES_REQUESTED')}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={deciding !== null}
+                    isLoading={deciding === 'CHANGES_REQUESTED'}
+                    onClick={() => void handleDecision('CHANGES_REQUESTED')}
+                  >
                     Request Changes
                   </Button>
                 )}
-                <Button variant="destructive" size="sm" onClick={() => handleDecision('REJECTED')}>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  disabled={deciding !== null}
+                  isLoading={deciding === 'REJECTED'}
+                  onClick={() => void handleDecision('REJECTED')}
+                >
                   {neverSubmitted ? 'Reject registration' : 'Reject KYC'}
                 </Button>
-                {!neverSubmitted && (
+                {selectedApp.status === 'PENDING_REVIEW' && (
                   <Button
                     variant="primary"
                     size="sm"
-                    onClick={() => handleDecision('APPROVED')}
+                    disabled={deciding !== null}
+                    isLoading={deciding === 'APPROVED'}
+                    onClick={() => void handleDecision('APPROVED')}
                     leftIcon={<Check className="w-3.5 h-3.5" />}
                   >
-                    Approve & Activate Shop
+                    Approve & Open Store (paused)
                   </Button>
                 )}
               </div>
@@ -545,6 +596,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
         initialDocType={previewInitialDoc}
         requiredDocs={selectedApp ? getRequiredDocs(selectedApp) : undefined}
         onToggleVerified={canApprove ? toggleApplicationDocVerified : undefined}
+        getDocumentLink={getApplicationDocumentLink}
       />
     </div>
   );
