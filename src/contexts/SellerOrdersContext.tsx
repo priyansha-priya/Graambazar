@@ -83,10 +83,13 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const buzzerRef = useRef(isBuzzerEnabled);
   buzzerRef.current = isBuzzerEnabled;
 
-  // The user's stores.
+  // The user's stores. A reload for the same user (reloadStores) keeps the current list on screen
+  // until the new one arrives; another user starts empty.
+  const storesUserRef = useRef<string | null>(null);
   useEffect(() => {
     if (authLoading) return;
-    setStores([]);
+    if (storesUserRef.current !== userId) setStores([]);
+    storesUserRef.current = userId;
     if (!userId) {
       setStoresLoading(false);
       setStoresFor(null);

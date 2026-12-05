@@ -305,7 +305,8 @@ const AcceptTimer: React.FC<{ order: SellerOrder }> = ({ order }) => {
   );
 };
 
-const ReasonDialog: React.FC<{
+/** Asks for the reason an action needs (`needsReason`); the customer sees it. */
+export const ReasonDialog: React.FC<{
   action: SellerAction;
   orderNumber: string;
   busy: boolean;

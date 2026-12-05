@@ -1,59 +1,60 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { InHouseRunner, useSeller } from '../../contexts/SellerContext';
-import { useOrders } from '../../contexts/OrderContext';
+import { useSellerOrders } from '../../contexts/SellerOrdersContext';
 import { formatINR } from '../../utils/currency';
+import { paymentMethodLabel } from '../orders/orderDisplay';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
+import { ReasonDialog } from './SellerOrdersTerminal';
+import type { SellerAction, SellerOrder } from '../../types/sellerOrders';
 import {
-  Truck,
-  Phone,
+  AlertCircle,
+  Loader2,
   MapPin,
-  CheckCircle2,
-  UserPlus,
+  Phone,
   Power,
+  RefreshCw,
+  Store as StoreIcon,
   Trash2,
+  Truck,
+  UserPlus,
   X,
 } from 'lucide-react';
 
-export const SellerDispatchView: React.FC = () => {
-  const {
-    activeSeller,
-    runners,
-    addRunner,
-    toggleRunnerAvailability,
-    deleteRunner,
-  } = useSeller();
-  const { orders, transitionOrder, refreshSellerOrders } = useOrders();
+/** Delivery orders the shop has packed; `out_for_delivery` ones are on the road. */
+const READY_TO_SEND = ['ready_for_delivery'];
+const ON_THE_ROAD = ['out_for_delivery'];
 
-  useEffect(() => {
-    void refreshSellerOrders(activeSeller.id);
-  }, [activeSeller.id]);
+function fullAddress(order: SellerOrder): string {
+  const a = order.deliveryAddress;
+  if (!a) return '';
+  const place = [a.locality, a.city].filter(Boolean).join(', ');
+  return [a.addressLine, a.landmark ? `near ${a.landmark}` : '', place, a.pincode].filter(Boolean).join(', ');
+}
+
+export const SellerDispatchView: React.FC = () => {
+  const { runners, addRunner, toggleRunnerAvailability, deleteRunner, refreshSellerRunners } = useSeller();
+  const { store, storesLoading, orders, ordersLoading, error, refresh } = useSellerOrders();
 
   const [showAddRunner, setShowAddRunner] = useState(false);
   const [runnerName, setRunnerName] = useState('');
   const [runnerPhone, setRunnerPhone] = useState('');
   const [runnerRole, setRunnerRole] = useState<InHouseRunner['role']>('Shop Runner');
-  const [runnerFeedback, setRunnerFeedback] = useState<string | null>(null);
+  const [runnerFeedback, setRunnerFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [isAdding, setIsAdding] = useState(false);
 
-  // Active out-for-delivery orders for this seller
-  const activeDispatches = orders.filter(
-    (o) => o.sellerId === activeSeller.id && o.status === 'out_for_delivery'
-  );
+  const deliveries = orders.filter((o) => o.fulfilmentMode === 'DELIVERY');
+  const readyToSend = deliveries.filter((o) => READY_TO_SEND.includes(o.status));
+  const onTheRoad = deliveries.filter((o) => ON_THE_ROAD.includes(o.status));
 
   const handleAddRunner = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!runnerName.trim() || !runnerPhone.trim()) return;
+    if (!runnerName.trim() || !runnerPhone.trim() || isAdding) return;
     setIsAdding(true);
     setRunnerFeedback(null);
-
-    const res = await addRunner({
-      name: runnerName.trim(),
-      phone: runnerPhone.trim(),
-      role: runnerRole,
-    });
+    const res = await addRunner({ name: runnerName.trim(), phone: runnerPhone.trim(), role: runnerRole });
     setIsAdding(false);
-    setRunnerFeedback(res.message);
+    setRunnerFeedback({ ok: res.success, text: res.message });
     if (res.success) {
       setRunnerName('');
       setRunnerPhone('');
@@ -62,16 +63,30 @@ export const SellerDispatchView: React.FC = () => {
     }
   };
 
+  if (storesLoading && !store) {
+    return (
+      <div className="flex items-center justify-center gap-2 py-20 text-sm text-ink-muted" role="status">
+        <Loader2 className="w-4 h-4 animate-spin" /> Loading your store…
+      </div>
+    );
+  }
+
+  if (!store) {
+    return (
+      <div className="bg-card rounded-2xl border border-line p-8 text-center space-y-2">
+        <StoreIcon className="w-8 h-8 mx-auto text-ink-subtle" />
+        <p className="text-sm font-bold text-ink">No store yet</p>
+        <p className="text-xs text-ink-muted">Delivery dispatch appears here once you have a Tazgo store.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 text-left animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-ink">
-            In-House Runner & Delivery Dispatch Hub
-          </h2>
-          <p className="text-xs text-ink-muted">
-            Manage shop delivery boys, active runs, and customer landmark handovers.
-          </p>
+          <h2 className="text-xl font-bold text-ink">Delivery Dispatch</h2>
+          <p className="text-xs text-ink-muted">Your delivery staff and the orders they take to customers.</p>
         </div>
 
         <Button
@@ -85,8 +100,15 @@ export const SellerDispatchView: React.FC = () => {
       </div>
 
       {runnerFeedback && (
-        <div className="px-4 py-2.5 rounded-xl bg-success-soft border border-success-line text-success-ink text-xs font-semibold">
-          {runnerFeedback}
+        <div
+          role={runnerFeedback.ok ? 'status' : 'alert'}
+          className={`px-4 py-2.5 rounded-xl border text-xs font-semibold ${
+            runnerFeedback.ok
+              ? 'bg-success-soft border-success-line text-success-ink'
+              : 'bg-error-soft border-error-line text-error-ink'
+          }`}
+        >
+          {runnerFeedback.text}
         </div>
       )}
 
@@ -96,10 +118,11 @@ export const SellerDispatchView: React.FC = () => {
           className="bg-card rounded-2xl border border-line p-4 shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
         >
           <div>
-            <label className="block text-[11px] font-semibold text-ink mb-1">
+            <label htmlFor="runner-name" className="block text-[11px] font-semibold text-ink mb-1">
               Runner Name
             </label>
             <input
+              id="runner-name"
               type="text"
               value={runnerName}
               onChange={(e) => setRunnerName(e.target.value)}
@@ -109,23 +132,26 @@ export const SellerDispatchView: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-ink mb-1">
+            <label htmlFor="runner-phone" className="block text-[11px] font-semibold text-ink mb-1">
               Mobile Number
             </label>
             <input
+              id="runner-phone"
               type="tel"
+              inputMode="tel"
               value={runnerPhone}
               onChange={(e) => setRunnerPhone(e.target.value)}
-              placeholder="9876543210"
+              placeholder="10-digit mobile"
               className="w-full px-3 py-2 text-xs rounded-xl border border-line-strong outline-none focus:border-brand"
               required
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-ink mb-1">
+            <label htmlFor="runner-role" className="block text-[11px] font-semibold text-ink mb-1">
               Staff Role
             </label>
             <select
+              id="runner-role"
               value={runnerRole}
               onChange={(e) => setRunnerRole(e.target.value as InHouseRunner['role'])}
               className="w-full px-3 py-2 text-xs rounded-xl border border-line-strong outline-none focus:border-brand bg-card"
@@ -136,148 +162,273 @@ export const SellerDispatchView: React.FC = () => {
             </select>
           </div>
           <Button variant="primary" size="sm" type="submit" disabled={isAdding}>
-            {isAdding ? 'Saving...' : 'Save Runner'}
+            {isAdding ? 'Saving…' : 'Save Runner'}
           </Button>
         </form>
       )}
 
-      {/* Staff Runner Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {runners.map((runner) => (
-          <div
-            key={runner.id}
-            className="bg-card rounded-2xl border border-line p-4 shadow-xs flex flex-col justify-between gap-3"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-3">
-                <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${
-                    runner.isAvailable
-                      ? 'bg-success-soft text-success'
-                      : 'bg-surface-muted text-ink-subtle'
-                  }`}
-                >
-                  <Truck className="w-5 h-5" />
+      {/* Staff runner cards */}
+      {runners.length === 0 ? (
+        <div className="bg-card rounded-2xl border border-dashed border-line-strong p-6 text-center space-y-1">
+          <Truck className="w-7 h-7 mx-auto text-ink-subtle" />
+          <p className="text-sm font-bold text-ink">No runners yet</p>
+          <p className="text-xs text-ink-muted">Add the people who deliver your orders, then pick one for each delivery.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {runners.map((runner) => (
+            <div key={runner.id} className="bg-card rounded-2xl border border-line p-4 shadow-xs flex flex-col justify-between gap-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center font-bold ${
+                      runner.isAvailable ? 'bg-success-soft text-success' : 'bg-surface-muted text-ink-subtle'
+                    }`}
+                  >
+                    <Truck className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-ink truncate">{runner.name}</p>
+                    <p className="text-[11px] text-ink-muted">{runner.role}</p>
+                    <a href={`tel:${runner.phone}`} className="text-[11px] font-semibold text-brand-ink">
+                      +91 {runner.phone}
+                    </a>
+                  </div>
                 </div>
-                <div>
-                  <p className="font-bold text-sm text-ink">{runner.name}</p>
-                  <p className="text-[11px] text-ink-muted">{runner.role}</p>
-                  <span className="text-[10px] font-semibold text-brand-ink">
-                    +91 {runner.phone}
-                  </span>
-                </div>
+
+                <Badge variant={runner.activeOrdersCount > 0 ? 'warning' : 'success'} size="sm">
+                  {runner.activeOrdersCount} active
+                </Badge>
               </div>
 
-              <Badge variant={runner.activeOrdersCount > 0 ? 'warning' : 'success'} size="sm">
-                {runner.activeOrdersCount} Active Run{runner.activeOrdersCount !== 1 ? 's' : ''}
-              </Badge>
-            </div>
-
-            <div className="flex items-center justify-between pt-2 border-t border-line">
-              <button
-                type="button"
-                onClick={() => toggleRunnerAvailability(runner.id)}
-                className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
-                  runner.isAvailable
-                    ? 'bg-success-soft text-success hover:bg-success-line/40'
-                    : 'bg-surface-muted text-ink-muted hover:bg-line'
-                }`}
-              >
-                <Power className="w-3 h-3" />
-                <span>{runner.isAvailable ? 'On Duty' : 'Off Duty'}</span>
-              </button>
-
-              {runner.activeOrdersCount === 0 && (
+              <div className="flex items-center justify-between pt-2 border-t border-line">
                 <button
                   type="button"
-                  onClick={() => deleteRunner(runner.id)}
-                  className="p-1.5 text-ink-subtle hover:text-error rounded-lg transition-colors cursor-pointer"
-                  title="Remove runner"
+                  onClick={() => toggleRunnerAvailability(runner.id)}
+                  aria-pressed={runner.isAvailable}
+                  className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                    runner.isAvailable
+                      ? 'bg-success-soft text-success hover:bg-success-line/40'
+                      : 'bg-surface-muted text-ink-muted hover:bg-line'
+                  }`}
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Power className="w-3 h-3" />
+                  <span>{runner.isAvailable ? 'On Duty' : 'Off Duty'}</span>
                 </button>
-              )}
+
+                {runner.activeOrdersCount === 0 && (
+                  <button
+                    type="button"
+                    onClick={() => deleteRunner(runner.id)}
+                    className="p-2 text-ink-subtle hover:text-error rounded-lg transition-colors cursor-pointer"
+                    title="Remove runner"
+                    aria-label={`Remove ${runner.name}`}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
+          ))}
+        </div>
+      )}
+
+      {error && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-error-soft border border-error-line text-error-ink text-xs font-semibold" role="alert">
+          <span className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" /> {error}
+          </span>
+          <Button variant="secondary" size="sm" leftIcon={<RefreshCw className="w-3.5 h-3.5" />} onClick={() => void refresh()}>
+            Try again
+          </Button>
+        </div>
+      )}
+
+      <DispatchSection
+        title="Ready to send"
+        empty="No packed delivery orders waiting for a runner."
+        orders={readyToSend}
+        loading={ordersLoading}
+        runners={runners}
+        onAssigned={() => void refreshSellerRunners()}
+      />
+      <DispatchSection
+        title="Out for delivery"
+        empty="No orders on the road right now."
+        orders={onTheRoad}
+        loading={ordersLoading}
+        runners={runners}
+        onAssigned={() => void refreshSellerRunners()}
+      />
+    </div>
+  );
+};
+
+const DispatchSection: React.FC<{
+  title: string;
+  empty: string;
+  orders: SellerOrder[];
+  loading: boolean;
+  runners: InHouseRunner[];
+  onAssigned: () => void;
+}> = ({ title, empty, orders, loading, runners, onAssigned }) => (
+  <section className="bg-card rounded-2xl border border-line p-4 sm:p-5 shadow-xs">
+    <h3 className="font-bold text-sm uppercase tracking-wider text-ink mb-4">
+      {title} ({orders.length})
+    </h3>
+    {loading && orders.length === 0 ? (
+      <p className="flex items-center justify-center gap-2 text-xs text-ink-muted py-8" role="status">
+        <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading orders…
+      </p>
+    ) : orders.length === 0 ? (
+      <p className="text-xs text-ink-muted py-8 text-center">{empty}</p>
+    ) : (
+      <div className="space-y-3">
+        {orders.map((order) => (
+          <DispatchCard key={order.id} order={order} runners={runners} onAssigned={onAssigned} />
+        ))}
+      </div>
+    )}
+  </section>
+);
+
+const DispatchCard: React.FC<{ order: SellerOrder; runners: InHouseRunner[]; onAssigned: () => void }> = ({
+  order,
+  runners,
+  onAssigned,
+}) => {
+  const { store, act, refresh } = useSellerOrders();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [asking, setAsking] = useState<SellerAction | null>(null);
+  const address = fullAddress(order);
+  // On-duty runners, plus the one already on this order (even if now off duty).
+  const choices = runners.filter((r) => r.isAvailable || r.id === order.assignedRunnerId);
+
+  const run = async (action: SellerAction, reason?: string) => {
+    if (busy) return;
+    setBusy(action.status);
+    setError('');
+    try {
+      await act(order.orderNumber, action.status, reason);
+      setAsking(null);
+      onAssigned();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to update this order.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const assign = async (runnerId: string) => {
+    if (!store || !runnerId || busy) return;
+    setBusy('runner');
+    setError('');
+    try {
+      const res = await fetch(
+        `/api/seller/${encodeURIComponent(store.id)}/orders/${encodeURIComponent(order.orderNumber)}/assign-runner`,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ runnerId }) }
+      );
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) setError(data.error || 'Unable to assign this runner.');
+      await refresh();
+      onAssigned();
+    } catch {
+      setError('Unable to assign this runner. Check your connection.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <article className="p-4 bg-page border border-line rounded-xl flex flex-col lg:flex-row lg:items-start justify-between gap-4 text-xs">
+      <div className="space-y-1.5 min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono font-bold text-ink">{order.orderNumber}</span>
+          <Badge variant="info" size="sm">{order.statusLabel}</Badge>
+          <span className="font-bold text-brand-ink">
+            {formatINR(order.totalPaise)} · {paymentMethodLabel(order.paymentMethod)}
+          </span>
+        </div>
+
+        <p className="text-ink-muted">
+          Customer: <strong className="text-ink">{order.customerName}</strong>
+        </p>
+
+        {address && (
+          <p className="flex items-start gap-1.5 text-ink">
+            <MapPin className="w-3.5 h-3.5 mt-0.5 text-brand-ink shrink-0" />
+            <span>{address}</span>
+          </p>
+        )}
+        {order.deliveryNote && <p className="text-ink-muted">Note: {order.deliveryNote}</p>}
+
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <label htmlFor={`runner-${order.id}`} className="font-semibold text-ink">
+            Runner
+          </label>
+          <select
+            id={`runner-${order.id}`}
+            value={order.assignedRunnerId ?? ''}
+            disabled={Boolean(busy) || choices.length === 0}
+            onChange={(e) => void assign(e.target.value)}
+            className="min-w-[10rem] px-2.5 py-2 text-xs rounded-lg border border-line-strong bg-card text-ink outline-none focus:border-brand disabled:opacity-60"
+          >
+            <option value="" disabled>
+              {choices.length === 0 ? 'No runner on duty' : 'Choose a runner'}
+            </option>
+            {choices.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+                {r.isAvailable ? '' : ' (off duty)'}
+              </option>
+            ))}
+          </select>
+          {busy === 'runner' && <Loader2 className="w-3.5 h-3.5 animate-spin text-ink-muted" aria-label="Assigning" />}
+          {order.assignedRunnerName && !order.assignedRunnerId && (
+            <span className="text-ink-muted">{order.assignedRunnerName}</span>
+          )}
+        </div>
+
+        {error && (
+          <p className="text-error-ink font-semibold" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <a
+          href={`tel:${order.customerPhone}`}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-card border border-line text-ink hover:bg-surface-muted font-semibold text-xs"
+        >
+          <Phone className="w-3.5 h-3.5 text-brand-ink" />
+          <span>Call customer</span>
+        </a>
+        {order.nextActions.map((action) => (
+          <Button
+            key={action.status}
+            variant={action.tone === 'danger' ? 'secondary' : 'primary'}
+            size="sm"
+            className={action.tone === 'danger' ? 'text-error-ink' : ''}
+            isLoading={busy === action.status}
+            disabled={Boolean(busy)}
+            onClick={() => (action.needsReason ? setAsking(action) : void run(action))}
+          >
+            {action.label}
+          </Button>
         ))}
       </div>
 
-      {/* Active Runs Table / Cards */}
-      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-bold text-sm uppercase tracking-wider text-ink">
-            Active Out-For-Delivery Orders ({activeDispatches.length})
-          </h3>
-          <Badge variant="primary">Village Fleet</Badge>
-        </div>
-
-        {activeDispatches.length === 0 ? (
-          <p className="text-xs text-ink-muted py-8 text-center">
-            No runners currently out on delivery.
-          </p>
-        ) : (
-          <div className="space-y-3">
-            {activeDispatches.map((order) => (
-              <div
-                key={order.id}
-                className="p-4 bg-page border border-line rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
-              >
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono font-bold text-ink">
-                      {order.orderNumber}
-                    </span>
-                    <Badge variant="info" size="sm">
-                      {order.paymentMethod}
-                    </Badge>
-                    <span className="font-bold text-brand-ink">
-                      Amount: {formatINR(order.totalPaise)}
-                    </span>
-                    {order.assignedRunnerName && (
-                      <Badge variant="primary" size="sm">
-                        Runner: {order.assignedRunnerName}
-                      </Badge>
-                    )}
-                  </div>
-
-                  <p className="text-ink-muted">
-                    Customer: <strong>{order.customerName}</strong> (+91 {order.customerPhone})
-                  </p>
-
-                  {order.deliveryAddress && (
-                    <div className="flex items-center gap-1.5 text-brand-ink font-medium">
-                      <MapPin className="w-3.5 h-3.5 text-brand-ink shrink-0" />
-                      <span>
-                        Landmark: <strong>{order.deliveryAddress.landmark}</strong>,{' '}
-                        {order.deliveryAddress.addressLine1} ({order.deliveryAddress.villageName})
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <a
-                    href={`tel:${order.customerPhone}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-line text-ink hover:bg-surface-muted font-semibold text-xs"
-                  >
-                    <Phone className="w-3.5 h-3.5 text-brand-ink" />
-                    <span>Call Customer</span>
-                  </a>
-
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
-                    onClick={() => transitionOrder(order.id, 'completed', 'Delivered by shop runner')}
-                  >
-                    Mark Handed Over & Paid
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+      {asking && (
+        <ReasonDialog
+          action={asking}
+          orderNumber={order.orderNumber}
+          busy={busy === asking.status}
+          onCancel={() => setAsking(null)}
+          onConfirm={(reason) => void run(asking, reason)}
+        />
+      )}
+    </article>
   );
 };
