@@ -79,7 +79,19 @@ export const PROFILE_PATH = '/profile';
 
 const join = (base: string, segment: string) => (segment ? `${base}/${segment}` : base);
 
-export const sellerPath = (view: SellerViewType) => join('/seller', SELLER_SEGMENTS[view]);
+/** The partner (seller) portal. Users see "Partner"; code and API keep the name "seller". */
+export const PARTNER_BASE = '/partner';
+/** The portal's old address; its links redirect to the same page under /partner. */
+const LEGACY_SELLER_BASE = '/seller';
+
+export const sellerPath = (view: SellerViewType) => join(PARTNER_BASE, SELLER_SEGMENTS[view]);
+
+const underBase = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
+
+/** `/seller/…` → the same page under `/partner/…` (null for any other path). */
+export function legacySellerRedirect(pathname: string): string | null {
+  return underBase(pathname, LEGACY_SELLER_BASE) ? `${PARTNER_BASE}${pathname.slice(LEGACY_SELLER_BASE.length)}` : null;
+}
 export const adminPath = (view: AdminModuleKey) => join('/admin', ADMIN_SEGMENTS[view]);
 export const authPath = (screen: AuthScreenType) => AUTH_PATHS[screen];
 export const orderTrackingPath = (orderNumber: string) => `/orders/${encodeURIComponent(orderNumber)}`;
@@ -139,8 +151,10 @@ const TAB: HomePage = { kind: 'tab' };
 export function parseRoute(pathname: string): ParsedRoute {
   const path = pathname.replace(/\/+$/, '') || '/';
 
-  if (path === '/seller' || path.startsWith('/seller/')) {
-    const view = findKey(SELLER_SEGMENTS, path.slice('/seller'.length).replace(/^\//, ''));
+  // Old /seller links show the same screen until App rewrites the address to /partner.
+  const portalBase = underBase(path, PARTNER_BASE) ? PARTNER_BASE : underBase(path, LEGACY_SELLER_BASE) ? LEGACY_SELLER_BASE : null;
+  if (portalBase) {
+    const view = findKey(SELLER_SEGMENTS, path.slice(portalBase.length).replace(/^\//, ''));
     return view ? { kind: 'seller', view } : { kind: 'notFound', portal: 'SELLER' };
   }
   if (path === '/admin' || path.startsWith('/admin/')) {

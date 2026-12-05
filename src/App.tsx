@@ -17,6 +17,7 @@ import {
   portalOf,
   PROFILE_PATH,
   sellerPath,
+  legacySellerRedirect,
   type CustomerView,
   type ReturnState,
   type UserPortalRole,
@@ -225,7 +226,13 @@ function MainMarketplaceApp() {
   const returnTo = (routerLocation.state as ReturnState | null)?.from;
 
   // Each portal reopens on its last screen when you switch back to it.
-  const lastPortalPath = useRef<Record<UserPortalRole, string>>({ CUSTOMER: '/', SELLER: '/seller', ADMIN: '/admin' });
+  const lastPortalPath = useRef<Record<UserPortalRole, string>>({ CUSTOMER: '/', SELLER: sellerPath('DASHBOARD'), ADMIN: adminPath('DASHBOARD') });
+
+  // The partner portal moved from /seller to /partner: rewrite old links in place.
+  useEffect(() => {
+    const moved = legacySellerRedirect(routerLocation.pathname);
+    if (moved) navigate(`${moved}${routerLocation.search}${routerLocation.hash}`, { replace: true, state: routerLocation.state });
+  }, [navigate, routerLocation]);
   useEffect(() => {
     if (route.kind === 'customer' || route.kind === 'seller' || route.kind === 'admin') {
       lastPortalPath.current[portalOf(route)] = currentPath;
