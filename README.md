@@ -35,8 +35,9 @@ Set `API_PROXY_TARGET` to point the proxy at a backend on another address.
 
 - **Mobile OTP**: no SMS provider is connected yet, so in development the code is printed in the
   backend terminal (`[auth] OTP for +91...`).
-- **Email + password**, and **Google** once `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` are set in
-  `backend/.env`.
+- **Email + password**: email password-reset links and email-change confirmations are sent by the
+  provider configured in `backend/.env` (Mailjet is the currently implemented provider).
+- **Google** once `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` are set in `backend/.env`.
 - Accounts without a verified mobile number are asked to verify one; the API refuses orders until then.
 
 ## Checks
