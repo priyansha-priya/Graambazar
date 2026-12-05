@@ -68,7 +68,7 @@ const ACTION_CONFIG: Record<
     bannerTone: 'success',
     description: (s) =>
       `Approving ${s.name} marks KYC as verified and qualifies the store to go live on Tazgo.`,
-    presets: ['All KYC documents verified and field check passed', 'Approved for initial village pilot'],
+    presets: ['All KYC documents verified and field check passed', 'Approved for initial service-area launch'],
     placeholder: 'Optional approval remarks for the partner audit trail...',
   },
   REJECT: {
@@ -82,7 +82,7 @@ const ACTION_CONFIG: Record<
     presets: [
       'PAN or Aadhaar identity mismatch with proprietor details',
       'Expired or invalid FSSAI / Trade license',
-      'Shop location outside currently serviceable village cluster',
+      'Shop location outside currently serviceable area',
       'Duplicate partner registration detected',
     ],
     placeholder: 'Enter mandatory rejection reason...',
@@ -110,7 +110,7 @@ const ACTION_CONFIG: Record<
     requireReason: false,
     bannerTone: 'success',
     description: (s) =>
-      `Makes ${s.name} visible to customers across ${s.serviceableVillageIds?.length || 1} serviceable village(s).`,
+      `Makes ${s.name} visible to customers across ${s.serviceableVillageIds?.length || 1} serviceable pincode(s).`,
     presets: ['KYC compliance verified — ready for live orders', 'Reactivated upon merchant confirmation'],
     placeholder: 'Optional activation note...',
   },
@@ -579,7 +579,7 @@ export const SellerKycDocPreviewModal: React.FC<SellerKycDocPreviewModalProps> =
               </div>
               <div className="p-3 rounded-xl bg-page border border-line">
                 <p className="text-[10px] uppercase text-ink-muted">Registered Location</p>
-                <p className="font-bold text-ink mt-0.5">{seller.villageName}</p>
+                <p className="font-bold text-ink mt-0.5">{seller.villageName} · {seller.pinCode}</p>
                 <p className="text-[11px] text-ink-muted">
                   {seller.district || 'Unnao'}, {seller.state || 'UP'} {seller.pinCode || ''}
                 </p>

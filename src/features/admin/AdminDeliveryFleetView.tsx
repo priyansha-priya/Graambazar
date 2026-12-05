@@ -131,10 +131,10 @@ export const AdminDeliveryFleetView: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <h1 className="text-xl font-black text-ink">Delivery Partners &amp; Fleet</h1>
-            <Badge variant="primary">Hybrid Village Logistics</Badge>
+            <Badge variant="primary">Hybrid Local Logistics</Badge>
           </div>
           <p className="text-xs text-ink-muted">
-            Manage shared Tazgo village riders alongside partner-managed delivery for inter-village &amp; peak-hour fulfillment.
+            Manage shared Tazgo riders alongside partner-managed delivery for nearby and peak-hour fulfillment.
           </p>
         </div>
 
@@ -162,7 +162,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
         <KPICard
           title="Registered Riders"
           value={deliveryPartners.length}
-          helperText="Shared village fleet roster"
+          helperText="Shared delivery fleet roster"
           icon={<Bike className="w-5 h-5" />}
           iconBgClass="bg-brand-soft text-brand-ink"
         />
@@ -176,7 +176,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
         <KPICard
           title="Active On-Delivery"
           value={onDeliveryCount}
-          helperText="En route to village landmarks"
+          helperText="En route to delivery addresses"
           icon={<Truck className="w-5 h-5" />}
           iconBgClass="bg-warning-soft text-warning"
         />
@@ -196,7 +196,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
             <thead className="bg-page text-ink-muted uppercase font-semibold border-b border-line">
               <tr>
                 <th className="py-3.5 px-4">Partner Details</th>
-                <th className="py-3.5 px-4">Base Village</th>
+                <th className="py-3.5 px-4">Base City / Pincode</th>
                 <th className="py-3.5 px-4">Vehicle</th>
                 <th className="py-3.5 px-4">KYC</th>
                 <th className="py-3.5 px-4">Trips &amp; Rating</th>
@@ -319,7 +319,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
               onChange={(e) => setForm({ ...form, vehicleType: e.target.value as DeliveryPartnerRecord['vehicleType'] })}
               options={[
                 { value: 'BIKE', label: 'Two-Wheeler Bike' },
-                { value: 'E_RICKSHAW', label: 'Village E-Rickshaw (Bulk)' },
+                { value: 'E_RICKSHAW', label: 'E-Rickshaw (Bulk)' },
                 { value: 'CYCLE', label: 'Bicycle (Local Short Drop)' },
               ]}
             />
@@ -382,7 +382,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
           setDeleteId(null);
         }}
         title="Remove Delivery Partner?"
-        message="This removes the rider from the active Tazgo village fleet directory."
+        message="This removes the rider from the active Tazgo delivery fleet directory."
         confirmText="Remove"
         isDestructive
       />

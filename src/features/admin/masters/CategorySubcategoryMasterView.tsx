@@ -210,7 +210,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
       return;
     }
     if (!form.hindiName.trim()) {
-      setFormError('Hindi / local display label is required for rural village clarity.');
+      setFormError('Hindi / local display label is required for clarity.');
       return;
     }
     if (form.sortOrder < 1 || Number.isNaN(form.sortOrder)) {

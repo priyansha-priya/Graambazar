@@ -109,7 +109,7 @@ export const WORKFLOW_STATUS_OPTIONS: ReadonlyArray<WorkflowStatusOption> = [
     key: 'out_for_delivery',
     label: 'Out for Delivery',
     shortLabel: 'Out for Delivery',
-    description: 'Dispatched with runner towards village landmark',
+    description: 'Dispatched with delivery partner to the address',
     variant: 'info',
     bgClass: 'bg-purple-100 dark:bg-purple-500/15',
     textClass: 'text-purple-800 dark:text-purple-300',
@@ -526,7 +526,7 @@ export interface DeliveryAddressParts {
 
 /**
  * An admin order's delivery address. The server stores `{ addressLine, city, state, pincode }`
- * (GET /api/admin/orders); older village-style keys are read as a fallback. Null for pickup.
+ * (GET /api/admin/orders); legacy location keys are read as a fallback. Null for pickup.
  */
 export function getDeliveryAddressParts(order: Order): DeliveryAddressParts | null {
   if (order.fulfilmentMode === 'PICKUP') return null;

@@ -34,7 +34,6 @@ const ADMIN_SEGMENTS: Record<AdminModuleKey, string> = {
   MASTER_ATTRIBUTES: 'masters/attributes',
   MASTER_VARIANTS: 'masters/variants',
   MASTER_ADDONS: 'masters/addons',
-  MASTER_PACKAGING: 'masters/packaging',
   MASTER_AVAILABILITY: 'masters/availability',
   PRODUCTS: 'products',
   APPLICATIONS: 'applications',

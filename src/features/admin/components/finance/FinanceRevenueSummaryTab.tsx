@@ -31,7 +31,7 @@ import {
   computeRevenueTrendPoints,
   computeSellerBreakdown,
   computeVerticalBreakdown,
-  computeVillageBreakdown,
+  computeCityBreakdown,
   matchesFinanceDateRange,
 } from './financeHelpers';
 
@@ -98,7 +98,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
 
   const trendPoints = useMemo(() => computeRevenueTrendPoints(scopedPayouts), [scopedPayouts]);
   const verticalRows = useMemo(() => computeVerticalBreakdown(scopedPayouts), [scopedPayouts]);
-  const villageRows = useMemo(() => computeVillageBreakdown(scopedPayouts), [scopedPayouts]);
+  const cityRows = useMemo(() => computeCityBreakdown(scopedPayouts), [scopedPayouts]);
   const sellerRows = useMemo(() => computeSellerBreakdown(scopedPayouts), [scopedPayouts]);
 
   const maxTrendRev = Math.max(1, ...trendPoints.map((pt) => pt.platformRevenuePaise));
@@ -470,7 +470,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
                 <h3 className="text-xs font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-brand-ink" /> City-wise Breakdown
                 </h3>
-                <span className="text-[11px] text-ink-muted">{villageRows.length} Cities</span>
+                <span className="text-[11px] text-ink-muted">{cityRows.length} Cities</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
@@ -484,7 +484,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
-                    {villageRows.map((v) => (
+                    {cityRows.map((v) => (
                       <tr key={v.key} className="hover:bg-page/80">
                         <td className="py-2.5 px-4 font-bold text-ink">{v.label}</td>
                         <td className="py-2.5 px-4 text-right text-ink-muted">{v.ordersCount}</td>

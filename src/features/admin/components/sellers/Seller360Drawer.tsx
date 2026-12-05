@@ -210,7 +210,7 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
         isOpen={isOpen}
         onClose={onClose}
         title={`Partner 360°: ${seller.name}`}
-        subtitle={`${seller.ownerName} • ${seller.id} • ${seller.villageName}`}
+        subtitle={`${seller.ownerName} • ${seller.id} • ${seller.villageName} · ${seller.pinCode}`}
         width="max-w-5xl"
         footer={
           <div className="w-full flex flex-wrap items-center justify-between gap-2">
@@ -321,7 +321,7 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
                 </div>
                 <p className="text-xs text-ink-muted mt-0.5">
                   Owner: <strong className="text-ink">{seller.ownerName}</strong> •{' '}
-                  {seller.phone} • {seller.villageName}
+                  {seller.phone} • {seller.villageName} · {seller.pinCode}
                 </p>
               </div>
             </div>
@@ -461,9 +461,12 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
               reviews={sellerReviews}
               supportCases={sellerSupportCases}
               canModerateReviews={canModerateReviews}
-              onModerateReview={(reviewId, status, notes) => {
-                moderateReview(reviewId, status, notes);
-                onShowFeedback(`Review updated to ${status}.`);
+              onModerateReview={async (reviewId, status, notes) => {
+                if (await moderateReview(reviewId, status, notes)) {
+                  onShowFeedback(`Review updated to ${status}.`);
+                } else {
+                  onShowFeedback('Could not update the review. Please try again.');
+                }
               }}
             />
           )}

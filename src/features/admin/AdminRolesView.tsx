@@ -39,7 +39,6 @@ const MODULE_LABELS: { key: AdminModuleKey; label: string }[] = [
   { key: 'MASTER_ATTRIBUTES', label: 'Masters → Product Attributes' },
   { key: 'MASTER_VARIANTS', label: 'Masters → Variants & Sizes' },
   { key: 'MASTER_ADDONS', label: 'Masters → Add-ons & Customization' },
-  { key: 'MASTER_PACKAGING', label: 'Masters → Packaging' },
   { key: 'MASTER_AVAILABILITY', label: 'Masters → Availability & Stock Config' },
   { key: 'PRODUCTS', label: 'Universal Products & Moderation' },
   { key: 'APPLICATIONS', label: 'Partner Applications & KYC' },
@@ -52,7 +51,7 @@ const MODULE_LABELS: { key: AdminModuleKey; label: string }[] = [
   { key: 'OFFERS', label: 'Offers & Coupons' },
   { key: 'CMS_BANNERS', label: 'Home Banners, Featured Shops & CMS' },
   { key: 'REVIEWS', label: 'Reviews & Ratings Moderation' },
-  { key: 'BROADCASTS', label: 'Notifications & Village Broadcasts' },
+  { key: 'BROADCASTS', label: 'Broadcasts & Notifications' },
   { key: 'PAYOUTS', label: 'Payments, Refunds & Partner Payouts' },
   { key: 'FEE_RULES', label: 'Commission & Fee Rules' },
   { key: 'POLICIES_TAX', label: 'Tax / GST & Cancellation Policies' },
@@ -207,7 +206,7 @@ export const AdminRolesView: React.FC = () => {
             Admin Users & Role Permissions (RBAC)
           </h2>
           <p className="text-sm text-ink-muted mt-0.5">
-            Manage platform operator accounts, village scopes, and module-level View / Manage / Approve / Export privileges.
+            Manage platform operator accounts, assigned locations, and module-level View / Manage / Approve / Export privileges.
           </p>
         </div>
 

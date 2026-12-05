@@ -4,7 +4,7 @@
  */
 
 import React, { useMemo, useState } from 'react';
-import { Boxes, AlertCircle, AlertTriangle } from 'lucide-react';
+import { Boxes, AlertCircle } from 'lucide-react';
 import { useAdmin } from '../../../contexts/AdminContext';
 import { VariantSizeMasterRecord } from '../../../types/admin';
 import { Button } from '../../../components/ui/Button';
@@ -28,7 +28,6 @@ export const ProductVariantSizeMasterView: React.FC = () => {
     verticalConfigs,
     categories,
     units,
-    products,
     addVariantMaster,
     updateVariantMaster,
     toggleVariantMasterStatus,
@@ -57,9 +56,6 @@ export const ProductVariantSizeMasterView: React.FC = () => {
     unitId: 'unit_kg',
     unitQuantity: '1',
     mrpInr: '',
-    sellingPriceInr: '',
-    stockQuantity: '20',
-    lowStockThreshold: '5',
     isActive: true,
   });
 
@@ -74,9 +70,6 @@ export const ProductVariantSizeMasterView: React.FC = () => {
     const u = units.find((item) => item.id === id);
     return u ? `${u.name} (${u.symbol})` : id;
   };
-  const getProductName = (id?: string) =>
-    id ? products.find((p) => p.id === id)?.name : undefined;
-
   const tableFilters = useMemo<MasterTableFilterConfig<VariantSizeMasterRecord>[]>(
     () => [
       {
@@ -92,19 +85,6 @@ export const ProductVariantSizeMasterView: React.FC = () => {
         allLabel: 'All Categories',
         options: categories.map((c) => ({ value: c.id, label: c.name })),
         predicate: (v, val) => v.categoryId === val,
-      },
-      {
-        id: 'stock',
-        label: 'Filter by stock level',
-        allLabel: 'All Stock Levels',
-        options: [
-          { value: 'LOW', label: 'Low Stock' },
-          { value: 'OUT', label: 'Out of Stock' },
-        ],
-        predicate: (v, val) =>
-          val === 'OUT'
-            ? v.stockQuantity <= 0
-            : v.stockQuantity > 0 && v.stockQuantity <= v.lowStockThreshold,
       },
     ],
     [verticalConfigs, categories]
@@ -153,62 +133,11 @@ export const ProductVariantSizeMasterView: React.FC = () => {
         ),
       },
       {
-        key: 'sellingPricePaise',
-        header: 'Price / MRP',
+        key: 'mrpPaise',
+        header: 'Catalog MRP',
         sortable: true,
-        sortValue: (v) => v.sellingPricePaise,
-        render: (v) => {
-          const discountPct =
-            v.mrpPaise > v.sellingPricePaise
-              ? Math.round(((v.mrpPaise - v.sellingPricePaise) / v.mrpPaise) * 100)
-              : 0;
-          return (
-            <div>
-              <p className="font-black text-ink">{formatINR(v.sellingPricePaise)}</p>
-              <p className="text-[11px] text-ink-muted">
-                <span className="line-through">{formatINR(v.mrpPaise)}</span>
-                {discountPct > 0 && (
-                  <span className="ml-1 text-success font-semibold">
-                    {discountPct}% off
-                  </span>
-                )}
-              </p>
-            </div>
-          );
-        },
-      },
-      {
-        key: 'stockQuantity',
-        header: 'Stock',
-        sortable: true,
-        sortValue: (v) => v.stockQuantity,
-        render: (v) => {
-          const isOut = v.stockQuantity <= 0;
-          const isLow = !isOut && v.stockQuantity <= v.lowStockThreshold;
-          return (
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span
-                  className={`font-bold ${
-                    isOut
-                      ? 'text-error'
-                      : isLow
-                      ? 'text-warning'
-                      : 'text-ink'
-                  }`}
-                >
-                  {v.stockQuantity}
-                </span>
-                {(isOut || isLow) && (
-                  <AlertTriangle
-                    className={`w-3.5 h-3.5 ${isOut ? 'text-error' : 'text-warning'}`}
-                  />
-                )}
-              </div>
-              <p className="text-[10px] text-ink-muted">Alert ≤ {v.lowStockThreshold}</p>
-            </div>
-          );
-        },
+        sortValue: (v) => v.mrpPaise,
+        render: (v) => <p className="font-black text-ink">{formatINR(v.mrpPaise)}</p>,
       },
     ],
     [categories, units]
@@ -229,9 +158,6 @@ export const ProductVariantSizeMasterView: React.FC = () => {
       unitId: defaultVertical === 'FOOD' ? 'unit_plate' : 'unit_kg',
       unitQuantity: '1',
       mrpInr: '',
-      sellingPriceInr: '',
-      stockQuantity: '20',
-      lowStockThreshold: '5',
       isActive: true,
     });
     setIsModalOpen(true);
@@ -250,9 +176,6 @@ export const ProductVariantSizeMasterView: React.FC = () => {
       unitId: v.unitId,
       unitQuantity: String(v.unitQuantity),
       mrpInr: (v.mrpPaise / 100).toFixed(2),
-      sellingPriceInr: (v.sellingPricePaise / 100).toFixed(2),
-      stockQuantity: String(v.stockQuantity),
-      lowStockThreshold: String(v.lowStockThreshold),
       isActive: v.isActive,
     });
     setIsModalOpen(true);
@@ -269,28 +192,16 @@ export const ProductVariantSizeMasterView: React.FC = () => {
     }
 
     const mrpVal = Number(form.mrpInr);
-    const sellVal = Number(form.sellingPriceInr);
     const qtyVal = Number(form.unitQuantity);
-    const stockVal = Number(form.stockQuantity);
-    const lowVal = Number(form.lowStockThreshold);
 
-    if (Number.isNaN(mrpVal) || mrpVal <= 0 || Number.isNaN(sellVal) || sellVal <= 0) {
-      setFormError('MRP and Selling Price must be positive INR amounts.');
-      return;
-    }
-    if (sellVal > mrpVal) {
-      setFormError('Selling price cannot exceed MRP.');
+    if (Number.isNaN(mrpVal) || mrpVal < 0) {
+      setFormError('Enter a valid non-negative catalog MRP.');
       return;
     }
     if (Number.isNaN(qtyVal) || qtyVal <= 0) {
       setFormError('Unit quantity must be greater than 0.');
       return;
     }
-    if (Number.isNaN(stockVal) || stockVal < 0 || Number.isNaN(lowVal) || lowVal < 0) {
-      setFormError('Stock quantity and low-stock threshold must be 0 or greater.');
-      return;
-    }
-
     const cleanSku = form.sku.trim().toUpperCase();
     const duplicateSku = variantMasters.find(
       (v) => v.sku.toUpperCase() === cleanSku && v.id !== editingVariant?.id
@@ -310,9 +221,6 @@ export const ProductVariantSizeMasterView: React.FC = () => {
       unitId: form.unitId,
       unitQuantity: qtyVal,
       mrpPaise: Math.round(mrpVal * 100),
-      sellingPricePaise: Math.round(sellVal * 100),
-      stockQuantity: Math.floor(stockVal),
-      lowStockThreshold: Math.floor(lowVal),
       attributes: editingVariant?.attributes,
       isActive: form.isActive,
     };
@@ -328,10 +236,6 @@ export const ProductVariantSizeMasterView: React.FC = () => {
   };
 
   const modalCategories = categories.filter((c) => c.vertical === form.vertical);
-  const modalProducts = products.filter(
-    (p) => p.vertical === form.vertical && (!form.categoryId || p.categoryId === form.categoryId)
-  );
-
   return (
     <>
       <MasterPageShell
@@ -399,19 +303,8 @@ export const ProductVariantSizeMasterView: React.FC = () => {
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Selling Price / MRP</p>
-                <p className="font-black text-brand-ink mt-0.5">
-                  {formatINR(viewingVariant.sellingPricePaise)}{' '}
-                  <span className="text-ink-muted font-normal line-through">
-                    {formatINR(viewingVariant.mrpPaise)}
-                  </span>
-                </p>
-              </div>
-              <div>
-                <p className="text-[11px] text-ink-muted">Stock / Low Threshold</p>
-                <p className="font-bold text-ink mt-0.5">
-                  {viewingVariant.stockQuantity} units (Alert ≤ {viewingVariant.lowStockThreshold})
-                </p>
+                <p className="text-[11px] text-ink-muted">Catalog MRP</p>
+                <p className="font-black text-brand-ink mt-0.5">{formatINR(viewingVariant.mrpPaise)}</p>
               </div>
               <div>
                 <p className="text-[11px] text-ink-muted">Category</p>
@@ -420,9 +313,9 @@ export const ProductVariantSizeMasterView: React.FC = () => {
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Linked Product</p>
+                <p className="text-[11px] text-ink-muted">Product Family Key</p>
                 <p className="font-semibold text-ink mt-0.5">
-                  {getProductName(viewingVariant.productId) || 'Reusable Category Template'}
+                  {viewingVariant.productId || '—'}
                 </p>
               </div>
             </div>
@@ -550,21 +443,12 @@ export const ProductVariantSizeMasterView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-ink mb-1.5">
-                Linked Product (Optional)
-              </label>
-              <select
+              <Input
+                label="Product Family Key (Optional)"
                 value={form.productId}
                 onChange={(e) => setForm({ ...form, productId: e.target.value })}
-                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
-              >
-                <option value="">Reusable Category Variant</option>
-                {modalProducts.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+                placeholder="Groups pack sizes for one catalog item"
+              />
             </div>
           </div>
 
@@ -596,11 +480,11 @@ export const ProductVariantSizeMasterView: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <Input
-              label="MRP (₹) *"
+              label="Catalog MRP (₹)"
               type="number"
-              min={1}
+              min={0}
               step="0.50"
               value={form.mrpInr}
               onChange={(e) => {
@@ -608,32 +492,6 @@ export const ProductVariantSizeMasterView: React.FC = () => {
                 setFormError(null);
               }}
               placeholder="e.g., 260"
-            />
-            <Input
-              label="Selling Price (₹) *"
-              type="number"
-              min={1}
-              step="0.50"
-              value={form.sellingPriceInr}
-              onChange={(e) => {
-                setForm({ ...form, sellingPriceInr: e.target.value });
-                setFormError(null);
-              }}
-              placeholder="e.g., 235"
-            />
-            <Input
-              label="Stock Qty *"
-              type="number"
-              min={0}
-              value={form.stockQuantity}
-              onChange={(e) => setForm({ ...form, stockQuantity: e.target.value })}
-            />
-            <Input
-              label="Low Stock Alert"
-              type="number"
-              min={0}
-              value={form.lowStockThreshold}
-              onChange={(e) => setForm({ ...form, lowStockThreshold: e.target.value })}
             />
           </div>
 

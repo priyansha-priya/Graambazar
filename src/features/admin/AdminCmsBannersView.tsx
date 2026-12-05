@@ -17,6 +17,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
+import { EmptyState } from '../../components/feedback/EmptyState';
 import { VerticalBadge } from './components/VerticalBadge';
 import { brandScales } from '../../config/theme';
 
@@ -106,7 +107,7 @@ export const AdminCmsBannersView: React.FC = () => {
     setBannerModalOpen(true);
   };
 
-  const handleSaveBanner = (e: React.FormEvent) => {
+  const handleSaveBanner = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!bannerForm.title.trim()) return;
     const payload = {
@@ -123,10 +124,10 @@ export const AdminCmsBannersView: React.FC = () => {
       isActive: bannerForm.isActive,
     };
     if (editingBanner) {
-      updateCmsBanner(editingBanner.id, payload);
+      if (!(await updateCmsBanner(editingBanner.id, payload))) return;
       showToast(`Updated banner "${payload.title}".`);
     } else {
-      addCmsBanner(payload);
+      if (!(await addCmsBanner(payload))) return;
       showToast(`Published banner "${payload.title}".`);
     }
     setBannerModalOpen(false);
@@ -141,10 +142,10 @@ export const AdminCmsBannersView: React.FC = () => {
     });
   };
 
-  const handleSavePolicy = (e: React.FormEvent) => {
+  const handleSavePolicy = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingPolicy) return;
-    updateCmsPolicy(editingPolicy.id, policyDraft);
+    if (!(await updateCmsPolicy(editingPolicy.id, policyDraft))) return;
     showToast(`Updated ${editingPolicy.title} (${policyDraft.version}).`);
     setEditingPolicy(null);
   };
@@ -159,7 +160,7 @@ export const AdminCmsBannersView: React.FC = () => {
             <Badge variant="primary">Storefront Merchandising</Badge>
           </div>
           <p className="text-xs text-ink-muted">
-            Manage customer home banners, village festival strips, featured store spotlights, and legal policy pages.
+            Manage customer home banners, location-based promotions, featured store spotlights, and legal policy pages.
           </p>
         </div>
 
@@ -185,6 +186,7 @@ export const AdminCmsBannersView: React.FC = () => {
       <Tabs
         activeTab={activeTab}
         onChange={(id) => setActiveTab(id as 'BANNERS' | 'FEATURED' | 'POLICIES')}
+        className="max-w-full overflow-x-auto"
         tabs={[
           { id: 'BANNERS', label: 'Promotional Banners', count: cmsBanners.length },
           { id: 'FEATURED', label: 'Featured Stores', count: featuredSellerIds.length },
@@ -195,6 +197,14 @@ export const AdminCmsBannersView: React.FC = () => {
       {/* Tab 1: Banners */}
       {activeTab === 'BANNERS' && (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {cmsBanners.length === 0 && (
+            <EmptyState
+              icon={<ImageIcon className="w-7 h-7" />}
+              title="No banners configured"
+              description="Banners saved through the server will appear here."
+              className="md:col-span-2 xl:col-span-3"
+            />
+          )}
           {cmsBanners.map((b) => (
             <div
               key={b.id}
@@ -217,7 +227,7 @@ export const AdminCmsBannersView: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <span className="text-ink-muted">Target</span>
                     <span className="font-semibold text-ink">
-                      {b.targetVertical} &middot; {b.targetVillage}
+                      {b.targetVertical} &middot; {b.targetVillage === 'ALL' ? 'All locations' : b.targetVillage}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
@@ -240,9 +250,8 @@ export const AdminCmsBannersView: React.FC = () => {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => {
-                      toggleCmsBannerStatus(b.id);
-                      showToast(`Toggled "${b.title}" visibility.`);
+                    onClick={async () => {
+                      if (await toggleCmsBannerStatus(b.id)) showToast(`Updated "${b.title}" visibility.`);
                     }}
                   >
                     {b.isActive ? 'Pause' : 'Publish'}
@@ -270,7 +279,7 @@ export const AdminCmsBannersView: React.FC = () => {
               <thead className="bg-page text-ink-muted uppercase font-semibold border-b border-line">
                 <tr>
                   <th className="py-3.5 px-4">Shop Name</th>
-                  <th className="py-3.5 px-4">Village</th>
+                  <th className="py-3.5 px-4">City / Pincode</th>
                   <th className="py-3.5 px-4">Vertical</th>
                   <th className="py-3.5 px-4">Rating</th>
                   <th className="py-3.5 px-4">Homepage Spotlight</th>
@@ -283,7 +292,7 @@ export const AdminCmsBannersView: React.FC = () => {
                   return (
                     <tr key={s.id} className="hover:bg-page/80">
                       <td className="py-3.5 px-4 font-bold text-ink">{s.name}</td>
-                      <td className="py-3.5 px-4">{s.villageName}</td>
+                      <td className="py-3.5 px-4">{[s.villageName, s.pinCode].filter(Boolean).join(' · ')}</td>
                       <td className="py-3.5 px-4">
                         <VerticalBadge vertical={s.vertical} />
                       </td>
@@ -299,9 +308,8 @@ export const AdminCmsBannersView: React.FC = () => {
                             variant={isFeatured ? 'secondary' : 'primary'}
                             size="sm"
                             leftIcon={<Star className="w-3.5 h-3.5" />}
-                            onClick={() => {
-                              toggleFeaturedSeller(s.id);
-                              showToast(
+                            onClick={async () => {
+                              if (await toggleFeaturedSeller(s.id)) showToast(
                                 isFeatured
                                   ? `Removed ${s.name} from Featured Stores.`
                                   : `Pinned ${s.name} to Homepage Featured Stores.`
@@ -324,6 +332,14 @@ export const AdminCmsBannersView: React.FC = () => {
       {/* Tab 3: Legal & Policy Pages */}
       {activeTab === 'POLICIES' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {cmsPolicies.length === 0 && (
+            <EmptyState
+              icon={<FileText className="w-7 h-7" />}
+              title="No policy pages available"
+              description="Policy pages returned by the server will appear here."
+              className="lg:col-span-2"
+            />
+          )}
           {cmsPolicies.map((pol) => (
             <div
               key={pol.id}
@@ -409,12 +425,12 @@ export const AdminCmsBannersView: React.FC = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Select
-              label="Target Village"
+              label="Target Location"
               value={bannerForm.targetVillage}
               onChange={(e) => setBannerForm({ ...bannerForm, targetVillage: e.target.value })}
               options={[
-                { value: 'ALL', label: 'All Villages' },
-                ...serviceAreas.map((a) => ({ value: a.name, label: a.name })),
+                { value: 'ALL', label: 'All locations' },
+                ...serviceAreas.map((a) => ({ value: a.postalCode, label: a.postalCode })),
               ]}
             />
             <Input
@@ -505,12 +521,13 @@ export const AdminCmsBannersView: React.FC = () => {
       <ConfirmDialog
         isOpen={Boolean(deleteBannerId)}
         onClose={() => setDeleteBannerId(null)}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (deleteBannerId) {
-            deleteCmsBanner(deleteBannerId);
-            showToast('Deleted banner.');
+            if (await deleteCmsBanner(deleteBannerId)) {
+              showToast('Deleted banner.');
+              setDeleteBannerId(null);
+            }
           }
-          setDeleteBannerId(null);
         }}
         title="Delete Promotional Banner?"
         message="This banner will immediately be removed from the customer storefront schedule."

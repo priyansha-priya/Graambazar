@@ -54,14 +54,14 @@ import {
   computeTopSellers,
   computeTopSellingProducts,
   computeVerticalOverview,
-  computeVillageSalesOverview,
+  computeServiceAreaSalesOverview,
 } from './components/dashboard/dashboardHelpers';
 import { DashboardTrendsSection } from './components/dashboard/DashboardTrendsSection';
 import {
   PlatformRevenueOverviewCard,
   RecentOrdersWidget,
   TopSellingProductsWidget,
-  VillageSalesOverviewWidget,
+  ServiceAreaSalesOverviewWidget,
 } from './components/dashboard/DashboardPerformanceWidgets';
 import {
   PendingAdminActionsWidget,
@@ -181,8 +181,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     [orders, products, categories]
   );
 
-  const villageSales = useMemo(
-    () => computeVillageSalesOverview(serviceAreas, sellers, orders, customers),
+  const serviceAreaSales = useMemo(
+    () => computeServiceAreaSalesOverview(serviceAreas, sellers, orders, customers),
     [serviceAreas, sellers, orders, customers]
   );
 
@@ -289,12 +289,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
       ],
     },
     {
-      title: 'Customers, Partners & Villages',
+      title: 'Customers, Partners & Service Areas',
       tiles: [
         {
           label: 'Total Customers',
           value: kpis.totalCustomers.toLocaleString('en-IN'),
-          helper: 'Registered village buyers',
+          helper: 'Registered customers',
           icon: Users,
           iconBg: 'bg-info-soft text-info',
           targetView: 'CUSTOMERS',
@@ -312,7 +312,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         {
           label: 'Total Partners',
           value: kpis.totalSellers.toLocaleString('en-IN'),
-          helper: 'Registered village stores',
+          helper: 'Registered partner stores',
           icon: Store,
           iconBg: 'bg-surface-muted text-ink-muted',
           targetView: 'SELLERS',
@@ -339,13 +339,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           actionLabel: 'Review KYC',
         },
         {
-          label: 'Total Villages',
-          value: kpis.totalVillages.toLocaleString('en-IN'),
-          helper: `${kpis.activeVillages} active service areas`,
+          label: 'Service Areas',
+          value: kpis.totalServiceAreas.toLocaleString('en-IN'),
+          helper: `${kpis.activeServiceAreas} active service areas`,
           icon: MapPin,
           iconBg: 'bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300',
           targetView: 'SELLER_COVERAGE',
-          actionLabel: 'Villages',
+          actionLabel: 'Coverage',
         },
       ],
     },
@@ -466,14 +466,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               Universal Marketplace Active
             </span>
             <span className="text-xs text-slate-300">
-              {activeVerticalsCount} Live Verticals • {kpis.activeVillages} Active Villages
+              {activeVerticalsCount} Live Verticals • {kpis.activeServiceAreas} Active Service Areas
             </span>
           </div>
           <h1 className="text-2xl font-black tracking-tight text-white">
             Tazgo Operations Control Center
           </h1>
           <p className="text-xs text-slate-300 mt-1 max-w-2xl">
-            Real-time overview of orders, partners, customers, village coverage, multi-vertical sales, and platform revenue across Tazgo.
+            Real-time overview of orders, partners, customers, service-area coverage, multi-vertical sales, and platform revenue across Tazgo.
           </p>
         </div>
 
@@ -739,10 +739,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         </div>
       </div>
 
-      {/* ROW 5 — Village-wise Sales Overview + Business Vertical Overview */}
+      {/* ROW 5 — Service-area Sales Overview + Business Vertical Overview */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
-        <VillageSalesOverviewWidget
-          villages={villageSales}
+        <ServiceAreaSalesOverviewWidget
+          serviceAreas={serviceAreaSales}
           onNavigate={onNavigate}
         />
 
@@ -860,7 +860,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               {
                 view: 'SELLER_COVERAGE' as AdminViewType,
                 title: 'Partner Coverage',
-                subtitle: `${kpis.activeVillages} active of ${serviceAreas.length} shop pincodes`,
+                subtitle: `${kpis.activeServiceAreas} active of ${serviceAreas.length} shop pincodes`,
               },
               {
                 view: 'OFFERS' as AdminViewType,

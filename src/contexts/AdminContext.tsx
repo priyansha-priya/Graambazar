@@ -29,11 +29,10 @@ import {
   OptionGroupMasterRecord,
   BrandMasterRecord,
   VariantSizeMasterRecord,
-  PackagingMasterRecord,
   AvailabilityStockConfigRecord,
   UniversalProductRecord,
   ProductModerationStatus,
-  VillageServiceAreaRecord,
+  ServiceAreaRecord,
   SellerCoverageRecord,
   CoverageCheckResult,
   DeliveryPartnerInput,
@@ -68,6 +67,14 @@ function withPublicDefaults(p: UniversalProductRecord): UniversalProductRecord {
     moderationStatus: p.moderationStatus ?? 'APPROVED',
     isActive: p.isActive ?? true,
     variants: (p.variants ?? []).map((v) => ({ ...v, sku: v.sku ?? '' })),
+  };
+}
+
+function normalizeAdminCustomer(customer: AdminCustomerRecord): AdminCustomerRecord {
+  return {
+    ...customer,
+    pincode: customer.pincode || customer.villageId,
+    city: customer.city || customer.villageName,
   };
 }
 
@@ -185,12 +192,6 @@ interface AdminContextType {
   toggleVariantMasterStatus: (variantId: string) => void;
   deleteVariantMaster: (variantId: string) => void;
 
-  // Packaging Master
-  packagingMasters: PackagingMasterRecord[];
-  addPackagingMaster: (pkg: Omit<PackagingMasterRecord, 'id'>) => void;
-  updatePackagingMaster: (pkgId: string, patch: Partial<PackagingMasterRecord>) => void;
-  togglePackagingMasterStatus: (pkgId: string) => void;
-  deletePackagingMaster: (pkgId: string) => void;
 
   // Product Availability & Stock Configuration Master
   availabilityConfigs: AvailabilityStockConfigRecord[];
@@ -250,7 +251,7 @@ interface AdminContextType {
    * screens still call "villages". `id`, `name` and `postalCode` are the pincode (the backend now
    * returns pincodes in every former `villageId` field).
    */
-  serviceAreas: VillageServiceAreaRecord[];
+  serviceAreas: ServiceAreaRecord[];
 
   // Fee & Commission Rules Master
   feeRules: FeeRuleRecord[];
@@ -274,7 +275,7 @@ interface AdminContextType {
     status: SupportCaseRecord['status'],
     resolutionNotes: string,
     approvedRefundPaise?: number
-  ) => void;
+  ) => Promise<boolean>;
 
   // Platform Settings Master
   platformSettings: PlatformSettingsRecord;
@@ -282,8 +283,8 @@ interface AdminContextType {
 
   // Customers Management
   customers: AdminCustomerRecord[];
-  toggleCustomerBlock: (customerId: string, block: boolean, reason: string) => void;
-  updateCustomerNotes: (customerId: string, notes: string) => void;
+  toggleCustomerBlock: (customerId: string, block: boolean, reason: string) => Promise<boolean>;
+  updateCustomerNotes: (customerId: string, notes: string) => Promise<boolean>;
 
   // Payouts, Payments & Refunds
   payouts: SellerPayoutRecord[];
@@ -303,25 +304,25 @@ interface AdminContextType {
 
   // CMS Banners, Featured Sellers & Legal Policies
   cmsBanners: CmsBannerRecord[];
-  addCmsBanner: (banner: Omit<CmsBannerRecord, 'id'>) => void;
-  updateCmsBanner: (bannerId: string, patch: Partial<CmsBannerRecord>) => void;
-  toggleCmsBannerStatus: (bannerId: string) => void;
-  deleteCmsBanner: (bannerId: string) => void;
+  addCmsBanner: (banner: Omit<CmsBannerRecord, 'id'>) => Promise<boolean>;
+  updateCmsBanner: (bannerId: string, patch: Partial<CmsBannerRecord>) => Promise<boolean>;
+  toggleCmsBannerStatus: (bannerId: string) => Promise<boolean>;
+  deleteCmsBanner: (bannerId: string) => Promise<boolean>;
   featuredSellerIds: string[];
-  toggleFeaturedSeller: (sellerId: string) => void;
+  toggleFeaturedSeller: (sellerId: string) => Promise<boolean>;
   cmsPolicies: CmsPolicyPageRecord[];
-  updateCmsPolicy: (policyId: string, patch: Pick<CmsPolicyPageRecord, 'version' | 'summary' | 'content'>) => void;
+  updateCmsPolicy: (policyId: string, patch: Pick<CmsPolicyPageRecord, 'version' | 'summary' | 'content'>) => Promise<boolean>;
 
   // Reviews & Ratings Moderation
   reviews: CustomerReviewRecord[];
   flaggedReviewsCount: number;
-  moderateReview: (reviewId: string, status: CustomerReviewRecord['status'], notes?: string) => void;
-  deleteReview: (reviewId: string) => void;
+  moderateReview: (reviewId: string, status: CustomerReviewRecord['status'], notes?: string) => Promise<boolean>;
+  deleteReview: (reviewId: string) => Promise<boolean>;
 
   // Notifications & Village Broadcasts
   broadcasts: BroadcastMessageRecord[];
-  sendBroadcast: (broadcast: Omit<BroadcastMessageRecord, 'id' | 'sentAt' | 'createdBy' | 'deliveredCount'>) => void;
-  deleteBroadcast: (broadcastId: string) => void;
+  sendBroadcast: (broadcast: Omit<BroadcastMessageRecord, 'id' | 'sentAt' | 'createdBy' | 'deliveredCount'>) => Promise<boolean>;
+  deleteBroadcast: (broadcastId: string) => Promise<boolean>;
 
   // Tax/GST Slabs & Cancellation Policies
   taxSlabs: TaxSlabRecord[];
@@ -384,7 +385,6 @@ const ALL_MODULES: AdminModuleKey[] = [
   'MASTER_ATTRIBUTES',
   'MASTER_VARIANTS',
   'MASTER_ADDONS',
-  'MASTER_PACKAGING',
   'MASTER_AVAILABILITY',
   'PRODUCTS',
   'APPLICATIONS',
@@ -428,7 +428,6 @@ const INITIAL_ROLE_PERMISSIONS: RolePermissionMatrix = {
     MASTER_ATTRIBUTES: { view: true, manage: true, approve: false, export: true },
     MASTER_VARIANTS: { view: true, manage: true, approve: false, export: true },
     MASTER_ADDONS: { view: true, manage: true, approve: false, export: true },
-    MASTER_PACKAGING: { view: true, manage: true, approve: false, export: true },
     MASTER_AVAILABILITY: { view: true, manage: true, approve: false, export: true },
     PRODUCTS: { view: true, manage: true, approve: true, export: true },
     APPLICATIONS: { view: true, manage: true, approve: true, export: true },
@@ -461,7 +460,6 @@ const INITIAL_ROLE_PERMISSIONS: RolePermissionMatrix = {
     MASTER_ATTRIBUTES: { view: false, manage: false, approve: false, export: false },
     MASTER_VARIANTS: { view: true, manage: false, approve: false, export: true },
     MASTER_ADDONS: { view: false, manage: false, approve: false, export: false },
-    MASTER_PACKAGING: { view: true, manage: true, approve: false, export: true },
     MASTER_AVAILABILITY: { view: false, manage: false, approve: false, export: false },
     PRODUCTS: { view: true, manage: false, approve: false, export: true },
     APPLICATIONS: { view: true, manage: false, approve: false, export: false },
@@ -494,7 +492,6 @@ const INITIAL_ROLE_PERMISSIONS: RolePermissionMatrix = {
     MASTER_ATTRIBUTES: { view: false, manage: false, approve: false, export: false },
     MASTER_VARIANTS: { view: false, manage: false, approve: false, export: false },
     MASTER_ADDONS: { view: false, manage: false, approve: false, export: false },
-    MASTER_PACKAGING: { view: false, manage: false, approve: false, export: false },
     MASTER_AVAILABILITY: { view: true, manage: false, approve: false, export: false },
     PRODUCTS: { view: true, manage: false, approve: false, export: false },
     APPLICATIONS: { view: true, manage: false, approve: false, export: false },
@@ -560,7 +557,6 @@ const STORAGE_KEYS = {
   OPTION_GROUPS: 'grambazaar_admin_option_groups_v2',
   BRANDS: 'grambazaar_admin_brands_v2',
   VARIANT_MASTERS: 'grambazaar_admin_variant_masters_v1',
-  PACKAGING_MASTERS: 'grambazaar_admin_packaging_masters_v1',
   AVAILABILITY_CONFIGS: 'grambazaar_admin_availability_configs_v1',
   PRODUCTS: 'grambazaar_admin_products_v2',
   FEE_RULES: 'grambazaar_admin_fee_rules_v2',
@@ -601,12 +597,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [optionGroups, setOptionGroups] = useState<OptionGroupMasterRecord[]>([]);
   const [brands, setBrands] = useState<BrandMasterRecord[]>([]);
   const [variantMasters, setVariantMasters] = useState<VariantSizeMasterRecord[]>([]);
-  const [packagingMasters, setPackagingMasters] = useState<PackagingMasterRecord[]>([]);
   const [availabilityConfigs, setAvailabilityConfigs] = useState<AvailabilityStockConfigRecord[]>([]);
   const [products, setProducts] = useState<UniversalProductRecord[]>([]);
   const [sellerCoverage, setSellerCoverage] = useState<SellerCoverageRecord[]>([]);
-  const serviceAreas = useMemo<VillageServiceAreaRecord[]>(() => {
-    const byPincode = new Map<string, VillageServiceAreaRecord>();
+  const serviceAreas = useMemo<ServiceAreaRecord[]>(() => {
+    const byPincode = new Map<string, ServiceAreaRecord>();
     for (const shop of sellerCoverage) {
       const area = byPincode.get(shop.pincode) ?? {
         id: shop.pincode,
@@ -935,7 +930,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           optionGroups?: OptionGroupMasterRecord[];
           brands?: BrandMasterRecord[];
           variantMasters?: VariantSizeMasterRecord[];
-          packagingMasters?: PackagingMasterRecord[];
           availabilityConfigs?: AvailabilityStockConfigRecord[];
         };
         if (Array.isArray(data.verticals)) setVerticalConfigs(data.verticals);
@@ -944,7 +938,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (Array.isArray(data.optionGroups)) setOptionGroups(data.optionGroups);
         if (Array.isArray(data.brands)) setBrands(data.brands);
         if (Array.isArray(data.variantMasters)) setVariantMasters(data.variantMasters);
-        if (Array.isArray(data.packagingMasters)) setPackagingMasters(data.packagingMasters);
         if (Array.isArray(data.availabilityConfigs)) setAvailabilityConfigs(data.availabilityConfigs);
       }
       if (catRes.ok) {
@@ -1047,7 +1040,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           broadcasts?: BroadcastMessageRecord[];
         };
         if (Array.isArray(engData.supportCases)) setSupportCases(engData.supportCases);
-        if (Array.isArray(engData.customers)) setCustomers(engData.customers);
+        if (Array.isArray(engData.customers)) setCustomers(engData.customers.map(normalizeAdminCustomer));
         if (engData.platformSettings) setPlatformSettings(engData.platformSettings);
         if (Array.isArray(engData.cmsBanners)) setCmsBanners(engData.cmsBanners);
         if (Array.isArray(engData.featuredSellerIds)) setFeaturedSellerIds(engData.featuredSellerIds);
@@ -1606,7 +1599,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Multi-Verticals Master (PostgreSQL-backed CRUD)
   const toggleVerticalEnabled = (verticalId: string) => {
-    const vert = verticalConfigs.find((v) => v.id === verticalId);
     setVerticalConfigs((prev) =>
       prev.map((v) => (v.id === verticalId ? { ...v, isEnabled: !v.isEnabled } : v))
     );
@@ -1620,12 +1612,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent(
-      'VERTICAL_ENABLED_TOGGLED',
-      'VerticalConfig',
-      verticalId,
-      `Vertical ${vert?.name || verticalId} status toggled to ${!vert?.isEnabled}`
-    );
   };
 
   const addVertical = (vertical: Omit<VerticalConfigRecord, 'sellerCount'>) => {
@@ -1646,7 +1632,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('VERTICAL_CREATED', 'VerticalConfig', cleanId, `Created new marketplace vertical: ${vertical.name}`);
     return { success: true, message: `Vertical "${vertical.name}" created.` };
   };
 
@@ -1667,7 +1652,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('VERTICAL_UPDATED', 'VerticalConfig', verticalId, `Updated vertical configuration for ${verticalId}`, undefined, patch as Record<string, unknown>);
   };
 
   // Categories (PostgreSQL-backed CRUD)
@@ -1686,7 +1670,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('CATEGORY_STATUS_TOGGLED', 'Category', categoryId, `Category ${cat?.name} is now ${!cat?.isActive ? 'ACTIVE' : 'INACTIVE'}`);
   };
 
   const addCategory = (newCat: Omit<CategoryRecord, 'id' | 'itemCount'>) => {
@@ -1703,7 +1686,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('CATEGORY_CREATED', 'Category', id, `Created category ${category.name} under ${category.vertical}`);
   };
 
   const updateCategory = (categoryId: string, patch: Partial<CategoryRecord>) => {
@@ -1721,7 +1703,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('CATEGORY_UPDATED', 'Category', categoryId, `Updated category ${categoryId}`, undefined, patch as Record<string, unknown>);
   };
 
   const deleteCategory = (categoryId: string) => {
@@ -1735,7 +1716,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('CATEGORY_DELETED', 'Category', categoryId, `Archived/removed category ${cat?.name || categoryId}`);
   };
 
   // Attributes Master (PostgreSQL-backed CRUD)
@@ -1752,7 +1732,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('ATTRIBUTE_CREATED', 'AttributeMaster', id, `Created attribute ${attr.name} (${attr.dataType})`);
   };
 
   const updateAttribute = (attrId: string, patch: Partial<AttributeMasterRecord>) => {
@@ -1770,7 +1749,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('ATTRIBUTE_UPDATED', 'AttributeMaster', attrId, `Updated attribute ${attrId}`);
   };
 
   const toggleAttributeStatus = (attrId: string) => {
@@ -1786,7 +1764,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('ATTRIBUTE_TOGGLED', 'AttributeMaster', attrId, `Attribute ${target?.name} set to ${!target?.isActive}`);
   };
 
   const deleteAttribute = (attrId: string) => {
@@ -1798,7 +1775,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     ).then((res) => {
       if (!res?.deleted) void hydrateFromDatabase();
     });
-    logAuditEvent('ATTRIBUTE_DELETED', 'AttributeMaster', attrId, `Deleted attribute ${target?.name || attrId}`);
   };
 
   // Units Master (PostgreSQL-backed CRUD)
@@ -1815,7 +1791,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('UNIT_CREATED', 'UnitMaster', id, `Created measurement unit ${unit.name} (${unit.symbol})`);
   };
 
   const updateUnit = (unitId: string, patch: Partial<UnitMasterRecord>) => {
@@ -1833,7 +1808,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('UNIT_UPDATED', 'UnitMaster', unitId, `Updated unit ${unitId}`);
   };
 
   const toggleUnitStatus = (unitId: string) => {
@@ -1849,7 +1823,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('UNIT_TOGGLED', 'UnitMaster', unitId, `Unit ${target?.name} set to ${!target?.isActive}`);
   };
 
   const deleteUnit = (unitId: string) => {
@@ -1861,7 +1834,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     ).then((res) => {
       if (!res?.deleted) void hydrateFromDatabase();
     });
-    logAuditEvent('UNIT_DELETED', 'UnitMaster', unitId, `Deleted unit ${target?.name || unitId}`);
   };
 
   // Option Groups Master (PostgreSQL-backed CRUD)
@@ -1878,7 +1850,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('OPTION_GROUP_CREATED', 'OptionGroup', id, `Created option group ${group.name} (${group.options.length} options)`);
   };
 
   const updateOptionGroup = (groupId: string, patch: Partial<OptionGroupMasterRecord>) => {
@@ -1896,7 +1867,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('OPTION_GROUP_UPDATED', 'OptionGroup', groupId, `Updated option group ${groupId}`);
   };
 
   const duplicateOptionGroup = (groupId: string) => {
@@ -1923,7 +1893,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('OPTION_GROUP_DUPLICATED', 'OptionGroup', id, `Duplicated option group from ${src.name}`);
   };
 
   const toggleOptionGroupStatus = (groupId: string) => {
@@ -1939,7 +1908,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('OPTION_GROUP_TOGGLED', 'OptionGroup', groupId, `Option group ${target?.name} set to ${!target?.isActive}`);
   };
 
   const deleteOptionGroup = (groupId: string) => {
@@ -1951,7 +1919,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     ).then((res) => {
       if (!res?.deleted) void hydrateFromDatabase();
     });
-    logAuditEvent('OPTION_GROUP_DELETED', 'OptionGroup', groupId, `Deleted option group ${target?.name || groupId}`);
   };
 
   // Brands Master (PostgreSQL-backed CRUD)
@@ -1968,7 +1935,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('BRAND_CREATED', 'BrandMaster', id, `Created brand ${brand.name}`);
   };
 
   const updateBrand = (brandId: string, patch: Partial<BrandMasterRecord>) => {
@@ -1986,7 +1952,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('BRAND_UPDATED', 'BrandMaster', brandId, `Updated brand ${brandId}`);
   };
 
   const toggleBrandVerified = (brandId: string) => {
@@ -2002,7 +1967,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('BRAND_VERIFIED_TOGGLED', 'BrandMaster', brandId, `Brand ${target?.name} verified=${!target?.isVerified}`);
   };
 
   const toggleBrandStatus = (brandId: string) => {
@@ -2018,7 +1982,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('BRAND_TOGGLED', 'BrandMaster', brandId, `Brand ${target?.name} active=${!target?.isActive}`);
   };
 
   const deleteBrand = (brandId: string) => {
@@ -2030,7 +1993,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     ).then((res) => {
       if (!res?.deleted) void hydrateFromDatabase();
     });
-    logAuditEvent('BRAND_DELETED', 'BrandMaster', brandId, `Deleted brand ${target?.name || brandId}`);
   };
 
   // Product Variant & Size Master (PostgreSQL-backed CRUD)
@@ -2047,7 +2009,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('VARIANT_MASTER_CREATED', 'VariantSizeMaster', id, `Created variant ${variant.name} (${variant.sku})`);
   };
 
   const updateVariantMaster = (variantId: string, patch: Partial<VariantSizeMasterRecord>) => {
@@ -2065,7 +2026,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('VARIANT_MASTER_UPDATED', 'VariantSizeMaster', variantId, `Updated variant master ${variantId}`);
   };
 
   const toggleVariantMasterStatus = (variantId: string) => {
@@ -2081,7 +2041,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('VARIANT_MASTER_TOGGLED', 'VariantSizeMaster', variantId, `Variant ${target?.name} active=${!target?.isActive}`);
   };
 
   const deleteVariantMaster = (variantId: string) => {
@@ -2093,70 +2052,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     ).then((res) => {
       if (!res?.deleted) void hydrateFromDatabase();
     });
-    logAuditEvent('VARIANT_MASTER_DELETED', 'VariantSizeMaster', variantId, `Deleted variant ${target?.name || variantId}`);
-  };
-
-  // Packaging Master (PostgreSQL-backed CRUD)
-  const addPackagingMaster = (pkg: Omit<PackagingMasterRecord, 'id'>) => {
-    const id = `pkg_${Date.now()}`;
-    setPackagingMasters((prev) => [{ ...pkg, id }, ...prev]);
-    void adminRequest<{ packagingMaster?: PackagingMasterRecord }>('/api/admin/masters/packaging', {
-      method: 'POST',
-      body: JSON.stringify({ ...pkg, id }),
-    }).then((res) => {
-      if (res?.packagingMaster) {
-        setPackagingMasters((prev) => prev.map((p) => (p.id === id ? res.packagingMaster! : p)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('PACKAGING_CREATED', 'PackagingMaster', id, `Created packaging ${pkg.name} (${pkg.code})`);
-  };
-
-  const updatePackagingMaster = (pkgId: string, patch: Partial<PackagingMasterRecord>) => {
-    setPackagingMasters((prev) => prev.map((p) => (p.id === pkgId ? { ...p, ...patch } : p)));
-    void adminRequest<{ packagingMaster?: PackagingMasterRecord }>(
-      `/api/admin/masters/packaging/${encodeURIComponent(pkgId)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      }
-    ).then((res) => {
-      if (res?.packagingMaster) {
-        setPackagingMasters((prev) => prev.map((p) => (p.id === pkgId ? res.packagingMaster! : p)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('PACKAGING_UPDATED', 'PackagingMaster', pkgId, `Updated packaging master ${pkgId}`);
-  };
-
-  const togglePackagingMasterStatus = (pkgId: string) => {
-    const target = packagingMasters.find((p) => p.id === pkgId);
-    setPackagingMasters((prev) => prev.map((p) => (p.id === pkgId ? { ...p, isActive: !p.isActive } : p)));
-    void adminRequest<{ packagingMaster?: PackagingMasterRecord }>(
-      `/api/admin/masters/packaging/${encodeURIComponent(pkgId)}/toggle`,
-      { method: 'PATCH' }
-    ).then((res) => {
-      if (res?.packagingMaster) {
-        setPackagingMasters((prev) => prev.map((p) => (p.id === pkgId ? res.packagingMaster! : p)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('PACKAGING_TOGGLED', 'PackagingMaster', pkgId, `Packaging ${target?.name} active=${!target?.isActive}`);
-  };
-
-  const deletePackagingMaster = (pkgId: string) => {
-    const target = packagingMasters.find((p) => p.id === pkgId);
-    setPackagingMasters((prev) => prev.filter((p) => p.id !== pkgId));
-    void adminRequest<{ deleted?: boolean }>(
-      `/api/admin/masters/packaging/${encodeURIComponent(pkgId)}`,
-      { method: 'DELETE' }
-    ).then((res) => {
-      if (!res?.deleted) void hydrateFromDatabase();
-    });
-    logAuditEvent('PACKAGING_DELETED', 'PackagingMaster', pkgId, `Deleted packaging ${target?.name || pkgId}`);
   };
 
   // Product Availability & Stock Configuration Master (PostgreSQL-backed CRUD)
@@ -2178,7 +2073,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('AVAILABILITY_CONFIG_CREATED', 'AvailabilityStockConfig', id, `Created availability rule ${cfg.name} (${cfg.workflowMode})`);
   };
 
   const updateAvailabilityConfig = (cfgId: string, patch: Partial<AvailabilityStockConfigRecord>) => {
@@ -2198,7 +2092,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('AVAILABILITY_CONFIG_UPDATED', 'AvailabilityStockConfig', cfgId, `Updated availability config ${cfgId}`);
   };
 
   const toggleAvailabilityConfigStatus = (cfgId: string) => {
@@ -2216,7 +2109,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         void hydrateFromDatabase();
       }
     });
-    logAuditEvent('AVAILABILITY_CONFIG_TOGGLED', 'AvailabilityStockConfig', cfgId, `Availability config ${target?.name} active=${!target?.isActive}`);
   };
 
   const deleteAvailabilityConfig = (cfgId: string) => {
@@ -2228,7 +2120,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     ).then((res) => {
       if (!res?.deleted) void hydrateFromDatabase();
     });
-    logAuditEvent('AVAILABILITY_CONFIG_DELETED', 'AvailabilityStockConfig', cfgId, `Deleted availability config ${target?.name || cfgId}`);
   };
 
   // Universal Products Master (PostgreSQL-backed CRUD)
@@ -2621,46 +2512,22 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   // Support Cases (PostgreSQL-backed)
-  const updateSupportCaseStatus = (
+  const updateSupportCaseStatus = async (
     caseId: string,
     status: SupportCaseRecord['status'],
     resolutionNotes: string,
     approvedRefundPaise?: number
-  ) => {
-    setSupportCases((prev) =>
-      prev.map((c) =>
-        c.id === caseId
-          ? {
-              ...c,
-              status,
-              resolutionNotes,
-              approvedRefundPaise: approvedRefundPaise !== undefined ? approvedRefundPaise : c.approvedRefundPaise,
-              updatedAt: new Date().toISOString(),
-            }
-          : c
-      )
-    );
-    void adminRequest<{ supportCase?: SupportCaseRecord }>(
+  ): Promise<boolean> => {
+    const res = await adminRequest<{ supportCase?: SupportCaseRecord }>(
       `/api/admin/support-cases/${encodeURIComponent(caseId)}`,
       {
         method: 'PATCH',
         body: JSON.stringify({ status, resolutionNotes, approvedRefundPaise }),
       }
-    ).then((res) => {
-      if (res?.supportCase) {
-        setSupportCases((prev) => prev.map((c) => (c.id === caseId ? res.supportCase! : c)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent(
-      `SUPPORT_CASE_${status}`,
-      'SupportCase',
-      caseId,
-      `Support case ${caseId} marked as ${status}. Resolution: ${resolutionNotes}`,
-      resolutionNotes,
-      approvedRefundPaise !== undefined ? { approvedRefundPaise } : undefined
     );
+    if (!res?.supportCase) return false;
+    setSupportCases((prev) => prev.map((c) => (c.id === caseId ? res.supportCase! : c)));
+    return true;
   };
 
   // Platform Settings (PostgreSQL-backed)
@@ -2709,52 +2576,32 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   // --- EXTENDED ENTERPRISE ADMIN ACTIONS (PostgreSQL-backed) ---
-  const toggleCustomerBlock = (customerId: string, block: boolean, reason: string) => {
-    setCustomers((prev) =>
-      prev.map((c) =>
-        c.id === customerId
-          ? { ...c, status: block ? 'BLOCKED' : 'ACTIVE', blockReason: block ? reason : undefined }
-          : c
-      )
-    );
-    void adminRequest<{ customer?: AdminCustomerRecord }>(
+  const toggleCustomerBlock = async (customerId: string, block: boolean, reason: string): Promise<boolean> => {
+    const res = await adminRequest<{ customer?: AdminCustomerRecord }>(
       `/api/admin/customers/${encodeURIComponent(customerId)}/status`,
       {
         method: 'PATCH',
         body: JSON.stringify({ block, reason }),
       }
-    ).then((res) => {
-      if (res?.customer) {
-        setCustomers((prev) => prev.map((c) => (c.id === customerId ? res.customer! : c)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent(
-      block ? 'CUSTOMER_BLOCKED' : 'CUSTOMER_UNBLOCKED',
-      'Customer',
-      customerId,
-      `${block ? 'Blocked' : 'Restored'} customer account ${customerId}`,
-      reason
     );
+    if (!res?.customer) return false;
+    const customer = normalizeAdminCustomer(res.customer);
+    setCustomers((prev) => prev.map((c) => (c.id === customerId ? customer : c)));
+    return true;
   };
 
-  const updateCustomerNotes = (customerId: string, notes: string) => {
-    setCustomers((prev) => prev.map((c) => (c.id === customerId ? { ...c, adminNotes: notes } : c)));
-    void adminRequest<{ customer?: AdminCustomerRecord }>(
+  const updateCustomerNotes = async (customerId: string, notes: string): Promise<boolean> => {
+    const res = await adminRequest<{ customer?: AdminCustomerRecord }>(
       `/api/admin/customers/${encodeURIComponent(customerId)}/notes`,
       {
         method: 'PATCH',
         body: JSON.stringify({ notes }),
       }
-    ).then((res) => {
-      if (res?.customer) {
-        setCustomers((prev) => prev.map((c) => (c.id === customerId ? res.customer! : c)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('CUSTOMER_NOTES_UPDATED', 'Customer', customerId, 'Updated internal admin notes on buyer profile.');
+    );
+    if (!res?.customer) return false;
+    const customer = normalizeAdminCustomer(res.customer);
+    setCustomers((prev) => prev.map((c) => (c.id === customerId ? customer : c)));
+    return true;
   };
 
 
@@ -2789,193 +2636,118 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return true;
   };
 
-  const addCmsBanner = (banner: Omit<CmsBannerRecord, 'id'>) => {
-    const id = `bnr_${Date.now()}`;
-    const created: CmsBannerRecord = { ...banner, id };
-    setCmsBanners((prev) => [created, ...prev]);
-    void adminRequest<{ banner?: CmsBannerRecord }>('/api/admin/cms/banners', {
+  const addCmsBanner = async (banner: Omit<CmsBannerRecord, 'id'>): Promise<boolean> => {
+    const res = await adminRequest<{ banner?: CmsBannerRecord }>('/api/admin/cms/banners', {
       method: 'POST',
-      body: JSON.stringify(created),
-    }).then((res) => {
-      if (res?.banner) {
-        setCmsBanners((prev) => prev.map((b) => (b.id === id ? res.banner! : b)));
-      } else {
-        void hydrateFromDatabase();
-      }
+      body: JSON.stringify(banner),
     });
-    logAuditEvent('CMS_BANNER_CREATED', 'CmsBanner', created.id, `Created banner "${created.title}" (${created.placement})`);
+    if (!res?.banner) return false;
+    setCmsBanners((prev) => [res.banner!, ...prev]);
+    return true;
   };
 
-  const updateCmsBanner = (bannerId: string, patch: Partial<CmsBannerRecord>) => {
-    setCmsBanners((prev) => prev.map((b) => (b.id === bannerId ? { ...b, ...patch } : b)));
-    void adminRequest<{ banner?: CmsBannerRecord }>(
+  const updateCmsBanner = async (bannerId: string, patch: Partial<CmsBannerRecord>): Promise<boolean> => {
+    const res = await adminRequest<{ banner?: CmsBannerRecord }>(
       `/api/admin/cms/banners/${encodeURIComponent(bannerId)}`,
       {
         method: 'PATCH',
         body: JSON.stringify(patch),
       }
-    ).then((res) => {
-      if (res?.banner) {
-        setCmsBanners((prev) => prev.map((b) => (b.id === bannerId ? res.banner! : b)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('CMS_BANNER_UPDATED', 'CmsBanner', bannerId, `Updated CMS banner ${bannerId}`);
+    );
+    if (!res?.banner) return false;
+    setCmsBanners((prev) => prev.map((b) => (b.id === bannerId ? res.banner! : b)));
+    return true;
   };
 
-  const toggleCmsBannerStatus = (bannerId: string) => {
-    setCmsBanners((prev) => prev.map((b) => (b.id === bannerId ? { ...b, isActive: !b.isActive } : b)));
-    void adminRequest<{ banner?: CmsBannerRecord }>(
+  const toggleCmsBannerStatus = async (bannerId: string): Promise<boolean> => {
+    const res = await adminRequest<{ banner?: CmsBannerRecord }>(
       `/api/admin/cms/banners/${encodeURIComponent(bannerId)}/toggle`,
       { method: 'PATCH' }
-    ).then((res) => {
-      if (res?.banner) {
-        setCmsBanners((prev) => prev.map((b) => (b.id === bannerId ? res.banner! : b)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('CMS_BANNER_TOGGLED', 'CmsBanner', bannerId, 'Toggled homepage banner visibility.');
+    );
+    if (!res?.banner) return false;
+    setCmsBanners((prev) => prev.map((b) => (b.id === bannerId ? res.banner! : b)));
+    return true;
   };
 
-  const deleteCmsBanner = (bannerId: string) => {
-    setCmsBanners((prev) => prev.filter((b) => b.id !== bannerId));
-    void adminRequest<{ deleted?: boolean }>(
+  const deleteCmsBanner = async (bannerId: string): Promise<boolean> => {
+    const res = await adminRequest<{ deleted?: boolean }>(
       `/api/admin/cms/banners/${encodeURIComponent(bannerId)}`,
       { method: 'DELETE' }
-    ).then((res) => {
-      if (!res?.deleted) {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('CMS_BANNER_DELETED', 'CmsBanner', bannerId, 'Deleted CMS promotional banner.');
+    );
+    if (!res?.deleted) return false;
+    setCmsBanners((prev) => prev.filter((b) => b.id !== bannerId));
+    return true;
   };
 
-  const toggleFeaturedSeller = (sellerId: string) => {
-    const exists = featuredSellerIds.includes(sellerId);
-    setFeaturedSellerIds((prev) =>
-      prev.includes(sellerId) ? prev.filter((id) => id !== sellerId) : [...prev, sellerId]
-    );
-    void adminRequest<{ featuredSellerIds?: string[] }>(
+  const toggleFeaturedSeller = async (sellerId: string): Promise<boolean> => {
+    const res = await adminRequest<{ featuredSellerIds?: string[] }>(
       `/api/admin/cms/featured-sellers/${encodeURIComponent(sellerId)}/toggle`,
       { method: 'POST' }
-    ).then((res) => {
-      if (Array.isArray(res?.featuredSellerIds)) {
-        setFeaturedSellerIds(res.featuredSellerIds);
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent(
-      exists ? 'SELLER_UNFEATURED' : 'SELLER_FEATURED',
-      'Seller',
-      sellerId,
-      exists ? 'Removed shop from homepage Featured Stores.' : 'Pinned shop to homepage Featured Stores.'
     );
+    if (!Array.isArray(res?.featuredSellerIds)) return false;
+    setFeaturedSellerIds(res.featuredSellerIds);
+    return true;
   };
 
-  const updateCmsPolicy = (
+  const updateCmsPolicy = async (
     policyId: string,
     patch: Pick<CmsPolicyPageRecord, 'version' | 'summary' | 'content'>
-  ) => {
-    setCmsPolicies((prev) =>
-      prev.map((p) =>
-        p.id === policyId
-          ? { ...p, ...patch, updatedAt: new Date().toISOString().split('T')[0], updatedBy: currentAdmin.name }
-          : p
-      )
-    );
-    void adminRequest<{ policy?: CmsPolicyPageRecord }>(
+  ): Promise<boolean> => {
+    const res = await adminRequest<{ policy?: CmsPolicyPageRecord }>(
       `/api/admin/cms/policies/${encodeURIComponent(policyId)}`,
       {
         method: 'PATCH',
         body: JSON.stringify(patch),
       }
-    ).then((res) => {
-      if (res?.policy) {
-        setCmsPolicies((prev) => prev.map((p) => (p.id === policyId ? res.policy! : p)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('CMS_POLICY_UPDATED', 'CmsPolicy', policyId, `Published policy revision ${patch.version}`);
+    );
+    if (!res?.policy) return false;
+    setCmsPolicies((prev) => prev.map((p) => (p.id === policyId ? res.policy! : p)));
+    return true;
   };
 
-  const moderateReview = (reviewId: string, status: CustomerReviewRecord['status'], notes?: string) => {
-    setReviews((prev) =>
-      prev.map((r) => (r.id === reviewId ? { ...r, status, moderationNotes: notes || r.moderationNotes } : r))
-    );
-    void adminRequest<{ review?: CustomerReviewRecord }>(
+  const moderateReview = async (reviewId: string, status: CustomerReviewRecord['status'], notes?: string): Promise<boolean> => {
+    const res = await adminRequest<{ review?: CustomerReviewRecord }>(
       `/api/admin/reviews/${encodeURIComponent(reviewId)}/moderate`,
       {
         method: 'PATCH',
         body: JSON.stringify({ status, notes }),
       }
-    ).then((res) => {
-      if (res?.review) {
-        setReviews((prev) => prev.map((r) => (r.id === reviewId ? res.review! : r)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('REVIEW_MODERATED', 'CustomerReview', reviewId, `Changed review status to ${status}`, notes);
+    );
+    if (!res?.review) return false;
+    setReviews((prev) => prev.map((r) => (r.id === reviewId ? res.review! : r)));
+    return true;
   };
 
-  const deleteReview = (reviewId: string) => {
-    setReviews((prev) => prev.filter((r) => r.id !== reviewId));
-    void adminRequest<{ deleted?: boolean }>(
+  const deleteReview = async (reviewId: string): Promise<boolean> => {
+    const res = await adminRequest<{ deleted?: boolean }>(
       `/api/admin/reviews/${encodeURIComponent(reviewId)}`,
       { method: 'DELETE' }
-    ).then((res) => {
-      if (!res?.deleted) {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('REVIEW_DELETED', 'CustomerReview', reviewId, 'Removed abusive/spam customer review.');
-  };
-
-  const sendBroadcast = (
-    broadcast: Omit<BroadcastMessageRecord, 'id' | 'sentAt' | 'createdBy' | 'deliveredCount'>
-  ) => {
-    const id = `brd_${Date.now()}`;
-    const created: BroadcastMessageRecord = {
-      ...broadcast,
-      id,
-      deliveredCount: broadcast.status === 'SENT' ? Math.max(1, Math.round(broadcast.estimatedReach * 0.97)) : 0,
-      sentAt: new Date().toISOString(),
-      createdBy: currentAdmin.name,
-    };
-    setBroadcasts((prev) => [created, ...prev]);
-    void adminRequest<{ broadcast?: BroadcastMessageRecord }>('/api/admin/broadcasts', {
-      method: 'POST',
-      body: JSON.stringify({ ...broadcast, id }),
-    }).then((res) => {
-      if (res?.broadcast) {
-        setBroadcasts((prev) => prev.map((b) => (b.id === id ? res.broadcast! : b)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent(
-      'BROADCAST_DISPATCHED',
-      'Broadcast',
-      created.id,
-      `${created.status === 'SENT' ? 'Sent' : 'Scheduled'} "${created.title}" via ${created.channel} to ${created.audience}`
     );
+    if (!res?.deleted) return false;
+    setReviews((prev) => prev.filter((r) => r.id !== reviewId));
+    return true;
   };
 
-  const deleteBroadcast = (broadcastId: string) => {
-    setBroadcasts((prev) => prev.filter((b) => b.id !== broadcastId));
-    void adminRequest<{ deleted?: boolean }>(
+  const sendBroadcast = async (
+    broadcast: Omit<BroadcastMessageRecord, 'id' | 'sentAt' | 'createdBy' | 'deliveredCount'>
+  ): Promise<boolean> => {
+    const res = await adminRequest<{ broadcast?: BroadcastMessageRecord }>('/api/admin/broadcasts', {
+      method: 'POST',
+      body: JSON.stringify(broadcast),
+    });
+    if (!res?.broadcast) return false;
+    setBroadcasts((prev) => [res.broadcast!, ...prev]);
+    return true;
+  };
+
+  const deleteBroadcast = async (broadcastId: string): Promise<boolean> => {
+    const res = await adminRequest<{ deleted?: boolean }>(
       `/api/admin/broadcasts/${encodeURIComponent(broadcastId)}`,
       { method: 'DELETE' }
-    ).then((res) => {
-      if (!res?.deleted) {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('BROADCAST_DELETED', 'Broadcast', broadcastId, 'Deleted broadcast entry.');
+    );
+    if (!res?.deleted) return false;
+    setBroadcasts((prev) => prev.filter((b) => b.id !== broadcastId));
+    return true;
   };
 
   const addTaxSlab = async (slab: Omit<TaxSlabRecord, 'id'>): Promise<boolean> => {
@@ -3139,11 +2911,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         updateVariantMaster,
         toggleVariantMasterStatus,
         deleteVariantMaster,
-        packagingMasters,
-        addPackagingMaster,
-        updatePackagingMaster,
-        togglePackagingMasterStatus,
-        deletePackagingMaster,
         availabilityConfigs,
         addAvailabilityConfig,
         updateAvailabilityConfig,

@@ -114,7 +114,6 @@ const UnitMeasurementMasterView = lazy(() => import('./features/admin/masters/Un
 const ProductAttributeMasterView = lazy(() => import('./features/admin/masters/ProductAttributeMasterView').then((module) => ({ default: module.ProductAttributeMasterView })));
 const ProductVariantSizeMasterView = lazy(() => import('./features/admin/masters/ProductVariantSizeMasterView').then((module) => ({ default: module.ProductVariantSizeMasterView })));
 const AddonsCustomizationMasterView = lazy(() => import('./features/admin/masters/AddonsCustomizationMasterView').then((module) => ({ default: module.AddonsCustomizationMasterView })));
-const PackagingMasterView = lazy(() => import('./features/admin/masters/PackagingMasterView').then((module) => ({ default: module.PackagingMasterView })));
 const AvailabilityStockConfigMasterView = lazy(() => import('./features/admin/masters/AvailabilityStockConfigMasterView').then((module) => ({ default: module.AvailabilityStockConfigMasterView })));
 
 // Authentication UI Suite (Design / UI Layer)
@@ -138,7 +137,6 @@ const ADMIN_VIEW_LABELS: Record<AdminViewType, string> = {
   MASTER_ATTRIBUTES: 'Product Attribute Master',
   MASTER_VARIANTS: 'Product Variant & Size Master',
   MASTER_ADDONS: 'Add-ons & Customization Master',
-  MASTER_PACKAGING: 'Packaging Master',
   MASTER_AVAILABILITY: 'Availability & Stock Configuration',
   PRODUCTS: 'Products & Inventory',
   APPLICATIONS: 'Partner KYC & Review',
@@ -151,7 +149,7 @@ const ADMIN_VIEW_LABELS: Record<AdminViewType, string> = {
   OFFERS: 'Offers & Coupons',
   CMS_BANNERS: 'Home Banners, Featured Shops & CMS',
   REVIEWS: 'Reviews & Ratings Moderation',
-  BROADCASTS: 'Notifications & Village Broadcasts',
+  BROADCASTS: 'Notifications & Broadcasts',
   PAYOUTS: 'Payments, Refunds & Partner Payouts',
   FEE_RULES: 'Fee Rules & Shadow Pilot',
   POLICIES_TAX: 'Tax / GST & Cancellation Policies',
@@ -936,7 +934,6 @@ function MainMarketplaceApp() {
               {adminView === 'MASTER_ATTRIBUTES' && <ProductAttributeMasterView />}
               {adminView === 'MASTER_VARIANTS' && <ProductVariantSizeMasterView />}
               {adminView === 'MASTER_ADDONS' && <AddonsCustomizationMasterView />}
-              {adminView === 'MASTER_PACKAGING' && <PackagingMasterView />}
               {adminView === 'MASTER_AVAILABILITY' && <AvailabilityStockConfigMasterView />}
               {adminView === 'PRODUCTS' && <AdminProductsView />}
               {adminView === 'APPLICATIONS' && <AdminSellerApplicationsView />}

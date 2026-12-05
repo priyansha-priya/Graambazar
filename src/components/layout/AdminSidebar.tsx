@@ -60,7 +60,6 @@ export const MASTER_VIEW_KEYS: AdminViewType[] = [
   'MASTER_ATTRIBUTES',
   'MASTER_VARIANTS',
   'MASTER_ADDONS',
-  'MASTER_PACKAGING',
   'MASTER_AVAILABILITY',
 ];
 
@@ -172,11 +171,6 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       id: 'MASTER_ADDONS',
       label: 'Add-ons & Customization',
       icon: <ListPlus className="w-3.5 h-3.5 shrink-0" />,
-    },
-    {
-      id: 'MASTER_PACKAGING',
-      label: 'Packaging',
-      icon: <PackageCheck className="w-3.5 h-3.5 shrink-0" />,
     },
     {
       id: 'MASTER_AVAILABILITY',
