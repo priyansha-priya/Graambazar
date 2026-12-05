@@ -61,18 +61,18 @@ const ACTION_CONFIG: Record<
   }
 > = {
   APPROVE: {
-    title: 'Approve Seller Account',
-    confirmLabel: 'Confirm Seller Approval',
+    title: 'Approve Partner Account',
+    confirmLabel: 'Confirm Partner Approval',
     buttonVariant: 'primary',
     requireReason: false,
     bannerTone: 'success',
     description: (s) =>
       `Approving ${s.name} marks KYC as verified and qualifies the store to go live on Tazgo.`,
     presets: ['All KYC documents verified and field check passed', 'Approved for initial village pilot'],
-    placeholder: 'Optional approval remarks for the seller audit trail...',
+    placeholder: 'Optional approval remarks for the partner audit trail...',
   },
   REJECT: {
-    title: 'Reject Seller Application',
+    title: 'Reject Partner Application',
     confirmLabel: 'Confirm Rejection',
     buttonVariant: 'destructive',
     requireReason: true,
@@ -83,7 +83,7 @@ const ACTION_CONFIG: Record<
       'PAN or Aadhaar identity mismatch with proprietor details',
       'Expired or invalid FSSAI / Trade license',
       'Shop location outside currently serviceable village cluster',
-      'Duplicate seller registration detected',
+      'Duplicate partner registration detected',
     ],
     placeholder: 'Enter mandatory rejection reason...',
   },
@@ -104,7 +104,7 @@ const ACTION_CONFIG: Record<
     placeholder: 'Specify exact document corrections needed...',
   },
   ACTIVATE: {
-    title: 'Activate Seller Storefront',
+    title: 'Activate Partner Storefront',
     confirmLabel: 'Activate Store',
     buttonVariant: 'primary',
     requireReason: false,
@@ -115,7 +115,7 @@ const ACTION_CONFIG: Record<
     placeholder: 'Optional activation note...',
   },
   DEACTIVATE: {
-    title: 'Deactivate Seller Storefront',
+    title: 'Deactivate Partner Storefront',
     confirmLabel: 'Deactivate Store',
     buttonVariant: 'secondary',
     requireReason: true,
@@ -123,14 +123,14 @@ const ACTION_CONFIG: Record<
     description: (s) =>
       `Temporarily sets ${s.name} to Inactive, pausing new incoming customer orders while keeping historical data intact.`,
     presets: [
-      'Temporary shop closure requested by seller',
+      'Temporary shop closure requested by partner',
       'Pending updated trade / FSSAI license renewal',
       'Seasonal inventory restock pause',
     ],
     placeholder: 'Enter reason for deactivating storefront...',
   },
   SUSPEND: {
-    title: 'Suspend Seller Storefront',
+    title: 'Suspend Partner Storefront',
     confirmLabel: 'Confirm Suspension',
     buttonVariant: 'destructive',
     requireReason: true,
@@ -138,7 +138,7 @@ const ACTION_CONFIG: Record<
     description: (s) =>
       `Immediately suspends ${s.name}, hides all listings from customer search, and logs an immutable compliance audit entry.`,
     presets: [
-      'Repeated seller-initiated order cancellations',
+      'Repeated partner-initiated order cancellations',
       'Unresolved food safety / packaging quality complaints',
       'Expired compliance license not renewed after reminder',
       'Policy violation / pricing discrepancy reported',
@@ -146,7 +146,7 @@ const ACTION_CONFIG: Record<
     placeholder: 'Mandatory administrative reason & compliance notes...',
   },
   UNSUSPEND: {
-    title: 'Unsuspend & Reactivate Seller',
+    title: 'Unsuspend & Reactivate Partner',
     confirmLabel: 'Confirm Unsuspend',
     buttonVariant: 'primary',
     requireReason: true,
@@ -320,7 +320,7 @@ export const DocumentReviewModal: React.FC<DocumentReviewModalProps> = ({
 
   const handleConfirm = () => {
     if (!isApprove && !note.trim()) {
-      setErrorMsg('Please provide a specific reason so the seller knows what to fix.');
+      setErrorMsg('Please provide a specific reason so the partner knows what to fix.');
       return;
     }
     onConfirm(document.id, targetStatus, note.trim());

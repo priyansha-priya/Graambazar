@@ -440,20 +440,20 @@ export const AdminPayoutsView: React.FC = () => {
     exportToCsv(
       `grambazaar_platform_revenue_${new Date().toISOString().split('T')[0]}`,
       [
-        { header: 'Seller ID', accessor: (r) => r.key },
-        { header: 'Seller Name', accessor: (r) => r.label },
+        { header: 'Partner ID', accessor: (r) => r.key },
+        { header: 'Partner Name', accessor: (r) => r.label },
         { header: 'City / Vertical', accessor: (r) => r.sublabel || '' },
         { header: 'Orders', accessor: (r) => r.ordersCount },
         { header: 'GMV (INR)', accessor: (r) => (r.gmvPaise / 100).toFixed(2) },
         { header: 'Commission Earned (INR)', accessor: (r) => (r.commissionPaise / 100).toFixed(2) },
         { header: 'Platform Fees & Other (INR)', accessor: (r) => (r.platformFeePaise / 100).toFixed(2) },
         { header: 'Refund Deductions (INR)', accessor: (r) => (r.refundsPaise / 100).toFixed(2) },
-        { header: 'Seller Payable (INR)', accessor: (r) => (r.sellerPayablePaise / 100).toFixed(2) },
+        { header: 'Partner Payable (INR)', accessor: (r) => (r.sellerPayablePaise / 100).toFixed(2) },
         { header: 'Platform Revenue (INR)', accessor: (r) => (r.netPlatformRevenuePaise / 100).toFixed(2) },
       ],
       sellerRows
     );
-    showToast(`Exported Platform Revenue Summary (${sellerRows.length} sellers).`);
+    showToast(`Exported Platform Revenue Summary (${sellerRows.length} partners).`);
   };
 
   const handleExportActiveTabCsv = () => {
@@ -464,8 +464,8 @@ export const AdminPayoutsView: React.FC = () => {
         `grambazaar_seller_settlements_${dateStamp}`,
         [
           { header: 'Settlement ID', accessor: (p) => p.id },
-          { header: 'Seller Name', accessor: (p) => p.sellerName },
-          { header: 'Seller ID', accessor: (p) => p.sellerId },
+          { header: 'Partner Name', accessor: (p) => p.sellerName },
+          { header: 'Partner ID', accessor: (p) => p.sellerId },
           { header: 'City', accessor: (p) => p.villageName },
           { header: 'Period', accessor: (p) => p.periodLabel },
           { header: 'Orders', accessor: (p) => p.ordersCount },
@@ -480,7 +480,7 @@ export const AdminPayoutsView: React.FC = () => {
         ],
         filteredPayouts
       );
-      showToast(`Exported ${filteredPayouts.length} filtered Seller Settlement record(s).`);
+      showToast(`Exported ${filteredPayouts.length} filtered Partner Settlement record(s).`);
     } else if (activeTab === 'TRANSACTIONS') {
       exportToCsv(
         `grambazaar_customer_transactions_${dateStamp}`,
@@ -489,7 +489,7 @@ export const AdminPayoutsView: React.FC = () => {
           { header: 'Order ID', accessor: (t) => t.orderId },
           { header: 'Customer', accessor: (t) => t.customerName },
           { header: 'Mobile', accessor: (t) => t.customerPhone || '' },
-          { header: 'Seller', accessor: (t) => t.sellerName },
+          { header: 'Partner', accessor: (t) => t.sellerName },
           { header: 'City', accessor: (t) => t.villageName },
           { header: 'Method', accessor: (t) => t.method },
           { header: 'Amount (INR)', accessor: (t) => (t.amountPaise / 100).toFixed(2) },
@@ -508,7 +508,7 @@ export const AdminPayoutsView: React.FC = () => {
           { header: 'Order ID', accessor: (t) => t.orderId },
           { header: 'Customer', accessor: (t) => t.customerName },
           { header: 'Mobile', accessor: (t) => t.customerPhone || '' },
-          { header: 'Seller', accessor: (t) => t.sellerName },
+          { header: 'Partner', accessor: (t) => t.sellerName },
           { header: 'City', accessor: (t) => t.villageName },
           { header: 'Method', accessor: (t) => t.method },
           { header: 'Amount (INR)', accessor: (t) => (t.amountPaise / 100).toFixed(2) },
@@ -526,7 +526,7 @@ export const AdminPayoutsView: React.FC = () => {
           { header: 'Refund ID', accessor: (r) => r.id },
           { header: 'Order ID', accessor: (r) => r.orderId },
           { header: 'Customer', accessor: (r) => r.customerName },
-          { header: 'Seller', accessor: (r) => r.sellerName },
+          { header: 'Partner', accessor: (r) => r.sellerName },
           { header: 'Original Amount (INR)', accessor: (r) => ((r.originalAmountPaise || r.amountPaise) / 100).toFixed(2) },
           { header: 'Refund Amount (INR)', accessor: (r) => (r.amountPaise / 100).toFixed(2) },
           { header: 'Reason', accessor: (r) => r.reason },
@@ -575,7 +575,7 @@ export const AdminPayoutsView: React.FC = () => {
               <Badge variant="primary">Finance &amp; Settlements</Badge>
             </div>
             <p className="text-xs text-ink-muted mt-1">
-              Reconcile customer UPI/COD/Udhari transactions, investigate failed payments, manage seller settlements with UTR proofs, process refunds, and track net platform earnings.
+              Reconcile customer UPI/COD/Udhari transactions, investigate failed payments, manage partner settlements with UTR proofs, process refunds, and track net platform earnings.
             </p>
           </div>
 
@@ -669,22 +669,22 @@ export const AdminPayoutsView: React.FC = () => {
         <div className="space-y-2">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <h2 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
-              Seller Settlements &amp; Platform Earnings (Distinct from GMV)
+              Partner Settlements &amp; Platform Earnings (Distinct from GMV)
             </h2>
             <span className="text-[11px] font-semibold text-brand-ink">
-              GMV Tracked: {formatINR(overviewMetrics.gmvPaise)} (Seller Sales, Not Platform Revenue)
+              GMV Tracked: {formatINR(overviewMetrics.gmvPaise)} (Partner Sales, Not Platform Revenue)
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <KPICard
-              title="Total Seller Settlements"
+              title="Total Partner Settlements"
               value={formatINR(overviewMetrics.totalSettledPayoutsPaise)}
               helperText={`${overviewMetrics.settledPayoutsCount} settled batch(es) with UTR`}
               icon={<CheckCircle2 className="w-5 h-5" />}
               iconBgClass="bg-brand-soft text-brand-ink"
             />
             <KPICard
-              title="Pending Seller Settlements"
+              title="Pending Partner Settlements"
               value={formatINR(overviewMetrics.pendingSellerSettlementsPaise)}
               helperText={`${overviewMetrics.pendingSellerSettlementsCount} batch(es) awaiting payout${
                 overviewMetrics.failedSettlementsCount > 0
@@ -724,7 +724,7 @@ export const AdminPayoutsView: React.FC = () => {
         tabs={[
           {
             id: 'PAYOUTS',
-            label: 'Seller Settlements',
+            label: 'Partner Settlements',
             icon: <Wallet className="w-4 h-4" />,
             count: payouts.length,
           },
@@ -771,7 +771,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setPayoutSearch(e.target.value);
                     setPayoutPage(1);
                   }}
-                  placeholder="Search Seller Name, Seller ID, Settlement ID, or UTR..."
+                  placeholder="Search Partner Name, Partner ID, Settlement ID, or UTR..."
                   className="w-full h-10 pl-9 pr-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
                 />
               </div>
@@ -796,7 +796,7 @@ export const AdminPayoutsView: React.FC = () => {
 
               <div className="xl:col-span-2">
                 <select
-                  aria-label="Filter settlements by seller"
+                  aria-label="Filter settlements by partner"
                   value={payoutSellerFilter}
                   onChange={(e) => {
                     setPayoutSellerFilter(e.target.value);
@@ -804,7 +804,7 @@ export const AdminPayoutsView: React.FC = () => {
                   }}
                   className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
-                  <option value="ALL">All Sellers</option>
+                  <option value="ALL">All Partners</option>
                   {payoutSellers.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.name}
@@ -901,8 +901,8 @@ export const AdminPayoutsView: React.FC = () => {
           {filteredPayouts.length === 0 ? (
             <EmptyState
               icon={<Wallet className="w-6 h-6" />}
-              title="No seller settlements match your filters"
-              description="Try adjusting the seller, status, city, or date filters to view settlement batches."
+              title="No partner settlements match your filters"
+              description="Try adjusting the partner, status, city, or date filters to view settlement batches."
               actionText={hasPayoutFilters ? 'Reset Filters' : undefined}
               onAction={hasPayoutFilters ? resetPayoutFilters : undefined}
             />
@@ -915,8 +915,8 @@ export const AdminPayoutsView: React.FC = () => {
                     <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-[11px]">
                       <tr>
                         <th className="py-3.5 px-3">Settlement ID</th>
-                        <th className="py-3.5 px-3">Seller Name</th>
-                        <th className="py-3.5 px-3">Seller ID</th>
+                        <th className="py-3.5 px-3">Partner Name</th>
+                        <th className="py-3.5 px-3">Partner ID</th>
                         <th className="py-3.5 px-3 text-right">Orders</th>
                         <th className="py-3.5 px-3 text-right">Gross Sales</th>
                         <th className="py-3.5 px-3 text-right">Commission</th>
@@ -1308,7 +1308,7 @@ export const AdminPayoutsView: React.FC = () => {
                       <tr>
                         <th className="py-3.5 px-4">Txn ID &amp; Order</th>
                         <th className="py-3.5 px-4">Customer &amp; Mobile</th>
-                        <th className="py-3.5 px-4">Seller &amp; City</th>
+                        <th className="py-3.5 px-4">Partner &amp; City</th>
                         <th className="py-3.5 px-4">Method</th>
                         <th className="py-3.5 px-4">Gateway / Ref</th>
                         <th className="py-3.5 px-4 text-right">Amount</th>
@@ -1601,7 +1601,7 @@ export const AdminPayoutsView: React.FC = () => {
                       <tr>
                         <th className="py-3.5 px-4">Txn &amp; Order ID</th>
                         <th className="py-3.5 px-4">Customer</th>
-                        <th className="py-3.5 px-4">Seller &amp; City</th>
+                        <th className="py-3.5 px-4">Partner &amp; City</th>
                         <th className="py-3.5 px-4">Method &amp; Amount</th>
                         <th className="py-3.5 px-4">Failure Reason</th>
                         <th className="py-3.5 px-4">Date &amp; Time</th>
@@ -1752,7 +1752,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setRefundSearch(e.target.value);
                     setRefundPage(1);
                   }}
-                  placeholder="Search Refund ID, Order ID, Customer, or Seller..."
+                  placeholder="Search Refund ID, Order ID, Customer, or Partner..."
                   className="w-full h-10 pl-9 pr-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
                 />
               </div>
@@ -1878,7 +1878,7 @@ export const AdminPayoutsView: React.FC = () => {
                       <tr>
                         <th className="py-3.5 px-3">Refund &amp; Order ID</th>
                         <th className="py-3.5 px-3">Customer</th>
-                        <th className="py-3.5 px-3">Seller</th>
+                        <th className="py-3.5 px-3">Partner</th>
                         <th className="py-3.5 px-3 text-right">Orig. Amount</th>
                         <th className="py-3.5 px-3 text-right">Refund Amt</th>
                         <th className="py-3.5 px-3">Reason</th>

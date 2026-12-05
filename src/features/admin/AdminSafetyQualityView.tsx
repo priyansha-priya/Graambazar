@@ -157,7 +157,7 @@ export const AdminSafetyQualityView: React.FC = () => {
             Food &amp; Grocery Safety, Quality &amp; Assessments
           </h1>
           <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
-            Monitor seller hygiene training, daily compliance checklists, examination scores, and field inspections across all villages.
+            Monitor partner hygiene training, daily compliance checklists, examination scores, and field inspections across all villages.
           </p>
         </div>
       </div>
@@ -182,7 +182,7 @@ export const AdminSafetyQualityView: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-card rounded-2xl border border-line p-4 space-y-1.5">
           <div className="flex items-center justify-between text-xs text-ink-muted">
-            <span className="font-semibold">Certified Safe Sellers</span>
+            <span className="font-semibold">Certified Safe Partners</span>
             <Award className="w-4 h-4 text-brand-ink" />
           </div>
           <p className="text-2xl font-extrabold text-ink tabular-nums">
@@ -248,8 +248,8 @@ export const AdminSafetyQualityView: React.FC = () => {
             {(
               [
                 { key: 'ALL', label: 'All Tracks' },
-                { key: 'FOOD', label: 'Food Sellers' },
-                { key: 'GROCERY', label: 'Grocery Sellers' },
+                { key: 'FOOD', label: 'Food Partners' },
+                { key: 'GROCERY', label: 'Grocery Partners' },
               ] as const
             ).map((opt) => (
               <button
@@ -289,7 +289,7 @@ export const AdminSafetyQualityView: React.FC = () => {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-page border-b border-line text-[11px] font-bold text-ink-muted uppercase tracking-wider">
-                <th className="py-3 px-4">Seller &amp; Village</th>
+                <th className="py-3 px-4">Partner &amp; Village</th>
                 <th className="py-3 px-4">Track</th>
                 <th className="py-3 px-4">Training</th>
                 <th className="py-3 px-4 text-right">Checklist</th>
@@ -303,7 +303,7 @@ export const AdminSafetyQualityView: React.FC = () => {
               {filteredRows.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-10 text-center text-ink-muted">
-                    No sellers match the current safety filter criteria.
+                    No partners match the current safety filter criteria.
                   </td>
                 </tr>
               ) : (
@@ -443,7 +443,7 @@ export const AdminSafetyQualityView: React.FC = () => {
                 <p className="text-ink-muted">
                   {selectedRecord.profile.retrainingRequired
                     ? `Retraining active: ${selectedRecord.profile.retrainingReason || 'Mandatory review'}`
-                    : 'No active compliance hold on this seller.'}
+                    : 'No active compliance hold on this partner.'}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">

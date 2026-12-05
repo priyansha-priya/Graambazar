@@ -660,7 +660,7 @@ export const PackagingMasterView: React.FC = () => {
         title="Delete Packaging Type?"
         message={
           deleteTarget
-            ? `Delete "${deleteTarget.name}" (${deleteTarget.code})? Sellers will no longer be able to assign this packaging rule.`
+            ? `Delete "${deleteTarget.name}" (${deleteTarget.code})? Partners will no longer be able to assign this packaging rule.`
             : ''
         }
         confirmText="Delete Packaging"

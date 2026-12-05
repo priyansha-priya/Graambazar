@@ -82,7 +82,7 @@ export const PlatformRevenueOverviewCard: React.FC<PlatformRevenueOverviewCardPr
       valueClass: 'text-success',
     },
     {
-      label: 'Pending Seller Settlement',
+      label: 'Pending Partner Settlement',
       value: formatINR(finance.pendingSellerSettlementsPaise),
       note: `${finance.pendingSellerSettlementsCount} batch(es) awaiting payout`,
       icon: Clock,
@@ -156,7 +156,7 @@ export const PlatformRevenueOverviewCard: React.FC<PlatformRevenueOverviewCardPr
       <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-page border border-line text-[11px] text-ink-muted">
         <Info className="w-3.5 h-3.5 text-info shrink-0" />
         <span>
-          <strong>Accounting Rule:</strong> GMV represents gross customer order value and is strictly separated from Platform Revenue (Commission + Platform Fees). Refunds are deducted from seller payables and never counted as revenue.
+          <strong>Accounting Rule:</strong> GMV represents gross customer order value and is strictly separated from Platform Revenue (Commission + Platform Fees). Refunds are deducted from partner payables and never counted as revenue.
         </span>
       </div>
     </section>
@@ -225,7 +225,7 @@ export const RecentOrdersWidget: React.FC<RecentOrdersWidgetProps> = ({
                 <tr>
                   <th className="py-3 px-3">Order ID</th>
                   <th className="py-3 px-3">Customer</th>
-                  <th className="py-3 px-3">Seller / Shop</th>
+                  <th className="py-3 px-3">Partner / Shop</th>
                   <th className="py-3 px-3 text-right">Amount</th>
                   <th className="py-3 px-3">Payment Status</th>
                   <th className="py-3 px-3">Order Status</th>
@@ -442,7 +442,7 @@ export const TopSellingProductsWidget: React.FC<TopSellingProductsWidgetProps> =
 
             <div className="grid grid-cols-2 gap-3 bg-page p-3.5 rounded-xl border border-line">
               <div>
-                <p className="text-[10px] text-ink-muted uppercase font-semibold">Seller</p>
+                <p className="text-[10px] text-ink-muted uppercase font-semibold">Partner</p>
                 <p className="font-bold text-ink mt-0.5">{inspectingProduct.sellerName}</p>
               </div>
               <div>
@@ -574,7 +574,7 @@ export const VillageSalesOverviewWidget: React.FC<VillageSalesOverviewWidgetProp
               {formatINR(topVillage.totalSalesPaise)}
             </p>
             <p className="text-[11px] text-ink-muted">
-              {topVillage.totalOrders} orders • {topVillage.activeSellers} active seller(s)
+              {topVillage.totalOrders} orders • {topVillage.activeSellers} active partner(s)
             </p>
           </div>
         </div>
@@ -624,7 +624,7 @@ export const VillageSalesOverviewWidget: React.FC<VillageSalesOverviewWidgetProp
               </span>
               <span className="inline-flex items-center gap-1">
                 <Store className="w-3 h-3" />
-                <strong className="text-ink">{v.activeSellers}</strong> active seller(s)
+                <strong className="text-ink">{v.activeSellers}</strong> active partner(s)
               </span>
               <span className="inline-flex items-center gap-1">
                 <Users className="w-3 h-3" />

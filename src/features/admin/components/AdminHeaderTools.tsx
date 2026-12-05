@@ -84,7 +84,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
     {
       id: 'kyc',
       count: pendingApplicationsCount,
-      title: `${pendingApplicationsCount} Seller KYC Application(s) Pending`,
+      title: `${pendingApplicationsCount} Partner KYC Application(s) Pending`,
       subtitle: 'Review documents & approve new local shops',
       view: 'APPLICATIONS' as AdminViewType,
       icon: <UserCheck className="w-4 h-4 text-error" />,
@@ -108,7 +108,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
     {
       id: 'payouts',
       count: pendingPayoutsCount,
-      title: `${pendingPayoutsCount} Seller Payout Batch(es) Due`,
+      title: `${pendingPayoutsCount} Partner Payout Batch(es) Due`,
       subtitle: 'Verify settlements and record bank UTRs',
       view: 'PAYOUTS' as AdminViewType,
       icon: <Wallet className="w-4 h-4 text-info" />,
@@ -132,7 +132,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
     if (!q) {
       const quickJumps: QuickResult[] = [
         { id: 'nav_customers', category: 'Quick Jump', title: 'Customers Management', subtitle: `${customers.length} registered village buyers`, targetView: 'CUSTOMERS' },
-        { id: 'nav_payouts', category: 'Quick Jump', title: 'Payments & Seller Payouts', subtitle: `${pendingPayoutsCount} pending settlement batches`, targetView: 'PAYOUTS' },
+        { id: 'nav_payouts', category: 'Quick Jump', title: 'Payments & Partner Payouts', subtitle: `${pendingPayoutsCount} pending settlement batches`, targetView: 'PAYOUTS' },
         { id: 'nav_analytics', category: 'Quick Jump', title: 'Reports & Analytics', subtitle: 'GMV trends, payment mix & village growth', targetView: 'ANALYTICS' },
         { id: 'nav_banners', category: 'Quick Jump', title: 'Home Banners & CMS', subtitle: 'Manage hero promos, featured shops & policies', targetView: 'CMS_BANNERS' },
       ];
@@ -298,7 +298,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
                   autoFocus
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search sellers, customers, order IDs, products, or villages..."
+                  placeholder="Search partners, customers, order IDs, products, or villages..."
                   className="flex-1 text-sm text-ink placeholder-ink-subtle outline-none bg-transparent"
                 />
                 <button
@@ -313,7 +313,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
               <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain modal-scroll p-2 space-y-1">
                 {searchResults.length === 0 ? (
                   <p className="p-6 text-xs text-center text-ink-muted">
-                    No matching sellers, customers, orders, or products found for &ldquo;{query}&rdquo;.
+                    No matching partners, customers, orders, or products found for &ldquo;{query}&rdquo;.
                   </p>
                 ) : (
                   searchResults.map((res) => (
@@ -343,7 +343,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
                         </div>
                       </div>
                       <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted shrink-0">
-                        {res.category}
+                        {res.category === 'Seller' ? 'Partner' : res.category}
                       </span>
                     </button>
                   ))

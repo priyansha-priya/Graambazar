@@ -91,7 +91,7 @@ export const AdminBroadcastsView: React.FC = () => {
             <Badge variant="primary">WhatsApp · SMS · App Push</Badge>
           </div>
           <p className="text-xs text-ink-muted">
-            Send village launch announcements, festive offers, weather/delivery alerts, and seller reminders.
+            Send village launch announcements, festive offers, weather/delivery alerts, and partner reminders.
           </p>
         </div>
 
@@ -241,9 +241,9 @@ export const AdminBroadcastsView: React.FC = () => {
               onChange={(e) => setForm({ ...form, audience: e.target.value as BroadcastMessageRecord['audience'] })}
               options={[
                 { value: 'ALL_CUSTOMERS', label: 'All Customers' },
-                { value: 'ALL_SELLERS', label: 'All Registered Sellers' },
+                { value: 'ALL_SELLERS', label: 'All Registered Partners' },
                 { value: 'VILLAGE_CUSTOMERS', label: 'Specific Village Customers' },
-                { value: 'VILLAGE_SELLERS', label: 'Specific Village Sellers' },
+                { value: 'VILLAGE_SELLERS', label: 'Specific Village Partners' },
               ]}
             />
           </div>

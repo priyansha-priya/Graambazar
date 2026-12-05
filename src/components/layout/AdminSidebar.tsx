@@ -227,7 +227,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       items: [
         {
           id: 'APPLICATIONS',
-          label: 'Seller KYC & Review',
+          label: 'Partner KYC & Review',
           hindiLabel: 'दुकानदार आवेदन (KYC)',
           icon: <UserCheck className="w-4 h-4 shrink-0" />,
           badge: pendingApplicationsCount,
@@ -235,7 +235,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         },
         {
           id: 'SELLERS',
-          label: 'Master Seller Directory',
+          label: 'Master Partner Directory',
           hindiLabel: 'सभी पंजीकृत दुकानें',
           icon: <Store className="w-4 h-4 shrink-0" />,
         },
@@ -260,7 +260,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       items: [
         {
           id: 'SELLER_COVERAGE',
-          label: 'Seller Coverage',
+          label: 'Partner Coverage',
           hindiLabel: 'गाँव और डिलीवरी सीमा',
           icon: <MapPin className="w-4 h-4 shrink-0" />,
         },
@@ -322,7 +322,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       items: [
         {
           id: 'PAYOUTS',
-          label: 'Payments & Seller Payouts',
+          label: 'Payments & Partner Payouts',
           hindiLabel: 'भुगतान और सेटलमेंट',
           icon: <Wallet className="w-4 h-4 shrink-0" />,
           badge: pendingPayoutsCount,

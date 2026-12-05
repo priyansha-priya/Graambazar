@@ -209,7 +209,7 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
       <Drawer
         isOpen={isOpen}
         onClose={onClose}
-        title={`Seller 360°: ${seller.name}`}
+        title={`Partner 360°: ${seller.name}`}
         subtitle={`${seller.ownerName} • ${seller.id} • ${seller.villageName}`}
         width="max-w-5xl"
         footer={
@@ -223,7 +223,7 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
                   onClick={() => onTriggerGovernanceAction(seller, 'APPROVE')}
                   leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
                 >
-                  Approve Seller
+                  Approve Partner
                 </Button>
               )}
               {canApproveSellers && isOnboardingStage && (
@@ -242,7 +242,7 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
                     onClick={() => onTriggerGovernanceAction(seller, 'REJECT')}
                     leftIcon={<XCircle className="w-3.5 h-3.5" />}
                   >
-                    Reject Seller
+                    Reject Partner
                   </Button>
                 </>
               )}
@@ -256,7 +256,7 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
                     onClick={() => onTriggerGovernanceAction(seller, 'ACTIVATE')}
                     leftIcon={<Play className="w-3.5 h-3.5" />}
                   >
-                    Activate Seller
+                    Activate Partner
                   </Button>
                 )}
               {canManageSellers && seller.status === 'ACTIVE' && (
@@ -275,7 +275,7 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
                     onClick={() => onTriggerGovernanceAction(seller, 'SUSPEND')}
                     leftIcon={<Ban className="w-3.5 h-3.5" />}
                   >
-                    Suspend Seller
+                    Suspend Partner
                   </Button>
                 </>
               )}
@@ -286,7 +286,7 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
                   onClick={() => onTriggerGovernanceAction(seller, 'UNSUSPEND')}
                   leftIcon={<Play className="w-3.5 h-3.5" />}
                 >
-                  Unsuspend Seller
+                  Unsuspend Partner
                 </Button>
               )}
             </div>

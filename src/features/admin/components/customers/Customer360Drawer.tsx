@@ -658,7 +658,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                     type="text"
                     value={orderSearch}
                     onChange={(e) => setOrderSearch(e.target.value)}
-                    placeholder="Search Order ID, seller/shop, product..."
+                    placeholder="Search Order ID, partner/shop, product..."
                     className="w-full h-9 pl-9 pr-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
                   />
                 </div>
@@ -701,7 +701,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                           <tr>
                             <th className="py-3 px-3">Order ID</th>
                             <th className="py-3 px-3">Order Date</th>
-                            <th className="py-3 px-3">Seller / Shop</th>
+                            <th className="py-3 px-3">Partner / Shop</th>
                             <th className="py-3 px-3">Products</th>
                             <th className="py-3 px-3 text-right">Amount</th>
                             <th className="py-3 px-3">Payment</th>
