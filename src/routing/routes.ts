@@ -89,7 +89,7 @@ export const sellerPath = (view: SellerViewType) => join(PARTNER_BASE, SELLER_SE
 const underBase = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
 
 /** Admin pages that were renamed: old segment → new segment. */
-const LEGACY_ADMIN_SEGMENTS: Record<string, string> = { sellers: 'partners' };
+const LEGACY_ADMIN_SEGMENTS = new Map<string, string>([['sellers', 'partners']]);
 
 /**
  * Old "seller" addresses → the same page at its new address (null for any other path):
@@ -99,7 +99,7 @@ export function legacySellerRedirect(pathname: string): string | null {
   const path = pathname.replace(/\/+$/, '') || '/';
   if (underBase(path, LEGACY_SELLER_BASE)) return `${PARTNER_BASE}${path.slice(LEGACY_SELLER_BASE.length)}`;
   const admin = /^\/admin\/([^/]+)$/.exec(path);
-  const moved = admin && LEGACY_ADMIN_SEGMENTS[admin[1]];
+  const moved = admin && LEGACY_ADMIN_SEGMENTS.get(admin[1]);
   return moved ? `/admin/${moved}` : null;
 }
 export const adminPath = (view: AdminModuleKey) => join('/admin', ADMIN_SEGMENTS[view]);
@@ -170,7 +170,7 @@ export function parseRoute(pathname: string): ParsedRoute {
   if (path === '/admin' || path.startsWith('/admin/')) {
     const segment = path.slice('/admin'.length).replace(/^\//, '');
     // Renamed pages show the same screen until App rewrites the address.
-    const view = findKey(ADMIN_SEGMENTS, LEGACY_ADMIN_SEGMENTS[segment] ?? segment);
+    const view = findKey(ADMIN_SEGMENTS, LEGACY_ADMIN_SEGMENTS.get(segment) ?? segment);
     return view ? { kind: 'admin', view } : { kind: 'notFound', portal: 'ADMIN' };
   }
 

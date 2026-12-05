@@ -23,6 +23,10 @@ import { EmptyState } from '../../components/feedback/EmptyState';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { exportToCsv } from '../../utils/exportCsv';
 
+/** Sellers are "Partners" on screen; the stored entity names (e.g. `Seller`, `seller_application`) stay. */
+const entityLabel = (entity: string) =>
+  entity.replace(/seller/gi, (word) => (word[0] === 'S' ? 'Partner' : 'partner'));
+
 export const AdminAuditLogsView: React.FC = () => {
   const { auditLogs, clearAuditLogs, hasPermission } = useAdmin();
 
@@ -56,6 +60,7 @@ export const AdminAuditLogsView: React.FC = () => {
         log.actor.toLowerCase().includes(q) ||
         log.details.toLowerCase().includes(q) ||
         log.targetEntity.toLowerCase().includes(q) ||
+        entityLabel(log.targetEntity).toLowerCase().includes(q) ||
         log.targetId.toLowerCase().includes(q);
       const matchesRole = roleFilter === 'ALL' || log.actorRole === roleFilter;
       const matchesEntity = entityFilter === 'ALL' || log.targetEntity === entityFilter;
@@ -81,7 +86,7 @@ export const AdminAuditLogsView: React.FC = () => {
         { header: 'Actor Name', accessor: (l) => l.actor },
         { header: 'Actor Role', accessor: (l) => l.actorRole },
         { header: 'Action Event', accessor: (l) => l.actionType },
-        { header: 'Target Entity', accessor: (l) => l.targetEntity },
+        { header: 'Target Entity', accessor: (l) => entityLabel(l.targetEntity) },
         { header: 'Target ID', accessor: (l) => l.targetId },
         { header: 'IP Address', accessor: (l) => l.ipAddress },
         { header: 'Audit Details', accessor: (l) => l.details },
@@ -182,7 +187,7 @@ export const AdminAuditLogsView: React.FC = () => {
               <option value="ALL">All Entities</option>
               {targetEntities.map((entity) => (
                 <option key={entity} value={entity}>
-                  {entity}
+                  {entityLabel(entity)}
                 </option>
               ))}
             </select>
@@ -240,7 +245,7 @@ export const AdminAuditLogsView: React.FC = () => {
                       </span>
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="font-mono text-ink-muted">{log.targetEntity}</span>
+                      <span className="font-mono text-ink-muted">{entityLabel(log.targetEntity)}</span>
                       <span className="text-[10px] text-ink-subtle block font-mono">
                         #{log.targetId}
                       </span>
@@ -330,7 +335,7 @@ export const AdminAuditLogsView: React.FC = () => {
                 </p>
                 <p className="text-ink-muted">
                   Target Entity:{' '}
-                  <strong className="text-ink">{selectedLog.targetEntity}</strong> • ID:{' '}
+                  <strong className="text-ink">{entityLabel(selectedLog.targetEntity)}</strong> • ID:{' '}
                   <span className="font-mono">{selectedLog.targetId}</span>
                 </p>
               </div>
