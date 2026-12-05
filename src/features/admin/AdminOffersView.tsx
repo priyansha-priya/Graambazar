@@ -192,7 +192,7 @@ export const AdminOffersView: React.FC = () => {
             Offers, Coupons & Promotions Master
           </h2>
           <p className="text-sm text-ink-muted mt-0.5">
-            Create pincode-scoped or vertical-scoped promotional codes with platform or seller funding controls.
+            Create pincode-scoped or vertical-scoped promotional codes with platform or partner funding controls.
           </p>
         </div>
 
@@ -301,7 +301,7 @@ export const AdminOffersView: React.FC = () => {
                     </td>
                     <td className="py-3.5 px-5">
                       <Badge variant={offer.fundedBy === 'PLATFORM' ? 'info' : 'warning'} size="sm">
-                        {offer.fundedBy === 'PLATFORM' ? 'Platform Funded' : 'Seller Funded'}
+                        {offer.fundedBy === 'PLATFORM' ? 'Platform Funded' : 'Partner Funded'}
                       </Badge>
                       <p className="text-xs text-ink-muted mt-1">
                         Used: <strong>{offer.usedCount}</strong> / {offer.usageLimit}
@@ -428,7 +428,7 @@ export const AdminOffersView: React.FC = () => {
               value={form.fundedBy}
               options={[
                 { label: 'Platform Marketing Budget', value: 'PLATFORM' },
-                { label: 'Seller Sponsored', value: 'SELLER' },
+                { label: 'Partner Sponsored', value: 'SELLER' },
               ]}
               onChange={(e) => setForm({ ...form, fundedBy: e.target.value as 'PLATFORM' | 'SELLER' })}
             />

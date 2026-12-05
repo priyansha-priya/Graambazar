@@ -532,7 +532,7 @@ export function buildSellerTimeline(
     events.push({
       id: `derived_reg_${seller.id}`,
       type: 'REGISTRATION',
-      title: 'Seller Registered',
+      title: 'Partner Registered',
       description: `${seller.name} joined Tazgo in ${seller.villageName}.`,
       actor: seller.ownerName,
       timestamp: `${seller.joinedAt}T08:00:00Z`,

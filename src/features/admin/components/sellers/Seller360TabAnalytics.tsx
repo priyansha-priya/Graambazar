@@ -144,7 +144,7 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
         <EmptyState
           icon={<BarChart3 className="w-6 h-6" />}
           title="No analytics data for this window"
-          description="This seller has no recorded orders, settlement batches, or reviews in the selected timeframe."
+          description="This partner has no recorded orders, settlement batches, or reviews in the selected timeframe."
           actionText={datePreset !== 'ALL' ? 'View All Time' : undefined}
           onAction={datePreset !== 'ALL' ? () => setDatePreset('ALL') : undefined}
         />

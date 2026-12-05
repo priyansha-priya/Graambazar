@@ -147,7 +147,7 @@ export const UnitMeasurementMasterView: React.FC = () => {
             <div>{unit.allowDecimal ? 'Decimals allowed' : 'Whole numbers only'}</div>
             {unit.allowSellerLocalOverride && (
               <span className="text-[10px] font-semibold text-brand-ink">
-                Local seller label enabled
+                Local partner label enabled
               </span>
             )}
           </>
@@ -560,7 +560,7 @@ export const UnitMeasurementMasterView: React.FC = () => {
                 }
                 className="rounded accent-brand"
               />
-              <span className="font-semibold text-ink">Allow Seller Local Alias</span>
+              <span className="font-semibold text-ink">Allow Partner Local Alias</span>
             </label>
 
             <label className="inline-flex items-center gap-2 cursor-pointer">

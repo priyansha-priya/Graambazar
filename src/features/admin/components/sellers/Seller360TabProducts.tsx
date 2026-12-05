@@ -168,11 +168,11 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
       {filtered.length === 0 ? (
         <EmptyState
           icon={<Package className="w-6 h-6" />}
-          title={products.length === 0 ? 'No products listed yet' : 'No matching seller products'}
+          title={products.length === 0 ? 'No products listed yet' : 'No matching partner products'}
           description={
             products.length === 0
-              ? 'This seller has not added any catalog items yet.'
-              : 'Adjust search or category/status filters to inspect seller inventory.'
+              ? 'This partner has not added any catalog items yet.'
+              : 'Adjust search or category/status filters to inspect partner inventory.'
           }
           actionText={products.length > 0 ? 'Reset Filters' : undefined}
           onAction={
@@ -273,7 +273,7 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
                                 variant="primary"
                                 size="sm"
                                 onClick={() =>
-                                  onModerateProduct(p.id, 'APPROVED', 'Approved from Seller 360°')
+                                  onModerateProduct(p.id, 'APPROVED', 'Approved from Partner 360°')
                                 }
                               >
                                 Approve
@@ -347,7 +347,7 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
                         variant="primary"
                         size="sm"
                         onClick={() =>
-                          onModerateProduct(p.id, 'APPROVED', 'Approved from Seller 360°')
+                          onModerateProduct(p.id, 'APPROVED', 'Approved from Partner 360°')
                         }
                       >
                         Approve

@@ -64,7 +64,7 @@ export const Seller360TabOrders: React.FC<Seller360TabOrdersProps> = ({
     if (o.status === 'preparing' || o.status === 'accepted') return 'In Kitchen / Packing';
     if (o.status.includes('cancelled') || o.status === 'rejected') return 'Cancelled';
     if (o.status === 'returned' || o.status === 'refunded') return 'Returned / Refunded';
-    return 'Awaiting Seller';
+    return 'Awaiting Partner';
   };
 
   return (
@@ -102,7 +102,7 @@ export const Seller360TabOrders: React.FC<Seller360TabOrdersProps> = ({
               <option value="out_for_delivery">Out for Delivery</option>
               <option value="completed">Delivered / Completed</option>
               <option value="cancelled_by_customer">Cancelled by Customer</option>
-              <option value="cancelled_by_seller">Cancelled by Seller</option>
+              <option value="cancelled_by_seller">Cancelled by Partner</option>
               <option value="cancelled_by_admin">Cancelled by Admin</option>
               <option value="returned">Returned</option>
               <option value="refunded">Refunded</option>
@@ -159,7 +159,7 @@ export const Seller360TabOrders: React.FC<Seller360TabOrdersProps> = ({
       {filtered.length === 0 ? (
         <EmptyState
           icon={<ShoppingBag className="w-6 h-6" />}
-          title={orders.length === 0 ? 'No live orders linked to this seller' : 'No matching orders'}
+          title={orders.length === 0 ? 'No live orders linked to this partner' : 'No matching orders'}
           description={
             orders.length === 0
               ? 'Orders placed with this storefront in the active marketplace session will appear here.'

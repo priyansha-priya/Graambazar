@@ -410,7 +410,7 @@ export const SellerAnalyticsView: React.FC = () => {
       const udharCount = liveAnalytics.paymentBreakdown['UDHAR']?.count || 0;
       return [
         {
-          method: 'Direct Seller UPI QR',
+          method: 'Direct Partner UPI QR',
           share: Math.round((upiCount / totalCount) * 100),
           icon: <QrCode className="w-3.5 h-3.5" />,
           note: `${upiCount} orders • Instant zero-fee settlement`,
@@ -430,7 +430,7 @@ export const SellerAnalyticsView: React.FC = () => {
       ];
     }
     return [
-      { method: 'Direct Seller UPI QR', share: 56, icon: <QrCode className="w-3.5 h-3.5" />, note: 'Instant zero-fee settlement' },
+      { method: 'Direct Partner UPI QR', share: 56, icon: <QrCode className="w-3.5 h-3.5" />, note: 'Instant zero-fee settlement' },
       { method: 'Cash on Delivery (COD)', share: 34, icon: <Wallet className="w-3.5 h-3.5" />, note: 'Collected by in-house runner' },
       { method: 'Customer Udhari Ledger', share: 10, icon: <ShoppingBag className="w-3.5 h-3.5" />, note: 'Logged in digital khata' },
     ];
@@ -452,7 +452,7 @@ export const SellerAnalyticsView: React.FC = () => {
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
             <span className="text-xs uppercase font-bold tracking-wider text-ink-muted">
-              Seller Performance Intelligence
+              Partner Performance Intelligence
             </span>
             <Badge variant="primary" size="sm">
               दुकान एनालिटिक्स
@@ -527,7 +527,7 @@ export const SellerAnalyticsView: React.FC = () => {
           value={formatINR(totalRevenuePaise)}
           icon={<IndianRupee className="w-5 h-5" />}
           trend={{ value: '+14.8%', isPositive: true }}
-          helperText="100% kept by seller (zero commission)"
+          helperText="100% kept by partner (zero commission)"
           badgeText={timeRange}
         />
 
@@ -1063,7 +1063,7 @@ export const SellerAnalyticsView: React.FC = () => {
           </div>
 
           <div className="mt-4 p-3 bg-warning-soft rounded-xl border border-warning-line text-xs text-warning-ink">
-            <span className="font-bold block">💡 Direct Seller UPI Tip</span>
+            <span className="font-bold block">💡 Direct Partner UPI Tip</span>
             <span className="text-[11px] text-warning mt-0.5 block">
               Direct UPI transfers go 100% into your bank account with no middleman holding period.
             </span>

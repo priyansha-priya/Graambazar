@@ -177,7 +177,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
         <div className="p-3 rounded-xl bg-brand-soft/60 border border-brand-soft-line flex items-start gap-2.5 text-xs text-brand-ink">
           <Info className="w-4 h-4 shrink-0 mt-0.5 text-brand-ink" />
           <p>
-            <strong>Accounting Separation:</strong> <strong>GMV</strong> represents total gross marketplace sales across sellers and is <em>not</em> platform revenue.{' '}
+            <strong>Accounting Separation:</strong> <strong>GMV</strong> represents total gross marketplace sales across partners and is <em>not</em> platform revenue.{' '}
             <strong>Platform Revenue</strong> = Commission Earned + Platform Fees + Other Adjustments.{' '}
             <strong>Net Platform Earnings</strong> = Platform Revenue minus commission reversal on refunded orders.
           </p>
@@ -259,7 +259,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
             <div className="bg-card rounded-2xl border border-line p-4 shadow-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-ink-muted">
-                  Seller Payable Amount
+                  Partner Payable Amount
                 </span>
                 <Badge variant="warning" size="sm">
                   Merchant Share
@@ -450,7 +450,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
                         <p className="font-bold text-info">{formatINR(row.commissionPaise)}</p>
                       </div>
                       <div>
-                        <p className="text-[10px] text-ink-muted">Seller Payable</p>
+                        <p className="text-[10px] text-ink-muted">Partner Payable</p>
                         <p className="font-bold text-brand-ink">
                           {formatINR(row.sellerPayablePaise)}
                         </p>
@@ -508,18 +508,18 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
             <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
               <div className="px-4 py-3.5 border-b border-line bg-page flex items-center justify-between">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
-                  <Store className="w-3.5 h-3.5 text-brand-ink" /> Seller-wise Breakdown
+                  <Store className="w-3.5 h-3.5 text-brand-ink" /> Partner-wise Breakdown
                 </h3>
-                <span className="text-[11px] text-ink-muted">{sellerRows.length} Sellers</span>
+                <span className="text-[11px] text-ink-muted">{sellerRows.length} Partners</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
                   <thead className="bg-page text-ink-muted border-b border-line">
                     <tr>
-                      <th className="py-2.5 px-4">Seller</th>
+                      <th className="py-2.5 px-4">Partner</th>
                       <th className="py-2.5 px-4 text-right">GMV</th>
                       <th className="py-2.5 px-4 text-right">Commission</th>
-                      <th className="py-2.5 px-4 text-right">Seller Payable</th>
+                      <th className="py-2.5 px-4 text-right">Partner Payable</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">

@@ -113,7 +113,7 @@ export const AdminAuditLogsView: React.FC = () => {
             </Badge>
           </div>
           <p className="text-xs text-ink-muted">
-            Every privileged action, RBAC change, catalog moderation, seller status change, fee rule update, and KYC decision is immutably timestamped.
+            Every privileged action, RBAC change, catalog moderation, partner status change, fee rule update, and KYC decision is immutably timestamped.
           </p>
         </div>
 

@@ -269,7 +269,7 @@ export const AdminProductsView: React.FC = () => {
 
   const handleSaveProduct = () => {
     if (!form.name.trim() || !form.sellerId) {
-      setFormError('Product name and seller store are required.');
+      setFormError('Product name and partner store are required.');
       return;
     }
     const pricePaise = Math.round((parseFloat(form.priceRs) || 0) * 100);
@@ -295,7 +295,7 @@ export const AdminProductsView: React.FC = () => {
       categoryId: form.categoryId || verticalCategories[0]?.id || 'cat_food_thali',
       brandId: form.brandId || undefined,
       sellerId: form.sellerId,
-      sellerName: sellerObj?.name || 'Marketplace Seller',
+      sellerName: sellerObj?.name || 'Marketplace Partner',
       unitId: form.unitId,
       inventoryMode: form.inventoryMode,
       mrpPaise,
@@ -356,7 +356,7 @@ export const AdminProductsView: React.FC = () => {
         { header: 'SKU', accessor: (p) => p.sku },
         { header: 'Name', accessor: (p) => p.name },
         { header: 'Vertical', accessor: (p) => p.vertical },
-        { header: 'Seller', accessor: (p) => p.sellerName },
+        { header: 'Partner', accessor: (p) => p.sellerName },
         { header: 'Inventory Mode', accessor: (p) => p.inventoryMode },
         { header: 'MRP (INR)', accessor: (p) => (p.mrpPaise / 100).toFixed(2) },
         { header: 'Price (INR)', accessor: (p) => (p.pricePaise / 100).toFixed(2) },
@@ -386,7 +386,7 @@ export const AdminProductsView: React.FC = () => {
             Universal Product, Moderation & Inventory Master
           </h2>
           <p className="text-sm text-ink-muted mt-0.5">
-            Manage multi-vertical seller listings, dynamic specifications, SKU variant matrices, moderation approvals, and live stock modes.
+            Manage multi-vertical partner listings, dynamic specifications, SKU variant matrices, moderation approvals, and live stock modes.
           </p>
         </div>
 
@@ -435,7 +435,7 @@ export const AdminProductsView: React.FC = () => {
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              placeholder="Search name, SKU, seller..."
+              placeholder="Search name, SKU, partner..."
               className="w-full h-10 pl-10 pr-4 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand focus:bg-card"
             />
           </div>
@@ -460,7 +460,7 @@ export const AdminProductsView: React.FC = () => {
             }}
             className="h-10 px-3 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer"
           >
-            <option value="ALL">All Sellers</option>
+            <option value="ALL">All Partners</option>
             {sellers.map((s) => (
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}
@@ -499,7 +499,7 @@ export const AdminProductsView: React.FC = () => {
                 <thead>
                   <tr className="bg-page border-b border-line text-xs font-bold uppercase tracking-wider text-ink-muted">
                     <th className="py-3.5 px-5">Product & SKU</th>
-                    <th className="py-3.5 px-5">Vertical & Seller</th>
+                    <th className="py-3.5 px-5">Vertical & Partner</th>
                     <th className="py-3.5 px-5">Pricing (MRP / Offer)</th>
                     <th className="py-3.5 px-5">Inventory Mode & Stock</th>
                     <th className="py-3.5 px-5">Moderation</th>
@@ -722,7 +722,7 @@ export const AdminProductsView: React.FC = () => {
                 onChange={(e) => setForm({ ...form, sku: e.target.value })}
               />
               <Select
-                label="Seller Store"
+                label="Partner Store"
                 required
                 value={form.sellerId}
                 options={sellers.map((s) => ({ label: `${s.name} (${s.villageName})`, value: s.id }))}
@@ -1035,7 +1035,7 @@ export const AdminProductsView: React.FC = () => {
                 rows={3}
                 value={modNotes}
                 onChange={(e) => setModNotes(e.target.value)}
-                placeholder="Add approval note or correction checklist for seller..."
+                placeholder="Add approval note or correction checklist for partner..."
                 className="w-full p-3 text-sm border border-line rounded-xl focus:outline-none focus:border-brand"
               />
             </div>

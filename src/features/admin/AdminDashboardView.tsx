@@ -289,7 +289,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
       ],
     },
     {
-      title: 'Customers, Sellers & Villages',
+      title: 'Customers, Partners & Villages',
       tiles: [
         {
           label: 'Total Customers',
@@ -310,26 +310,26 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           actionLabel: 'Customers',
         },
         {
-          label: 'Total Sellers',
+          label: 'Total Partners',
           value: kpis.totalSellers.toLocaleString('en-IN'),
           helper: 'Registered village stores',
           icon: Store,
           iconBg: 'bg-surface-muted text-ink-muted',
           targetView: 'SELLERS',
-          actionLabel: 'Sellers',
+          actionLabel: 'Partners',
         },
         {
-          label: 'Active Sellers',
+          label: 'Active Partners',
           value: kpis.activeSellers.toLocaleString('en-IN'),
           badgeText: `${activeSellerPct}% live`,
           helper: `Live across ${activeVerticalsCount} verticals`,
           icon: ShieldCheck,
           iconBg: 'bg-brand-soft text-brand-ink',
           targetView: 'SELLERS',
-          actionLabel: 'Sellers',
+          actionLabel: 'Partners',
         },
         {
-          label: 'Pending Seller KYC',
+          label: 'Pending Partner KYC',
           value: kpis.pendingSellerKyc.toLocaleString('en-IN'),
           helper: `${kpis.pendingApplicationsCount} onboarding app(s)`,
           icon: FileWarning,
@@ -399,7 +399,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           actionLabel: 'Payments',
         },
         {
-          label: 'Pending Seller Settlements',
+          label: 'Pending Partner Settlements',
           value: formatINR(kpis.finance.pendingSellerSettlementsPaise),
           helper: `${kpis.finance.pendingSellerSettlementsCount} batch(es) pending`,
           icon: Wallet,
@@ -473,7 +473,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             Tazgo Operations Control Center
           </h1>
           <p className="text-xs text-slate-300 mt-1 max-w-2xl">
-            Real-time overview of orders, sellers, customers, village coverage, multi-vertical sales, and platform revenue across Tazgo.
+            Real-time overview of orders, partners, customers, village coverage, multi-vertical sales, and platform revenue across Tazgo.
           </p>
         </div>
 
@@ -565,9 +565,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         <section className="xl:col-span-7 bg-card rounded-2xl border border-line p-5 shadow-xs space-y-4">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
-              <h2 className="text-sm font-bold text-ink">Top Sellers Performance</h2>
+              <h2 className="text-sm font-bold text-ink">Top Partners Performance</h2>
               <p className="text-xs text-ink-muted">
-                Ranked by total sales &amp; orders — click any seller to open their Seller 360° profile
+                Ranked by total sales &amp; orders — click any partner to open their Partner 360° profile
               </p>
             </div>
             <Button
@@ -585,7 +585,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             <table className="w-full text-xs text-left">
               <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-y border-line">
                 <tr>
-                  <th className="py-3 px-3">Seller Name</th>
+                  <th className="py-3 px-3">Partner Name</th>
                   <th className="py-3 px-2.5 text-right">Orders</th>
                   <th className="py-3 px-2.5 text-right">Total Sales</th>
                   <th className="py-3 px-2.5 text-center">Rating</th>
@@ -751,7 +751,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             <div>
               <h2 className="text-sm font-bold text-ink">Business Vertical Overview</h2>
               <p className="text-xs text-ink-muted">
-                Orders, GMV, products, and active sellers across configured marketplace verticals
+                Orders, GMV, products, and active partners across configured marketplace verticals
               </p>
             </div>
             <Button variant="ghost" size="sm" onClick={() => onNavigate('VERTICALS')}>
@@ -795,7 +795,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   </span>
                   <span>
                     <strong className="text-ink">{v.activeSellersCount}</strong> active of{' '}
-                    {v.totalSellersCount} seller(s)
+                    {v.totalSellersCount} partner(s)
                   </span>
                 </div>
               </div>
@@ -807,7 +807,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             <div className="flex items-center gap-2 text-ink-muted">
               <ShieldCheck className="w-4 h-4 text-brand-ink" />
               <span>
-                Food FSSAI verification rate: <strong>{foodFssaiRate}% of food sellers</strong>
+                Food FSSAI verification rate: <strong>{foodFssaiRate}% of food partners</strong>
               </span>
             </div>
             {openSupportCasesCount > 0 && (
@@ -859,7 +859,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               },
               {
                 view: 'SELLER_COVERAGE' as AdminViewType,
-                title: 'Seller Coverage',
+                title: 'Partner Coverage',
                 subtitle: `${kpis.activeVillages} active of ${serviceAreas.length} shop pincodes`,
               },
               {
@@ -870,7 +870,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
               {
                 view: 'UDHARI' as AdminViewType,
                 title: 'Udhari / Village Credit Monitor',
-                subtitle: 'Seller-segregated khata oversight',
+                subtitle: 'Partner-segregated khata oversight',
               },
             ].map((item) => (
               <button

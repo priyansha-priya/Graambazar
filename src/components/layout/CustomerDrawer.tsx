@@ -340,7 +340,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                   <div>
                     <p className="text-xs font-bold text-brand-ink">All Sections Menu</p>
                     <p className="text-[10px] text-ink-muted">
-                      Customer, Seller, Admin &amp; Product Masters
+                      Customer, Partner, Admin &amp; Product Masters
                     </p>
                   </div>
                 </div>
@@ -422,7 +422,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
             {(onSwitchToSeller || onSwitchToAdmin) && (
               <div className="space-y-1 pt-2 border-t border-line">
                 <p className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-ink-muted">
-                  Seller &amp; Admin Portals
+                  Partner &amp; Admin Portals
                 </p>
                 {onSwitchToSeller && (
                   <>
@@ -439,7 +439,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                           <Store className="w-4 h-4 text-ink" />
                         </div>
                         <div>
-                          <p className="text-xs font-bold text-ink">Seller Dashboard</p>
+                          <p className="text-xs font-bold text-ink">Partner Dashboard</p>
                           <p className="text-[10px] text-ink-muted">Manage shop orders &amp; analytics</p>
                         </div>
                       </div>
@@ -458,7 +458,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                           <Clock className="w-4 h-4 text-error" />
                         </div>
                         <div>
-                          <p className="text-xs font-bold text-ink">Seller Live Orders</p>
+                          <p className="text-xs font-bold text-ink">Partner Live Orders</p>
                           <p className="text-[10px] text-ink-muted">Kitchen &amp; packing terminal</p>
                         </div>
                       </div>
@@ -477,7 +477,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                           <SlidersHorizontal className="w-4 h-4 text-brand-ink" />
                         </div>
                         <div>
-                          <p className="text-xs font-bold text-ink">Seller Inventory &amp; Stock</p>
+                          <p className="text-xs font-bold text-ink">Partner Inventory &amp; Stock</p>
                           <p className="text-[10px] text-ink-muted">Bulk price, stock &amp; status editor</p>
                         </div>
                       </div>

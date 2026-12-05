@@ -38,7 +38,7 @@ const ADMIN_SEGMENTS: Record<AdminModuleKey, string> = {
   MASTER_AVAILABILITY: 'masters/availability',
   PRODUCTS: 'products',
   APPLICATIONS: 'applications',
-  SELLERS: 'sellers',
+  SELLERS: 'partners',
   SAFETY_QUALITY: 'safety',
   SELLER_COVERAGE: 'coverage',
   ORDERS: 'orders',
@@ -88,9 +88,19 @@ export const sellerPath = (view: SellerViewType) => join(PARTNER_BASE, SELLER_SE
 
 const underBase = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
 
-/** `/seller/…` → the same page under `/partner/…` (null for any other path). */
+/** Admin pages that were renamed: old segment → new segment. */
+const LEGACY_ADMIN_SEGMENTS: Record<string, string> = { sellers: 'partners' };
+
+/**
+ * Old "seller" addresses → the same page at its new address (null for any other path):
+ * `/seller/…` → `/partner/…`, `/admin/sellers` → `/admin/partners`.
+ */
 export function legacySellerRedirect(pathname: string): string | null {
-  return underBase(pathname, LEGACY_SELLER_BASE) ? `${PARTNER_BASE}${pathname.slice(LEGACY_SELLER_BASE.length)}` : null;
+  const path = pathname.replace(/\/+$/, '') || '/';
+  if (underBase(path, LEGACY_SELLER_BASE)) return `${PARTNER_BASE}${path.slice(LEGACY_SELLER_BASE.length)}`;
+  const admin = /^\/admin\/([^/]+)$/.exec(path);
+  const moved = admin && LEGACY_ADMIN_SEGMENTS[admin[1]];
+  return moved ? `/admin/${moved}` : null;
 }
 export const adminPath = (view: AdminModuleKey) => join('/admin', ADMIN_SEGMENTS[view]);
 export const authPath = (screen: AuthScreenType) => AUTH_PATHS[screen];
@@ -158,7 +168,9 @@ export function parseRoute(pathname: string): ParsedRoute {
     return view ? { kind: 'seller', view } : { kind: 'notFound', portal: 'SELLER' };
   }
   if (path === '/admin' || path.startsWith('/admin/')) {
-    const view = findKey(ADMIN_SEGMENTS, path.slice('/admin'.length).replace(/^\//, ''));
+    const segment = path.slice('/admin'.length).replace(/^\//, '');
+    // Renamed pages show the same screen until App rewrites the address.
+    const view = findKey(ADMIN_SEGMENTS, LEGACY_ADMIN_SEGMENTS[segment] ?? segment);
     return view ? { kind: 'admin', view } : { kind: 'notFound', portal: 'ADMIN' };
   }
 

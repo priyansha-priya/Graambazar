@@ -355,8 +355,8 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
 
         {!isCollapsed && (
           <div className="text-[11px] text-slate-400 text-left px-1">
-            <p className="font-semibold text-slate-300">Seller-Managed Delivery</p>
-            <p className="text-[10px] text-slate-400 mt-0.5">In-house runners &amp; Udhari at seller risk.</p>
+            <p className="font-semibold text-slate-300">Partner-Managed Delivery</p>
+            <p className="text-[10px] text-slate-400 mt-0.5">In-house runners &amp; Udhari at partner risk.</p>
           </div>
         )}
       </div>

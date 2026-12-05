@@ -142,18 +142,18 @@ const ADMIN_VIEW_LABELS: Record<AdminViewType, string> = {
   MASTER_PACKAGING: 'Packaging Master',
   MASTER_AVAILABILITY: 'Availability & Stock Configuration',
   PRODUCTS: 'Products & Inventory',
-  APPLICATIONS: 'Seller KYC & Review',
-  SELLERS: 'Master Seller Directory',
+  APPLICATIONS: 'Partner KYC & Review',
+  SELLERS: 'Master Partner Directory',
   SAFETY_QUALITY: 'Safety, Quality & Assessments',
   CUSTOMERS: 'Customers Directory',
-  SELLER_COVERAGE: 'Seller Delivery Coverage',
+  SELLER_COVERAGE: 'Partner Delivery Coverage',
   ORDERS: 'Marketplace Orders',
   DELIVERY_FLEET: 'Delivery Partners & Fleet',
   OFFERS: 'Offers & Coupons',
   CMS_BANNERS: 'Home Banners, Featured Shops & CMS',
   REVIEWS: 'Reviews & Ratings Moderation',
   BROADCASTS: 'Notifications & Village Broadcasts',
-  PAYOUTS: 'Payments, Refunds & Seller Payouts',
+  PAYOUTS: 'Payments, Refunds & Partner Payouts',
   FEE_RULES: 'Fee Rules & Shadow Pilot',
   POLICIES_TAX: 'Tax / GST & Cancellation Policies',
   UDHARI: 'Udhari Credit Oversight',
@@ -228,7 +228,8 @@ function MainMarketplaceApp() {
   // Each portal reopens on its last screen when you switch back to it.
   const lastPortalPath = useRef<Record<UserPortalRole, string>>({ CUSTOMER: '/', SELLER: sellerPath('DASHBOARD'), ADMIN: adminPath('DASHBOARD') });
 
-  // The partner portal moved from /seller to /partner: rewrite old links in place.
+  // The partner portal moved from /seller to /partner (and /admin/sellers to /admin/partners):
+  // rewrite old links in place.
   useEffect(() => {
     const moved = legacySellerRedirect(routerLocation.pathname);
     if (moved) navigate(`${moved}${routerLocation.search}${routerLocation.hash}`, { replace: true, state: routerLocation.state });
@@ -439,7 +440,7 @@ function MainMarketplaceApp() {
   }).length;
   const incomingOrdersCount = sellerNewOrderCount;
   // Every seller screen works on the signed-in user's real store (SellerContext follows it).
-  const sellerScreenStoreName = sellerStore?.name ?? 'Seller portal';
+  const sellerScreenStoreName = sellerStore?.name ?? 'Partner portal';
 
   const unreadSellerNotifs = sellerNotifications.filter((n) => !n.read);
   const sellerHeaderBadgeCount = Math.max(sellerPendingCount, incomingOrdersCount);
@@ -498,14 +499,14 @@ function MainMarketplaceApp() {
       ? {
           isSignedIn,
           // The signed-in person, not the store; the role follows their real stores.
-          name: isSignedIn ? customerName || 'Tazgo seller' : 'Guest',
+          name: isSignedIn ? customerName || 'Tazgo partner' : 'Guest',
           identifier: isSignedIn
             ? authUser?.email || (dbProfile?.phone ? `+91 ${dbProfile.phone}` : authUser?.phoneNumber) || ''
             : 'Not signed in',
           roleLabel: !isSignedIn
             ? null
             : sellerStores.some((s) => s.isOwner)
-            ? 'Seller Partner'
+            ? 'Partner'
             : sellerStores.length > 0
             ? 'Admin (support)'
             : null,
@@ -540,7 +541,7 @@ function MainMarketplaceApp() {
     const home = route.portal === 'SELLER' ? sellerPath('DASHBOARD') : route.portal === 'ADMIN' ? adminPath('DASHBOARD') : '/';
     return (
       <NotFoundScreen
-        homeLabel={route.portal === 'CUSTOMER' ? 'Go to Tazgo home' : `Go to the ${route.portal === 'SELLER' ? 'seller' : 'admin'} dashboard`}
+        homeLabel={route.portal === 'CUSTOMER' ? 'Go to Tazgo home' : `Go to the ${route.portal === 'SELLER' ? 'partner' : 'admin'} dashboard`}
         onGoHome={() => navigate(home, { replace: true })}
       />
     );
@@ -593,7 +594,7 @@ function MainMarketplaceApp() {
               <button
                 onClick={() => setIsSellerMobileOpen(true)}
                 className="md:hidden w-9 h-9 rounded-xl hover:bg-surface-muted text-ink flex items-center justify-center transition-colors cursor-pointer border border-line"
-                title="Open Seller Menu"
+                title="Open Partner Menu"
               >
                 <Menu className="w-5 h-5" />
               </button>
@@ -669,7 +670,7 @@ function MainMarketplaceApp() {
               }`}
             >
               <Store className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Seller</span>
+              <span className="hidden sm:inline">Partner</span>
               {sellerHeaderBadgeCount > 0 && (
                 <span
                   className={`min-w-4 h-4 px-1 rounded-full bg-error-fill text-white text-[10px] font-bold flex items-center justify-center ${
@@ -793,8 +794,8 @@ function MainMarketplaceApp() {
                         ? 'bg-warning-soft border-accent text-warning'
                         : 'bg-card border-line text-ink-muted hover:bg-page'
                     }`}
-                    title="Incoming Seller Order Notifications"
-                    aria-label="Seller order notifications"
+                    title="Incoming Partner Order Notifications"
+                    aria-label="Partner order notifications"
                   >
                     <Bell
                       className={`w-4 h-4 ${
@@ -818,7 +819,7 @@ function MainMarketplaceApp() {
                         <div className="px-4 py-3 bg-page border-b border-line flex items-center justify-between">
                           <div>
                             <p className="text-xs font-extrabold text-ink">
-                              Seller Order Notifications
+                              Partner Order Notifications
                             </p>
                             <p className="text-[11px] text-ink-muted">
                               {unreadSellerNotifs.length} pending acceptance
@@ -1242,7 +1243,7 @@ function MainMarketplaceApp() {
               </span>
               <div className="min-w-0">
                 <p className="text-[10px] font-extrabold uppercase tracking-wider text-warning">
-                  Live Seller Notification Sent
+                  Live Partner Notification Sent
                 </p>
                 <p className="text-xs font-extrabold text-ink truncate">
                   {latestIncomingNotification.sellerName}
@@ -1284,7 +1285,7 @@ function MainMarketplaceApp() {
             <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-error-soft border border-error-line text-[11px] font-semibold text-error-ink">
               <Clock className="w-3.5 h-3.5 text-error shrink-0" />
               <span>
-                Accept countdown timer (5:00 min) started on Seller Kitchen &amp; Packing Terminal.
+                Accept countdown timer (5:00 min) started on Partner Kitchen &amp; Packing Terminal.
               </span>
             </div>
 
@@ -1303,7 +1304,7 @@ function MainMarketplaceApp() {
                   )
                 }
               >
-                Open Seller Terminal
+                Open Partner Terminal
               </Button>
             </div>
           </div>

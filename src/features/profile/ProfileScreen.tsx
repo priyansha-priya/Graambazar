@@ -310,7 +310,7 @@ const NameSection: React.FC<{ profile: ProfileSummary; onChanged: () => Promise<
   };
 
   return (
-    <Section icon={<User className="w-4 h-4" />} title="Name" hint="Sellers see this name on your orders.">
+    <Section icon={<User className="w-4 h-4" />} title="Name" hint="Partners see this name on your orders.">
       <form onSubmit={handleSubmit} noValidate className="space-y-3">
         <Input
           label="Full name"

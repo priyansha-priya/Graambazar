@@ -171,7 +171,7 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
             <XCircle className="w-4 h-4 text-error shrink-0 mt-0.5" />
             <div>
               <p className="font-bold text-error-ink">
-                Order {order.status === 'rejected' ? 'Rejected by Seller' : 'Cancelled'}
+                Order {order.status === 'rejected' ? 'Rejected by Partner' : 'Cancelled'}
               </p>
               <p className="text-error-ink mt-0.5">
                 {cancelEvent?.reason || 'Order was stopped and will not be fulfilled.'}
@@ -400,7 +400,7 @@ export const GranularOrderStatusTracker: React.FC<GranularOrderStatusTrackerProp
           {/* Action Links */}
           <div className="mt-3 pt-2.5 border-t border-line flex flex-wrap items-center justify-between gap-2">
             <div className="text-[11px] text-ink-muted">
-              Seller Contact:{' '}
+              Partner Contact:{' '}
               <a
                 href={`tel:${order.sellerPhone}`}
                 className="font-bold text-brand-ink hover:underline"

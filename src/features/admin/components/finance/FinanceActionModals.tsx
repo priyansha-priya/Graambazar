@@ -93,7 +93,7 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Confirm Seller Settlement & Record UTR"
+      title="Confirm Partner Settlement & Record UTR"
       description={`${payout.sellerName} (${payout.id}) • ${payout.periodLabel}`}
       size="md"
     >
@@ -391,7 +391,7 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
             <span className="font-bold text-ink">{refund.customerName}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-ink-muted">Seller</span>
+            <span className="text-ink-muted">Partner</span>
             <span className="font-semibold text-ink">{refund.sellerName}</span>
           </div>
           <div className="flex justify-between">

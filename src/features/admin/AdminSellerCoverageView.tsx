@@ -156,7 +156,7 @@ export const AdminSellerCoverageView: React.FC = () => {
       <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-ink">Seller Delivery Coverage</h1>
+            <h1 className="text-xl font-black text-ink">Partner Delivery Coverage</h1>
             <Badge variant="primary">{sellerCoverage.length} Shops</Badge>
           </div>
           <p className="text-xs text-ink-muted">
@@ -254,7 +254,7 @@ export const AdminSellerCoverageView: React.FC = () => {
         <EmptyState
           icon={<MapPin className="w-8 h-8" />}
           title="Sign in as an admin"
-          description="Seller coverage is only available to signed-in admins."
+          description="Partner coverage is only available to signed-in admins."
         />
       ) : sellerCoverage.length === 0 ? (
         <EmptyState

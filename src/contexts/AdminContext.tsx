@@ -1288,7 +1288,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     reason: string
   ) => {
     const seller = sellers.find((s) => s.id === sellerId);
-    if (!seller) return { success: false, message: 'Seller not found' };
+    if (!seller) return { success: false, message: 'Partner not found' };
 
     const nowIso = new Date().toISOString();
     const prevStatus = seller.status;
@@ -1299,15 +1299,15 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (status === 'APPROVED') {
       nextKycStatus = 'APPROVED';
       eventType = 'KYC_APPROVED';
-      eventTitle = 'Seller Approved';
+      eventTitle = 'Partner Approved';
     } else if (status === 'REJECTED') {
       nextKycStatus = 'REJECTED';
       eventType = 'KYC_REJECTED';
-      eventTitle = 'Seller Rejected';
+      eventTitle = 'Partner Rejected';
     } else if (status === 'ACTIVE') {
       if (prevStatus === 'SUSPENDED') {
         eventType = 'STORE_UNSUSPENDED';
-        eventTitle = 'Seller Unsuspended & Activated';
+        eventTitle = 'Partner Unsuspended & Activated';
       } else {
         eventType = 'STORE_ACTIVATED';
         eventTitle = 'Store Activated';
@@ -1371,16 +1371,16 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       `SELLER_STATUS_${status}`,
       'Seller',
       sellerId,
-      `Seller ${seller.name} status updated to ${status}. Reason: ${reason}`,
+      `Partner ${seller.name} status updated to ${status}. Reason: ${reason}`,
       reason
     );
 
-    return { success: true, message: `Seller ${seller.name} updated to ${status.replace(/_/g, ' ')}.` };
+    return { success: true, message: `Partner ${seller.name} updated to ${status.replace(/_/g, ' ')}.` };
   };
 
   const updateSellerConfig = (sellerId: string, patch: Partial<MasterSellerRecord>) => {
     const seller = sellers.find((s) => s.id === sellerId);
-    if (!seller) return { success: false, message: 'Seller not found' };
+    if (!seller) return { success: false, message: 'Partner not found' };
     const nowIso = new Date().toISOString();
     const newActivity: SellerActivityEvent = {
       id: `act_${Date.now()}_cfg`,
@@ -1428,7 +1428,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     note?: string
   ) => {
     const seller = sellers.find((s) => s.id === sellerId);
-    if (!seller) return { success: false, message: 'Seller not found' };
+    if (!seller) return { success: false, message: 'Partner not found' };
     const doc = (seller.kycDocuments || []).find((d) => d.id === docId);
     if (!doc) return { success: false, message: 'Document not found' };
 
@@ -1533,7 +1533,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const requestSellerKycChanges = (sellerId: string, reason: string) => {
     const seller = sellers.find((s) => s.id === sellerId);
-    if (!seller) return { success: false, message: 'Seller not found' };
+    if (!seller) return { success: false, message: 'Partner not found' };
 
     const nowIso = new Date().toISOString();
     const newActivity: SellerActivityEvent = {

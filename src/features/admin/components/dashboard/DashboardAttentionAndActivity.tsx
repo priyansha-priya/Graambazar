@@ -178,7 +178,7 @@ export interface RecentActivityFeedWidgetProps {
 const CATEGORY_FILTERS: { key: 'ALL' | DashboardActivityCategory; label: string }[] = [
   { key: 'ALL', label: 'All' },
   { key: 'ORDERS', label: 'Orders' },
-  { key: 'SELLERS', label: 'Sellers' },
+  { key: 'SELLERS', label: 'Partners' },
   { key: 'FINANCE', label: 'Finance' },
   { key: 'CATALOG', label: 'Products' },
   { key: 'ADMIN', label: 'Admin' },
@@ -208,13 +208,13 @@ const ACTIVITY_STYLE: Record<
   SELLER_REGISTERED: {
     icon: Store,
     tone: 'bg-warning-soft text-warning',
-    label: 'Seller Registered',
+    label: 'Partner Registered',
     badgeVariant: 'warning',
   },
   SELLER_APPROVED: {
     icon: UserCheck,
     tone: 'bg-success-soft text-success',
-    label: 'Seller Approved',
+    label: 'Partner Approved',
     badgeVariant: 'success',
   },
   PRODUCT_ADDED: {
@@ -312,7 +312,7 @@ export const RecentActivityFeedWidget: React.FC<RecentActivityFeedWidgetProps> =
           <div>
             <h2 className="text-sm font-bold text-ink">Recent Platform Activity</h2>
             <p className="text-xs text-ink-muted">
-              Chronological events aggregated from orders, sellers, products, finance, and audit logs
+              Chronological events aggregated from orders, partners, products, finance, and audit logs
             </p>
           </div>
         </div>

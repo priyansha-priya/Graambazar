@@ -103,7 +103,7 @@ export const Seller360TabKyc: React.FC<Seller360TabKycProps> = ({
         <EmptyState
           icon={<FileText className="w-6 h-6" />}
           title="No KYC documents uploaded yet"
-          description="This seller has not uploaded compliance documents yet."
+          description="This partner has not uploaded compliance documents yet."
         />
       ) : (
         <div className="space-y-3.5">

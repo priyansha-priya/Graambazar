@@ -136,7 +136,7 @@ export const SellerSettingsView: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
-              label="Direct Seller UPI ID (for QR Payments)"
+              label="Direct Partner UPI ID (for QR Payments)"
               value={upiId}
               onChange={(e) => setUpiId(e.target.value)}
               helperText="Payments from rural customers go directly to your bank account"

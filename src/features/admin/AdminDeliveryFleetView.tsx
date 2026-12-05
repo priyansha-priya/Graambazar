@@ -134,7 +134,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
             <Badge variant="primary">Hybrid Village Logistics</Badge>
           </div>
           <p className="text-xs text-ink-muted">
-            Manage shared Tazgo village riders alongside seller-managed delivery for inter-village &amp; peak-hour fulfillment.
+            Manage shared Tazgo village riders alongside partner-managed delivery for inter-village &amp; peak-hour fulfillment.
           </p>
         </div>
 

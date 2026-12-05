@@ -184,7 +184,7 @@ export const SellerSafetyQualityView: React.FC = () => {
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
             <span className="font-semibold text-brand-ink">
-              {isFood ? 'Food Seller Safety Track' : 'Grocery & Kirana Quality Track'}
+              {isFood ? 'Food Partner Safety Track' : 'Grocery & Kirana Quality Track'}
             </span>
             <span aria-hidden="true">·</span>
             <span>{activeSeller.villageName}</span>
@@ -192,7 +192,7 @@ export const SellerSafetyQualityView: React.FC = () => {
             <span className="font-medium text-ink">{metrics.badgeLabel}</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-ink tracking-tight">
-            Seller Safety, Quality &amp; Assessment Hub
+            Partner Safety, Quality &amp; Assessment Hub
           </h1>
           <p className="text-xs sm:text-sm text-ink-muted">
             {isFood
@@ -294,7 +294,7 @@ export const SellerSafetyQualityView: React.FC = () => {
       {/* Segmented Workspace Navigation Tabs */}
       <div
         role="tablist"
-        aria-label="Seller safety modules"
+        aria-label="Partner safety modules"
         className="flex flex-wrap items-center gap-1.5 p-1.5 bg-card rounded-xl border border-line"
       >
         {(
@@ -469,7 +469,7 @@ export const SellerSafetyQualityView: React.FC = () => {
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-0.5">
                     <p className="text-sm font-bold text-ink">
-                      03. Pass Seller Safety Assessment Exam ({PASSING_EXAM_SCORE_PERCENT}%+ Required)
+                      03. Pass Partner Safety Assessment Exam ({PASSING_EXAM_SCORE_PERCENT}%+ Required)
                     </p>
                     <p className="text-xs text-ink-muted">
                       {metrics.hasPassedExam
@@ -560,7 +560,7 @@ export const SellerSafetyQualityView: React.FC = () => {
             <div className="p-4 border-b border-line flex items-center justify-between">
               <div>
                 <h2 className="text-sm font-bold text-ink">
-                  {isFood ? 'Food Seller Curriculum' : 'Grocery Seller Curriculum'}
+                  {isFood ? 'Food Partner Curriculum' : 'Grocery Partner Curriculum'}
                 </h2>
                 <p className="text-[11px] text-ink-muted tabular-nums mt-0.5">
                   {metrics.completedModulesCount} of {metrics.totalModulesCount} lessons completed
@@ -948,14 +948,14 @@ export const SellerSafetyQualityView: React.FC = () => {
                     {isFood ? 'Food Safety Certification Test' : 'Grocery Quality & Storage Test'}
                   </p>
                   <h2 className="text-xl font-extrabold text-ink">
-                    Official Seller Competency Examination
+                    Official Partner Competency Examination
                   </h2>
                   <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
                     Answer {examQuestions.length} practical scenario questions tailored to{' '}
                     {isFood
                       ? 'village kitchens, dhabas, food handling, and delivery safety'
                       : 'kirana stores, expiry audits, FIFO/FEFO rotation, and contamination prevention'}
-                    . Score at least <strong>{PASSING_EXAM_SCORE_PERCENT}%</strong> to earn your Tazgo Certified Safe Seller badge.
+                    . Score at least <strong>{PASSING_EXAM_SCORE_PERCENT}%</strong> to earn your Tazgo Certified Safe Partner badge.
                   </p>
                 </div>
 
@@ -1246,7 +1246,7 @@ export const SellerSafetyQualityView: React.FC = () => {
       <Modal
         isOpen={isCertificateOpen}
         onClose={() => setIsCertificateOpen(false)}
-        title="Tazgo Certified Safe Seller"
+        title="Tazgo Certified Safe Partner"
         size="lg"
         footer={
           <div className="flex items-center justify-end gap-2">
@@ -1280,7 +1280,7 @@ export const SellerSafetyQualityView: React.FC = () => {
           <p className="text-xl font-extrabold text-brand-ink">{activeSeller.publicName}</p>
           <p className="text-xs text-ink-muted max-w-lg mx-auto leading-relaxed">
             located in <strong>{activeSeller.villageName}</strong>, has successfully completed the
-            Tazgo {isFood ? 'Food Seller Hygiene & Safe Handling' : 'Kirana & Grocery Quality, Expiry & FIFO/FEFO'} Assessment Program with an examination score of{' '}
+            Tazgo {isFood ? 'Food Partner Hygiene & Safe Handling' : 'Kirana & Grocery Quality, Expiry & FIFO/FEFO'} Assessment Program with an examination score of{' '}
             <strong className="tabular-nums">{metrics.bestExamScore ?? 80}%</strong> and overall compliance rating of{' '}
             <strong className="tabular-nums">{metrics.overallComplianceScore}%</strong>.
           </p>

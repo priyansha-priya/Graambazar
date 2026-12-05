@@ -70,7 +70,7 @@ export const AdminVerticalsView: React.FC = () => {
     description: '',
     fulfillmentWorkflow: 'PHYSICAL_RETAIL' as VerticalWorkflowType,
     requiredKycDocs: ['AADHAAR', 'PAN', 'STORE_PHOTO'] as KycDocCode[],
-    rulesCsv: 'Seller-managed delivery or store pickup, Standard return policy',
+    rulesCsv: 'Partner-managed delivery or store pickup, Standard return policy',
   });
 
   const [configTarget, setConfigTarget] = useState<VerticalConfigRecord | null>(null);
@@ -145,7 +145,7 @@ export const AdminVerticalsView: React.FC = () => {
       description: '',
       fulfillmentWorkflow: 'PHYSICAL_RETAIL',
       requiredKycDocs: ['AADHAAR', 'PAN', 'STORE_PHOTO'],
-      rulesCsv: 'Seller-managed delivery or store pickup',
+      rulesCsv: 'Partner-managed delivery or store pickup',
     });
     showToast(res.message);
   };
@@ -356,12 +356,12 @@ export const AdminVerticalsView: React.FC = () => {
           </div>
           <Input
             label="Description"
-            placeholder="Describe what sellers can list under this vertical..."
+            placeholder="Describe what partners can list under this vertical..."
             value={newForm.description}
             onChange={(e) => setNewForm({ ...newForm, description: e.target.value })}
           />
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-ink mb-2">Required Seller KYC Documents</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink mb-2">Required Partner KYC Documents</p>
             <div className="flex flex-wrap gap-2">
               {ALL_KYC_DOCS.map((doc) => {
                 const selected = newForm.requiredKycDocs.includes(doc.code);
@@ -429,7 +429,7 @@ export const AdminVerticalsView: React.FC = () => {
             />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-ink mb-2">Mandatory Seller KYC Checklist</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink mb-2">Mandatory Partner KYC Checklist</p>
             <div className="flex flex-wrap gap-2">
               {ALL_KYC_DOCS.map((doc) => {
                 const selected = configForm.requiredKycDocs.includes(doc.code);
