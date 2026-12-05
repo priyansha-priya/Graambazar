@@ -24,7 +24,7 @@ import {
   type UserPortalRole,
 } from './routing/routes';
 import { NotFoundScreen } from './routing/NotFoundScreen';
-import { accountKindOf, homePathOf, LANDING_KEY, landingPathOf, mayOpen } from './routing/access';
+import { accountKindOf, homePathOf, LANDING_KEY, landingPathOf, mayOpen, type AccountKind } from './routing/access';
 import {
   ShoppingBag,
   Clock,
@@ -384,13 +384,19 @@ function MainMarketplaceApp() {
 
   // Each account sees only its own area (src/routing/access.ts): customers shop, partners run
   // their store, admins use the admin area; only a super admin may open every area.
-  const accountKind = accountKindOf({
+  const resolvedKind = accountKindOf({
     authLoading,
     signedIn: Boolean(authUser),
     role: dbProfile?.role,
     storesLoading: sellerStoresLoading,
     storeCount: sellerStores.length,
   });
+  // A reload of the same account (profile saved, stores reloaded) keeps its known area meanwhile,
+  // so nothing jumps; only a new sign-in waits for the role and stores.
+  const knownKind = useRef<{ uid: string; kind: AccountKind } | null>(null);
+  if (resolvedKind !== 'LOADING' && authUser) knownKind.current = { uid: authUser.uid, kind: resolvedKind };
+  const accountKind: AccountKind =
+    resolvedKind === 'LOADING' && authUser && knownKind.current?.uid === authUser.uid ? knownKind.current.kind : resolvedKind;
   const isSuperAdmin = accountKind === 'SUPER_ADMIN';
   const routeAllowed = mayOpen(accountKind, route);
 
@@ -398,37 +404,48 @@ function MainMarketplaceApp() {
   // account's area, otherwise its home. Google sign-in comes back with a page load, so it leaves
   // the page to land from in sessionStorage.
   const pendingLanding = useRef<string | null>(null);
+  /** The landing came back from Google: a guest then means that sign-in did not finish. */
+  const landingFromGoogle = useRef(false);
   if (pendingLanding.current === null) {
     try {
       const stored = sessionStorage.getItem(LANDING_KEY);
       if (stored) {
         sessionStorage.removeItem(LANDING_KEY);
         pendingLanding.current = stored;
+        landingFromGoogle.current = true;
       }
     } catch {
       // Landing on the right page is a convenience.
     }
   }
+  // One effect, so a landing and the area check never both navigate in the same update. A page
+  // outside the account's area goes to its home; a guest opening a partner or admin page signs in
+  // first.
   useEffect(() => {
-    if (pendingLanding.current === null || accountKind === 'LOADING' || route.kind === 'auth') return;
-    const from = pendingLanding.current;
-    pendingLanding.current = null;
-    if (accountKind === 'GUEST') return;
-    const target = landingPathOf(accountKind, from);
-    if (target !== currentPath) navigate(target, { replace: true });
-  }, [accountKind, route.kind, currentPath, navigate]);
-
-  // A page outside the account's area goes to its home; a guest opening a partner or admin page
-  // signs in first.
-  useEffect(() => {
-    if (routeAllowed || pendingLanding.current !== null) return;
+    if (accountKind === 'LOADING') return;
+    if (pendingLanding.current !== null) {
+      // Still on the sign-in screen, or the new session has not reached the app yet.
+      if (route.kind === 'auth') return;
+      if (accountKind === 'GUEST' && !landingFromGoogle.current) return;
+      landingFromGoogle.current = false;
+      if (accountKind === 'GUEST') pendingLanding.current = null;
+    }
+    if (pendingLanding.current !== null) {
+      const target = landingPathOf(accountKind, pendingLanding.current);
+      pendingLanding.current = null;
+      if (target !== currentPath) {
+        navigate(target, { replace: true });
+        return;
+      }
+    }
+    if (routeAllowed) return;
     if (accountKind === 'GUEST') {
       navigate('/', { replace: true });
       navigate(authPath('LOGIN'), { state: { from: currentPath } satisfies ReturnState });
     } else {
       navigate(homePathOf(accountKind), { replace: true });
     }
-  }, [routeAllowed, accountKind, currentPath, navigate]);
+  }, [accountKind, route.kind, routeAllowed, currentPath, navigate]);
 
   /** Super admin only: the Customer / Partner / Admin View switch in the side menus. */
   const switchPortal = isSuperAdmin ? setActivePortalRole : undefined;
@@ -594,8 +611,9 @@ function MainMarketplaceApp() {
     );
   }
 
-  // A page outside this account's area is never drawn: the effect above is sending it home.
-  if (!routeAllowed) return <PageSkeleton />;
+  // A page outside this account's area is never drawn: the effect above is sending it home. Until
+  // the account (and a signed-in account's role and stores) is known, no area is drawn either.
+  if (!routeAllowed || (accountKind === 'LOADING' && route.kind !== 'auth')) return <PageSkeleton />;
 
   if (route.kind === 'becomePartner') {
     return (
@@ -619,6 +637,7 @@ function MainMarketplaceApp() {
         onReturnToMarketplace={() => setAuthScreen(null)}
         onAuthComplete={(message) => {
           pendingLanding.current = returnTo ?? '/';
+          landingFromGoogle.current = false;
           setAuthScreen(null);
           showToast(message);
         }}

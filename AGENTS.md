@@ -196,6 +196,15 @@ town or village. This repo is the React app; the API lives in the separate `back
 - [x] **Phone OTP switched off** (no SMS provider yet, `GET /api/auth/features`): email / Google
       sign-in only, mobile number saved without a code at sign-up and in Profile, no verify-mobile
       prompts; everything returns when the backend sets `PHONE_OTP_ENABLED=1`
+- [x] **One area per account** (`src/routing/access.ts`, the area check in `App.tsx`): guests and
+      customers see only shopping pages, partners (an account with a store) only `/partner/…`, admins
+      only `/admin/…` (menus by permission); only a `SUPER_ADMIN` opens every area, through the
+      Customer / Partner / Admin View switch at the bottom of each side menu (no header switcher).
+      A page outside the account's area goes to its home; a guest opening a partner or admin page
+      signs in first. After sign-in: back to the page it was opened from when that is in the
+      account's area, else its home (Google sign-in keeps it in sessionStorage `tazgo_landing`).
+      `authLoading` and `storesLoading` stay true until the new account's profile and stores arrive.
+      A partner who wants to shop uses a separate customer account (different email and mobile)
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt
