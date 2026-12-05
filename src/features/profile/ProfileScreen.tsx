@@ -97,16 +97,21 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ notice, onBack, on
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Several loads can overlap (session reloads after a change): only the latest may set the page.
+  const loadRequest = useRef(0);
   const load = useCallback(async () => {
+    const requestId = ++loadRequest.current;
     setLoadError(null);
     try {
       const data = await fetchProfile();
+      if (requestId !== loadRequest.current) return;
       setProfile(data.profile);
       setFeatures(data.features);
     } catch (e) {
+      if (requestId !== loadRequest.current) return;
       setLoadError(errorText(e, 'Unable to load your profile right now.'));
     } finally {
-      setLoading(false);
+      if (requestId === loadRequest.current) setLoading(false);
     }
   }, []);
 
@@ -180,9 +185,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ notice, onBack, on
             )}
             <PhotoSection profile={profile} features={features} onChanged={refreshAll} />
             <NameSection profile={profile} onChanged={refreshAll} />
-            <PhoneSection profile={profile} phoneOtp={features.phoneOtp} onChanged={refreshAll} />
+            <PhoneSection profile={profile} phoneOtp={features.phoneOtp} onChanged={refreshAll} onReload={load} />
             <EmailSection profile={profile} features={features} />
-            <PasswordSection profile={profile} onChanged={refreshAll} />
+            <PasswordSection profile={profile} phoneOtp={features.phoneOtp} onChanged={refreshAll} />
           </>
         )}
       </main>
@@ -336,11 +341,14 @@ const NameSection: React.FC<{ profile: ProfileSummary; onChanged: () => Promise<
   );
 };
 
-const PhoneSection: React.FC<{ profile: ProfileSummary; phoneOtp: boolean; onChanged: () => Promise<void> }> = ({
-  profile,
-  phoneOtp,
-  onChanged,
-}) => {
+const PhoneSection: React.FC<{
+  profile: ProfileSummary;
+  phoneOtp: boolean;
+  /** After an OTP change: reload the session and this page. */
+  onChanged: () => Promise<void>;
+  /** After a save without OTP (the account is already reloaded): reload this page only. */
+  onReload: () => Promise<void>;
+}> = ({ profile, phoneOtp, onChanged, onReload }) => {
   const { savePhoneNumber } = useAuth();
   const [editing, setEditing] = useState(false);
   const [status, setStatus] = useState<Status>(null);
@@ -362,11 +370,12 @@ const PhoneSection: React.FC<{ profile: ProfileSummary; phoneOtp: boolean; onCha
     setSaving(true);
     setMobileError(undefined);
     try {
+      // Saves and reloads the account; then show the new number here before saying it is saved.
       await savePhoneNumber(mobile);
+      await onReload();
       setEditing(false);
       setMobile('');
       setStatus({ tone: 'success', text: 'Mobile number saved.' });
-      await onChanged();
     } catch (e) {
       setMobileError(errorText(e, 'Unable to save your mobile number right now.'));
     } finally {
@@ -551,7 +560,11 @@ const EmailSection: React.FC<{ profile: ProfileSummary; features: ProfileFeature
 
 const PASSWORD_MIN = 8;
 
-const PasswordSection: React.FC<{ profile: ProfileSummary; onChanged: () => Promise<void> }> = ({ profile, onChanged }) => {
+const PasswordSection: React.FC<{ profile: ProfileSummary; phoneOtp: boolean; onChanged: () => Promise<void> }> = ({
+  profile,
+  phoneOtp,
+  onChanged,
+}) => {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -600,8 +613,10 @@ const PasswordSection: React.FC<{ profile: ProfileSummary; onChanged: () => Prom
       title={profile.hasPassword ? 'Change password' : 'Set a password'}
       hint={
         profile.hasPassword
-          ? 'Forgot it? Sign out and use "Forgot password" with your mobile number or email.'
-          : `You sign in with an OTP${profile.providers.includes('google') ? ' or Google' : ''} today. With a password you can also sign in with ${signInHint || 'your mobile number'} and a password.`
+          ? `Forgot it? Sign out and use "Forgot password" with your ${phoneOtp ? 'mobile number or ' : ''}email.`
+          : phoneOtp
+          ? `You sign in with an OTP${profile.providers.includes('google') ? ' or Google' : ''} today. With a password you can also sign in with ${signInHint || 'your mobile number'} and a password.`
+          : `You sign in with Google today. With a password you can also sign in with ${profile.email || 'your email'} and a password.`
       }
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-3">
