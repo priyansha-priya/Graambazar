@@ -115,6 +115,7 @@ interface AllSectionsMenuModalProps {
   onTrackLatestOrder: () => void;
   onOpenVillageModal: () => void;
   /** Seller / admin (and masters) sections are listed only for people who can use them. */
+  showCustomer?: boolean;
   showSeller?: boolean;
   showAdmin?: boolean;
   onNavigateSeller: (view: SellerViewType) => void;
@@ -130,6 +131,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
   customerVertical,
   sellerView,
   adminView,
+  showCustomer = true,
   showSeller = true,
   showAdmin = true,
   onNavigateCustomer,
@@ -739,9 +741,15 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
   const sectionGroups = useMemo(
     () =>
       allSectionGroups.filter((group) =>
-        group.category === 'SELLER' ? showSeller : group.category === 'ADMIN' || group.category === 'MASTERS' ? showAdmin : true
+        group.category === 'CUSTOMER'
+          ? showCustomer
+          : group.category === 'SELLER'
+          ? showSeller
+          : group.category === 'ADMIN' || group.category === 'MASTERS'
+          ? showAdmin
+          : true
       ),
-    [allSectionGroups, showSeller, showAdmin]
+    [allSectionGroups, showCustomer, showSeller, showAdmin]
   );
 
   const totalSectionCount = useMemo(

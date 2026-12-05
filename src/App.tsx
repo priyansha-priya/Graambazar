@@ -24,16 +24,15 @@ import {
   type UserPortalRole,
 } from './routing/routes';
 import { NotFoundScreen } from './routing/NotFoundScreen';
+import { accountKindOf, homePathOf, LANDING_KEY, landingPathOf, mayOpen, type AccountKind } from './routing/access';
 import {
   ShoppingBag,
-  Store,
   Clock,
   CheckCircle2,
   MapPin,
   ChevronDown,
   ClipboardList,
   BookOpen,
-  Shield,
   Menu,
   LayoutGrid,
   X,
@@ -180,7 +179,6 @@ function MainMarketplaceApp() {
   } = useCustomerOrders();
   const {
     orders: sellerOrders,
-    newOrderCount: sellerNewOrderCount,
     store: sellerStore,
     stores: sellerStores,
     storesLoading: sellerStoresLoading,
@@ -384,6 +382,74 @@ function MainMarketplaceApp() {
     }
   }, [route.kind, adminView, authLoading, isActiveAdmin, currentAdmin.id, hasPermission, navigate]);
 
+  // Each account sees only its own area (src/routing/access.ts): customers shop, partners run
+  // their store, admins use the admin area; only a super admin may open every area.
+  const resolvedKind = accountKindOf({
+    authLoading,
+    signedIn: Boolean(authUser),
+    role: dbProfile?.role,
+    storesLoading: sellerStoresLoading,
+    storeCount: sellerStores.length,
+  });
+  // A reload of the same account (profile saved, stores reloaded) keeps its known area meanwhile,
+  // so nothing jumps; only a new sign-in waits for the role and stores.
+  const knownKind = useRef<{ uid: string; kind: AccountKind } | null>(null);
+  if (resolvedKind !== 'LOADING' && authUser) knownKind.current = { uid: authUser.uid, kind: resolvedKind };
+  const accountKind: AccountKind =
+    resolvedKind === 'LOADING' && authUser && knownKind.current?.uid === authUser.uid ? knownKind.current.kind : resolvedKind;
+  const isSuperAdmin = accountKind === 'SUPER_ADMIN';
+  const routeAllowed = mayOpen(accountKind, route);
+
+  // Right after signing in: the page the sign-in screen was opened from when it is in this
+  // account's area, otherwise its home. Google sign-in comes back with a page load, so it leaves
+  // the page to land from in sessionStorage.
+  const pendingLanding = useRef<string | null>(null);
+  /** The landing came back from Google: a guest then means that sign-in did not finish. */
+  const landingFromGoogle = useRef(false);
+  if (pendingLanding.current === null) {
+    try {
+      const stored = sessionStorage.getItem(LANDING_KEY);
+      if (stored) {
+        sessionStorage.removeItem(LANDING_KEY);
+        pendingLanding.current = stored;
+        landingFromGoogle.current = true;
+      }
+    } catch {
+      // Landing on the right page is a convenience.
+    }
+  }
+  // One effect, so a landing and the area check never both navigate in the same update. A page
+  // outside the account's area goes to its home; a guest opening a partner or admin page signs in
+  // first.
+  useEffect(() => {
+    if (accountKind === 'LOADING') return;
+    if (pendingLanding.current !== null) {
+      // Still on the sign-in screen, or the new session has not reached the app yet.
+      if (route.kind === 'auth') return;
+      if (accountKind === 'GUEST' && !landingFromGoogle.current) return;
+      landingFromGoogle.current = false;
+      if (accountKind === 'GUEST') pendingLanding.current = null;
+    }
+    if (pendingLanding.current !== null) {
+      const target = landingPathOf(accountKind, pendingLanding.current);
+      pendingLanding.current = null;
+      if (target !== currentPath) {
+        navigate(target, { replace: true });
+        return;
+      }
+    }
+    if (routeAllowed) return;
+    if (accountKind === 'GUEST') {
+      navigate('/', { replace: true });
+      navigate(authPath('LOGIN'), { state: { from: currentPath } satisfies ReturnState });
+    } else {
+      navigate(homePathOf(accountKind), { replace: true });
+    }
+  }, [accountKind, route.kind, routeAllowed, currentPath, navigate]);
+
+  /** Super admin only: the Customer / Partner / Admin View switch in the side menus. */
+  const switchPortal = isSuperAdmin ? setActivePortalRole : undefined;
+
   // Notification toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -440,11 +506,9 @@ function MainMarketplaceApp() {
     const group = sellerOrderGroup(o.status);
     return group === 'NEW' || group === 'IN_PROGRESS';
   }).length;
-  const incomingOrdersCount = sellerNewOrderCount;
   // Every seller screen works on the signed-in user's real store (SellerContext follows it).
   const sellerScreenStoreName = sellerStore?.name ?? 'Partner portal';
 
-  const sellerHeaderBadgeCount = Math.max(sellerPendingCount, incomingOrdersCount);
 
   const customerLedgers = getCustomerLedgersGrouped('user_cust_1');
   const totalCustomerUdharOwed = customerLedgers.reduce(
@@ -464,9 +528,6 @@ function MainMarketplaceApp() {
   // The seller and admin portals are offered only to people who can use them: a signed-in person
   // with a store (or admin support access to one), and an active admin. Everyone else shops.
   const canUseSeller = isSignedIn && sellerStores.length > 0;
-  const canUseAdmin = isActiveAdmin;
-  // The switcher stays while a portal is open (e.g. the Admins-only screen), to get back to shopping.
-  const showPortalSwitcher = canUseSeller || canUseAdmin || activePortalRole !== 'CUSTOMER';
   const customerName = dbProfile?.displayName || authUser?.displayName || '';
   const activeAccountSummary: AuthAccountSummary =
     activePortalRole === 'ADMIN'
@@ -550,6 +611,10 @@ function MainMarketplaceApp() {
     );
   }
 
+  // A page outside this account's area is never drawn: the effect above is sending it home. Until
+  // the account (and a signed-in account's role and stores) is known, no area is drawn either.
+  if (!routeAllowed || (accountKind === 'LOADING' && route.kind !== 'auth')) return <PageSkeleton />;
+
   if (route.kind === 'becomePartner') {
     return (
       <BecomePartnerScreen
@@ -571,6 +636,8 @@ function MainMarketplaceApp() {
         onChangeScreen={setAuthScreen}
         onReturnToMarketplace={() => setAuthScreen(null)}
         onAuthComplete={(message) => {
+          pendingLanding.current = returnTo ?? '/';
+          landingFromGoogle.current = false;
           setAuthScreen(null);
           showToast(message);
         }}
@@ -646,67 +713,6 @@ function MainMarketplaceApp() {
               <span className="hidden sm:inline">All Sections</span>
             </button>
           </div>
-
-          {/* MASTER ROLE SWITCHER PILL (Customer vs Seller Portal vs Super Admin) */}
-          {showPortalSwitcher && (
-          <div
-            className={`${activePortalRole === 'CUSTOMER' ? 'hidden lg:inline-flex' : 'inline-flex'} items-center p-1 bg-surface-muted rounded-full border border-line-strong shadow-xs`}
-          >
-            <button
-              onClick={() => setActivePortalRole('CUSTOMER')}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                activePortalRole === 'CUSTOMER'
-                  ? 'bg-brand text-white shadow-xs'
-                  : 'text-ink-muted hover:text-ink'
-              }`}
-            >
-              <ShoppingBag className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Customer</span>
-            </button>
-
-            {(canUseSeller || activePortalRole === 'SELLER') && (
-            <button
-              onClick={() => setActivePortalRole('SELLER')}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                activePortalRole === 'SELLER'
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-ink-muted hover:text-ink'
-              }`}
-            >
-              <Store className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Partner</span>
-              {sellerHeaderBadgeCount > 0 && (
-                <span
-                  className={`min-w-4 h-4 px-1 rounded-full bg-error-fill text-white text-[10px] font-bold flex items-center justify-center ${
-                    incomingOrdersCount > 0 ? 'animate-pulse' : ''
-                  }`}
-                >
-                  {sellerHeaderBadgeCount}
-                </span>
-              )}
-            </button>
-            )}
-
-            {(canUseAdmin || activePortalRole === 'ADMIN') && (
-            <button
-              onClick={() => setActivePortalRole('ADMIN')}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                activePortalRole === 'ADMIN'
-                  ? 'bg-indigo-950 text-white shadow-xs'
-                  : 'text-ink-muted hover:text-ink'
-              }`}
-            >
-              <Shield className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="hidden sm:inline">Admin</span>
-              {pendingApplicationsCount > 0 && (
-                <span className="w-4 h-4 rounded-full bg-error-fill text-white text-[10px] font-bold flex items-center justify-center">
-                  {pendingApplicationsCount}
-                </span>
-              )}
-            </button>
-            )}
-          </div>
-          )}
 
           {/* Contextual Header Actions + Account Dropdown */}
           <div className="flex items-center gap-1.5 sm:gap-2.5">
@@ -818,7 +824,7 @@ function MainMarketplaceApp() {
               onOpenAuthScreen={(screen) => setAuthScreen(screen)}
               onRequestLogout={() => setIsLogoutModalOpen(true)}
               onOpenProfile={() => setIsProfileOpen(true)}
-              onBecomePartner={canUseSeller || isActiveAdmin ? undefined : openBecomePartner}
+              onBecomePartner={accountKind === 'CUSTOMER' || accountKind === 'GUEST' ? openBecomePartner : undefined}
             />
           </div>
         </div>
@@ -834,6 +840,7 @@ function MainMarketplaceApp() {
             onOpenAllSections={() => setIsAllSectionsOpen(true)}
             isMobileOpen={isAdminMobileOpen}
             onMobileClose={() => setIsAdminMobileOpen(false)}
+            onSwitchPortal={switchPortal}
           />
         )}
 
@@ -845,6 +852,7 @@ function MainMarketplaceApp() {
             onOpenAllSections={() => setIsAllSectionsOpen(true)}
             isMobileOpen={isSellerMobileOpen}
             onMobileClose={() => setIsSellerMobileOpen(false)}
+            onSwitchPortal={switchPortal}
           />
         )}
 
@@ -1073,9 +1081,8 @@ function MainMarketplaceApp() {
         onTrackOrder={(orderId) => openOrderTracking(orderId)}
         onOpenVillageModal={() => setAddressPicker('location')}
         onOpenAllSections={() => setIsAllSectionsOpen(true)}
-        onSwitchToSeller={canUseSeller ? (view) => setSellerView(view) : undefined}
-        onSwitchToAdmin={canUseAdmin ? () => setAdminView('DASHBOARD') : undefined}
-        onBecomePartner={canUseSeller || canUseAdmin ? undefined : openBecomePartner}
+        onSwitchPortal={switchPortal}
+        onBecomePartner={accountKind === 'CUSTOMER' || accountKind === 'GUEST' ? openBecomePartner : undefined}
       />
 
       {/* Universal All Sections Directory Menu */}
@@ -1100,8 +1107,9 @@ function MainMarketplaceApp() {
           setActivePortalRole('CUSTOMER');
           setAddressPicker('location');
         }}
-        showSeller={canUseSeller}
-        showAdmin={canUseAdmin}
+        showCustomer={accountKind !== 'PARTNER' && accountKind !== 'ADMIN'}
+        showSeller={isSuperAdmin || (accountKind === 'PARTNER' && canUseSeller)}
+        showAdmin={isSuperAdmin || accountKind === 'ADMIN'}
         onNavigateSeller={(view) => setSellerView(view)}
         onNavigateAdmin={(view) => setAdminView(view)}
         onOpenAuthScreen={(screen) => {

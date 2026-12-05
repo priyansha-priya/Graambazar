@@ -23,6 +23,8 @@ import {
   ShieldCheck,
   LayoutGrid,
 } from 'lucide-react';
+import { PortalViewSwitch } from './PortalViewSwitch';
+import type { UserPortalRole } from '../../routing/routes';
 import { useSeller } from '../../contexts/SellerContext';
 import { useSellerOrders } from '../../contexts/SellerOrdersContext';
 import { sellerOrderGroup } from '../../types/sellerOrders';
@@ -45,6 +47,8 @@ interface SellerSidebarProps {
   onOpenAllSections?: () => void;
   isMobileOpen?: boolean;
   onMobileClose?: () => void;
+  /** Super admin only: the Customer / Partner / Admin View switch at the bottom. */
+  onSwitchPortal?: (role: UserPortalRole) => void;
 }
 
 interface SellerMenuItem {
@@ -67,6 +71,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
   onOpenAllSections,
   isMobileOpen = false,
   onMobileClose,
+  onSwitchPortal,
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -336,6 +341,16 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
 
       {/* Footer Info & All Sections Shortcut */}
       <div className="p-3 border-t border-slate-800 bg-slate-950/40 space-y-2 shrink-0">
+        {onSwitchPortal && (
+          <PortalViewSwitch
+            active={"SELLER"}
+            collapsed={isCollapsed}
+            onSelect={(role) => {
+              if (onMobileClose) onMobileClose();
+              onSwitchPortal(role);
+            }}
+          />
+        )}
         {onOpenAllSections && (
           <button
             type="button"
