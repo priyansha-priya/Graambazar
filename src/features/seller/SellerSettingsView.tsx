@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle, Loader2, RefreshCw, Save, ShieldAlert, ShieldCheck, Store as StoreIcon } from 'lucide-react';
 import { useSellerOrders } from '../../contexts/SellerOrdersContext';
 import { Button } from '../../components/ui/Button';
@@ -78,6 +78,9 @@ function toPaise(value: string): number | null {
 export const SellerSettingsView: React.FC = () => {
   const { store, storesLoading, reloadStores } = useSellerOrders();
   const storeId = store?.id ?? null;
+  // The store on screen now, so a save that finishes after a store switch is not shown.
+  const storeIdRef = useRef(storeId);
+  storeIdRef.current = storeId;
 
   const [profile, setProfile] = useState<StoreProfile | null>(null);
   const [form, setForm] = useState<FormState | null>(null);
@@ -158,6 +161,7 @@ export const SellerSettingsView: React.FC = () => {
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { profile?: StoreProfile; error?: string };
+      if (storeIdRef.current !== storeId) return;
       if (res.ok && data.profile) {
         const nameChanged = data.profile.publicName !== profile?.publicName;
         setProfile(data.profile);
@@ -169,6 +173,7 @@ export const SellerSettingsView: React.FC = () => {
         setFeedback({ type: 'error', text: data.error || 'Unable to save your store settings.' });
       }
     } catch {
+      if (storeIdRef.current !== storeId) return;
       setFeedback({ type: 'error', text: 'Unable to save your store settings. Check your connection.' });
     } finally {
       setIsSaving(false);
