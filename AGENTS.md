@@ -153,7 +153,8 @@ town or village. This repo is the React app; the API lives in the separate `back
       delivery and packaging fees in whole paise; FSSAI badge from `fssaiVerified`; no UPI, COD only).
       Dispatch lists the store's DELIVERY orders from `SellerOrdersContext` ("Ready to send" =
       `ready_for_delivery`, "Out for delivery"), assigns a runner with `POST …/orders/:orderNumber/assign-runner`
-      and shows only `nextActions`. Safety progress is still demo data
+      and shows only `nextActions`. Training lessons are static content; checklist submissions,
+      exam scoring, certification and Safety profiles use the real API records
 - [x] **Seller stock & menu**: Menu &
       Products and Inventory & Stock on `/api/seller/:sellerCode/products` (+ `catalog-listings` for
       quick stores) via `useStoreProducts`; edit price / MRP / stock / prep time / max per order,
@@ -230,7 +231,7 @@ town or village. This repo is the React app; the API lives in the separate `back
 ### Phase 6 backend shape changes to adopt
 
 - Exact Phase 6 response changes still to adopt (envelopes and field names are retained; the finance and offer parts are done): `GET /api/admin/customers` keeps `villageId` / `villageName` but now returns pincode / city; `GET /api/admin/cms/banners` and `/api/admin/broadcasts` keep `targetVillage` but return pincode, city, or state. UUIDs replace legacy IDs in `id` fields on engagement and safety records. Consumers: `src/contexts/AdminContext.tsx`, `src/features/admin/AdminCustomersView.tsx`, `src/features/admin/AdminCmsBannersView.tsx`, `src/features/admin/AdminBroadcastsView.tsx`, and `src/features/admin/AdminSupportView.tsx`.
-- Safety profile keys continue to accept legacy seller aliases such as `seller_gupta_kirana`; `sellerId` matches the requested alias or actual slug. Admin inspection outcome `WARNING` maps to schema value `WARNING_ISSUED` and back to `WARNING` in the response. Consumers: `src/contexts/SafetyContext.tsx` and `src/features/admin/AdminSafetyQualityView.tsx`.
+- Safety profile keys continue to accept legacy seller aliases such as `seller_gupta_kirana`; `sellerId` matches the requested alias or actual slug. Admin inspection outcome `WARNING` maps to schema value `WARNING_ISSUED` and back to `WARNING` in the response. `GET /api/safety/sellers/:sellerCode/assessment` provides the track, checklist and answer-key-free exam questions. Checklist submissions send only checked IDs and notes; exam submissions send answers and elapsed seconds, with scores and certificate issuance returned by the server. The exam response includes server-derived review details. Consumers: `src/contexts/SafetyContext.tsx`, `src/features/seller/SellerSafetyQualityView.tsx` and `src/features/admin/AdminSafetyQualityView.tsx`.
 
 ### Seller portal & guard backend shape changes to adopt
 
