@@ -5,6 +5,7 @@ import { ForgotPasswordScreen } from './ForgotPasswordScreen';
 import { ResetPasswordScreen } from './ResetPasswordScreen';
 import { VerifyPhoneScreen } from './VerifyPhoneScreen';
 import { AuthScreenType } from './types';
+import { useAuth } from '../../contexts/AuthContext';
 
 export interface AuthExperienceProps {
   activeScreen: AuthScreenType;
@@ -19,6 +20,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({
   onReturnToMarketplace,
   onAuthComplete,
 }) => {
+  const { phoneOtpEnabled, authFeaturesLoaded } = useAuth();
   switch (activeScreen) {
     case 'SIGNUP':
       return (
@@ -36,6 +38,8 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({
         />
       );
     case 'VERIFY_PHONE':
+      // Phone OTP off (or not known yet): App redirects away; never show the code form meanwhile.
+      if (!authFeaturesLoaded || !phoneOtpEnabled) return null;
       return (
         <VerifyPhoneScreen
           onChangeScreen={onChangeScreen}

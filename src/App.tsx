@@ -170,7 +170,8 @@ const VERTICAL_STORAGE_KEY = 'grambazaar_vertical';
 const QUICK_VERTICAL_ID = 'QUICK';
 
 function MainMarketplaceApp() {
-  const { authUser, dbProfile, authLoading, needsPhoneVerification, signOutUser } = useAuth();
+  const { authUser, dbProfile, authLoading, needsPhoneVerification, phoneOtpEnabled, authFeaturesLoaded, signOutUser } =
+    useAuth();
   const { location, needsAddressChoice } = useLocation();
   const { itemCount } = useCart();
   const {
@@ -314,6 +315,13 @@ function MainMarketplaceApp() {
       setAuthScreen('VERIFY_PHONE');
     }
   }, [authScreen, authUser, needsPhoneVerification]);
+
+  // No SMS provider yet (phone OTP off): /verify-phone has nothing to verify. Signed in, the
+  // number is saved in Profile; signed out, go to sign-in.
+  useEffect(() => {
+    if (authScreen !== 'VERIFY_PHONE' || !authFeaturesLoaded || phoneOtpEnabled || authLoading) return;
+    navigate(authUser ? PROFILE_PATH : authPath('LOGIN'), { replace: true, state: routerLocation.state });
+  }, [authScreen, authFeaturesLoaded, phoneOtpEnabled, authLoading, authUser, navigate, routerLocation.state]);
 
   // Side Drawer, All Sections Menu & Mobile Sidebar States
   const [isAllSectionsOpen, setIsAllSectionsOpen] = useState(false);
@@ -572,7 +580,7 @@ function MainMarketplaceApp() {
       <BecomePartnerScreen
         onBack={closeOverlay}
         onRequireLogin={openLoginFromProfile}
-        onVerifyPhone={() => setAuthScreen('VERIFY_PHONE')}
+        onVerifyPhone={() => (phoneOtpEnabled ? setAuthScreen('VERIFY_PHONE') : setIsProfileOpen(true))}
         onOpenPartnerPortal={() => navigate(sellerPath('DASHBOARD'))}
         hasStore={canUseSeller}
         checkingStore={sellerStoresLoading}
@@ -1141,7 +1149,11 @@ function MainMarketplaceApp() {
                 verticalId={activeVerticalId ?? QUICK_VERTICAL_ID}
                 onBackToCart={() => setCustomerView('CART')}
                 onChooseLocation={() => setAddressPicker('checkout')}
-                onRequireAuth={(verifyPhone) => setAuthScreen(verifyPhone ? 'VERIFY_PHONE' : 'LOGIN')}
+                onRequireAuth={(verifyPhone) =>
+                  verifyPhone && !phoneOtpEnabled
+                    ? setIsProfileOpen(true)
+                    : setAuthScreen(verifyPhone ? 'VERIFY_PHONE' : 'LOGIN')
+                }
                 onOrderSuccess={(orderNumber) => {
                   void refreshCustomerOrders();
                   // Replace checkout: Back from the new order goes to the cart's page, not an empty checkout.

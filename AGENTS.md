@@ -84,6 +84,14 @@ town or village. This repo is the React app; the API lives in the separate `back
   Sign-in also takes mobile + password. Forgot Password works by mobile OTP or by email link
   (`authClient.requestPasswordReset`, back to `/?auth=reset-password&token=`, which opens
   `ResetPasswordScreen`; `authClient.resetPassword`).
+- **Phone OTP switch:** there is no SMS provider yet. `AuthContext` reads `GET /api/auth/features`
+  (`{ phoneOtp }`) into `phoneOtpEnabled` / `authFeaturesLoaded`; `/api/profile` has
+  `features.phoneOtp` and `profile.phoneNumberVerified`. While it is off: Login offers Google and
+  email only; Sign-up still asks for the mobile number and saves it without a code
+  (`savePhoneNumber` → `PUT /api/profile/phone`); Forgot Password is email only; Profile saves a
+  mobile number without OTP; `/verify-phone` redirects to Profile (or Login); "Add mobile number"
+  prompts (pickup checkout, Become a partner, `PHONE_REQUIRED`) open Profile. With
+  `PHONE_OTP_ENABLED=1` on the backend the OTP screens below come back unchanged.
 - **Partner self-registration** (`src/features/partnerSignup/`, page `/become-a-partner`, opened
   from the account menu, the customer drawer and the partner portal's no-store screens):
   `GET /api/seller-applications/mine` (`application | null` with `progress` steps / `nextStep` /
@@ -165,6 +173,9 @@ town or village. This repo is the React app; the API lives in the separate `back
       signed-out, verify-mobile, already-a-partner and rejected ("Start again") states; entry points in
       the account menu, customer drawer and no-store screens; admin Draft filter / badge, checklist,
       team notes, reject-only for drafts. Next phases: shop address, licences, documents, bank, submit
+- [x] **Phone OTP switched off** (no SMS provider yet, `GET /api/auth/features`): email / Google
+      sign-in only, mobile number saved without a code at sign-up and in Profile, no verify-mobile
+      prompts; everything returns when the backend sets `PHONE_OTP_ENABLED=1`
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt

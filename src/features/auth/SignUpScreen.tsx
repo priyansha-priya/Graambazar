@@ -42,7 +42,9 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
   const [errors, setErrors] = useState<SignUpErrors>({});
   const [step, setStep] = useState<SignUpStep>('FORM');
   const [submitting, setSubmitting] = useState(false);
-  const { signUpWithEmail } = useAuth();
+  /** Phone OTP off: the account was created but the number could not be saved (e.g. taken). */
+  const [phoneSaveError, setPhoneSaveError] = useState<string | null>(null);
+  const { signUpWithEmail, phoneOtpEnabled, authFeaturesLoaded, savePhoneNumber } = useAuth();
 
   const clearFieldError = (field: keyof SignUpErrors) => {
     if (errors[field]) {
@@ -66,6 +68,8 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    // Whether the number is verified by SMS or saved as is depends on the server's answer.
+    if (!authFeaturesLoaded) return;
     const nextErrors: SignUpErrors = {};
 
     if (!fullName.trim()) {
@@ -104,7 +108,17 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
     setSubmitting(true);
     try {
       await signUpWithEmail(fullName, email, password);
-      setStep('VERIFY');
+      if (phoneOtpEnabled) {
+        setStep('VERIFY');
+        return;
+      }
+      // No SMS provider yet: the number is saved without a code.
+      try {
+        await savePhoneNumber(mobile);
+      } catch (e) {
+        setPhoneSaveError(e instanceof Error ? e.message : 'Unable to save your mobile number right now.');
+      }
+      setStep('DONE');
     } catch (e) {
       setErrors({ form: e instanceof Error ? e.message : 'Unable to create your account right now.' });
     } finally {
@@ -153,9 +167,16 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
             </h1>
             <p className="text-sm text-ink-muted leading-relaxed max-w-sm mx-auto">
               Your Tazgo profile for{' '}
-              <span className="font-semibold text-ink">+91 {mobile}</span>{' '}
+              <span className="font-semibold text-ink">
+                {phoneSaveError ? email.trim() : `+91 ${mobile.replace(/\D/g, '').slice(-10)}`}
+              </span>{' '}
               is ready to explore local shops and kitchens.
             </p>
+            {phoneSaveError && (
+              <p role="alert" className="text-xs text-error leading-relaxed max-w-sm mx-auto">
+                We couldn't save your mobile number: {phoneSaveError} You can add it later in your profile.
+              </p>
+            )}
           </div>
 
           <div className="space-y-2.5 pt-2">
@@ -335,7 +356,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                 variant="primary"
                 size="lg"
                 fullWidth
-                disabled={submitting}
+                disabled={submitting || !authFeaturesLoaded}
                 rightIcon={<ArrowRight className="w-4 h-4" />}
               >
                 {submitting ? 'Creating account...' : 'Create Account'}
