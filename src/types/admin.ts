@@ -147,6 +147,10 @@ export interface SellerApplication {
   assistNotes?: string;
   /** Setup checklist (self-registration). */
   progress?: { steps: { key: string; label: string; done: boolean }[]; nextStep: string | null; percent: number };
+  /** Uploaded documents; `hasFile` false = an old demo row with no stored file. */
+  documents?: { docCode: string; fileName: string; uploadedAt: string; status: string; hasFile: boolean }[];
+  /** The documents this partner's section asks for, in order (from the server). */
+  requiredDocuments?: KycDocCode[];
   reviewedBy?: string;
   reviewedAt?: string;
 }

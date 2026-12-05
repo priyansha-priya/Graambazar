@@ -22,6 +22,8 @@ import {
   Check,
   Sprout,
   Briefcase,
+  ExternalLink,
+  Loader2,
 } from 'lucide-react';
 import { KycDocCode, SellerApplication } from '../../../types/admin';
 import { Badge } from '../../../components/ui/Badge';
@@ -29,14 +31,20 @@ import { Button } from '../../../components/ui/Button';
 
 export type KycDocType = KycDocCode;
 
+type DocumentLink = { url: string; expiresAt: string; fileName: string };
+
 interface DocumentPreviewModalProps {
   isOpen: boolean;
   onClose: () => void;
   application: SellerApplication | null;
   initialDocType?: KycDocType;
   requiredDocs?: KycDocCode[];
-  onToggleVerified?: (applicationId: string, docCode: KycDocCode) => void;
+  onToggleVerified?: (applicationId: string, docCode: KycDocCode) => Promise<{ success: boolean; message: string }>;
+  /** Fetches a fresh 5-minute link to the stored file; it is never kept beyond this view. */
+  getDocumentLink: (applicationId: string, docCode: KycDocCode) => Promise<DocumentLink | { error: string; code?: string }>;
 }
+
+const isPdf = (fileName: string, url: string) => /\.pdf($|\?)/i.test(fileName) || /\.pdf($|\?)/i.test(url);
 
 export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
   isOpen,
@@ -45,11 +53,18 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
   initialDocType = 'AADHAAR',
   requiredDocs,
   onToggleVerified,
+  getDocumentLink,
 }) => {
   const [activeDoc, setActiveDoc] = useState<KycDocType>(initialDocType);
   const [zoomLevel, setZoomLevel] = useState<number>(100);
   const [rotation, setRotation] = useState<number>(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [file, setFile] = useState<
+    { state: 'idle' } | { state: 'loading' } | { state: 'ready'; link: DocumentLink } | { state: 'error'; message: string }
+  >({ state: 'idle' });
+  const [reloadKey, setReloadKey] = useState(0);
+  const [toggling, setToggling] = useState(false);
+  const [toggleError, setToggleError] = useState<string | null>(null);
 
   useEffect(() => {
     setActiveDoc(initialDocType);
@@ -77,56 +92,121 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
       ? requiredDocs
       : application.vertical === 'FOOD'
       ? ['FSSAI', 'AADHAAR', 'PAN', 'STORE_PHOTO']
-      : application.vertical === 'AGRICULTURE'
-      ? ['AGRI_LICENSE', 'AADHAAR', 'PAN', 'STORE_PHOTO']
-      : ['GST_TRADE', 'AADHAAR', 'PAN', 'STORE_PHOTO'];
+      : ['AADHAAR', 'PAN', 'STORE_PHOTO'];
 
-    const map: Record<KycDocCode, { label: string; icon: React.ReactNode; docNumber: string }> = {
-      FSSAI: {
-        label: 'FSSAI License',
-        icon: <ShieldCheck className="w-4 h-4" />,
-        docNumber: application.fssaiNumber || 'Pending Upload',
-      },
-      AGRI_LICENSE: {
-        label: 'Agri Input License',
-        icon: <Sprout className="w-4 h-4" />,
-        docNumber: application.agriLicenseNumber || 'Pending Upload',
-      },
-      GST_TRADE: {
-        label: 'GST / Trade License',
-        icon: <Briefcase className="w-4 h-4" />,
-        docNumber: application.gstOrTradeNumber || 'Shop Act Registered',
-      },
-      AADHAAR: {
-        label: 'Aadhaar Card',
-        icon: <FileText className="w-4 h-4" />,
-        docNumber: application.aadhaarMasked || 'XXXX-XXXX-0000',
-      },
-      PAN: {
-        label: 'PAN Card',
-        icon: <CreditCard className="w-4 h-4" />,
-        docNumber: application.panNumber || 'Not Provided',
-      },
-      STORE_PHOTO: {
-        label: 'Storefront Photo',
-        icon: <Building className="w-4 h-4" />,
-        docNumber: `${application.villageName.toUpperCase()}-GEO-AUDIT`,
-      },
+    const map: Record<KycDocCode, { label: string; icon: React.ReactNode; docNumber: string | null }> = {
+      FSSAI: { label: 'FSSAI License', icon: <ShieldCheck className="w-4 h-4" />, docNumber: application.fssaiNumber || null },
+      AGRI_LICENSE: { label: 'Agri Input License', icon: <Sprout className="w-4 h-4" />, docNumber: application.agriLicenseNumber || null },
+      GST_TRADE: { label: 'GST / Trade License', icon: <Briefcase className="w-4 h-4" />, docNumber: application.gstOrTradeNumber || null },
+      AADHAAR: { label: 'Aadhaar (masked)', icon: <FileText className="w-4 h-4" />, docNumber: application.aadhaarMasked || null },
+      PAN: { label: 'PAN Card', icon: <CreditCard className="w-4 h-4" />, docNumber: application.panNumber || null },
+      STORE_PHOTO: { label: 'Shop Photo', icon: <Building className="w-4 h-4" />, docNumber: null },
     };
 
     return codes.map((code) => ({ id: code, ...map[code] }));
   }, [application, requiredDocs]);
 
-  if (!isOpen || !application) return null;
-
   const currentTab = docTabs.find((t) => t.id === activeDoc) || docTabs[0];
+  const uploaded = application?.documents?.find((d) => d.docCode === currentTab?.id);
+  const applicationId = application?.id;
+  const currentId = currentTab?.id;
+  const hasFile = Boolean(uploaded?.hasFile);
+  const uploadedAt = uploaded?.uploadedAt;
+
+  // A new link every time a document is shown (it only works for a few minutes).
+  useEffect(() => {
+    setToggleError(null);
+    if (!isOpen || !applicationId || !currentId) return;
+    if (!hasFile) {
+      setFile({ state: 'idle' });
+      return;
+    }
+    let cancelled = false;
+    setFile({ state: 'loading' });
+    void getDocumentLink(applicationId, currentId).then((result) => {
+      if (cancelled) return;
+      setFile('error' in result ? { state: 'error', message: result.error } : { state: 'ready', link: result });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, applicationId, currentId, hasFile, uploadedAt, reloadKey, getDocumentLink]);
+
+  if (!isOpen || !application || !currentTab) return null;
+
   const isCurrentVerified = Boolean(application.verifiedDocs?.[currentTab.id]);
+  const docNumber = currentTab.docNumber;
 
   const handleCopy = (text: string, id: string) => {
     navigator.clipboard?.writeText(text);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   };
+
+  const handleToggle = async () => {
+    if (!onToggleVerified || toggling) return;
+    setToggling(true);
+    setToggleError(null);
+    const res = await onToggleVerified(application.id, currentTab.id);
+    setToggling(false);
+    if (!res.success) setToggleError(res.message);
+  };
+
+  const viewer = (() => {
+    if (!uploaded) {
+      return <Placeholder title="Not uploaded yet" text="The partner has not uploaded this document." />;
+    }
+    if (!uploaded.hasFile) {
+      return <Placeholder title="No stored file" text="This is an older record without an uploaded file." />;
+    }
+    if (file.state === 'loading' || file.state === 'idle') {
+      return (
+        <div className="m-auto flex items-center gap-2 text-sm text-ink-muted" role="status">
+          <Loader2 className="w-4 h-4 animate-spin" /> Opening the document…
+        </div>
+      );
+    }
+    if (file.state === 'error') {
+      return (
+        <div className="m-auto text-center space-y-3">
+          <p className="text-sm text-error" role="alert">
+            {file.message}
+          </p>
+          <Button variant="secondary" size="sm" onClick={() => setReloadKey((k) => k + 1)}>
+            Try again
+          </Button>
+        </div>
+      );
+    }
+    const { link } = file;
+    if (isPdf(link.fileName, link.url)) {
+      return (
+        <iframe
+          key={link.url}
+          src={link.url}
+          title={`${currentTab.label} (PDF)`}
+          className="w-full h-full min-h-[60vh] bg-card rounded-lg border border-line-strong"
+        />
+      );
+    }
+    return (
+      <div
+        style={{ transform: `scale(${zoomLevel / 100}) rotate(${rotation}deg)`, transition: 'transform 0.15s ease-out' }}
+        className="m-auto origin-center"
+      >
+        <img
+          src={link.url}
+          alt={currentTab.label}
+          className="max-w-full max-h-[70vh] rounded-lg shadow-2xl bg-card"
+          onError={() => setFile({ state: 'error', message: 'The document could not be shown. The link may have expired.' })}
+        />
+      </div>
+    );
+  })();
+
+  const location = [application.city || application.villageName, application.pincode ?? application.villageId]
+    .filter(Boolean)
+    .join(' · ');
 
   const modalMarkup = (
     <div
@@ -141,21 +221,19 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
       >
         {/* Top Bar */}
         <div className="shrink-0 bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between border-b border-slate-800">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-white">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-white shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-sm text-white">
-                  KYC Lightbox: {application.businessName}
-                </h3>
+                <h3 className="font-bold text-sm text-white truncate">KYC documents: {application.businessName}</h3>
                 <Badge variant="primary" size="sm">
                   {application.vertical}
                 </Badge>
               </div>
-              <p className="text-[11px] text-slate-400">
-                Applicant: {application.applicantName} • Village: {application.villageName}
+              <p className="text-[11px] text-slate-400 truncate">
+                Applicant: {application.applicantName} • {location}
               </p>
             </div>
           </div>
@@ -163,7 +241,8 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
           <button
             onClick={onClose}
             className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
-            title="Close modal (Esc)"
+            title="Close (Esc)"
+            aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>
@@ -208,9 +287,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
             >
               <ZoomOut className="w-4 h-4" />
             </button>
-            <span className="text-xs font-mono font-bold text-ink min-w-[42px] text-center">
-              {zoomLevel}%
-            </span>
+            <span className="text-xs font-mono font-bold text-ink min-w-[42px] text-center">{zoomLevel}%</span>
             <button
               onClick={() => setZoomLevel((p) => Math.min(p + 20, 200))}
               className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted cursor-pointer"
@@ -240,136 +317,26 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
         </div>
 
         {/* Document Viewing Canvas */}
-        <div className="flex-1 min-h-0 bg-line/80 overflow-auto overscroll-contain modal-scroll p-4 sm:p-8 flex relative select-none">
-          <div
-            style={{
-              transform: `scale(${zoomLevel / 100}) rotate(${rotation}deg)`,
-              transition: 'transform 0.15s ease-out',
-            }}
-            className="m-auto origin-center shadow-2xl rounded-lg overflow-hidden bg-card max-w-2xl w-full border border-line-strong"
-          >
-            {currentTab.id === 'FSSAI' && (
-              <div className="p-8 bg-card border-8 border-double border-emerald-900/30 text-ink space-y-5 font-serif">
-                <div className="text-center border-b-2 border-emerald-800/20 pb-4 space-y-1">
-                  <div className="inline-block px-3 py-1 bg-emerald-800 text-white rounded font-sans text-[11px] font-bold tracking-widest uppercase mb-1">
-                    Food Safety and Standards Authority of India
-                  </div>
-                  <h4 className="text-xl font-bold text-success-ink">
-                    Registration Certificate under FSS Act, 2006
-                  </h4>
-                </div>
-                <div className="grid grid-cols-2 gap-4 text-xs font-sans">
-                  <div className="p-3 bg-success-soft/60 rounded border border-success-line">
-                    <span className="text-[10px] text-success-ink font-semibold block uppercase">FSSAI License No:</span>
-                    <span className="font-mono font-black text-sm">{application.fssaiNumber || 'Not Provided'}</span>
-                  </div>
-                  <div className="p-3 bg-success-soft/60 rounded border border-success-line">
-                    <span className="text-[10px] text-success-ink font-semibold block uppercase">Premises:</span>
-                    <span className="font-semibold">Village {application.villageName}, UP</span>
-                  </div>
-                </div>
-                <div className="space-y-2 text-xs font-sans">
-                  <p><strong>FBO Name:</strong> {application.businessName}</p>
-                  <p><strong>Authorized Person:</strong> {application.applicantName}</p>
-                  <p><strong>Contact:</strong> {application.phone}</p>
-                </div>
-              </div>
-            )}
-
-            {(currentTab.id === 'AGRI_LICENSE' || currentTab.id === 'GST_TRADE') && (
-              <div className="p-8 bg-page border-4 border-emerald-900/20 text-ink space-y-5">
-                <div className="border-b border-line pb-4">
-                  <Badge variant="primary" size="sm">
-                    {currentTab.id === 'AGRI_LICENSE' ? 'Department of Agriculture' : 'Trade & Commercial Registration'}
-                  </Badge>
-                  <h4 className="text-lg font-black mt-2">{currentTab.label}</h4>
-                  <p className="text-xs text-ink-muted mt-0.5">
-                    Registered Business: <strong>{application.businessName}</strong>
-                  </p>
-                </div>
-                <div className="grid grid-cols-2 gap-4 text-xs">
-                  <div className="p-3 bg-card rounded-xl border border-line">
-                    <span className="text-[10px] uppercase text-ink-muted block">Certificate / Registration ID</span>
-                    <span className="font-mono font-bold text-sm">{currentTab.docNumber}</span>
-                  </div>
-                  <div className="p-3 bg-card rounded-xl border border-line">
-                    <span className="text-[10px] uppercase text-ink-muted block">Proprietor & Village</span>
-                    <span className="font-bold">{application.applicantName} ({application.villageName})</span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {currentTab.id === 'AADHAAR' && (
-              <div className="p-8 bg-gradient-to-b from-orange-50/60 via-card to-emerald-50/60 dark:from-orange-500/10 dark:to-emerald-500/10 text-ink space-y-5">
-                <div className="flex items-center justify-between border-b-2 border-red-700/50 pb-3">
-                  <span className="text-xs font-bold">भारत सरकार • Government of India</span>
-                  <span className="text-xs font-bold text-error-ink">UIDAI Masked KYC</span>
-                </div>
-                <div className="space-y-1.5 text-xs">
-                  <p><strong>Name:</strong> {application.applicantName}</p>
-                  <p><strong>Village:</strong> {application.villageName}, District Unnao, UP</p>
-                  <p><strong>Phone:</strong> {application.phone}</p>
-                </div>
-                <div className="p-3 bg-error-soft border border-error-line rounded-lg text-center">
-                  <p className="text-base font-mono font-black tracking-widest text-error-ink">
-                    {application.aadhaarMasked || 'XXXX-XXXX-0000'}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {currentTab.id === 'PAN' && (
-              <div className="p-8 bg-sky-50/60 dark:bg-sky-500/15 text-ink space-y-4">
-                <div className="flex items-center justify-between border-b border-sky-300 dark:border-sky-500/40 pb-2 text-xs font-bold text-sky-950 dark:text-sky-200">
-                  <span>INCOME TAX DEPARTMENT</span>
-                  <span>GOVT. OF INDIA</span>
-                </div>
-                <div className="space-y-2 text-xs">
-                  <div>
-                    <span className="text-[10px] text-ink-muted uppercase">Permanent Account Number</span>
-                    <p className="font-mono font-black text-base tracking-wider">{application.panNumber || 'Not Provided'}</p>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-ink-muted uppercase">Cardholder Name</span>
-                    <p className="font-bold">{application.applicantName.toUpperCase()}</p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {currentTab.id === 'STORE_PHOTO' && (
-              <div className="p-6 bg-slate-900 text-white space-y-4">
-                <div className="flex items-center justify-between text-xs text-slate-300 border-b border-slate-700 pb-2">
-                  <span>Physical Field Audit / Storefront Facade</span>
-                  <span className="font-mono text-emerald-400">Village: {application.villageName}</span>
-                </div>
-                <div className="rounded-lg border border-slate-700 bg-slate-800 h-56 flex flex-col items-center justify-center p-6 text-center">
-                  <Building className="w-14 h-14 text-slate-500 mb-2" />
-                  <p className="font-bold text-lg">{application.businessName}</p>
-                  <p className="text-xs text-slate-400">
-                    {application.businessType?.replace(/_/g, ' ') || application.vertical} • {application.villageName}
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
+        <div className="flex-1 min-h-0 bg-line/80 overflow-auto overscroll-contain modal-scroll p-4 sm:p-8 flex relative">
+          {viewer}
         </div>
 
         {/* Bottom Actions */}
         <div className="shrink-0 bg-card px-5 py-3 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3 flex-wrap">
             <div>
-              <span className="text-ink-muted">Document Reference:</span>
+              <span className="text-ink-muted">Number on record:</span>
               <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="font-mono font-bold text-ink">{currentTab.docNumber}</span>
-                <button
-                  onClick={() => handleCopy(currentTab.docNumber, currentTab.id)}
-                  className="p-1 text-ink-muted hover:text-brand-ink cursor-pointer"
-                  title="Copy document number"
-                >
-                  {copiedId === currentTab.id ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
-                </button>
+                <span className="font-mono font-bold text-ink">{docNumber ?? '—'}</span>
+                {docNumber && (
+                  <button
+                    onClick={() => handleCopy(docNumber, currentTab.id)}
+                    className="p-1 text-ink-muted hover:text-brand-ink cursor-pointer"
+                    title="Copy number"
+                  >
+                    {copiedId === currentTab.id ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
+                  </button>
+                )}
               </div>
             </div>
 
@@ -389,14 +356,31 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
                 )}
               </div>
             </div>
+            {toggleError && (
+              <p className="text-[11px] text-error font-semibold w-full" role="alert">
+                {toggleError}
+              </p>
+            )}
           </div>
 
-          <div className="flex items-center gap-2">
-            {onToggleVerified && (
+          <div className="flex items-center gap-2 flex-wrap">
+            {file.state === 'ready' && (
+              <a
+                href={file.link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-brand-ink hover:underline px-2"
+              >
+                <ExternalLink className="w-3.5 h-3.5" /> Open in new tab
+              </a>
+            )}
+            {onToggleVerified && uploaded && (
               <Button
                 variant={isCurrentVerified ? 'secondary' : 'primary'}
                 size="sm"
-                onClick={() => onToggleVerified(application.id, currentTab.id)}
+                isLoading={toggling}
+                disabled={toggling}
+                onClick={() => void handleToggle()}
                 leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
               >
                 {isCurrentVerified ? 'Mark Pending' : 'Verify Document'}
@@ -414,3 +398,11 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
   if (typeof document === 'undefined') return modalMarkup;
   return createPortal(modalMarkup, document.body);
 };
+
+const Placeholder: React.FC<{ title: string; text: string }> = ({ title, text }) => (
+  <div className="m-auto text-center space-y-1 max-w-xs">
+    <FileText className="w-10 h-10 mx-auto text-ink-subtle" />
+    <p className="text-sm font-bold text-ink">{title}</p>
+    <p className="text-xs text-ink-muted">{text}</p>
+  </div>
+);
