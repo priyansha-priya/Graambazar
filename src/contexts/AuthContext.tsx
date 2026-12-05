@@ -219,10 +219,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setNeedsPhoneVerification(false);
   }, []);
 
+  // New function only when the account or its phone verification changes, so screens that load
+  // on it reload after a mobile number is verified, but not on every session refetch.
   const getAuthHeaders = useCallback(async (): Promise<Record<string, string> | null> => {
-    if (!userId) return null;
+    if (!sessionKey) return null;
     return { 'Content-Type': 'application/json' };
-  }, [userId]);
+  }, [sessionKey]);
 
   return (
     <AuthContext.Provider

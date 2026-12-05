@@ -81,8 +81,11 @@ export const UdhariProvider: React.FC<{ children: ReactNode }> = ({ children }) 
           },
         });
         // Udhari is switched off on the server (503 UDHARI_NOT_AVAILABLE until it is rebuilt):
-        // stop asking until the page is reloaded.
-        if (res.status === 503) udhariOff.current = true;
+        // stop asking until the page is reloaded. Any other 503 (a restart) is retried later.
+        if (res.status === 503) {
+          const body = (await res.clone().json().catch(() => null)) as { code?: string } | null;
+          if (body?.code === 'UDHARI_NOT_AVAILABLE') udhariOff.current = true;
+        }
         if (!res.ok) return null;
         return (await res.json()) as T;
       } catch (error) {

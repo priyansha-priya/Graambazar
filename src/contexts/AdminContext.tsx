@@ -859,9 +859,13 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [runOrderAction]
   );
 
+  // Only active admins call /api/admin/*: anyone else would just get 401/403 (console noise) and
+  // the public lists. The server still checks every call.
+  const signedInAsAdmin = ADMIN_ROLES.includes(dbProfile?.role as AdminRole);
+
   const hydrateFromDatabase = useCallback(async () => {
     try {
-      const authHeaders = await getAuthHeaders();
+      const authHeaders = signedInAsAdmin ? await getAuthHeaders() : null;
       const hasAuth = Boolean(authHeaders);
 
       const [
@@ -1087,7 +1091,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } finally {
       setIsInitialLoading(false);
     }
-  }, [getAuthHeaders, mapDbAdminOrder]);
+  }, [getAuthHeaders, mapDbAdminOrder, signedInAsAdmin]);
 
   useEffect(() => {
     void hydrateFromDatabase();
