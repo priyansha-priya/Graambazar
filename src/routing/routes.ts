@@ -76,6 +76,8 @@ const CUSTOMER_PATHS: Record<Exclude<CustomerView, 'ORDER_TRACKING'>, string> = 
 };
 
 export const PROFILE_PATH = '/profile';
+/** Partner self-registration (a customer-side page, outside the partner portal). */
+export const BECOME_PARTNER_PATH = '/become-a-partner';
 
 const join = (base: string, segment: string) => (segment ? `${base}/${segment}` : base);
 
@@ -150,6 +152,7 @@ export type ParsedRoute =
   | { kind: 'admin'; view: AdminModuleKey }
   | { kind: 'auth'; screen: AuthScreenType }
   | { kind: 'profile' }
+  | { kind: 'becomePartner' }
   | { kind: 'notFound'; portal: UserPortalRole };
 
 const findKey = <K extends string>(segments: Record<K, string>, segment: string): K | undefined =>
@@ -177,6 +180,7 @@ export function parseRoute(pathname: string): ParsedRoute {
   const auth = findKey(AUTH_PATHS, path);
   if (auth) return { kind: 'auth', screen: auth };
   if (path === PROFILE_PATH) return { kind: 'profile' };
+  if (path === BECOME_PARTNER_PATH) return { kind: 'becomePartner' };
 
   const customer = findKey(CUSTOMER_PATHS, path);
   if (customer) return { kind: 'customer', view: customer, orderNumber: null, vertical: null, home: TAB };

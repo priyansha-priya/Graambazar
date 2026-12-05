@@ -16,6 +16,7 @@ import {
   parseRoute,
   portalOf,
   PROFILE_PATH,
+  BECOME_PARTNER_PATH,
   sellerPath,
   legacySellerRedirect,
   type CustomerView,
@@ -23,19 +24,16 @@ import {
   type UserPortalRole,
 } from './routing/routes';
 import { NotFoundScreen } from './routing/NotFoundScreen';
+import { accountKindOf, homePathOf, LANDING_KEY, landingPathOf, mayOpen, type AccountKind } from './routing/access';
 import {
   ShoppingBag,
-  Store,
   Clock,
   CheckCircle2,
   MapPin,
   ChevronDown,
-  ArrowRight,
   ClipboardList,
   BookOpen,
-  Shield,
   Menu,
-  Bell,
   LayoutGrid,
   X,
 } from 'lucide-react';
@@ -44,11 +42,11 @@ import {
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { formatLocation, LocationProvider, useLocation } from './contexts/LocationContext';
 import { CartProvider, useCart } from './contexts/CartContext';
-import { OrderProvider, useOrders } from './contexts/OrderContext';
+import { OrderProvider } from './contexts/OrderContext';
 import { CustomerOrdersProvider, useCustomerOrders } from './contexts/CustomerOrdersContext';
 import { SellerOrdersProvider, useSellerOrders } from './contexts/SellerOrdersContext';
 import { sellerOrderGroup } from './types/sellerOrders';
-import { SellerProvider, useSeller } from './contexts/SellerContext';
+import { SellerProvider } from './contexts/SellerContext';
 import { UdhariProvider, useUdhari } from './contexts/UdhariContext';
 import { AdminProvider, useAdmin } from './contexts/AdminContext';
 import { SafetyProvider } from './contexts/SafetyContext';
@@ -56,7 +54,6 @@ import { ThemeProvider, brandModeForVertical, useTheme } from './contexts/ThemeC
 
 // Design System & Layout Components
 import { Button } from './components/ui/Button';
-import { Badge } from './components/ui/Badge';
 import { Breadcrumbs } from './components/layout/Breadcrumbs';
 import { CustomerDrawer } from './components/layout/CustomerDrawer';
 import { SellerSidebar, SellerViewType } from './components/layout/SellerSidebar';
@@ -124,10 +121,12 @@ const AvailabilityStockConfigMasterView = lazy(() => import('./features/admin/ma
 const AuthExperience = lazy(() => import('./features/auth/AuthExperience').then((module) => ({ default: module.AuthExperience })));
 import { AccountDropdown } from './features/auth/components/AccountDropdown';
 import { ProfileScreen, type ProfileNotice } from './features/profile/ProfileScreen';
+import { BecomePartnerScreen } from './features/partnerSignup/BecomePartnerScreen';
 import { LogoutConfirmModal } from './features/auth/components/LogoutConfirmModal';
 import { AuthAccountSummary, AuthScreenType } from './features/auth/types';
 
 import { formatINR } from './utils/currency';
+import { SellerOrderBell } from './features/seller/components/SellerOrderBell';
 
 const ADMIN_VIEW_LABELS: Record<AdminViewType, string> = {
   DASHBOARD: 'Overview & Metrics',
@@ -168,19 +167,11 @@ const VERTICAL_STORAGE_KEY = 'grambazaar_vertical';
 const QUICK_VERTICAL_ID = 'QUICK';
 
 function MainMarketplaceApp() {
-  const { authUser, dbProfile, authLoading, needsPhoneVerification, signOutUser } = useAuth();
+  const { authUser, dbProfile, authLoading, needsPhoneVerification, phoneOtpEnabled, authFeaturesLoaded, signOutUser } =
+    useAuth();
   const { location, needsAddressChoice } = useLocation();
   const { itemCount } = useCart();
-  const {
-    orders,
-    sellerNotifications,
-    latestIncomingNotification,
-    dismissLatestNotification,
-    markNotificationRead,
-    markSellerNotificationsRead,
-  } = useOrders();
-  // The customer's real orders (header badge, My Orders, tracking); `orders` above is the demo
-  // data the seller and admin screens still use.
+  // The customer's real orders (header badge, My Orders, tracking).
   const {
     orders: customerOrders,
     activeOrders: customerActiveOrders,
@@ -188,12 +179,11 @@ function MainMarketplaceApp() {
   } = useCustomerOrders();
   const {
     orders: sellerOrders,
-    newOrderCount: sellerNewOrderCount,
     store: sellerStore,
     stores: sellerStores,
-    selectStore: selectSellerStore,
+    storesLoading: sellerStoresLoading,
+    reloadStores: reloadSellerStores,
   } = useSellerOrders();
-  const { activeSeller } = useSeller();
   const { getCustomerLedgersGrouped } = useUdhari();
   const {
     currentAdmin,
@@ -287,6 +277,10 @@ function MainMarketplaceApp() {
     [closeOverlay, navigate, route.kind, currentPath]
   );
 
+  const openBecomePartner = useCallback(() => {
+    if (route.kind !== 'becomePartner') navigate(BECOME_PARTNER_PATH, { state: { from: currentPath } satisfies ReturnState });
+  }, [navigate, route.kind, currentPath]);
+
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [profileNotice, setProfileNotice] = useState<ProfileNotice | null>(null);
   // Profile → sign in → back to Profile (the login screen returns to the page that opened it).
@@ -307,6 +301,13 @@ function MainMarketplaceApp() {
       setAuthScreen('VERIFY_PHONE');
     }
   }, [authScreen, authUser, needsPhoneVerification]);
+
+  // No SMS provider yet (phone OTP off): /verify-phone has nothing to verify. Signed in, the
+  // number is saved in Profile; signed out, go to sign-in.
+  useEffect(() => {
+    if (authScreen !== 'VERIFY_PHONE' || !authFeaturesLoaded || phoneOtpEnabled || authLoading) return;
+    navigate(authUser ? PROFILE_PATH : authPath('LOGIN'), { replace: true, state: routerLocation.state });
+  }, [authScreen, authFeaturesLoaded, phoneOtpEnabled, authLoading, authUser, navigate, routerLocation.state]);
 
   // Side Drawer, All Sections Menu & Mobile Sidebar States
   const [isAllSectionsOpen, setIsAllSectionsOpen] = useState(false);
@@ -368,7 +369,6 @@ function MainMarketplaceApp() {
   const locationLabel = location ? formatLocation(location) : 'Add delivery location';
 
   // Seller notification dropdown
-  const [isSellerNotifOpen, setIsSellerNotifOpen] = useState(false);
 
   // Only an active admin sees admin screens; everyone else gets the access gate.
   const isActiveAdmin = Boolean(currentAdmin.id) && currentAdmin.status !== 'SUSPENDED';
@@ -381,6 +381,74 @@ function MainMarketplaceApp() {
       navigate(adminPath('DASHBOARD'), { replace: true });
     }
   }, [route.kind, adminView, authLoading, isActiveAdmin, currentAdmin.id, hasPermission, navigate]);
+
+  // Each account sees only its own area (src/routing/access.ts): customers shop, partners run
+  // their store, admins use the admin area; only a super admin may open every area.
+  const resolvedKind = accountKindOf({
+    authLoading,
+    signedIn: Boolean(authUser),
+    role: dbProfile?.role,
+    storesLoading: sellerStoresLoading,
+    storeCount: sellerStores.length,
+  });
+  // A reload of the same account (profile saved, stores reloaded) keeps its known area meanwhile,
+  // so nothing jumps; only a new sign-in waits for the role and stores.
+  const knownKind = useRef<{ uid: string; kind: AccountKind } | null>(null);
+  if (resolvedKind !== 'LOADING' && authUser) knownKind.current = { uid: authUser.uid, kind: resolvedKind };
+  const accountKind: AccountKind =
+    resolvedKind === 'LOADING' && authUser && knownKind.current?.uid === authUser.uid ? knownKind.current.kind : resolvedKind;
+  const isSuperAdmin = accountKind === 'SUPER_ADMIN';
+  const routeAllowed = mayOpen(accountKind, route);
+
+  // Right after signing in: the page the sign-in screen was opened from when it is in this
+  // account's area, otherwise its home. Google sign-in comes back with a page load, so it leaves
+  // the page to land from in sessionStorage.
+  const pendingLanding = useRef<string | null>(null);
+  /** The landing came back from Google: a guest then means that sign-in did not finish. */
+  const landingFromGoogle = useRef(false);
+  if (pendingLanding.current === null) {
+    try {
+      const stored = sessionStorage.getItem(LANDING_KEY);
+      if (stored) {
+        sessionStorage.removeItem(LANDING_KEY);
+        pendingLanding.current = stored;
+        landingFromGoogle.current = true;
+      }
+    } catch {
+      // Landing on the right page is a convenience.
+    }
+  }
+  // One effect, so a landing and the area check never both navigate in the same update. A page
+  // outside the account's area goes to its home; a guest opening a partner or admin page signs in
+  // first.
+  useEffect(() => {
+    if (accountKind === 'LOADING') return;
+    if (pendingLanding.current !== null) {
+      // Still on the sign-in screen, or the new session has not reached the app yet.
+      if (route.kind === 'auth') return;
+      if (accountKind === 'GUEST' && !landingFromGoogle.current) return;
+      landingFromGoogle.current = false;
+      if (accountKind === 'GUEST') pendingLanding.current = null;
+    }
+    if (pendingLanding.current !== null) {
+      const target = landingPathOf(accountKind, pendingLanding.current);
+      pendingLanding.current = null;
+      if (target !== currentPath) {
+        navigate(target, { replace: true });
+        return;
+      }
+    }
+    if (routeAllowed) return;
+    if (accountKind === 'GUEST') {
+      navigate('/', { replace: true });
+      navigate(authPath('LOGIN'), { state: { from: currentPath } satisfies ReturnState });
+    } else {
+      navigate(homePathOf(accountKind), { replace: true });
+    }
+  }, [accountKind, route.kind, routeAllowed, currentPath, navigate]);
+
+  /** Super admin only: the Customer / Partner / Admin View switch in the side menus. */
+  const switchPortal = isSuperAdmin ? setActivePortalRole : undefined;
 
   // Notification toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -438,23 +506,9 @@ function MainMarketplaceApp() {
     const group = sellerOrderGroup(o.status);
     return group === 'NEW' || group === 'IN_PROGRESS';
   }).length;
-  const incomingOrdersCount = sellerNewOrderCount;
   // Every seller screen works on the signed-in user's real store (SellerContext follows it).
   const sellerScreenStoreName = sellerStore?.name ?? 'Partner portal';
 
-  const unreadSellerNotifs = sellerNotifications.filter((n) => !n.read);
-  const sellerHeaderBadgeCount = Math.max(sellerPendingCount, incomingOrdersCount);
-
-  const handleOpenSellerOrderTerminal = (sellerId: string, notifId?: string) => {
-    // Notifications name a store; open it only if it is one of the user's own stores.
-    if (sellerStores.some((s) => s.id === sellerId)) selectSellerStore(sellerId);
-    setSellerView('TERMINAL');
-    setIsSellerNotifOpen(false);
-    dismissLatestNotification();
-    if (notifId) {
-      markNotificationRead(notifId);
-    }
-  };
 
   const customerLedgers = getCustomerLedgersGrouped('user_cust_1');
   const totalCustomerUdharOwed = customerLedgers.reduce(
@@ -474,9 +528,6 @@ function MainMarketplaceApp() {
   // The seller and admin portals are offered only to people who can use them: a signed-in person
   // with a store (or admin support access to one), and an active admin. Everyone else shops.
   const canUseSeller = isSignedIn && sellerStores.length > 0;
-  const canUseAdmin = isActiveAdmin;
-  // The switcher stays while a portal is open (e.g. the Admins-only screen), to get back to shopping.
-  const showPortalSwitcher = canUseSeller || canUseAdmin || activePortalRole !== 'CUSTOMER';
   const customerName = dbProfile?.displayName || authUser?.displayName || '';
   const activeAccountSummary: AuthAccountSummary =
     activePortalRole === 'ADMIN'
@@ -560,6 +611,24 @@ function MainMarketplaceApp() {
     );
   }
 
+  // A page outside this account's area is never drawn: the effect above is sending it home. Until
+  // the account (and a signed-in account's role and stores) is known, no area is drawn either.
+  if (!routeAllowed || (accountKind === 'LOADING' && route.kind !== 'auth')) return <PageSkeleton />;
+
+  if (route.kind === 'becomePartner') {
+    return (
+      <BecomePartnerScreen
+        onBack={closeOverlay}
+        onRequireLogin={openLoginFromProfile}
+        onVerifyPhone={() => (phoneOtpEnabled ? setAuthScreen('VERIFY_PHONE') : setIsProfileOpen(true))}
+        onOpenPartnerPortal={() => navigate(sellerPath('DASHBOARD'))}
+        onApproved={reloadSellerStores}
+        hasStore={canUseSeller}
+        checkingStore={sellerStoresLoading}
+      />
+    );
+  }
+
   if (authScreen !== null) {
     return (
       <AuthExperience
@@ -567,6 +636,8 @@ function MainMarketplaceApp() {
         onChangeScreen={setAuthScreen}
         onReturnToMarketplace={() => setAuthScreen(null)}
         onAuthComplete={(message) => {
+          pendingLanding.current = returnTo ?? '/';
+          landingFromGoogle.current = false;
           setAuthScreen(null);
           showToast(message);
         }}
@@ -642,67 +713,6 @@ function MainMarketplaceApp() {
               <span className="hidden sm:inline">All Sections</span>
             </button>
           </div>
-
-          {/* MASTER ROLE SWITCHER PILL (Customer vs Seller Portal vs Super Admin) */}
-          {showPortalSwitcher && (
-          <div
-            className={`${activePortalRole === 'CUSTOMER' ? 'hidden lg:inline-flex' : 'inline-flex'} items-center p-1 bg-surface-muted rounded-full border border-line-strong shadow-xs`}
-          >
-            <button
-              onClick={() => setActivePortalRole('CUSTOMER')}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                activePortalRole === 'CUSTOMER'
-                  ? 'bg-brand text-white shadow-xs'
-                  : 'text-ink-muted hover:text-ink'
-              }`}
-            >
-              <ShoppingBag className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Customer</span>
-            </button>
-
-            {(canUseSeller || activePortalRole === 'SELLER') && (
-            <button
-              onClick={() => setActivePortalRole('SELLER')}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                activePortalRole === 'SELLER'
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-ink-muted hover:text-ink'
-              }`}
-            >
-              <Store className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Partner</span>
-              {sellerHeaderBadgeCount > 0 && (
-                <span
-                  className={`min-w-4 h-4 px-1 rounded-full bg-error-fill text-white text-[10px] font-bold flex items-center justify-center ${
-                    incomingOrdersCount > 0 ? 'animate-pulse' : ''
-                  }`}
-                >
-                  {sellerHeaderBadgeCount}
-                </span>
-              )}
-            </button>
-            )}
-
-            {(canUseAdmin || activePortalRole === 'ADMIN') && (
-            <button
-              onClick={() => setActivePortalRole('ADMIN')}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                activePortalRole === 'ADMIN'
-                  ? 'bg-indigo-950 text-white shadow-xs'
-                  : 'text-ink-muted hover:text-ink'
-              }`}
-            >
-              <Shield className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="hidden sm:inline">Admin</span>
-              {pendingApplicationsCount > 0 && (
-                <span className="w-4 h-4 rounded-full bg-error-fill text-white text-[10px] font-bold flex items-center justify-center">
-                  {pendingApplicationsCount}
-                </span>
-              )}
-            </button>
-            )}
-          </div>
-          )}
 
           {/* Contextual Header Actions + Account Dropdown */}
           <div className="flex items-center gap-1.5 sm:gap-2.5">
@@ -783,117 +793,8 @@ function MainMarketplaceApp() {
                   {sellerScreenStoreName}
                 </span>
 
-                {/* Seller Order Notification Bell + Dropdown (still demo notifications; hidden on
-                    phones so the header fits — the Live Queue badge shows new orders there) */}
-                <div className="relative hidden sm:block">
-                  <button
-                    type="button"
-                    onClick={() => setIsSellerNotifOpen((prev) => !prev)}
-                    className={`relative w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
-                      unreadSellerNotifs.length > 0
-                        ? 'bg-warning-soft border-accent text-warning'
-                        : 'bg-card border-line text-ink-muted hover:bg-page'
-                    }`}
-                    title="Incoming Partner Order Notifications"
-                    aria-label="Partner order notifications"
-                  >
-                    <Bell
-                      className={`w-4 h-4 ${
-                        unreadSellerNotifs.length > 0 ? 'animate-bounce' : ''
-                      }`}
-                    />
-                    {unreadSellerNotifs.length > 0 && (
-                      <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-error-fill text-white text-[10px] font-extrabold flex items-center justify-center">
-                        {unreadSellerNotifs.length}
-                      </span>
-                    )}
-                  </button>
-
-                  {isSellerNotifOpen && (
-                    <>
-                      <div
-                        className="fixed inset-0 z-40"
-                        onClick={() => setIsSellerNotifOpen(false)}
-                      />
-                      <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-card rounded-2xl border border-line shadow-2xl z-50 overflow-hidden text-left">
-                        <div className="px-4 py-3 bg-page border-b border-line flex items-center justify-between">
-                          <div>
-                            <p className="text-xs font-extrabold text-ink">
-                              Partner Order Notifications
-                            </p>
-                            <p className="text-[11px] text-ink-muted">
-                              {unreadSellerNotifs.length} pending acceptance
-                            </p>
-                          </div>
-                          {unreadSellerNotifs.length > 0 && (
-                            <button
-                              type="button"
-                              onClick={() => markSellerNotificationsRead(activeSeller.id)}
-                              className="text-[11px] font-bold text-brand-ink hover:underline cursor-pointer"
-                            >
-                              Mark shop read
-                            </button>
-                          )}
-                        </div>
-
-                        <div className="max-h-80 overflow-y-auto divide-y divide-line">
-                          {sellerNotifications.length === 0 ? (
-                            <div className="p-6 text-center text-xs text-ink-muted">
-                              No order notifications yet.
-                            </div>
-                          ) : (
-                            sellerNotifications.slice(0, 8).map((notif) => (
-                              <div
-                                key={notif.id}
-                                className={`p-3.5 transition-colors ${
-                                  notif.read ? 'bg-card' : 'bg-warning-soft'
-                                }`}
-                              >
-                                <div className="flex items-start justify-between gap-2">
-                                  <div className="min-w-0">
-                                    <div className="flex items-center gap-1.5 flex-wrap">
-                                      {!notif.read && (
-                                        <span className="w-2 h-2 rounded-full bg-error-fill shrink-0" />
-                                      )}
-                                      <span className="font-mono text-[11px] font-bold text-ink">
-                                        {notif.orderNumber}
-                                      </span>
-                                      <Badge
-                                        variant={notif.read ? 'neutral' : 'warning'}
-                                        size="sm"
-                                      >
-                                        {notif.paymentMethod}
-                                      </Badge>
-                                    </div>
-                                    <p className="text-xs font-bold text-ink mt-1 truncate">
-                                      {notif.sellerName}
-                                    </p>
-                                    <p className="text-[11px] text-ink-muted mt-0.5">
-                                      {notif.customerName} • {notif.itemsCount}{' '}
-                                      {notif.itemsCount === 1 ? 'item' : 'items'} •{' '}
-                                      <strong className="text-brand-ink">
-                                        {formatINR(notif.totalPaise)}
-                                      </strong>
-                                    </p>
-                                  </div>
-                                  <Button
-                                    variant="primary"
-                                    size="sm"
-                                    onClick={() =>
-                                      handleOpenSellerOrderTerminal(notif.sellerId, notif.id)
-                                    }
-                                  >
-                                    Accept
-                                  </Button>
-                                </div>
-                              </div>
-                            ))
-                          )}
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
+                {/* New orders waiting to be accepted (hidden on phones; the Live Queue badge shows them) */}
+                <SellerOrderBell onOpenQueue={() => setSellerView('TERMINAL')} />
 
                 <button
                   onClick={() => setSellerView('TERMINAL')}
@@ -923,6 +824,7 @@ function MainMarketplaceApp() {
               onOpenAuthScreen={(screen) => setAuthScreen(screen)}
               onRequestLogout={() => setIsLogoutModalOpen(true)}
               onOpenProfile={() => setIsProfileOpen(true)}
+              onBecomePartner={accountKind === 'CUSTOMER' || accountKind === 'GUEST' ? openBecomePartner : undefined}
             />
           </div>
         </div>
@@ -938,6 +840,7 @@ function MainMarketplaceApp() {
             onOpenAllSections={() => setIsAllSectionsOpen(true)}
             isMobileOpen={isAdminMobileOpen}
             onMobileClose={() => setIsAdminMobileOpen(false)}
+            onSwitchPortal={switchPortal}
           />
         )}
 
@@ -949,6 +852,7 @@ function MainMarketplaceApp() {
             onOpenAllSections={() => setIsAllSectionsOpen(true)}
             isMobileOpen={isSellerMobileOpen}
             onMobileClose={() => setIsSellerMobileOpen(false)}
+            onSwitchPortal={switchPortal}
           />
         )}
 
@@ -1120,7 +1024,11 @@ function MainMarketplaceApp() {
                 verticalId={activeVerticalId ?? QUICK_VERTICAL_ID}
                 onBackToCart={() => setCustomerView('CART')}
                 onChooseLocation={() => setAddressPicker('checkout')}
-                onRequireAuth={(verifyPhone) => setAuthScreen(verifyPhone ? 'VERIFY_PHONE' : 'LOGIN')}
+                onRequireAuth={(verifyPhone) =>
+                  verifyPhone && !phoneOtpEnabled
+                    ? setIsProfileOpen(true)
+                    : setAuthScreen(verifyPhone ? 'VERIFY_PHONE' : 'LOGIN')
+                }
                 onOrderSuccess={(orderNumber) => {
                   void refreshCustomerOrders();
                   // Replace checkout: Back from the new order goes to the cart's page, not an empty checkout.
@@ -1173,8 +1081,8 @@ function MainMarketplaceApp() {
         onTrackOrder={(orderId) => openOrderTracking(orderId)}
         onOpenVillageModal={() => setAddressPicker('location')}
         onOpenAllSections={() => setIsAllSectionsOpen(true)}
-        onSwitchToSeller={canUseSeller ? (view) => setSellerView(view) : undefined}
-        onSwitchToAdmin={canUseAdmin ? () => setAdminView('DASHBOARD') : undefined}
+        onSwitchPortal={switchPortal}
+        onBecomePartner={accountKind === 'CUSTOMER' || accountKind === 'GUEST' ? openBecomePartner : undefined}
       />
 
       {/* Universal All Sections Directory Menu */}
@@ -1199,8 +1107,9 @@ function MainMarketplaceApp() {
           setActivePortalRole('CUSTOMER');
           setAddressPicker('location');
         }}
-        showSeller={canUseSeller}
-        showAdmin={canUseAdmin}
+        showCustomer={accountKind !== 'PARTNER' && accountKind !== 'ADMIN'}
+        showSeller={isSuperAdmin || (accountKind === 'PARTNER' && canUseSeller)}
+        showAdmin={isSuperAdmin || accountKind === 'ADMIN'}
         onNavigateSeller={(view) => setSellerView(view)}
         onNavigateAdmin={(view) => setAdminView(view)}
         onOpenAuthScreen={(screen) => {
@@ -1232,84 +1141,6 @@ function MainMarketplaceApp() {
           showToast('Signed out of Tazgo.');
         }}
       />
-
-      {/* Live Seller Order Notification Pop-up Card (Triggered immediately on Customer Order) */}
-      {latestIncomingNotification && (
-        <div className="fixed top-20 right-4 left-4 sm:left-auto sm:w-[400px] z-50 bg-card rounded-2xl border-2 border-accent shadow-2xl overflow-hidden animate-slide-up text-left">
-          <div className="px-4 py-2.5 bg-warning-soft border-b border-warning-line flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="w-7 h-7 rounded-full bg-accent text-on-accent flex items-center justify-center shrink-0 animate-pulse">
-                <Bell className="w-3.5 h-3.5" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[10px] font-extrabold uppercase tracking-wider text-warning">
-                  Live Partner Notification Sent
-                </p>
-                <p className="text-xs font-extrabold text-ink truncate">
-                  {latestIncomingNotification.sellerName}
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={dismissLatestNotification}
-              className="w-6 h-6 rounded-full hover:bg-warning-soft text-warning-ink flex items-center justify-center cursor-pointer shrink-0"
-              aria-label="Dismiss notification"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <div className="p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <div>
-                <p className="font-mono font-bold text-ink">
-                  {latestIncomingNotification.orderNumber}
-                </p>
-                <p className="text-ink-muted mt-0.5">
-                  Customer: <strong className="text-ink">{latestIncomingNotification.customerName}</strong> •{' '}
-                  {latestIncomingNotification.itemsCount}{' '}
-                  {latestIncomingNotification.itemsCount === 1 ? 'item' : 'items'}
-                </p>
-              </div>
-              <div className="text-right shrink-0">
-                <p className="text-sm font-extrabold text-brand-ink">
-                  {formatINR(latestIncomingNotification.totalPaise)}
-                </p>
-                <Badge variant="primary" size="sm">
-                  {latestIncomingNotification.paymentMethod}
-                </Badge>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-error-soft border border-error-line text-[11px] font-semibold text-error-ink">
-              <Clock className="w-3.5 h-3.5 text-error shrink-0" />
-              <span>
-                Accept countdown timer (5:00 min) started on Partner Kitchen &amp; Packing Terminal.
-              </span>
-            </div>
-
-            <div className="flex items-center justify-end gap-2">
-              <Button variant="ghost" size="sm" onClick={dismissLatestNotification}>
-                Stay Here
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
-                onClick={() =>
-                  handleOpenSellerOrderTerminal(
-                    latestIncomingNotification.sellerId,
-                    latestIncomingNotification.id
-                  )
-                }
-              >
-                Open Partner Terminal
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Notification Toast */}
       {toastMessage && (

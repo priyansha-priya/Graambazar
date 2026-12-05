@@ -23,8 +23,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   onReturnToMarketplace,
   onAuthComplete,
 }) => {
-  const { signInWithEmail, signInWithPhonePassword } = useAuth();
-  const [mode, setMode] = useState<LoginMode>('MOBILE');
+  const { signInWithEmail, signInWithPhonePassword, phoneOtpEnabled, authFeaturesLoaded } = useAuth();
+  const [chosenMode, setMode] = useState<LoginMode>('MOBILE');
+  // No SMS provider yet (phone OTP off): email and Google only, no Mobile tab.
+  const mode: LoginMode = phoneOtpEnabled ? chosenMode : 'EMAIL';
   // Mobile sign-in by SMS code (default) or by mobile number + password.
   const [mobileMethod, setMobileMethod] = useState<'OTP' | 'PASSWORD'>('OTP');
   const [mobile, setMobile] = useState('');
@@ -152,7 +154,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             Sign in to Tazgo
           </h1>
           <p className="text-sm text-ink-muted leading-relaxed">
-            Use your mobile number or email to continue shopping on Tazgo.
+            {phoneOtpEnabled
+              ? 'Use your mobile number or email to continue shopping on Tazgo.'
+              : 'Use Google or your email to continue shopping on Tazgo.'}
           </p>
         </div>
 
@@ -161,17 +165,24 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         <div className="relative flex items-center">
           <div className="flex-grow border-t border-line" />
           <span className="px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
-            or sign in with mobile / email
+            {phoneOtpEnabled ? 'or sign in with mobile / email' : 'or sign in with email'}
           </span>
           <div className="flex-grow border-t border-line" />
         </div>
 
-        <div className="flex gap-1 p-1 rounded-xl bg-surface-muted">
-          {modeButton('MOBILE', 'Mobile', <Smartphone className="w-3.5 h-3.5" />)}
-          {modeButton('EMAIL', 'Email & Password', <Mail className="w-3.5 h-3.5" />)}
-        </div>
+        {phoneOtpEnabled && (
+          <div className="flex gap-1 p-1 rounded-xl bg-surface-muted">
+            {modeButton('MOBILE', 'Mobile', <Smartphone className="w-3.5 h-3.5" />)}
+            {modeButton('EMAIL', 'Email & Password', <Mail className="w-3.5 h-3.5" />)}
+          </div>
+        )}
 
-        {mode === 'MOBILE' && mobileMethod === 'OTP' ? (
+        {/* The methods depend on the server's answer: don't show a form that would then switch. */}
+        {!authFeaturesLoaded ? (
+          <p className="py-6 text-center text-sm text-ink-muted" role="status">
+            Loading…
+          </p>
+        ) : mode === 'MOBILE' && mobileMethod === 'OTP' ? (
           <div className="space-y-4">
             <PhoneOtpForm
               purpose="signIn"

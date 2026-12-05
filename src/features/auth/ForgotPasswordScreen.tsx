@@ -28,8 +28,11 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
   onChangeScreen,
   onReturnToMarketplace,
 }) => {
-  const { requestPhonePasswordReset, resetPhonePassword, requestEmailPasswordReset } = useAuth();
-  const [step, setStep] = useState<Step>('MOBILE');
+  const { requestPhonePasswordReset, resetPhonePassword, requestEmailPasswordReset, phoneOtpEnabled, authFeaturesLoaded } =
+    useAuth();
+  const [chosenStep, setStep] = useState<Step>('MOBILE');
+  // No SMS provider yet (phone OTP off): reset by email link only.
+  const step: Step = !phoneOtpEnabled && (chosenStep === 'MOBILE' || chosenStep === 'RESET') ? 'EMAIL' : chosenStep;
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -203,7 +206,9 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
                 Forgot your password?
               </h1>
               <p className="text-sm text-ink-muted leading-relaxed">
-                {step === 'MOBILE'
+                {!authFeaturesLoaded
+                  ? 'Recover access to your Tazgo account.'
+                  : step === 'MOBILE'
                   ? "Enter the mobile number of your Tazgo account. We'll send an SMS code to set a new password."
                   : step === 'EMAIL'
                   ? "Enter the email of your Tazgo account. We'll send a link to set a new password."
@@ -212,14 +217,19 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
             </div>
           </div>
 
-          {(step === 'MOBILE' || step === 'EMAIL') && (
+          {phoneOtpEnabled && (step === 'MOBILE' || step === 'EMAIL') && (
             <div className="flex gap-1 p-1 rounded-xl bg-surface-muted">
               {methodButton('MOBILE', 'Mobile', <Smartphone className="w-3.5 h-3.5" />)}
               {methodButton('EMAIL', 'Email', <Mail className="w-3.5 h-3.5" />)}
             </div>
           )}
 
-          {step === 'EMAIL' ? (
+          {/* The methods depend on the server's answer: don't show a form that would then switch. */}
+          {!authFeaturesLoaded ? (
+            <p className="py-6 text-center text-sm text-ink-muted" role="status">
+              Loading…
+            </p>
+          ) : step === 'EMAIL' ? (
             <form onSubmit={handleEmailSubmit} noValidate className="space-y-5">
               <Input
                 label="Account Email"

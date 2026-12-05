@@ -26,14 +26,13 @@ import {
   ArrowRight,
   CreditCard,
   LayoutGrid,
-  Shield,
-  SlidersHorizontal,
-  Clock,
   Sun,
   Moon,
   Monitor,
   type LucideIcon,
 } from 'lucide-react';
+import { PortalViewSwitch } from './PortalViewSwitch';
+import type { UserPortalRole } from '../../routing/routes';
 import { useTheme, type ColorSchemePreference } from '../../contexts/ThemeContext';
 import { formatLocation, useLocation } from '../../contexts/LocationContext';
 import { useCart } from '../../contexts/CartContext';
@@ -59,8 +58,10 @@ interface CustomerDrawerProps {
   onTrackOrder: (orderId: string) => void;
   onOpenVillageModal: () => void;
   onOpenAllSections?: () => void;
-  onSwitchToSeller?: (view: 'DASHBOARD' | 'TERMINAL' | 'INVENTORY') => void;
-  onSwitchToAdmin?: () => void;
+  /** Super admin only: the Customer / Partner / Admin View switch at the bottom. */
+  onSwitchPortal?: (role: UserPortalRole) => void;
+  /** Opens partner registration (shown to accounts without a store). */
+  onBecomePartner?: () => void;
 }
 
 const APPEARANCE_OPTIONS: { value: ColorSchemePreference; label: string; Icon: LucideIcon }[] = [
@@ -79,8 +80,8 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
   onTrackOrder,
   onOpenVillageModal,
   onOpenAllSections,
-  onSwitchToSeller,
-  onSwitchToAdmin,
+  onSwitchPortal,
+  onBecomePartner,
 }) => {
   const { location } = useLocation();
   const locationLabel = location ? formatLocation(location) : 'Add delivery location';
@@ -418,94 +419,28 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
               ))}
             </div>
 
-            {/* Section 3: Seller & Admin Portals Quick Switch */}
-            {(onSwitchToSeller || onSwitchToAdmin) && (
-              <div className="space-y-1 pt-2 border-t border-line">
-                <p className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-ink-muted">
-                  Partner &amp; Admin Portals
-                </p>
-                {onSwitchToSeller && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSwitchToSeller('DASHBOARD');
-                        onClose();
-                      }}
-                      className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-page transition-colors cursor-pointer text-left border border-transparent hover:border-line"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-page flex items-center justify-center border border-line">
-                          <Store className="w-4 h-4 text-ink" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-ink">Partner Dashboard</p>
-                          <p className="text-[10px] text-ink-muted">Manage shop orders &amp; analytics</p>
-                        </div>
-                      </div>
-                      <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSwitchToSeller('TERMINAL');
-                        onClose();
-                      }}
-                      className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-page transition-colors cursor-pointer text-left border border-transparent hover:border-line"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-page flex items-center justify-center border border-line">
-                          <Clock className="w-4 h-4 text-error" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-ink">Partner Live Orders</p>
-                          <p className="text-[10px] text-ink-muted">Kitchen &amp; packing terminal</p>
-                        </div>
-                      </div>
-                      <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSwitchToSeller('INVENTORY');
-                        onClose();
-                      }}
-                      className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-page transition-colors cursor-pointer text-left border border-transparent hover:border-line"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-page flex items-center justify-center border border-line">
-                          <SlidersHorizontal className="w-4 h-4 text-brand-ink" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-ink">Partner Inventory &amp; Stock</p>
-                          <p className="text-[10px] text-ink-muted">Bulk price, stock &amp; status editor</p>
-                        </div>
-                      </div>
-                      <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
-                    </button>
-                  </>
-                )}
-                {onSwitchToAdmin && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSwitchToAdmin();
-                      onClose();
-                    }}
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-page transition-colors cursor-pointer text-left border border-transparent hover:border-line"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-page flex items-center justify-center border border-line">
-                        <Shield className="w-4 h-4 text-brand-ink" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-ink">Admin Governance Suite</p>
-                        <p className="text-[10px] text-ink-muted">Masters, KYC, payouts &amp; audits</p>
-                      </div>
+            {/* Sell on Tazgo: partner registration for accounts without a store. */}
+            {onBecomePartner && (
+              <div className="pt-2 border-t border-line">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onBecomePartner();
+                    onClose();
+                  }}
+                  className="w-full flex items-center justify-between p-3 rounded-xl bg-brand-soft hover:brightness-95 transition cursor-pointer text-left"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-card flex items-center justify-center border border-line">
+                      <Store className="w-4 h-4 text-brand-ink" />
                     </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
-                  </button>
-                )}
+                    <div>
+                      <p className="text-xs font-bold text-ink">Become a partner</p>
+                      <p className="text-[10px] text-ink-muted">Sell your shop's products on Tazgo</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
+                </button>
               </div>
             )}
 
@@ -728,6 +663,19 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                 })
               )}
             </div>
+          </div>
+        )}
+
+        {onSwitchPortal && (
+          <div className="px-4 py-3 border-t border-line shrink-0">
+            <PortalViewSwitch
+              tone="light"
+              active="CUSTOMER"
+              onSelect={(role) => {
+                onClose();
+                onSwitchPortal(role);
+              }}
+            />
           </div>
         )}
 

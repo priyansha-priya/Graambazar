@@ -105,7 +105,8 @@ export type SellerBusinessType =
   | 'AGRI_KENDRA'
   | 'MULTI_CATEGORY';
 
-export type ApplicationStatus = 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | 'CHANGES_REQUESTED';
+/** DRAFT: started by the partner, not yet sent for review (only Reject is allowed). */
+export type ApplicationStatus = 'DRAFT' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | 'CHANGES_REQUESTED';
 
 export interface SellerApplication {
   id: string;
@@ -130,12 +131,26 @@ export interface SellerApplication {
   aadhaarMasked?: string;
   panNumber?: string;
   verifiedDocs?: Record<string, boolean>;
-  bankAccountHolder: string;
-  bankAccountNumber: string;
-  ifscCode: string;
+  /** Bank details, address, city and state can be absent on a draft. */
+  bankAccountHolder?: string;
+  bankAccountNumber?: string;
+  ifscCode?: string;
   appliedAt: string;
   status: ApplicationStatus;
   reviewNotes?: string;
+  /** The applicant's user id (self-registration). */
+  applicantUserId?: string;
+  updatedAt?: string;
+  /** When the partner sent it for review; absent on a draft. */
+  submittedAt?: string;
+  /** Admin-only notes for helping the partner finish. */
+  assistNotes?: string;
+  /** Setup checklist (self-registration). */
+  progress?: { steps: { key: string; label: string; done: boolean }[]; nextStep: string | null; percent: number };
+  /** Uploaded documents; `hasFile` false = an old demo row with no stored file. */
+  documents?: { docCode: string; fileName: string; uploadedAt: string; status: string; hasFile: boolean }[];
+  /** The documents this partner's section asks for, in order (from the server). */
+  requiredDocuments?: KycDocCode[];
   reviewedBy?: string;
   reviewedAt?: string;
 }

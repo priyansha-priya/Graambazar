@@ -44,6 +44,8 @@ import {
   Bike,
   LayoutGrid,
 } from 'lucide-react';
+import { PortalViewSwitch } from './PortalViewSwitch';
+import type { UserPortalRole } from '../../routing/routes';
 import { useAdmin } from '../../contexts/AdminContext';
 import { useSafety } from '../../contexts/SafetyContext';
 import { MOCK_SELLERS } from '../../constants/mockData';
@@ -68,6 +70,8 @@ interface AdminSidebarProps {
   onOpenAllSections?: () => void;
   isMobileOpen?: boolean;
   onMobileClose?: () => void;
+  /** Super admin only: the Customer / Partner / Admin View switch at the bottom. */
+  onSwitchPortal?: (role: UserPortalRole) => void;
 }
 
 interface MenuItem {
@@ -105,6 +109,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   onOpenAllSections,
   isMobileOpen = false,
   onMobileClose,
+  onSwitchPortal,
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMastersOpen, setIsMastersOpen] = useState(true);
@@ -559,6 +564,16 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
       {/* Admin User Profile Bottom Card & All Sections Shortcut */}
       <div className="p-3 border-t border-slate-800 bg-slate-900/60 space-y-2.5 shrink-0">
+        {onSwitchPortal && (
+          <PortalViewSwitch
+            active={"ADMIN"}
+            collapsed={isCollapsed}
+            onSelect={(role) => {
+              if (onMobileClose) onMobileClose();
+              onSwitchPortal(role);
+            }}
+          />
+        )}
         {onOpenAllSections && (
           <button
             type="button"

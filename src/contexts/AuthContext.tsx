@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { authClient, authErrorMessage, toIndianE164 } from '../lib/authClient';
 
 /** App user from GET /api/auth/me (public.users + role). */
@@ -28,6 +28,15 @@ interface AuthContextValue {
   dbProfile: DbUserProfile | null;
   /** Signed in, but no verified phone yet: the API refuses protected requests until then. */
   needsPhoneVerification: boolean;
+  /**
+   * Mobile OTP (sign-in, verifying a number, reset by mobile) is on, from GET /api/auth/features.
+   * False until the server says otherwise: there is no SMS provider yet (PHONE_OTP_ENABLED).
+   */
+  phoneOtpEnabled: boolean;
+  /** GET /api/auth/features has answered (or failed), so phoneOtpEnabled is final. */
+  authFeaturesLoaded: boolean;
+  /** While phone OTP is off: saves a mobile number to the account without a code. */
+  savePhoneNumber: (mobile: string) => Promise<void>;
   authLoading: boolean;
   /** Redirects to Google; the page reloads signed in. */
   /** Google sign-in; comes back to `returnPath` (default: the current page). */
@@ -80,17 +89,44 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [dbProfile, setDbProfile] = useState<DbUserProfile | null>(null);
   const [needsPhoneVerification, setNeedsPhoneVerification] = useState(false);
   const [profileLoading, setProfileLoading] = useState(false);
+  /** The session whose profile has been asked for, so a new sign-in counts as loading until then. */
+  const [profileFor, setProfileFor] = useState<string | null>(null);
+  const [phoneOtpEnabled, setPhoneOtpEnabled] = useState(false);
+  const [authFeaturesLoaded, setAuthFeaturesLoaded] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/auth/features')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { phoneOtp?: boolean } | null) => {
+        if (!cancelled && data) setPhoneOtpEnabled(data.phoneOtp === true);
+      })
+      .catch(() => {
+        // Keep mobile OTP hidden when the server can't be asked.
+      })
+      .finally(() => {
+        if (!cancelled) setAuthFeaturesLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const sessionUser = session?.user ?? null;
-  const authUser: AuthUser | null = sessionUser
-    ? {
-        uid: sessionUser.id,
-        email: visibleEmail(sessionUser.email),
-        displayName: sessionUser.name || null,
-        phoneNumber: (sessionUser as { phoneNumber?: string | null }).phoneNumber ?? null,
-        image: sessionUser.image ?? null,
-      }
-    : null;
+  // One object per real change: screens and contexts load data whenever `authUser` changes, so a
+  // new object on every render (profile load, session refetch on focus) made them fetch again.
+  const userId = sessionUser?.id ?? null;
+  const userEmail = visibleEmail(sessionUser?.email);
+  const userName = sessionUser?.name || null;
+  const userPhone = (sessionUser as { phoneNumber?: string | null } | null)?.phoneNumber ?? null;
+  const userImage = sessionUser?.image ?? null;
+  const authUser: AuthUser | null = useMemo(
+    () =>
+      userId
+        ? { uid: userId, email: userEmail, displayName: userName, phoneNumber: userPhone, image: userImage }
+        : null,
+    [userId, userEmail, userName, userPhone, userImage]
+  );
   const sessionKey = sessionUser
     ? `${sessionUser.id}:${(sessionUser as { phoneNumberVerified?: boolean | null }).phoneNumberVerified ?? false}`
     : null;
@@ -120,10 +156,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Load the app profile whenever the signed-in user (or their phone status) changes.
   useEffect(() => {
     if (sessionKey) {
-      void refreshProfile();
+      void refreshProfile().then(() => setProfileFor(sessionKey));
     } else {
       setDbProfile(null);
       setNeedsPhoneVerification(false);
+      setProfileFor(null);
     }
   }, [sessionKey, refreshProfile]);
 
@@ -208,16 +245,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await refreshProfile();
   }, [refreshProfile]);
 
+  const savePhoneNumber = useCallback(
+    async (mobile: string) => {
+      const response = await fetch('/api/profile/phone', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phoneNumber: requireMobile(mobile) }),
+      });
+      if (!response.ok) {
+        const data = (await response.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(data?.error || 'Unable to save your mobile number right now.');
+      }
+      await reloadAccount();
+    },
+    [reloadAccount]
+  );
+
   const signOutUser = useCallback(async () => {
     await authClient.signOut();
     setDbProfile(null);
     setNeedsPhoneVerification(false);
   }, []);
 
+  // New function only when the account or its phone verification changes, so screens that load
+  // on it reload after a mobile number is verified, but not on every session refetch.
   const getAuthHeaders = useCallback(async (): Promise<Record<string, string> | null> => {
-    if (!sessionUser) return null;
+    if (!sessionKey) return null;
     return { 'Content-Type': 'application/json' };
-  }, [sessionUser]);
+  }, [sessionKey]);
 
   return (
     <AuthContext.Provider
@@ -225,7 +280,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         authUser,
         dbProfile,
         needsPhoneVerification,
-        authLoading: isPending || profileLoading,
+        phoneOtpEnabled,
+        authFeaturesLoaded,
+        savePhoneNumber,
+        authLoading: isPending || profileLoading || profileFor !== sessionKey,
         signInWithGoogle,
         signInWithEmail,
         signUpWithEmail,

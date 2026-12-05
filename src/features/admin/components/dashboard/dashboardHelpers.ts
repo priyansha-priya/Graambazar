@@ -165,7 +165,7 @@ export function computeDashboardKpis(params: {
     return kyc === 'PENDING' || kyc === 'UNDER_REVIEW' || kyc === 'CHANGES_REQUESTED';
   }).length;
   const pendingApplicationsCount = applications.filter(
-    (a) => a.status === 'PENDING_REVIEW' || a.status === 'CHANGES_REQUESTED'
+    (a) => a.status === 'DRAFT' || a.status === 'PENDING_REVIEW' || a.status === 'CHANGES_REQUESTED'
   ).length;
 
   const activeProducts = products.filter((p) => p.isActive).length;

@@ -12,7 +12,7 @@ browser talks to one origin and the login cookie works without extra setup.
 frontend/
 ├── src/                  # React app
 │   ├── contexts/         # App state; AuthContext wraps the Better Auth client
-│   ├── features/auth/    # Login (mobile OTP / email / Google), sign-up, phone verification
+│   ├── features/auth/    # Login (email / Google; mobile OTP when switched on), sign-up, phone verification
 │   └── lib/authClient.ts # Better Auth browser client
 ├── public/               # Static public assets
 ├── docs/                 # Database & architecture documentation
@@ -33,11 +33,13 @@ Set `API_PROXY_TARGET` to point the proxy at a backend on another address.
 
 ## Sign-in
 
-- **Mobile OTP**: no SMS provider is connected yet, so in development the code is printed in the
-  backend terminal (`[auth] OTP for +91...`).
-- **Email + password**, and **Google** once `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` are set in
-  `backend/.env`.
-- Accounts without a verified mobile number are asked to verify one; the API refuses orders until then.
+- **Email + password**: email password-reset links and email-change confirmations are sent by the
+  provider configured in `backend/.env` (Mailjet is the currently implemented provider).
+- **Google** once `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` are set in `backend/.env`.
+- **Mobile OTP is off** until an SMS provider is connected: the mobile number is saved without a code
+  (at sign-up or in Profile). Set `PHONE_OTP_ENABLED=1` in `backend/.env` to bring back mobile OTP
+  sign-in and verification; in development the code is then printed in the backend terminal
+  (`[auth] OTP for +91...`), and accounts without a verified mobile number are asked to verify one.
 
 ## Checks
 

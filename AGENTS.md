@@ -33,6 +33,11 @@ town or village. This repo is the React app; the API lives in the separate `back
 - Auth: Better Auth react client (`src/lib/authClient.ts`, `src/contexts/AuthContext.tsx`),
   `LoginScreen`, `SignUpScreen`, `VerifyPhoneScreen`, `PhoneOtpForm`, `GoogleSignInButton`.
 - State lives in contexts under `src/contexts/` (Cart, Order, Seller, Admin, Safety, Udhari, Village).
+- `authUser` (memoized) changes only when the signed-in user's fields do, and `getAuthHeaders` only when
+  the account or its phone verification does, so loaders may depend on them. Call protected routes only
+  when signed in, `/api/admin/*` only for an admin role in `dbProfile`, and store routes only for the
+  store followed from `my-stores`, or the console fills with 401s / 403s. `UdhariContext` stops calling
+  the API after a 503 `UDHARI_NOT_AVAILABLE` until the page is reloaded.
 
 ## Backend APIs to use
 - Home section tabs: `GET /api/catalog/verticals?pincode=&lat=&lng=` (names, Hindi names and lucide
@@ -79,6 +84,37 @@ town or village. This repo is the React app; the API lives in the separate `back
   Sign-in also takes mobile + password. Forgot Password works by mobile OTP or by email link
   (`authClient.requestPasswordReset`, back to `/?auth=reset-password&token=`, which opens
   `ResetPasswordScreen`; `authClient.resetPassword`).
+- **Phone OTP switch:** there is no SMS provider yet. `AuthContext` reads `GET /api/auth/features`
+  (`{ phoneOtp }`) into `phoneOtpEnabled` / `authFeaturesLoaded`; `/api/profile` has
+  `features.phoneOtp` and `profile.phoneNumberVerified`. While it is off: Login offers Google and
+  email only; Sign-up still asks for the mobile number and saves it without a code
+  (`savePhoneNumber` → `PUT /api/profile/phone`); Forgot Password is email only; Profile saves a
+  mobile number without OTP; `/verify-phone` redirects to Profile (or Login); "Add mobile number"
+  prompts (pickup checkout, Become a partner, `PHONE_REQUIRED`) open Profile. With
+  `PHONE_OTP_ENABLED=1` on the backend the OTP screens below come back unchanged.
+- **Partner self-registration** (`src/features/partnerSignup/`, page `/become-a-partner`, opened
+  from the account menu, the customer drawer and the partner portal's no-store screens):
+  `GET /api/seller-applications/mine` (`application | null` with `progress` steps / `nextStep` /
+  `percent`, plus the `verticals` to choose from) and `POST /api/seller-applications`
+  `{ businessName, verticalId, pincode, ownerName? }` (400 `{ error, field, code }`, 403
+  `PHONE_VERIFICATION_REQUIRED`, 409 `APPLICATION_EXISTS` / `ALREADY_SELLER`). The phone and name come
+  from the login; `ownerName` only when the account name is empty or a phone number. `/mine` also has
+  `features { documentUpload, bankDetails }` (false = "not available yet" instead of that form) and the
+  application `editable`, `shop`, `licences` (PAN / Aadhaar masked), `bank` (last 4 only), `documents`,
+  `requiredDocuments` (which documents and numbers to ask for: never hard-code per section) and
+  `sellerSlug` once approved. Steps (`PartnerChecklist` + `steps/`, forms only while `editable`):
+  `PATCH …/mine/shop`, `…/mine/licences` (Aadhaar: last 4 digits only), `…/mine/bank` (number typed
+  twice, sent once), `PUT|DELETE …/mine/documents/:docCode` (raw file body, JPEG / PNG / WebP / PDF ≤ 5 MB
+  checked in the browser first), `POST …/mine/submit` (400 `INCOMPLETE` + `missing` steps). Every save
+  returns the whole `application`; 409 `NOT_EDITABLE` reloads it read-only. `APPROVED` shows "store
+  starts paused" + Open partner portal and calls `reloadStores` (`SellerOrdersContext`).
+  Admin: drafts (`status: DRAFT`) show the checklist and team notes (`PATCH /api/admin/applications/:id/assist-notes`
+  `{ notes }`) and can only be rejected (409 `DRAFT_NOT_SUBMITTED` otherwise); bank, address, city and
+  state can be absent on a draft. Approve only for `PENDING_REVIEW`, no decisions once `APPROVED`;
+  `reviewApplication` / `toggleApplicationDocVerified` are server-first and show the server's `error`
+  (409 codes); approve returns `createdSeller` (store opens paused). Documents open through
+  `getApplicationDocumentLink` (`GET /api/admin/applications/:id/documents/:docCode/link`, a 5-minute
+  link fetched per view, never stored; `hasFile` false = demo row without a file).
 - Public catalog and orders: `src/routes/publicCatalogRoutes.ts` and `orderRoutes.ts` in the backend.
 - Village endpoints were removed from the backend. Locations are now address + pincode + optional lat/lng.
 
@@ -104,13 +140,15 @@ town or village. This repo is the React app; the API lives in the separate `back
 - [x] **Seller orders**: Live Orders Queue
       on `GET /api/seller/my-stores` + `/api/seller/:sellerCode/orders` (`SellerOrdersContext`,
       15 s refresh, new-order sound when the buzzer is on), buttons from `nextActions`, reason
-      prompt for reject / cancel
+      prompt for reject / cancel. The header bell (`SellerOrderBell`) lists the same store's new
+      orders with the server's accept action; the demo notifications are no longer shown
 - [x] **Seller real store**: dashboard (store header, pause / resume, figures from real orders,
       runners), sidebar store card and pause, and the seller account menu use the signed-in user's
       real store (`my-stores`); signed-out and no-store states. Every seller screen follows the one
       store choice (Analytics and Safety switchers list the real stores, shown with 2+; the safety
-      track comes from the store's vertical); signing out drops it. Analytics figures, dispatch
-      details, settings and safety progress are still demo data
+      track comes from the store's vertical); signing out drops it. Store Analytics uses only
+      `GET /api/seller/:sellerCode/analytics` (zeros and "No orders" when there are none, no demo
+      figures). Dispatch details, settings and safety progress are still demo data
 - [x] **Seller stock & menu**: Menu &
       Products and Inventory & Stock on `/api/seller/:sellerCode/products` (+ `catalog-listings` for
       quick stores) via `useStoreProducts`; edit price / MRP / stock / prep time / max per order,
@@ -145,6 +183,28 @@ town or village. This repo is the React app; the API lives in the separate `back
       quick store `/t/quick/c/:category`, `/t/quick/search?q=` and `?item=:id` for the item sheet;
       `/cart/:vertical`, `/checkout/:vertical`. `/` shows the remembered tab (`grambazaar_vertical`).
       Inner pages opened in-app pass `state.from` so their Back is a history back
+- [x] **Partner self-registration, phase 1**: `/become-a-partner` (shop name, what you sell, pincode;
+      owner name only when the account has none), then the setup checklist with "Coming soon" steps;
+      signed-out, verify-mobile, already-a-partner and rejected ("Start again") states; entry points in
+      the account menu, customer drawer and no-store screens; admin Draft filter / badge, checklist,
+      team notes, reject-only for drafts
+- [x] **Partner self-registration, phases 2 and 3**: checklist step forms (shop address with current
+      location, licences and ID numbers, documents upload / replace / remove, bank), send for review,
+      under review / changes requested / approved ("store starts paused", Open partner portal) screens;
+      admin: real document preview by signed link, Approve only in review, server-first review and
+      document check with the server's 409 messages, `createdSeller` added to the partners list
+- [x] **Phone OTP switched off** (no SMS provider yet, `GET /api/auth/features`): email / Google
+      sign-in only, mobile number saved without a code at sign-up and in Profile, no verify-mobile
+      prompts; everything returns when the backend sets `PHONE_OTP_ENABLED=1`
+- [x] **One area per account** (`src/routing/access.ts`, the area check in `App.tsx`): guests and
+      customers see only shopping pages, partners (an account with a store) only `/partner/…`, admins
+      only `/admin/…` (menus by permission); only a `SUPER_ADMIN` opens every area, through the
+      Customer / Partner / Admin View switch at the bottom of each side menu (no header switcher).
+      A page outside the account's area goes to its home; a guest opening a partner or admin page
+      signs in first. After sign-in: back to the page it was opened from when that is in the
+      account's area, else its home (Google sign-in keeps it in sessionStorage `tazgo_landing`).
+      `authLoading` and `storesLoading` stay true until the new account's profile and stores arrive.
+      A partner who wants to shop uses a separate customer account (different email and mobile)
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt
