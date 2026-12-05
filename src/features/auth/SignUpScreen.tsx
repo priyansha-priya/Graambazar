@@ -44,7 +44,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
   const [submitting, setSubmitting] = useState(false);
   /** Phone OTP off: the account was created but the number could not be saved (e.g. taken). */
   const [phoneSaveError, setPhoneSaveError] = useState<string | null>(null);
-  const { signUpWithEmail, phoneOtpEnabled, savePhoneNumber } = useAuth();
+  const { signUpWithEmail, phoneOtpEnabled, authFeaturesLoaded, savePhoneNumber } = useAuth();
 
   const clearFieldError = (field: keyof SignUpErrors) => {
     if (errors[field]) {
@@ -68,6 +68,8 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    // Whether the number is verified by SMS or saved as is depends on the server's answer.
+    if (!authFeaturesLoaded) return;
     const nextErrors: SignUpErrors = {};
 
     if (!fullName.trim()) {
@@ -354,7 +356,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                 variant="primary"
                 size="lg"
                 fullWidth
-                disabled={submitting}
+                disabled={submitting || !authFeaturesLoaded}
                 rightIcon={<ArrowRight className="w-4 h-4" />}
               >
                 {submitting ? 'Creating account...' : 'Create Account'}

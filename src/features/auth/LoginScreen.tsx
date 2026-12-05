@@ -23,7 +23,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   onReturnToMarketplace,
   onAuthComplete,
 }) => {
-  const { signInWithEmail, signInWithPhonePassword, phoneOtpEnabled } = useAuth();
+  const { signInWithEmail, signInWithPhonePassword, phoneOtpEnabled, authFeaturesLoaded } = useAuth();
   const [chosenMode, setMode] = useState<LoginMode>('MOBILE');
   // No SMS provider yet (phone OTP off): email and Google only, no Mobile tab.
   const mode: LoginMode = phoneOtpEnabled ? chosenMode : 'EMAIL';
@@ -177,7 +177,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           </div>
         )}
 
-        {mode === 'MOBILE' && mobileMethod === 'OTP' ? (
+        {/* The methods depend on the server's answer: don't show a form that would then switch. */}
+        {!authFeaturesLoaded ? (
+          <p className="py-6 text-center text-sm text-ink-muted" role="status">
+            Loading…
+          </p>
+        ) : mode === 'MOBILE' && mobileMethod === 'OTP' ? (
           <div className="space-y-4">
             <PhoneOtpForm
               purpose="signIn"
