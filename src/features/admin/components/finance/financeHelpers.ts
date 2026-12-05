@@ -256,7 +256,7 @@ export function computeVerticalBreakdown(payouts: SellerPayoutRecord[]): Revenue
   return Array.from(map.values()).sort((a, b) => b.gmvPaise - a.gmvPaise);
 }
 
-export function computeVillageBreakdown(payouts: SellerPayoutRecord[]): RevenueBreakdownRow[] {
+export function computeCityBreakdown(payouts: SellerPayoutRecord[]): RevenueBreakdownRow[] {
   const map = new Map<string, RevenueBreakdownRow>();
   payouts.forEach((p) => {
     const key = p.villageName;

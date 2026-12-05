@@ -58,14 +58,14 @@ export const AdminAnalyticsView: React.FC = () => {
   const canExport = hasPermission('ANALYTICS', 'export');
 
   const [range, setRange] = useState<RangeKey>('7D');
-  const [villageFilter, setVillageFilter] = useState('ALL');
+  const [cityFilter, setCityFilter] = useState('ALL');
 
   const series = TREND_SERIES[range];
-  const villageScale = villageFilter === 'ALL' ? 1 : 0.56;
+  const cityScale = cityFilter === 'ALL' ? 1 : 0.56;
   const scaledSeries = series.map((pt) => ({
     ...pt,
-    gmvInr: Math.round(pt.gmvInr * villageScale),
-    orders: Math.round(pt.orders * villageScale),
+    gmvInr: Math.round(pt.gmvInr * cityScale),
+    orders: Math.round(pt.orders * cityScale),
   }));
 
   const maxGmv = Math.max(...scaledSeries.map((s) => s.gmvInr), 1);
@@ -73,7 +73,7 @@ export const AdminAnalyticsView: React.FC = () => {
   const periodOrders = scaledSeries.reduce((sum, s) => sum + s.orders, 0);
   const avgOrderValuePaise = periodOrders > 0 ? Math.round(periodGmvPaise / periodOrders) : 0;
 
-  const villageStats = useMemo(() => {
+  const cityStats = useMemo(() => {
     return serviceAreas.map((area) => {
       const areaSellers = sellers.filter((s) => s.villageName === area.name);
       const areaCustomers = customers.filter((c) => c.villageName === area.name);
@@ -113,7 +113,7 @@ export const AdminAnalyticsView: React.FC = () => {
             <Badge variant="primary">Executive Insights</Badge>
           </div>
           <p className="text-xs text-ink-muted">
-            Track GMV velocity, village expansion growth, payment mix (UPI / COD / Udhari), cancellations, and SLA compliance.
+            Track GMV velocity, service-area growth, payment mix (UPI / COD / Udhari), cancellations, and SLA compliance.
           </p>
         </div>
 
@@ -133,11 +133,11 @@ export const AdminAnalyticsView: React.FC = () => {
           </div>
 
           <select
-            value={villageFilter}
-            onChange={(e) => setVillageFilter(e.target.value)}
+            value={cityFilter}
+            onChange={(e) => setCityFilter(e.target.value)}
             className="h-9 px-3 text-xs font-semibold text-ink bg-card border border-line rounded-full"
           >
-            <option value="ALL">All Villages</option>
+            <option value="ALL">All Cities</option>
             {serviceAreas.map((a) => (
               <option key={a.id} value={a.name}>
                 {a.name}
@@ -177,7 +177,7 @@ export const AdminAnalyticsView: React.FC = () => {
         <KPICard
           title="On-Time Delivery SLA"
           value="94.2%"
-          helperText="Avg village delivery: 27 mins"
+          helperText="Average delivery time"
           icon={<Clock className="w-5 h-5" />}
           iconBgClass="bg-warning-soft text-warning"
         />
@@ -203,7 +203,7 @@ export const AdminAnalyticsView: React.FC = () => {
               <p className="text-xs text-ink-muted">Gross merchandise value and completed order volume</p>
             </div>
             <span className="text-xs font-semibold text-brand-ink bg-brand-soft px-2.5 py-1 rounded-full">
-              {villageFilter === 'ALL' ? 'All Villages' : villageFilter}
+              {cityFilter === 'ALL' ? 'All Cities' : cityFilter}
             </span>
           </div>
 
@@ -269,15 +269,15 @@ export const AdminAnalyticsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Village Comparison & Top SKUs */}
+      {/* City Comparison & Top SKUs */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-card rounded-2xl border border-line p-5 shadow-xs space-y-4">
-          <h3 className="text-sm font-bold text-ink">Village-Wise Growth Comparison</h3>
+          <h3 className="text-sm font-bold text-ink">City Growth Comparison</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
               <thead className="bg-page text-ink-muted uppercase font-semibold border-y border-line">
                 <tr>
-                  <th className="py-2.5 px-3">Village</th>
+                  <th className="py-2.5 px-3">City</th>
                   <th className="py-2.5 px-3">Shops</th>
                   <th className="py-2.5 px-3">Buyers</th>
                   <th className="py-2.5 px-3">Orders</th>
@@ -285,7 +285,7 @@ export const AdminAnalyticsView: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {villageStats.map((v) => (
+                {cityStats.map((v) => (
                   <tr key={v.name}>
                     <td className="py-3 px-3 font-bold text-ink">{v.name}</td>
                     <td className="py-3 px-3">{v.sellers}</td>

@@ -45,7 +45,7 @@ import {
 const BUSINESS_TYPES: { label: string; value: SellerBusinessType }[] = [
   { label: 'Restaurant', value: 'RESTAURANT' },
   { label: 'Hotel', value: 'HOTEL' },
-  { label: 'Village Dhaba', value: 'DHABA' },
+  { label: 'Local Dhaba', value: 'DHABA' },
   { label: 'Bakery / Sweets', value: 'BAKERY' },
   { label: 'Kirana Store', value: 'KIRANA' },
   { label: 'Hardware Store', value: 'HARDWARE_STORE' },

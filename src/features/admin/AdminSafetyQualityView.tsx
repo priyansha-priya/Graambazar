@@ -157,7 +157,7 @@ export const AdminSafetyQualityView: React.FC = () => {
             Food &amp; Grocery Safety, Quality &amp; Assessments
           </h1>
           <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
-            Monitor partner hygiene training, daily compliance checklists, examination scores, and field inspections across all villages.
+            Monitor partner hygiene training, daily compliance checklists, examination scores, and field inspections across all service areas.
           </p>
         </div>
       </div>
@@ -237,7 +237,7 @@ export const AdminSafetyQualityView: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search shop name, village, or certificate ID..."
+            placeholder="Search shop name, city, or certificate ID..."
             className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-full text-xs text-ink outline-none focus:border-brand"
           />
         </div>
@@ -289,7 +289,7 @@ export const AdminSafetyQualityView: React.FC = () => {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-page border-b border-line text-[11px] font-bold text-ink-muted uppercase tracking-wider">
-                <th className="py-3 px-4">Partner &amp; Village</th>
+                <th className="py-3 px-4">Partner &amp; City</th>
                 <th className="py-3 px-4">Track</th>
                 <th className="py-3 px-4">Training</th>
                 <th className="py-3 px-4 text-right">Checklist</th>

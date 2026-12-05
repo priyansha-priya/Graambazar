@@ -436,7 +436,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
           makeAdminItem(
             'ANALYTICS',
             'Reports & Analytics',
-            'Village-wise orders, vertical mix & growth charts',
+            'Orders by city, vertical mix & growth charts',
             'admin analytics reports charts trends export',
             <BarChart3 className="w-4 h-4 text-info" />
           ),
@@ -458,7 +458,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
           makeAdminItem(
             'APPLICATIONS',
             'Partner KYC & Review',
-            'Verify documents and approve new village merchants',
+            'Verify documents and approve new partners',
             'admin partner applications kyc onboarding approve',
             <UserCheck className="w-4 h-4 text-error" />,
             pendingApplicationsCount > 0 ? `${pendingApplicationsCount} pending` : undefined
@@ -480,15 +480,15 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
           makeAdminItem(
             'CUSTOMERS',
             'Customers Directory',
-            'Customer accounts, village mapping & order volume',
+            'Customer accounts, city coverage & order volume',
             'admin customers users directory buyers',
             <UserRound className="w-4 h-4 text-info" />
           ),
           makeAdminItem(
             'SELLER_COVERAGE',
             'Partner Coverage',
-            'Manage villages, pin codes & inter-village routes',
-            'admin villages service areas routes delivery zones',
+            'Manage service areas, pincodes & delivery routes',
+            'admin pincodes service areas routes delivery zones',
             <MapPin className="w-4 h-4 text-brand-ink" />
           ),
           makeAdminItem(
@@ -501,7 +501,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
           makeAdminItem(
             'DELIVERY_FLEET',
             'Delivery Partners & Fleet',
-            'Track riders, village assignments & delivery SLAs',
+            'Track riders, service-area assignments & delivery SLAs',
             'admin delivery fleet partners riders logistics',
             <Bike className="w-4 h-4 text-info" />
           ),
@@ -531,7 +531,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
           makeAdminItem(
             'MASTER_BRANDS',
             'Brand Master',
-            'Verified national, regional & local village brands',
+            'Verified national, regional & local brands',
             'master brands manufacturers labels',
             <Award className="w-4 h-4 text-warning" />
           ),
@@ -564,13 +564,6 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             <ListPlus className="w-4 h-4 text-warning" />
           ),
           makeAdminItem(
-            'MASTER_PACKAGING',
-            'Packaging Master',
-            'Leak-proof food boxes, eco bags & packing fees',
-            'master packaging containers boxes bags charges',
-            <PackageCheck className="w-4 h-4 text-info" />
-          ),
-          makeAdminItem(
             'MASTER_AVAILABILITY',
             'Availability & Stock Config',
             'Meal time slots, low-stock thresholds & auto-pause',
@@ -588,7 +581,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
           makeAdminItem(
             'OFFERS',
             'Offers & Coupons',
-            'Create village promo codes and discount campaigns',
+            'Create location-based promo codes and discount campaigns',
             'admin offers coupons discounts promo codes',
             <Tag className="w-4 h-4 text-brand-ink" />
           ),
@@ -610,7 +603,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
           makeAdminItem(
             'BROADCASTS',
             'Notifications & Broadcasts',
-            'Send village alerts, festival announcements & notices',
+            'Manage announcements and notices for customers and partners',
             'admin broadcasts notifications announcements alerts',
             <Megaphone className="w-4 h-4 text-brand-ink" />
           ),
@@ -639,7 +632,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
           makeAdminItem(
             'UDHARI',
             'Udhari Credit Oversight',
-            'Platform-wide village credit exposure & overdue flags',
+            'Platform-wide credit exposure & overdue flags',
             'admin udhari credit oversight ledger risk',
             <BookOpen className="w-4 h-4 text-warning" />
           ),

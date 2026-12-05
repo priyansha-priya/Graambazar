@@ -198,9 +198,10 @@ export const AdminReviewsView: React.FC = () => {
                     <Button
                       variant="primary"
                       size="sm"
-                      onClick={() => {
-                        moderateReview(rev.id, 'PUBLISHED', 'Verified and approved by Admin');
-                        showToast(`Published review for ${rev.sellerName}.`);
+                      onClick={async () => {
+                        if (await moderateReview(rev.id, 'PUBLISHED', 'Verified and approved by Admin')) {
+                          showToast(`Published review for ${rev.sellerName}.`);
+                        }
                       }}
                     >
                       Approve
@@ -211,9 +212,10 @@ export const AdminReviewsView: React.FC = () => {
                       variant="secondary"
                       size="sm"
                       leftIcon={<EyeOff className="w-3.5 h-3.5" />}
-                      onClick={() => {
-                        moderateReview(rev.id, 'HIDDEN', 'Hidden during moderation review');
-                        showToast(`Hidden review ${rev.id} from storefront.`);
+                      onClick={async () => {
+                        if (await moderateReview(rev.id, 'HIDDEN', 'Hidden during moderation review')) {
+                          showToast(`Hidden review ${rev.id} from storefront.`);
+                        }
                       }}
                     >
                       Hide
@@ -236,12 +238,13 @@ export const AdminReviewsView: React.FC = () => {
       <ConfirmDialog
         isOpen={Boolean(deleteId)}
         onClose={() => setDeleteId(null)}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (deleteId) {
-            deleteReview(deleteId);
-            showToast('Deleted abusive review permanently.');
+            if (await deleteReview(deleteId)) {
+              showToast('Deleted abusive review permanently.');
+              setDeleteId(null);
+            }
           }
-          setDeleteId(null);
         }}
         title="Delete Customer Review?"
         message="This permanently removes the review record and logs the deletion in the audit trail."

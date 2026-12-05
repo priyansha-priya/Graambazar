@@ -198,7 +198,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search business name, applicant, phone, or village..."
+            placeholder="Search business name, applicant, phone, city, or pincode..."
             className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand focus:bg-card"
           />
         </div>

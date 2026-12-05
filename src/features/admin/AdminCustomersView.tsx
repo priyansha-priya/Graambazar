@@ -36,7 +36,6 @@ const PAGE_SIZE = 8;
 export const AdminCustomersView: React.FC = () => {
   const {
     customers,
-    serviceAreas,
     toggleCustomerBlock,
     hasPermission,
   } = useAdmin();
@@ -45,7 +44,7 @@ export const AdminCustomersView: React.FC = () => {
   const canExport = hasPermission('CUSTOMERS', 'export');
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [villageFilter, setVillageFilter] = useState('ALL');
+  const [cityFilter, setCityFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'BLOCKED'>('ALL');
   const [udhariOnly, setUdhariOnly] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -80,17 +79,17 @@ export const AdminCustomersView: React.FC = () => {
         c.phone.toLowerCase().includes(q) ||
         c.email.toLowerCase().includes(q) ||
         c.landmark.toLowerCase().includes(q) ||
-        c.villageName.toLowerCase().includes(q);
-      const matchesVillage = villageFilter === 'ALL' || c.villageName === villageFilter;
+        `${c.city || c.villageName} ${c.pincode || c.villageId}`.toLowerCase().includes(q);
+      const matchesCity = cityFilter === 'ALL' || (c.city || c.villageName) === cityFilter;
       const matchesStatus = statusFilter === 'ALL' || c.status === statusFilter;
       const matchesUdhari = !udhariOnly || c.udhariBalancePaise > 0;
-      return matchesSearch && matchesVillage && matchesStatus && matchesUdhari;
+      return matchesSearch && matchesCity && matchesStatus && matchesUdhari;
     });
-  }, [customers, searchQuery, villageFilter, statusFilter, udhariOnly]);
+  }, [customers, searchQuery, cityFilter, statusFilter, udhariOnly]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, villageFilter, statusFilter, udhariOnly]);
+  }, [searchQuery, cityFilter, statusFilter, udhariOnly]);
 
   const totalPages = Math.max(1, Math.ceil(filteredCustomers.length / PAGE_SIZE));
   const paginatedCustomers = useMemo(() => {
@@ -103,12 +102,14 @@ export const AdminCustomersView: React.FC = () => {
   const activeCount = customers.filter((c) => c.status === 'ACTIVE').length;
   const blockedCount = customers.filter((c) => c.status === 'BLOCKED').length;
 
-  const villageNames = useMemo(() => {
+  const cityNames = useMemo(() => {
     const set = new Set<string>();
-    serviceAreas.forEach((a) => set.add(a.name));
-    customers.forEach((c) => set.add(c.villageName));
+    customers.forEach((customer) => {
+      const city = (customer.city || customer.villageName).trim();
+      if (city) set.add(city);
+    });
     return Array.from(set);
-  }, [serviceAreas, customers]);
+  }, [customers]);
 
   const openBlockModal = (customer: AdminCustomerRecord) => {
     setBlockTarget(customer);
@@ -116,7 +117,7 @@ export const AdminCustomersView: React.FC = () => {
     setBlockError('');
   };
 
-  const handleConfirmBlock = (e: React.FormEvent) => {
+  const handleConfirmBlock = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!blockTarget) return;
     if (blockTarget.status === 'ACTIVE' && !blockReason.trim()) {
@@ -124,11 +125,15 @@ export const AdminCustomersView: React.FC = () => {
       return;
     }
     const willBlock = blockTarget.status === 'ACTIVE';
-    toggleCustomerBlock(
+    const saved = await toggleCustomerBlock(
       blockTarget.id,
       willBlock,
       willBlock ? blockReason.trim() : 'Account restored by Admin after review'
     );
+    if (!saved) {
+      setBlockError('The account status could not be updated. Please try again.');
+      return;
+    }
     showToast(
       willBlock
         ? `Blocked ${blockTarget.name}'s account and logged to audit trail.`
@@ -141,7 +146,7 @@ export const AdminCustomersView: React.FC = () => {
 
   const resetFilters = () => {
     setSearchQuery('');
-    setVillageFilter('ALL');
+    setCityFilter('ALL');
     setStatusFilter('ALL');
     setUdhariOnly(false);
   };
@@ -154,7 +159,7 @@ export const AdminCustomersView: React.FC = () => {
         { header: 'Name', accessor: (c) => c.name },
         { header: 'Phone', accessor: (c) => c.phone },
         { header: 'Email', accessor: (c) => c.email },
-        { header: 'Village', accessor: (c) => c.villageName },
+        { header: 'City / Pincode', accessor: (c) => [c.city || c.villageName, c.pincode || c.villageId].filter(Boolean).join(' · ') },
         { header: 'Landmark', accessor: (c) => c.landmark },
         { header: 'Registered On', accessor: (c) => c.joinedAt },
         { header: 'Last Order Date', accessor: (c) => c.lastOrderAt },
@@ -168,7 +173,7 @@ export const AdminCustomersView: React.FC = () => {
   };
 
   const hasFilters = Boolean(
-    searchQuery || villageFilter !== 'ALL' || statusFilter !== 'ALL' || udhariOnly
+    searchQuery || cityFilter !== 'ALL' || statusFilter !== 'ALL' || udhariOnly
   );
 
   return (
@@ -192,7 +197,7 @@ export const AdminCustomersView: React.FC = () => {
               <Badge variant="primary">Buyer Directory</Badge>
             </div>
             <p className="text-xs text-ink-muted">
-              Monitor registered village buyers, lifetime spend, Udhari balances, complete order history, refunds, and COD abuse controls.
+              Monitor customer accounts, service locations, lifetime spend, Udhari balances, complete order history, refunds, and COD abuse controls.
             </p>
           </div>
 
@@ -221,7 +226,7 @@ export const AdminCustomersView: React.FC = () => {
         <KPICard
           title="Registered Customers"
           value={customers.length}
-          helperText={`${activeCount} active across ${villageNames.length} villages`}
+          helperText={`${activeCount} active across ${cityNames.length} cities`}
           icon={<Users className="w-5 h-5" />}
           iconBgClass="bg-brand-soft text-brand-ink"
           onClick={resetFilters}
@@ -273,20 +278,20 @@ export const AdminCustomersView: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by customer ID, name, phone, email, village, or landmark..."
+            placeholder="Search by customer ID, name, phone, email, city, pincode, or landmark..."
             className="w-full h-10 pl-10 pr-4 text-xs border border-line rounded-xl focus:outline-none focus:border-brand"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <select
-            aria-label="Filter customers by village"
-            value={villageFilter}
-            onChange={(e) => setVillageFilter(e.target.value)}
+            aria-label="Filter customers by city"
+            value={cityFilter}
+            onChange={(e) => setCityFilter(e.target.value)}
             className="h-10 px-3 text-xs font-semibold text-ink bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
           >
-            <option value="ALL">All Villages</option>
-            {villageNames.map((v) => (
+            <option value="ALL">All Cities</option>
+            {cityNames.map((v) => (
               <option key={v} value={v}>
                 {v}
               </option>
@@ -332,7 +337,7 @@ export const AdminCustomersView: React.FC = () => {
         <EmptyState
           icon={<Users className="w-7 h-7" />}
           title="No matching customers found"
-          description="Try clearing search keywords or switching the village/status filters."
+          description="Try clearing search keywords or switching the city/status filters."
           actionText="Reset Filters"
           onAction={resetFilters}
         />
@@ -345,7 +350,7 @@ export const AdminCustomersView: React.FC = () => {
                 <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                   <tr>
                     <th className="py-3.5 px-4">Customer</th>
-                    <th className="py-3.5 px-4">Village &amp; Landmark</th>
+                    <th className="py-3.5 px-4">City, Pincode &amp; Landmark</th>
                     <th className="py-3.5 px-4 text-right">Orders</th>
                     <th className="py-3.5 px-4 text-right">Lifetime Spend</th>
                     <th className="py-3.5 px-4 text-right">Udhari Due</th>
@@ -383,7 +388,7 @@ export const AdminCustomersView: React.FC = () => {
                       <td className="py-3.5 px-4">
                         <p className="font-semibold text-ink flex items-center gap-1">
                           <MapPin className="w-3 h-3 text-brand-ink shrink-0" />
-                          {c.villageName}
+                          {[c.city || c.villageName, c.pincode || c.villageId].filter(Boolean).join(' · ')}
                         </p>
                         <p className="text-[11px] text-ink-muted truncate max-w-[210px]">
                           {c.landmark}
@@ -472,7 +477,7 @@ export const AdminCustomersView: React.FC = () => {
                 <div className="text-xs text-ink-muted bg-page p-2.5 rounded-xl border border-line">
                   <p className="font-semibold text-ink flex items-center gap-1">
                     <MapPin className="w-3.5 h-3.5 text-brand-ink" />
-                    {c.villageName}
+                    {[c.city || c.villageName, c.pincode || c.villageId].filter(Boolean).join(' · ')}
                   </p>
                   <p className="text-[11px] text-ink-muted mt-0.5">{c.landmark}</p>
                 </div>
@@ -570,7 +575,7 @@ export const AdminCustomersView: React.FC = () => {
             <p className="text-xs text-ink-muted leading-relaxed">
               {blockTarget.status === 'ACTIVE'
                 ? 'Blocked customers cannot place new COD or online orders until restored by an Admin.'
-                : 'Restoring this account immediately re-enables ordering across Tazgo villages.'}
+                : 'Restoring this account immediately re-enables ordering across Tazgo service areas.'}
             </p>
             {blockTarget.status === 'ACTIVE' && (
               <div>

@@ -16,7 +16,7 @@ import {
   SellerPayoutRecord,
   UniversalProductRecord,
   VerticalConfigRecord,
-  VillageServiceAreaRecord,
+  ServiceAreaRecord,
 } from '../../../../types/admin';
 import { Order, OrderStatus } from '../../../../types/order';
 import { formatINR } from '../../../../utils/currency';
@@ -113,12 +113,12 @@ export interface DashboardKpiSummary {
   pendingSellerKyc: number;
   pendingApplicationsCount: number;
 
-  // Products & Villages
+  // Products & Service Areas
   totalProducts: number;
   activeProducts: number;
   inactiveProducts: number;
-  totalVillages: number;
-  activeVillages: number;
+  totalServiceAreas: number;
+  activeServiceAreas: number;
 
   // Finance (strictly delegated to computeFinanceOverview)
   finance: FinanceOverviewMetrics;
@@ -129,7 +129,7 @@ export function computeDashboardKpis(params: {
   orders: Order[];
   customers: AdminCustomerRecord[];
   products: UniversalProductRecord[];
-  serviceAreas: VillageServiceAreaRecord[];
+  serviceAreas: ServiceAreaRecord[];
   payouts: SellerPayoutRecord[];
   paymentTransactions: PaymentTransactionRecord[];
   refundLedger: RefundLedgerRecord[];
@@ -170,7 +170,7 @@ export function computeDashboardKpis(params: {
 
   const activeProducts = products.filter((p) => p.isActive).length;
   const inactiveProducts = products.length - activeProducts;
-  const activeVillages = serviceAreas.filter((v) => v.isActive).length;
+  const activeServiceAreas = serviceAreas.filter((v) => v.isActive).length;
 
   // Use finance.gmvPaise as single source of truth for Total GMV so KPI & Platform Revenue match 1:1
   const totalGmvPaise =
@@ -197,8 +197,8 @@ export function computeDashboardKpis(params: {
     totalProducts: products.length,
     activeProducts,
     inactiveProducts,
-    totalVillages: serviceAreas.length,
-    activeVillages,
+    totalServiceAreas: serviceAreas.length,
+    activeServiceAreas,
     finance,
   };
 }
@@ -456,9 +456,9 @@ export function computeTopSellingProducts(
     .slice(0, limit);
 }
 
-export interface VillageSalesRow {
+export interface ServiceAreaSalesRow {
   id: string;
-  villageName: string;
+  areaName: string;
   district?: string;
   isActive: boolean;
   totalOrders: number;
@@ -470,7 +470,7 @@ export interface VillageSalesRow {
   sharePct: number;
 }
 
-function normalizeVillageToken(raw?: string): string {
+function normalizeLocationToken(raw?: string): string {
   if (!raw) return '';
   return raw
     .toLowerCase()
@@ -481,36 +481,36 @@ function normalizeVillageToken(raw?: string): string {
     .trim();
 }
 
-export function computeVillageSalesOverview(
-  serviceAreas: VillageServiceAreaRecord[],
+export function computeServiceAreaSalesOverview(
+  serviceAreas: ServiceAreaRecord[],
   sellers: MasterSellerRecord[],
   orders: Order[],
   customers: AdminCustomerRecord[]
-): VillageSalesRow[] {
-  const rows: VillageSalesRow[] = [];
+): ServiceAreaSalesRow[] {
+  const rows: ServiceAreaSalesRow[] = [];
   const claimedOrderIds = new Set<string>();
 
   serviceAreas.forEach((area) => {
-    const token = normalizeVillageToken(area.name);
-    const idToken = normalizeVillageToken(area.id);
+    const token = normalizeLocationToken(area.name);
+    const idToken = normalizeLocationToken(area.id);
 
     const vSellers = sellers.filter(
       (s) =>
         s.villageId === area.id ||
-        normalizeVillageToken(s.villageName) === token ||
-        normalizeVillageToken(s.villageId) === idToken
+        normalizeLocationToken(s.villageName) === token ||
+        normalizeLocationToken(s.villageId) === idToken
     );
 
     const vOrders = orders.filter((o) => {
-      const oTok = normalizeVillageToken(o.villageId);
-      const addrTok = normalizeVillageToken(o.deliveryAddress?.villageName);
+      const oTok = normalizeLocationToken(o.villageId);
+      const addrTok = normalizeLocationToken(o.deliveryAddress?.villageName);
       return oTok === token || oTok === idToken || addrTok === token;
     });
     vOrders.forEach((o) => claimedOrderIds.add(o.id));
 
     const vCustomers = customers.filter((c) => {
-      const cTok = normalizeVillageToken(c.villageName);
-      const cIdTok = normalizeVillageToken(c.villageId);
+      const cTok = normalizeLocationToken(c.city || c.villageName);
+      const cIdTok = normalizeLocationToken(c.pincode || c.villageId);
       return cTok === token || cIdTok === token || cIdTok === idToken;
     });
 
@@ -522,7 +522,7 @@ export function computeVillageSalesOverview(
 
     rows.push({
       id: area.id,
-      villageName: area.name,
+      areaName: area.name,
       district: area.district,
       isActive: area.isActive,
       totalOrders: Math.max(sellerOrders, vOrders.length),
@@ -535,13 +535,13 @@ export function computeVillageSalesOverview(
     });
   });
 
-  // Also surface any live orders from neighboring/pilot villages not yet in serviceAreas
+  // Also include live orders from locations not yet listed in serviceAreas.
   const extraMap = new Map<string, { name: string; orders: Order[] }>();
   orders.forEach((o) => {
     if (claimedOrderIds.has(o.id)) return;
     const rawName = o.deliveryAddress?.villageName || o.villageId;
     if (!rawName) return;
-    const key = normalizeVillageToken(rawName);
+    const key = normalizeLocationToken(rawName);
     const prettyName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
     const prev = extraMap.get(key) || { name: prettyName, orders: [] };
     prev.orders.push(o);
@@ -555,7 +555,7 @@ export function computeVillageSalesOverview(
     const uniqueCustomerPhones = new Set(val.orders.map((o) => o.customerPhone)).size;
     rows.push({
       id: `extra-${key}`,
-      villageName: val.name,
+      areaName: val.name,
       district: 'Pilot Zone',
       isActive: true,
       totalOrders: val.orders.length,

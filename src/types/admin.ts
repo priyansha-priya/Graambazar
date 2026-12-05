@@ -14,7 +14,6 @@ export type AdminModuleKey =
   | 'MASTER_ATTRIBUTES'
   | 'MASTER_VARIANTS'
   | 'MASTER_ADDONS'
-  | 'MASTER_PACKAGING'
   | 'MASTER_AVAILABILITY'
   | 'PRODUCTS'
   | 'APPLICATIONS'
@@ -363,44 +362,16 @@ export interface BrandMasterRecord {
 export interface VariantSizeMasterRecord {
   id: string;
   sku: string;
-  name: string; // e.g., "Aashirvaad Atta 5 Kg Pack" or "Paneer Butter Masala Full Plate"
-  sizeLabel: string; // e.g., "5 Kg", "Full Plate", "Large 12\""
+  name: string;
+  sizeLabel: string;
   vertical: string;
   categoryId: string;
+  /** Legacy API field carrying catalog_items.family_key. */
   productId?: string;
   unitId: string;
   unitQuantity: number;
   mrpPaise: number;
-  sellingPricePaise: number;
-  stockQuantity: number;
-  lowStockThreshold: number;
   attributes?: Record<string, string>;
-  isActive: boolean;
-}
-
-export type PackagingMaterialType =
-  | 'FOOD_CONTAINER'
-  | 'THERMAL_BOX'
-  | 'ECO_BAG'
-  | 'SEALED_POUCH'
-  | 'BOTTLE_JAR'
-  | 'CORRUGATED_CARTON';
-
-export interface PackagingMasterRecord {
-  id: string;
-  code: string;
-  name: string;
-  hindiName?: string;
-  materialType: PackagingMaterialType;
-  capacityLabel: string; // e.g., "500 ml", "Up to 5 kg"
-  unitId?: string;
-  feePaise: number;
-  isFoodGrade: boolean;
-  isEcoFriendly: boolean;
-  isLeakProof: boolean;
-  verticals: string[];
-  categoryIds: string[];
-  productIds: string[];
   isActive: boolean;
 }
 
@@ -485,7 +456,7 @@ export interface UniversalProductRecord {
   updatedAt: string;
 }
 
-export interface VillageServiceAreaRecord {
+export interface ServiceAreaRecord {
   id: string;
   name: string;
   postalCode: string;
@@ -617,6 +588,9 @@ export interface AdminCustomerRecord {
   name: string;
   phone: string;
   email: string;
+  /** Normalized display fields; backend still emits the legacy aliases below. */
+  pincode?: string;
+  city?: string;
   villageId: string;
   villageName: string;
   landmark: string;

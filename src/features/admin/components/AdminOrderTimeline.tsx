@@ -137,7 +137,7 @@ export const AdminOrderTimeline: React.FC<AdminOrderTimelineProps> = ({ order })
       label: isPickup ? 'Ready for Pickup' : 'Ready for Delivery',
       description: isPickup
         ? 'Packed and waiting at store counter for customer pickup'
-        : 'Packed and ready for village runner dispatch',
+        : 'Packed and ready for delivery partner dispatch',
       state: resolveStepState(4, Boolean(readyEv)),
       timestamp: readyEv?.timestamp,
       actorRole: readyEv?.actorRole,
@@ -152,7 +152,7 @@ export const AdminOrderTimeline: React.FC<AdminOrderTimelineProps> = ({ order })
       label: 'Out for Delivery',
       description: order.assignedRunnerName
         ? `Dispatched with ${order.assignedRunnerName}`
-        : 'Dispatched towards village delivery landmark',
+        : 'Dispatched to the delivery address',
       state: resolveStepState(5, Boolean(outEv)),
       timestamp: outEv?.timestamp,
       actorRole: outEv?.actorRole,

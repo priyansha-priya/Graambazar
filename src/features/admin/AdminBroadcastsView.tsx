@@ -18,7 +18,7 @@ import { Select } from '../../components/ui/Select';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 
 export const AdminBroadcastsView: React.FC = () => {
-  const { broadcasts, serviceAreas, sendBroadcast, deleteBroadcast, hasPermission } = useAdmin();
+  const { broadcasts, sendBroadcast, deleteBroadcast, hasPermission } = useAdmin();
   const canManage = hasPermission('BROADCASTS', 'manage');
 
   const [composeOpen, setComposeOpen] = useState(false);
@@ -40,32 +40,22 @@ export const AdminBroadcastsView: React.FC = () => {
     setTimeout(() => setToastMsg(null), 3200);
   };
 
-  const estimateReach = () => {
-    if (form.audience === 'ALL_CUSTOMERS') return 1280;
-    if (form.audience === 'ALL_SELLERS') return 42;
-    if (form.audience === 'VILLAGE_CUSTOMERS') return 460;
-    return 16;
-  };
-
-  const handleDispatch = (e: React.FormEvent) => {
+  const handleDispatch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.title.trim() || !form.message.trim()) return;
-    sendBroadcast({
+    const saved = await sendBroadcast({
       title: form.title.trim(),
       message: form.message.trim(),
       channel: form.channel,
       audience: form.audience,
       targetVillage: form.audience.startsWith('VILLAGE') ? form.targetVillage : 'ALL',
       priority: form.priority,
-      estimatedReach: estimateReach(),
+      estimatedReach: 0,
       status: form.status,
       scheduledFor: form.status === 'SCHEDULED' ? form.scheduledFor : undefined,
     });
-    showToast(
-      form.status === 'SENT'
-        ? `Broadcast "${form.title.trim()}" sent via ${form.channel}.`
-        : `Broadcast "${form.title.trim()}" scheduled.`
-    );
+    if (!saved) return;
+    showToast('Broadcast record saved.');
     setComposeOpen(false);
     setForm({
       title: '',
@@ -87,11 +77,11 @@ export const AdminBroadcastsView: React.FC = () => {
       <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-ink">Notifications &amp; Village Broadcasts</h1>
+            <h1 className="text-xl font-black text-ink">Broadcasts &amp; Notifications</h1>
             <Badge variant="primary">WhatsApp · SMS · App Push</Badge>
           </div>
           <p className="text-xs text-ink-muted">
-            Send village launch announcements, festive offers, weather/delivery alerts, and partner reminders.
+            Manage announcement records for customers and partners. Delivery counts reflect values returned by the server.
           </p>
         </div>
 
@@ -119,21 +109,21 @@ export const AdminBroadcastsView: React.FC = () => {
         <KPICard
           title="Total Campaigns"
           value={broadcasts.length}
-          helperText="Sent & scheduled broadcasts"
+          helperText="Sent & scheduled records"
           icon={<Megaphone className="w-5 h-5" />}
           iconBgClass="bg-brand-soft text-brand-ink"
         />
         <KPICard
           title="Messages Delivered"
           value={totalDelivered.toLocaleString('en-IN')}
-          helperText="97.2% avg delivery rate"
+          helperText="Reported by the server"
           icon={<Users className="w-5 h-5" />}
           iconBgClass="bg-info-soft text-info"
         />
         <KPICard
           title="Scheduled Upcoming"
           value={broadcasts.filter((b) => b.status === 'SCHEDULED').length}
-          helperText="Queued for village dispatch"
+          helperText="Scheduled records"
           icon={<Bell className="w-5 h-5" />}
           iconBgClass="bg-warning-soft text-warning"
         />
@@ -147,7 +137,7 @@ export const AdminBroadcastsView: React.FC = () => {
               <tr>
                 <th className="py-3.5 px-4">Announcement</th>
                 <th className="py-3.5 px-4">Channel &amp; Audience</th>
-                <th className="py-3.5 px-4">Target Village</th>
+                <th className="py-3.5 px-4">Target Location</th>
                 <th className="py-3.5 px-4">Reach / Delivered</th>
                 <th className="py-3.5 px-4">Status</th>
                 {canManage && <th className="py-3.5 px-4 text-right">Action</th>}
@@ -162,9 +152,9 @@ export const AdminBroadcastsView: React.FC = () => {
                   </td>
                   <td className="py-3.5 px-4">
                     <p className="font-semibold text-ink">{b.channel.replace('_', ' ')}</p>
-                    <p className="text-[11px] text-ink-muted">{b.audience.replace(/_/g, ' ')}</p>
+                    <p className="text-[11px] text-ink-muted">{b.audience.replace('VILLAGE_', 'PINCODE ').replace(/_/g, ' ')}</p>
                   </td>
-                  <td className="py-3.5 px-4 font-semibold text-ink">{b.targetVillage}</td>
+                  <td className="py-3.5 px-4 font-semibold text-ink">{b.targetVillage === 'ALL' ? 'All locations' : b.targetVillage}</td>
                   <td className="py-3.5 px-4">
                     <p className="font-bold text-ink">
                       {b.deliveredCount} / {b.estimatedReach}
@@ -177,7 +167,7 @@ export const AdminBroadcastsView: React.FC = () => {
                       size="sm"
                       dot
                     >
-                      {b.status}
+                    {b.status === 'SENT' ? 'RECORDED' : b.status}
                     </Badge>
                   </td>
                   {canManage && (
@@ -189,6 +179,13 @@ export const AdminBroadcastsView: React.FC = () => {
                   )}
                 </tr>
               ))}
+              {broadcasts.length === 0 && (
+                <tr>
+                  <td colSpan={canManage ? 6 : 5} className="px-4 py-10 text-center text-sm text-ink-muted">
+                    No broadcast records are available from the server yet.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -198,8 +195,8 @@ export const AdminBroadcastsView: React.FC = () => {
       <Modal
         isOpen={composeOpen}
         onClose={() => setComposeOpen(false)}
-        title="Compose Village Broadcast"
-        description="Send targeted announcements via WhatsApp, SMS, or App Notification."
+        title="Create Broadcast Record"
+        description="Save an announcement record for the selected audience. A delivery provider is not connected yet."
         size="md"
       >
         <form onSubmit={handleDispatch} className="space-y-4 text-left">
@@ -218,7 +215,7 @@ export const AdminBroadcastsView: React.FC = () => {
               rows={4}
               value={form.message}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
-              placeholder="Write clear Hindi / Hinglish / English notice for villagers or shopkeepers..."
+              placeholder="Write a clear notice for customers or partners..."
               className="w-full p-3 text-xs border border-line rounded-xl focus:outline-none focus:border-brand"
               required
             />
@@ -239,43 +236,34 @@ export const AdminBroadcastsView: React.FC = () => {
               label="Target Audience"
               value={form.audience}
               onChange={(e) => setForm({ ...form, audience: e.target.value as BroadcastMessageRecord['audience'] })}
+              helperText="Pincode targeting is unavailable until the backend accepts the current area audience values."
               options={[
                 { value: 'ALL_CUSTOMERS', label: 'All Customers' },
                 { value: 'ALL_SELLERS', label: 'All Registered Partners' },
-                { value: 'VILLAGE_CUSTOMERS', label: 'Specific Village Customers' },
-                { value: 'VILLAGE_SELLERS', label: 'Specific Village Partners' },
               ]}
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {form.audience.startsWith('VILLAGE') && (
-              <Select
-                label="Select Village"
-                value={form.targetVillage}
-                onChange={(e) => setForm({ ...form, targetVillage: e.target.value })}
-                options={serviceAreas.map((a) => ({ value: a.name, label: a.name }))}
-              />
-            )}
             <Select
-              label="Dispatch Timing"
+              label="Record Status"
               value={form.status}
               onChange={(e) => setForm({ ...form, status: e.target.value as 'SENT' | 'SCHEDULED' })}
               options={[
-                { value: 'SENT', label: 'Send Immediately' },
-                { value: 'SCHEDULED', label: 'Schedule for Later' },
+                { value: 'SENT', label: 'Save as recorded' },
+                { value: 'SCHEDULED', label: 'Save as scheduled record' },
               ]}
             />
           </div>
           <div className="p-3 rounded-xl bg-page border border-line text-xs flex items-center justify-between">
-            <span className="text-ink-muted">Estimated Audience Reach</span>
-            <span className="font-bold text-brand-ink">{estimateReach()} recipients</span>
+            <span className="text-ink-muted">Estimated reach</span>
+            <span className="font-bold text-brand-ink">Not available</span>
           </div>
           <div className="flex justify-end gap-2 pt-2 border-t border-line">
             <Button variant="secondary" size="sm" type="button" onClick={() => setComposeOpen(false)}>
               Cancel
             </Button>
             <Button variant="primary" size="sm" type="submit" leftIcon={<Send className="w-3.5 h-3.5" />}>
-              {form.status === 'SENT' ? 'Send Broadcast' : 'Schedule Broadcast'}
+              {form.status === 'SENT' ? 'Save Broadcast Record' : 'Save Scheduled Record'}
             </Button>
           </div>
         </form>
@@ -284,12 +272,13 @@ export const AdminBroadcastsView: React.FC = () => {
       <ConfirmDialog
         isOpen={Boolean(deleteId)}
         onClose={() => setDeleteId(null)}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (deleteId) {
-            deleteBroadcast(deleteId);
-            showToast('Removed broadcast record.');
+            if (await deleteBroadcast(deleteId)) {
+              showToast('Removed broadcast record.');
+              setDeleteId(null);
+            }
           }
-          setDeleteId(null);
         }}
         title="Delete Broadcast Record?"
         message="This removes the announcement from your broadcast history log."

@@ -110,7 +110,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
 
   // Filter & pagination state
   const [searchQuery, setSearchQuery] = useState('');
-  const [villageFilter, setVillageFilter] = useState<string>('ALL');
+  const [pincodeFilter, setPincodeFilter] = useState<string>('ALL');
   const [verticalFilter, setVerticalFilter] = useState<string>('ALL');
   const [kycFilter, setKycFilter] = useState<KycFilterValue>('ALL');
   const [statusFilter, setStatusFilter] = useState<StoreStatusFilterValue>('ALL');
@@ -236,7 +236,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
 
   const clearAllFilters = () => {
     setSearchQuery('');
-    setVillageFilter('ALL');
+    setPincodeFilter('ALL');
     setVerticalFilter('ALL');
     setKycFilter('ALL');
     setStatusFilter('ALL');
@@ -274,7 +274,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
 
   const hasActiveFilters = Boolean(
     searchQuery.trim() ||
-      villageFilter !== 'ALL' ||
+      pincodeFilter !== 'ALL' ||
       verticalFilter !== 'ALL' ||
       kycFilter !== 'ALL' ||
       statusFilter !== 'ALL' ||
@@ -303,7 +303,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
         if (!matched) return false;
       }
 
-      if (villageFilter !== 'ALL' && s.villageId !== villageFilter) return false;
+      if (pincodeFilter !== 'ALL' && s.villageId !== pincodeFilter) return false;
 
       if (
         verticalFilter !== 'ALL' &&
@@ -361,7 +361,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
     sellers,
     sellerMetricsMap,
     searchQuery,
-    villageFilter,
+    pincodeFilter,
     verticalFilter,
     kycFilter,
     statusFilter,
@@ -377,7 +377,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
     setCurrentPage(1);
   }, [
     searchQuery,
-    villageFilter,
+    pincodeFilter,
     verticalFilter,
     kycFilter,
     statusFilter,
@@ -445,7 +445,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
         { header: 'Shop / Partner Name', accessor: (s) => s.name },
         { header: 'Owner Name', accessor: (s) => s.ownerName },
         { header: 'Phone Number', accessor: (s) => s.phone },
-        { header: 'Locality', accessor: (s) => s.villageName },
+        { header: 'City / Locality', accessor: (s) => s.villageName },
         { header: 'Pincode', accessor: (s) => s.pinCode ?? s.villageId },
         {
           header: 'Business Category / Vertical',
@@ -732,7 +732,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
               )}
             </div>
             <p className="text-xs text-ink-muted">
-              Monitor village merchants, verify KYC documents, inspect Partner 360° profiles, and govern store lifecycle statuses.
+              Monitor partner stores, verify KYC documents, inspect Partner 360° profiles, and govern store lifecycle statuses.
             </p>
           </div>
 
@@ -867,8 +867,8 @@ export const AdminSellerDirectoryView: React.FC = () => {
           {/* Shop pincode filter */}
           <select
             aria-label="Filter by shop pincode"
-            value={villageFilter}
-            onChange={(e) => setVillageFilter(e.target.value)}
+            value={pincodeFilter}
+            onChange={(e) => setPincodeFilter(e.target.value)}
             className="h-10 px-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand cursor-pointer"
           >
             <option value="ALL">All pincodes</option>
@@ -997,7 +997,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
         <EmptyState
           icon={<Store className="w-7 h-7" />}
           title="No partners match your filters"
-          description="Try broadening your search, KYC status, village, registration date, or performance filters."
+          description="Try broadening your search, KYC status, pincode, registration date, or performance filters."
           actionText="Reset All Filters"
           onAction={clearAllFilters}
         />
@@ -1087,7 +1087,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
                           {seller.phone}
                         </td>
 
-                        {/* Village */}
+                        {/* City / Pincode */}
                         <td className="py-3.5 px-3 whitespace-nowrap">
                           <p className="font-semibold text-ink">{seller.villageName}</p>
                           <p className="text-[10px] text-ink-muted font-mono">{seller.pinCode}</p>
@@ -1240,7 +1240,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
                     </Badge>
                   </div>
 
-                  {/* Contact, Village, Verticals, Registration */}
+                  {/* Contact, Location, Verticals, Registration */}
                   <div className="grid grid-cols-2 gap-2 text-[11px] text-ink-muted bg-page rounded-xl p-2.5 border border-line">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <Phone className="w-3.5 h-3.5 text-ink-muted shrink-0" />

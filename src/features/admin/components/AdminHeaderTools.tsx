@@ -131,9 +131,9 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
 
     if (!q) {
       const quickJumps: QuickResult[] = [
-        { id: 'nav_customers', category: 'Quick Jump', title: 'Customers Management', subtitle: `${customers.length} registered village buyers`, targetView: 'CUSTOMERS' },
+        { id: 'nav_customers', category: 'Quick Jump', title: 'Customers Management', subtitle: `${customers.length} registered customers`, targetView: 'CUSTOMERS' },
         { id: 'nav_payouts', category: 'Quick Jump', title: 'Payments & Partner Payouts', subtitle: `${pendingPayoutsCount} pending settlement batches`, targetView: 'PAYOUTS' },
-        { id: 'nav_analytics', category: 'Quick Jump', title: 'Reports & Analytics', subtitle: 'GMV trends, payment mix & village growth', targetView: 'ANALYTICS' },
+        { id: 'nav_analytics', category: 'Quick Jump', title: 'Reports & Analytics', subtitle: 'GMV trends, payment mix & city growth', targetView: 'ANALYTICS' },
         { id: 'nav_banners', category: 'Quick Jump', title: 'Home Banners & CMS', subtitle: 'Manage hero promos, featured shops & policies', targetView: 'CMS_BANNERS' },
       ];
       return quickJumps.filter((r) => hasPermission(r.targetView, 'view'));
@@ -190,8 +190,8 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
     serviceAreas.forEach((v) => {
       if (v.name.toLowerCase().includes(q) || v.postalCode.includes(q)) {
         results.push({
-          id: `vil_${v.id}`,
-          category: 'Village',
+          id: `area_${v.id}`,
+          category: 'Service Area',
           title: v.name,
           subtitle: `PIN ${v.postalCode} • ${v.district}`,
           targetView: 'SELLER_COVERAGE',
@@ -298,7 +298,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
                   autoFocus
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search partners, customers, order IDs, products, or villages..."
+                  placeholder="Search partners, customers, order IDs, products, cities, or pincodes..."
                   className="flex-1 text-sm text-ink placeholder-ink-subtle outline-none bg-transparent"
                 />
                 <button

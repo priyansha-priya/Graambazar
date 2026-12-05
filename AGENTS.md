@@ -170,10 +170,12 @@ town or village. This repo is the React app; the API lives in the separate `back
       suspended wording; the account menu keeps a non-admin's own name with no admin role
 - [ ] **Admin Phase B**: B1 is done (orders read return / refund info and `refundedPaise`; fee
       rules, offers, tax slabs, cancellation rules, payouts and refunds save server-first with the
-      server's ids and audit; finance screens say city, offers target a pincode). B2 is left:
-      masters (retire packaging), banners and broadcasts, customers, support, reviews, safety (the
-      Phase 6 shape changes below). Those screens still call their pincode lists "villages"
-      (`serviceAreas` is now built from seller coverage, one entry per shop pincode)
+      server's ids and audit; finance screens say city, offers target a pincode). B2: masters,
+      banners, broadcasts, customers, support and reviews now use the adopted server shapes, and
+      admin location labels use city / pincode wording. Safety remains pending the server-authoritative
+      grading work; targeted broadcasts are blocked by a backend enum/schema mismatch. Broadcast APIs
+      currently save announcement records only; actual SMS, WhatsApp or push delivery needs a separate
+      provider integration later.
 - [x] **Profile & settings**: account menu item and page (photo, name, mobile, email, password), no
       role label for guests, mobile + password sign-in, forgot password by mobile OTP or email link
 - [x] **URL routing**: `react-router-dom` (`BrowserRouter` in `main.tsx`); every portal,
@@ -218,18 +220,18 @@ town or village. This repo is the React app; the API lives in the separate `back
   the cap (send `null`, not `undefined`, when the field is emptied: `AdminOffersView.tsx` handleSave).
   Finance creates and updates now return 409 for duplicate coupon / cancellation rule codes and 400 with
   a readable `error` for invalid values or an unknown vertical (was 500 "Unable to …"). Masters writes
-  are audited on the server, so the `logAuditEvent` calls for masters in `src/contexts/AdminContext.tsx`
-  write a second audit row for every change: remove them with the masters work in Admin Phase B2.
+  are audited on the server; duplicate client `logAuditEvent` calls were removed from the masters in
+  `src/contexts/AdminContext.tsx`.
 - **Reverse geocoding (adopted):** `GET /api/location/reverse?lat=&lng=` returns `{ location: { pincode, city,
   state, area, latitude, longitude } }` (400 outside India, 404 no pincode, 429 too many, 502/503 unavailable;
   `error` is a message to show). Used by `lookupPlace` / `locateMe` in `src/contexts/LocationContext.tsx`: the
   picker's "Use my current location" and the address form fill empty pincode / city / state.
 
-- `GET /api/catalog/masters`: `packagingMasters: [records] → []`; `variantMasters` now represents `catalog_items` (UUID `id`, schema `categoryId`/`unitId`, `family_key` in `productId`, shared catalog MRP). Per-store `sellingPricePaise`, `stockQuantity`, and `lowStockThreshold` are removed from this shared catalog list; store values come from products. Consumers: `src/contexts/AdminContext.tsx`, `src/features/admin/masters/ProductVariantSizeMasterView.tsx`, `src/features/seller/components/SellerAddProductModal.tsx`, and `src/features/seller/SellerCatalogView.tsx`. `src/features/admin/masters/PackagingMasterView.tsx` must be retired or hidden.
+- **Adopted:** `GET /api/catalog/masters` returns `packagingMasters: []`; the admin packaging master is retired. `variantMasters` represents `catalog_items` (UUID `id`, schema `categoryId`/`unitId`, `family_key` in `productId`, shared catalog MRP), with per-store selling price and stock read from store products. Consumers: `src/contexts/AdminContext.tsx` and `src/features/admin/masters/ProductVariantSizeMasterView.tsx`.
 
 ### Phase 6 backend shape changes to adopt
 
-- Exact Phase 6 response changes still to adopt (envelopes and field names are retained; the finance and offer parts are done): `GET /api/admin/customers` keeps `villageId` / `villageName` but now returns pincode / city; `GET /api/admin/cms/banners` and `/api/admin/broadcasts` keep `targetVillage` but return pincode, city, or state. UUIDs replace legacy IDs in `id` fields on engagement and safety records. Consumers: `src/contexts/AdminContext.tsx`, `src/features/admin/AdminCustomersView.tsx`, `src/features/admin/AdminCmsBannersView.tsx`, `src/features/admin/AdminBroadcastsView.tsx`, and `src/features/admin/AdminSupportView.tsx`.
+- **Adopted for engagement:** `GET /api/admin/customers` keeps `villageId` / `villageName` but returns pincode / city; banners and broadcasts keep `targetVillage` but return pincode, city, or state. Engagement record UUIDs and server-confirmed writes are consumed by `src/contexts/AdminContext.tsx` and the customer, banner, broadcast, support and review views. Broadcast audience targeting still needs backend enum/schema alignment before it can be used.
 - Safety profile keys continue to accept legacy seller aliases such as `seller_gupta_kirana`; `sellerId` matches the requested alias or actual slug. Admin inspection outcome `WARNING` maps to schema value `WARNING_ISSUED` and back to `WARNING` in the response. Consumers: `src/contexts/SafetyContext.tsx` and `src/features/admin/AdminSafetyQualityView.tsx`.
 
 ### Seller portal & guard backend shape changes to adopt
