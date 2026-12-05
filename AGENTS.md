@@ -145,8 +145,9 @@ town or village. This repo is the React app; the API lives in the separate `back
       runners), sidebar store card and pause, and the seller account menu use the signed-in user's
       real store (`my-stores`); signed-out and no-store states. Every seller screen follows the one
       store choice (Analytics and Safety switchers list the real stores, shown with 2+; the safety
-      track comes from the store's vertical); signing out drops it. Analytics figures, dispatch
-      details, settings and safety progress are still demo data
+      track comes from the store's vertical); signing out drops it. Store Analytics uses only
+      `GET /api/seller/:sellerCode/analytics` (zeros and "No orders" when there are none, no demo
+      figures). Dispatch details, settings and safety progress are still demo data
 - [x] **Seller stock & menu**: Menu &
       Products and Inventory & Stock on `/api/seller/:sellerCode/products` (+ `catalog-listings` for
       quick stores) via `useStoreProducts`; edit price / MRP / stock / prep time / max per order,
