@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import {
   CustomerCreditProfile,
   CreditLedgerEntry,
@@ -66,11 +66,13 @@ export const UdhariProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   const [ledgerEntries, setLedgerEntries] = useState<CreditLedgerEntry[]>([]);
   const [disputes, setDisputes] = useState<CreditDispute[]>([]);
 
+  const udhariOff = useRef(false);
   const udhariRequest = useCallback(
     async <T,>(url: string, init: RequestInit): Promise<T | null> => {
       try {
         const headers = await getAuthHeaders();
         if (!headers) return null;
+        if (udhariOff.current) return null;
         const res = await fetch(url, {
           ...init,
           headers: {
@@ -78,6 +80,9 @@ export const UdhariProvider: React.FC<{ children: ReactNode }> = ({ children }) 
             ...(init.headers || {}),
           },
         });
+        // Udhari is switched off on the server (503 UDHARI_NOT_AVAILABLE until it is rebuilt):
+        // stop asking until the page is reloaded.
+        if (res.status === 503) udhariOff.current = true;
         if (!res.ok) return null;
         return (await res.json()) as T;
       } catch (error) {

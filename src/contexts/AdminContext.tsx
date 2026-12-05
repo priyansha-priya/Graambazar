@@ -881,7 +881,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         fetch('/api/catalog/masters'),
         fetch('/api/catalog/categories'),
         // Admins (session cookie) get every product; everyone else the public, approved list.
-        fetch('/api/admin/products').then((r) => (r.ok ? r : fetch('/api/catalog/products'))),
+        // Signed out: straight to the public list (asking the admin route first only logs a 401).
+        hasAuth
+          ? fetch('/api/admin/products').then((r) => (r.ok ? r : fetch('/api/catalog/products')))
+          : fetch('/api/catalog/products'),
         hasAuth && authHeaders
           ? fetch('/api/admin/sellers', { headers: authHeaders }).then((r) =>
               r.ok ? r : fetch('/api/catalog/admin-sellers')
