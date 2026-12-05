@@ -116,11 +116,15 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   }, []);
 
   const runnersRequest = useRef(0);
+  const runnersFor = useRef<string | null>(null);
   const refreshSellerRunners = useCallback(async () => {
     // Only the latest request may set the list (a slow reply for the previous store is ignored).
     const requestId = ++runnersRequest.current;
-    setRunners([]);
-    if (!authUser || managedStoreId !== activeSellerId) return;
+    // A reload for the same store keeps the list on screen; another store or user starts empty.
+    const key = authUser && managedStoreId === activeSellerId ? `${authUser.uid}:${activeSellerId}` : null;
+    if (runnersFor.current !== key) setRunners([]);
+    runnersFor.current = key;
+    if (!key) return;
     try {
       const headers = await getAuthHeaders();
       if (!headers) return;

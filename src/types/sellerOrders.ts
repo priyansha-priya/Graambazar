@@ -44,6 +44,9 @@ export interface SellerOrder {
   paymentMethod: string;
   paymentStatus: string;
   totalPaise: number;
+  /** The shop runner taking a delivery order (`assign-runner`). */
+  assignedRunnerId?: string;
+  assignedRunnerName?: string;
   acceptDeadlineAt?: string;
   cancellation?: { cancelledBy: string; reason: string; cancelledAt: string };
   items: Array<{

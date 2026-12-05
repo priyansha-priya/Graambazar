@@ -148,7 +148,12 @@ town or village. This repo is the React app; the API lives in the separate `back
       store choice (Analytics and Safety switchers list the real stores, shown with 2+; the safety
       track comes from the store's vertical); signing out drops it. Store Analytics uses only
       `GET /api/seller/:sellerCode/analytics` (zeros and "No orders" when there are none, no demo
-      figures). Dispatch details, settings and safety progress are still demo data
+      figures). Store Settings loads and saves `GET|PATCH /api/seller/:sellerCode/profile` (name, phone,
+      opening hours from two time pickers as "HH:MM AM - HH:MM PM", delivery distance, minimum order,
+      delivery and packaging fees in whole paise; FSSAI badge from `fssaiVerified`; no UPI, COD only).
+      Dispatch lists the store's DELIVERY orders from `SellerOrdersContext` ("Ready to send" =
+      `ready_for_delivery`, "Out for delivery"), assigns a runner with `POST …/orders/:orderNumber/assign-runner`
+      and shows only `nextActions`. Safety progress is still demo data
 - [x] **Seller stock & menu**: Menu &
       Products and Inventory & Stock on `/api/seller/:sellerCode/products` (+ `catalog-listings` for
       quick stores) via `useStoreProducts`; edit price / MRP / stock / prep time / max per order,
@@ -229,8 +234,6 @@ town or village. This repo is the React app; the API lives in the separate `back
 
 ### Seller portal & guard backend shape changes to adopt
 
-- `/api/seller/:sellerCode/*` (all routes except public `GET /api/seller/:sellerCode/profile`) now enforce `requireSellerAccess` (store `ownerUserId` or admin role from DB) and return `404` for unauthorized users or other stores; `GET /api/seller/:sellerCode/profile` and `GET /api/catalog/seller-profiles` return public operational fields only (no bank details or private owner fields) and `PATCH /api/seller/:sellerCode/profile` ignores `upiId`. Consumers: `src/contexts/SellerContext.tsx`, `src/features/seller/SellerSettingsView.tsx`.
-- `/api/seller/:sellerCode/runners` and `POST /api/seller/:sellerCode/orders/:orderNumber/assign-runner`: runner `id` is now a UUID from `seller_runners` (no `externalId`), `sellerId` is the store slug, `activeOrdersCount` is computed from active orders, and `assign-runner` returns `404` if either the runner or order does not belong to the store. Consumers: `src/contexts/SellerContext.tsx`, `src/features/seller/SellerDispatchView.tsx`.
 - `/api/seller/:sellerCode/orders` and `PATCH /api/seller/:sellerCode/orders/:orderNumber/status`: order `id` is now a UUID (replacing `ord_db_<n>`), `villageId` is removed, and records include `deliveryPincode`, `deliveryCity`, `deliveryState`, `deliveryDistanceKm`, `vertical`, `orderFlow`, `statusLabel`, `handlingFeePaise`, `smallCartFeePaise`, `taxPaise`, and `items[].id`/`selectedOptions`/`variantId`/`variantLabel`. Status transitions enforce vertical policies and `orders.seller_id = guarded store` (returning `{ order: { id, orderNumber, status, statusLabel, paymentStatus } }`). Consumers: `src/contexts/SellerContext.tsx`, `src/features/seller/SellerOrdersTerminal.tsx`.
 - `/api/seller/:sellerCode/products` (`POST`, `PATCH /:id`, `PATCH /:id/inventory`, `PATCH /:id/availability`): product `id`, `unitId`, and `brandId` are schema UUIDs, `sellerId` is the store slug, `categoryId` is a category slug, and `stockQuantity` is absent when untracked. Seller creates ignore `id`/`sellerId`/`moderationStatus` and start `PENDING_REVIEW`; seller edits cannot change `sellerId` or `moderationStatus`, and wrong-store/missing product IDs return `404`. Consumers: `src/contexts/SellerContext.tsx`, `src/features/seller/SellerCatalogView.tsx`.
 
