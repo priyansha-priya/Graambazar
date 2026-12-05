@@ -33,6 +33,10 @@ town or village. This repo is the React app; the API lives in the separate `back
 - Auth: Better Auth react client (`src/lib/authClient.ts`, `src/contexts/AuthContext.tsx`),
   `LoginScreen`, `SignUpScreen`, `VerifyPhoneScreen`, `PhoneOtpForm`, `GoogleSignInButton`.
 - State lives in contexts under `src/contexts/` (Cart, Order, Seller, Admin, Safety, Udhari, Village).
+- `authUser` (memoized) and `getAuthHeaders` change only when the signed-in user does, so loaders may
+  depend on them. Call protected routes only when signed in (and store routes only for the store
+  followed from `my-stores`), or the console fills with 401s. `UdhariContext` stops calling the API
+  after a 503 (Udhari is off on the server) until the page is reloaded.
 
 ## Backend APIs to use
 - Home section tabs: `GET /api/catalog/verticals?pincode=&lat=&lng=` (names, Hindi names and lucide
