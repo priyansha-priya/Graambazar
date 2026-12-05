@@ -64,6 +64,9 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   const [sellers, setSellers] = useState<Seller[]>(MOCK_SELLERS);
   const [isBuzzerEnabled, setIsBuzzerEnabled] = useState<boolean>(true);
   const [runners, setRunners] = useState<InHouseRunner[]>([]);
+  // The real store chosen from GET /api/seller/my-stores (followStore); null until then. The
+  // remembered or demo store id alone is no reason to call the store's private routes.
+  const [managedStoreId, setManagedStoreId] = useState<string | null>(null);
 
   const hydrateSellerProfiles = useCallback(async () => {
     try {
@@ -117,7 +120,7 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     // Only the latest request may set the list (a slow reply for the previous store is ignored).
     const requestId = ++runnersRequest.current;
     setRunners([]);
-    if (!authUser) return;
+    if (!authUser || managedStoreId !== activeSellerId) return;
     try {
       const headers = await getAuthHeaders();
       if (!headers) return;
@@ -133,7 +136,7 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     } catch (error) {
       console.error('Failed to load partner runners from PostgreSQL:', error);
     }
-  }, [activeSellerId, authUser, getAuthHeaders]);
+  }, [activeSellerId, managedStoreId, authUser, getAuthHeaders]);
 
   useEffect(() => {
     void hydrateSellerProfiles();
@@ -210,9 +213,11 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       return [...prev, seller];
     });
     setActiveSellerId(store.id);
+    setManagedStoreId(store.id);
   }, []);
 
   const clearStore = useCallback(() => {
+    setManagedStoreId(null);
     const demoIds = new Set(MOCK_SELLERS.map((s) => s.id));
     setSellers((prev) => (prev.every((s) => demoIds.has(s.id)) ? prev : prev.filter((s) => demoIds.has(s.id))));
     setActiveSellerId((prev) => (demoIds.has(prev) ? prev : MOCK_SELLERS[0].id));
