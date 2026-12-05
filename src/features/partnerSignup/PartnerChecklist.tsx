@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, ChevronDown, Circle, Send } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import {
@@ -90,6 +90,14 @@ export const PartnerChecklist: React.FC<PartnerChecklistProps> = ({ application,
     });
   };
 
+  // Bring a step opened by a save or by "Send for review" into view (not the one open on arrival).
+  const openRef = useRef<HTMLLIElement>(null);
+  const scrollOnOpen = useRef(false);
+  useEffect(() => {
+    if (scrollOnOpen.current && openStep) openRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollOnOpen.current = true;
+  }, [openStep]);
+
   const stepProps: StepProps = { application, onSaved: handleSaved, onApiError };
   const readyToSubmit = progress.steps.filter((s) => s.key !== 'SUBMITTED').every((s) => s.done);
 
@@ -154,7 +162,8 @@ export const PartnerChecklist: React.FC<PartnerChecklistProps> = ({ application,
           return (
             <li
               key={key}
-              className={`rounded-xl border ${flagged ? 'border-error' : open ? 'border-brand' : 'border-line'} overflow-hidden`}
+              ref={open ? openRef : undefined}
+              className={`scroll-mt-20 rounded-xl border ${flagged ? 'border-error' : open ? 'border-brand' : 'border-line'} overflow-hidden`}
             >
               {editable ? (
                 <button
