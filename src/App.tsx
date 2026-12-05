@@ -16,6 +16,7 @@ import {
   parseRoute,
   portalOf,
   PROFILE_PATH,
+  BECOME_PARTNER_PATH,
   sellerPath,
   legacySellerRedirect,
   type CustomerView,
@@ -124,6 +125,7 @@ const AvailabilityStockConfigMasterView = lazy(() => import('./features/admin/ma
 const AuthExperience = lazy(() => import('./features/auth/AuthExperience').then((module) => ({ default: module.AuthExperience })));
 import { AccountDropdown } from './features/auth/components/AccountDropdown';
 import { ProfileScreen, type ProfileNotice } from './features/profile/ProfileScreen';
+import { BecomePartnerScreen } from './features/partnerSignup/BecomePartnerScreen';
 import { LogoutConfirmModal } from './features/auth/components/LogoutConfirmModal';
 import { AuthAccountSummary, AuthScreenType } from './features/auth/types';
 
@@ -191,6 +193,7 @@ function MainMarketplaceApp() {
     newOrderCount: sellerNewOrderCount,
     store: sellerStore,
     stores: sellerStores,
+    storesLoading: sellerStoresLoading,
     selectStore: selectSellerStore,
   } = useSellerOrders();
   const { activeSeller } = useSeller();
@@ -286,6 +289,10 @@ function MainMarketplaceApp() {
     },
     [closeOverlay, navigate, route.kind, currentPath]
   );
+
+  const openBecomePartner = useCallback(() => {
+    if (route.kind !== 'becomePartner') navigate(BECOME_PARTNER_PATH, { state: { from: currentPath } satisfies ReturnState });
+  }, [navigate, route.kind, currentPath]);
 
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [profileNotice, setProfileNotice] = useState<ProfileNotice | null>(null);
@@ -556,6 +563,19 @@ function MainMarketplaceApp() {
           setIsProfileOpen(false);
         }}
         onRequireLogin={openLoginFromProfile}
+      />
+    );
+  }
+
+  if (route.kind === 'becomePartner') {
+    return (
+      <BecomePartnerScreen
+        onBack={closeOverlay}
+        onRequireLogin={openLoginFromProfile}
+        onVerifyPhone={() => setAuthScreen('VERIFY_PHONE')}
+        onOpenPartnerPortal={() => navigate(sellerPath('DASHBOARD'))}
+        hasStore={canUseSeller}
+        checkingStore={sellerStoresLoading}
       />
     );
   }
@@ -923,6 +943,7 @@ function MainMarketplaceApp() {
               onOpenAuthScreen={(screen) => setAuthScreen(screen)}
               onRequestLogout={() => setIsLogoutModalOpen(true)}
               onOpenProfile={() => setIsProfileOpen(true)}
+              onBecomePartner={canUseSeller || isActiveAdmin ? undefined : openBecomePartner}
             />
           </div>
         </div>
@@ -1175,6 +1196,7 @@ function MainMarketplaceApp() {
         onOpenAllSections={() => setIsAllSectionsOpen(true)}
         onSwitchToSeller={canUseSeller ? (view) => setSellerView(view) : undefined}
         onSwitchToAdmin={canUseAdmin ? () => setAdminView('DASHBOARD') : undefined}
+        onBecomePartner={canUseSeller || canUseAdmin ? undefined : openBecomePartner}
       />
 
       {/* Universal All Sections Directory Menu */}

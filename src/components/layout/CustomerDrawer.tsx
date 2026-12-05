@@ -61,6 +61,8 @@ interface CustomerDrawerProps {
   onOpenAllSections?: () => void;
   onSwitchToSeller?: (view: 'DASHBOARD' | 'TERMINAL' | 'INVENTORY') => void;
   onSwitchToAdmin?: () => void;
+  /** Opens partner registration (shown to accounts without a store). */
+  onBecomePartner?: () => void;
 }
 
 const APPEARANCE_OPTIONS: { value: ColorSchemePreference; label: string; Icon: LucideIcon }[] = [
@@ -81,6 +83,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
   onOpenAllSections,
   onSwitchToSeller,
   onSwitchToAdmin,
+  onBecomePartner,
 }) => {
   const { location } = useLocation();
   const locationLabel = location ? formatLocation(location) : 'Add delivery location';
@@ -417,6 +420,31 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                 </button>
               ))}
             </div>
+
+            {/* Sell on Tazgo: partner registration for accounts without a store. */}
+            {onBecomePartner && (
+              <div className="pt-2 border-t border-line">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onBecomePartner();
+                    onClose();
+                  }}
+                  className="w-full flex items-center justify-between p-3 rounded-xl bg-brand-soft hover:brightness-95 transition cursor-pointer text-left"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-card flex items-center justify-center border border-line">
+                      <Store className="w-4 h-4 text-brand-ink" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-ink">Become a partner</p>
+                      <p className="text-[10px] text-ink-muted">Sell your shop's products on Tazgo</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
+                </button>
+              </div>
+            )}
 
             {/* Section 3: Seller & Admin Portals Quick Switch */}
             {(onSwitchToSeller || onSwitchToAdmin) && (

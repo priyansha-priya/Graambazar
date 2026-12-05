@@ -103,6 +103,8 @@ interface AdminContextType {
     notes: string
   ) => { success: boolean; message: string };
   toggleApplicationDocVerified: (applicationId: string, docCode: string) => void;
+  /** Saves the team's notes for helping a partner finish registering; true when saved. */
+  saveApplicationAssistNotes: (applicationId: string, notes: string) => Promise<boolean>;
 
   // Sellers
   sellers: MasterSellerRecord[];
@@ -1279,6 +1281,16 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     });
     logAuditEvent('KYC_DOCUMENT_TOGGLED', 'SellerApplication', applicationId, `Toggled KYC verification for ${docCode}`);
+  };
+
+  const saveApplicationAssistNotes = async (applicationId: string, notes: string) => {
+    const res = await adminRequest<{ application?: SellerApplication }>(
+      `/api/admin/applications/${encodeURIComponent(applicationId)}/assist-notes`,
+      { method: 'PATCH', body: JSON.stringify({ notes }) }
+    );
+    if (!res?.application) return false;
+    setApplications((prev) => prev.map((a) => (a.id === applicationId ? res.application! : a)));
+    return true;
   };
 
   // Sellers
@@ -3054,7 +3066,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     void hydrateFromDatabase();
   };
 
-  const pendingApplicationsCount = applications.filter((a) => a.status === 'PENDING_REVIEW').length;
+  // Drafts count too: the team may need to help those partners finish.
+  const pendingApplicationsCount = applications.filter((a) => a.status === 'PENDING_REVIEW' || a.status === 'DRAFT').length;
   const pendingProductsCount = products.filter((p) => p.moderationStatus === 'PENDING_REVIEW').length;
   const openSupportCasesCount = supportCases.filter(
     (c) => c.status === 'OPEN' || c.status === 'INVESTIGATING'
@@ -3076,6 +3089,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         pendingApplicationsCount,
         reviewApplication,
         toggleApplicationDocVerified,
+        saveApplicationAssistNotes,
         sellers,
         updateSellerStatus,
         updateSellerConfig,

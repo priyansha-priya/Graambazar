@@ -79,6 +79,16 @@ town or village. This repo is the React app; the API lives in the separate `back
   Sign-in also takes mobile + password. Forgot Password works by mobile OTP or by email link
   (`authClient.requestPasswordReset`, back to `/?auth=reset-password&token=`, which opens
   `ResetPasswordScreen`; `authClient.resetPassword`).
+- **Partner self-registration** (`src/features/partnerSignup/`, page `/become-a-partner`, opened
+  from the account menu, the customer drawer and the partner portal's no-store screens):
+  `GET /api/seller-applications/mine` (`application | null` with `progress` steps / `nextStep` /
+  `percent`, plus the `verticals` to choose from) and `POST /api/seller-applications`
+  `{ businessName, verticalId, pincode, ownerName? }` (400 `{ error, field, code }`, 403
+  `PHONE_VERIFICATION_REQUIRED`, 409 `APPLICATION_EXISTS` / `ALREADY_SELLER`). The phone and name come
+  from the login; `ownerName` only when the account name is empty or a phone number. Admin: drafts
+  (`status: DRAFT`) show the checklist and team notes (`PATCH /api/admin/applications/:id/assist-notes`
+  `{ notes }`) and can only be rejected (409 `DRAFT_NOT_SUBMITTED` otherwise); bank, address, city and
+  state can be absent on a draft.
 - Public catalog and orders: `src/routes/publicCatalogRoutes.ts` and `orderRoutes.ts` in the backend.
 - Village endpoints were removed from the backend. Locations are now address + pincode + optional lat/lng.
 
@@ -145,6 +155,11 @@ town or village. This repo is the React app; the API lives in the separate `back
       quick store `/t/quick/c/:category`, `/t/quick/search?q=` and `?item=:id` for the item sheet;
       `/cart/:vertical`, `/checkout/:vertical`. `/` shows the remembered tab (`grambazaar_vertical`).
       Inner pages opened in-app pass `state.from` so their Back is a history back
+- [x] **Partner self-registration, phase 1**: `/become-a-partner` (shop name, what you sell, pincode;
+      owner name only when the account has none), then the setup checklist with "Coming soon" steps;
+      signed-out, verify-mobile, already-a-partner and rejected ("Start again") states; entry points in
+      the account menu, customer drawer and no-store screens; admin Draft filter / badge, checklist,
+      team notes, reject-only for drafts. Next phases: shop address, licences, documents, bank, submit
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt

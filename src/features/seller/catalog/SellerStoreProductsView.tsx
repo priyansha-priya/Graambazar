@@ -10,6 +10,7 @@ import { stockState, type StockState, type StoreProduct } from '../../../types/s
 import { StorePicker } from '../StorePicker';
 import { useStoreProducts } from './useStoreProducts';
 import { AddFromCatalogDialog, AddProductDialog, EditProductDialog } from './ProductDialogs';
+import { BecomePartnerButton } from '../../partnerSignup/BecomePartnerButton';
 
 type Mode = 'CATALOG' | 'INVENTORY';
 type ApprovalFilter = 'ALL' | 'APPROVED' | 'PENDING_REVIEW' | 'REJECTED';
@@ -71,6 +72,8 @@ export const SellerStoreProductsView: React.FC<{ mode: Mode; onRequireAuth?: () 
       <section className="mx-auto max-w-lg rounded-2xl border border-line bg-card p-6 text-center">
         <Store className="mx-auto h-8 w-8 text-ink-subtle" aria-hidden="true" />
         <h1 className="mt-2 text-lg font-bold text-ink">No store on this account</h1>
+        <p className="mt-3 text-sm text-ink-muted">Have a shop? Register it to sell on Tazgo.</p>
+        <BecomePartnerButton className="mt-3" />
       </section>
     );
   }

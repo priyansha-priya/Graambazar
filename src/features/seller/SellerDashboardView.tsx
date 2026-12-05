@@ -10,6 +10,7 @@ import { Badge } from '../../components/ui/Badge';
 import { OrderListSkeleton } from '../../components/feedback/Skeletons';
 import { StorePicker } from './StorePicker';
 import { sellerOrderGroup, type SellerOrder } from '../../types/sellerOrders';
+import { BecomePartnerButton } from '../partnerSignup/BecomePartnerButton';
 
 export interface SellerDashboardViewProps {
   onOpenTerminal: () => void;
@@ -83,6 +84,8 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
         <Store className="mx-auto h-8 w-8 text-ink-subtle" aria-hidden="true" />
         <h1 className="mt-2 text-lg font-bold text-ink">You don't manage a store yet</h1>
         <p className="mt-1 text-sm text-ink-muted">When a store on Tazgo is linked to this account, its dashboard appears here.</p>
+        <p className="mt-3 text-sm text-ink-muted">Have a shop? Register it to sell on Tazgo.</p>
+        <BecomePartnerButton className="mt-3" />
       </section>
     );
   }

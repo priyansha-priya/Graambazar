@@ -9,6 +9,7 @@ import { OrderListSkeleton } from '../../components/feedback/Skeletons';
 import { formatINR } from '../../utils/currency';
 import { formatOrderTime, paymentMethodLabel } from '../orders/orderDisplay';
 import { sellerOrderGroup, type SellerAction, type SellerOrder, type SellerOrderGroup } from '../../types/sellerOrders';
+import { BecomePartnerButton } from '../partnerSignup/BecomePartnerButton';
 
 const TABS: Array<{ key: SellerOrderGroup; label: string }> = [
   { key: 'NEW', label: 'New' },
@@ -56,6 +57,8 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
         <Store className="mx-auto h-8 w-8 text-ink-subtle" aria-hidden="true" />
         <h1 className="mt-2 text-lg font-bold text-ink">No store on this account</h1>
         <p className="mt-1 text-sm text-ink-muted">This account does not manage a store on Tazgo yet.</p>
+        <p className="mt-3 text-sm text-ink-muted">Have a shop? Register it to sell on Tazgo.</p>
+        <BecomePartnerButton className="mt-3" />
       </section>
     );
   }
