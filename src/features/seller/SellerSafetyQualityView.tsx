@@ -29,12 +29,7 @@ import {
 import { useSeller } from '../../contexts/SellerContext';
 import { useSellerOrders } from '../../contexts/SellerOrdersContext';
 import { useSafety } from '../../contexts/SafetyContext';
-import {
-  PASSING_EXAM_SCORE_PERCENT,
-  getChecklistItemsForTrack,
-  getExamQuestionsForTrack,
-  getTrainingModulesForTrack,
-} from '../../constants/safetyData';
+import { getTrainingModulesForTrack } from '../../constants/safetyData';
 import { SafetyExamAttempt } from '../../types/safety';
 import { formatDateTime } from '../../utils/dates';
 import { Button } from '../../components/ui/Button';
@@ -49,6 +44,8 @@ export const SellerSafetyQualityView: React.FC = () => {
   const {
     getSellerProfile,
     getSellerMetrics,
+    assessments,
+    loadAssessment,
     toggleModuleCompletion,
     markModuleCompleted,
     submitDailyChecklist,
@@ -57,12 +54,14 @@ export const SellerSafetyQualityView: React.FC = () => {
 
   const profile = getSellerProfile(activeSeller.id);
   const metrics = getSellerMetrics(activeSeller.id);
-  const track = profile.track;
+  const assessment = assessments[activeSeller.id];
+  const track = assessment?.track ?? profile.track;
   const isFood = track === 'FOOD';
+  const passingScorePercent = assessment?.passingScorePercent;
 
   const modules = useMemo(() => getTrainingModulesForTrack(track), [track]);
-  const checklistItems = useMemo(() => getChecklistItemsForTrack(track), [track]);
-  const examQuestions = useMemo(() => getExamQuestionsForTrack(track), [track]);
+  const checklistItems = assessment?.checklistItems ?? [];
+  const examQuestions = assessment?.examQuestions ?? [];
 
   const [activeTab, setActiveTab] = useState<SafetyTab>('OVERVIEW');
   const [selectedModuleId, setSelectedModuleId] = useState<string>(modules[0]?.id ?? '');
@@ -77,6 +76,19 @@ export const SellerSafetyQualityView: React.FC = () => {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [examSecondsElapsed, setExamSecondsElapsed] = useState(0);
   const [lastSubmittedAttempt, setLastSubmittedAttempt] = useState<SafetyExamAttempt | null>(null);
+  const [lastSubmittedReview, setLastSubmittedReview] = useState<{ id: string; pickedIndex: number; correctIndex: number; correctAnswer: string; explanation: string; isCorrect: boolean }[]>([]);
+  const [savingAssessment, setSavingAssessment] = useState(false);
+  const [assessmentLoading, setAssessmentLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    setAssessmentLoading(true);
+    void loadAssessment(activeSeller.id).then((result) => {
+      if (active) setAssessmentLoading(false);
+      if (active && !result) showFeedback('Unable to load safety assessment. Please retry.');
+    });
+    return () => { active = false; };
+  }, [activeSeller.id, loadAssessment]);
 
   // Reset contextual selections whenever seller switches
   useEffect(() => {
@@ -89,6 +101,7 @@ export const SellerSafetyQualityView: React.FC = () => {
     setCurrentQuestionIdx(0);
     setExamSecondsElapsed(0);
     setLastSubmittedAttempt(profile.examAttempts[0] ?? null);
+    setLastSubmittedReview([]);
   }, [activeSeller.id, track]);
 
   // Exam timer
@@ -140,8 +153,11 @@ export const SellerSafetyQualityView: React.FC = () => {
     );
   };
 
-  const handleSubmitChecklist = () => {
-    const result = submitDailyChecklist(activeSeller.id, checkedIds, checklistNotes);
+  const handleSubmitChecklist = async () => {
+    setSavingAssessment(true);
+    const result = await submitDailyChecklist(activeSeller.id, checkedIds, checklistNotes);
+    setSavingAssessment(false);
+    if (!result) return showFeedback('Checklist could not be saved. Please try again.');
     showFeedback(
       `Today's ${isFood ? 'Kitchen Hygiene' : 'Store Quality'} Checklist submitted — Score: ${result.scorePercent}% (${result.completedCriticalCount}/${result.totalCriticalCount} critical checks verified).`
     );
@@ -155,14 +171,19 @@ export const SellerSafetyQualityView: React.FC = () => {
     setExamInProgress(true);
   };
 
-  const handleFinishExam = () => {
-    const attempt = submitExamAttempt(activeSeller.id, selectedAnswers, examSecondsElapsed);
+  const handleFinishExam = async () => {
+    setSavingAssessment(true);
+    const result = await submitExamAttempt(activeSeller.id, selectedAnswers, examSecondsElapsed);
+    setSavingAssessment(false);
+    if (!result) return showFeedback('Exam could not be submitted. Please try again.');
+    const { attempt, review } = result;
     setLastSubmittedAttempt(attempt);
+    setLastSubmittedReview(review);
     setExamInProgress(false);
     showFeedback(
       attempt.passed
         ? `Congratulations! You passed with ${attempt.scorePercent}% (${attempt.correctCount}/${attempt.totalQuestions}) and earned your Tazgo Safety Certificate.`
-        : `Assessment completed: ${attempt.scorePercent}%. Minimum ${PASSING_EXAM_SCORE_PERCENT}% is required to earn certification — review weak topics and retry.`
+        : `Assessment completed: ${attempt.scorePercent}%. Minimum ${passingScorePercent ?? '—'}% is required to earn certification — review weak topics and retry.`
     );
   };
 
@@ -249,6 +270,15 @@ export const SellerSafetyQualityView: React.FC = () => {
           >
             Dismiss
           </button>
+        </div>
+      )}
+
+      {!assessmentLoading && !assessment && (
+        <div className="rounded-xl border border-error/25 bg-error-soft px-4 py-3 text-sm text-error-ink flex items-center justify-between gap-3">
+          <span>Safety assessment could not be loaded.</span>
+          <Button variant="secondary" size="sm" onClick={() => { setAssessmentLoading(true); void loadAssessment(activeSeller.id).then((result) => { setAssessmentLoading(false); if (!result) showFeedback('Unable to load safety assessment. Please retry.'); }); }}>
+            Retry
+          </Button>
         </div>
       )}
 
@@ -406,8 +436,8 @@ export const SellerSafetyQualityView: React.FC = () => {
               </p>
               <p className="text-[11px] text-ink-muted">
                 {metrics.hasPassedExam
-                  ? `Passed (Threshold ${PASSING_EXAM_SCORE_PERCENT}%)`
-                  : `Pass mark: ${PASSING_EXAM_SCORE_PERCENT}% (${examQuestions.length} MCQs)`}
+                  ? `Passed (Threshold ${passingScorePercent ?? '—'}%)`
+                  : `Pass mark: ${passingScorePercent ?? '—'}% (${examQuestions.length} MCQs)`}
               </p>
             </div>
           </div>
@@ -469,7 +499,7 @@ export const SellerSafetyQualityView: React.FC = () => {
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-0.5">
                     <p className="text-sm font-bold text-ink">
-                      03. Pass Partner Safety Assessment Exam ({PASSING_EXAM_SCORE_PERCENT}%+ Required)
+                      03. Pass Partner Safety Assessment Exam ({passingScorePercent ?? '—'}%+ Required)
                     </p>
                     <p className="text-xs text-ink-muted">
                       {metrics.hasPassedExam
@@ -883,9 +913,10 @@ export const SellerSafetyQualityView: React.FC = () => {
                   variant="primary"
                   size="md"
                   leftIcon={<ClipboardCheck className="w-4 h-4" />}
+                  disabled={savingAssessment || assessmentLoading || !assessment}
                   onClick={handleSubmitChecklist}
                 >
-                  Submit Today&apos;s Checklist ({liveChecklistPreviewScore}%)
+                  {savingAssessment ? 'Saving…' : `Submit Today’s Checklist (${liveChecklistPreviewScore}%)`}
                 </Button>
               </div>
             </div>
@@ -955,7 +986,7 @@ export const SellerSafetyQualityView: React.FC = () => {
                     {isFood
                       ? 'village kitchens, dhabas, food handling, and delivery safety'
                       : 'kirana stores, expiry audits, FIFO/FEFO rotation, and contamination prevention'}
-                    . Score at least <strong>{PASSING_EXAM_SCORE_PERCENT}%</strong> to earn your Tazgo Certified Safe Partner badge.
+                    . Score at least <strong>{passingScorePercent ?? '—'}%</strong> to earn your Tazgo Certified Safe Partner badge.
                   </p>
                 </div>
 
@@ -969,7 +1000,7 @@ export const SellerSafetyQualityView: React.FC = () => {
                   <div>
                     <p className="text-[11px] text-ink-muted">Passing Mark</p>
                     <p className="text-base font-extrabold text-brand-ink tabular-nums">
-                      {PASSING_EXAM_SCORE_PERCENT}%
+                      {passingScorePercent ?? '—'}%
                     </p>
                   </div>
                   <div>
@@ -986,6 +1017,7 @@ export const SellerSafetyQualityView: React.FC = () => {
                     size="md"
                     leftIcon={<GraduationCap className="w-4 h-4" />}
                     onClick={handleStartExam}
+                    disabled={assessmentLoading || !assessment || examQuestions.length === 0}
                   >
                     {profile.examAttempts.length > 0
                       ? 'Retake Certification Exam'
@@ -1029,11 +1061,12 @@ export const SellerSafetyQualityView: React.FC = () => {
                       )}
                     </div>
 
-                    {Object.keys(lastSubmittedAttempt.answers).length > 0 && (
+                    {lastSubmittedReview.length > 0 && (
                       <div className="divide-y divide-line border border-line rounded-xl overflow-hidden">
-                        {examQuestions.map((q, idx) => {
-                          const picked = lastSubmittedAttempt.answers[q.id];
-                          const isCorrect = picked === q.correctIndex;
+                        {lastSubmittedReview.map((item, idx) => {
+                          const q = examQuestions.find((question) => question.id === item.id);
+                          const isCorrect = item.isCorrect;
+                          if (!q) return null;
                           return (
                             <div key={q.id} className="p-3.5 bg-card space-y-1">
                               <div className="flex items-start justify-between gap-2">
@@ -1049,10 +1082,10 @@ export const SellerSafetyQualityView: React.FC = () => {
                                 </span>
                               </div>
                               <p className="text-[11px] text-brand-ink">
-                                <strong>Correct Answer:</strong> {q.options[q.correctIndex]}
+                                <strong>Correct Answer:</strong> {item.correctAnswer}
                               </p>
                               <p className="text-[11px] text-ink-muted leading-relaxed">
-                                {q.explanation}
+                                {item.explanation}
                               </p>
                             </div>
                           );
@@ -1229,10 +1262,10 @@ export const SellerSafetyQualityView: React.FC = () => {
                       variant="primary"
                       size="md"
                       leftIcon={<CheckCircle2 className="w-4 h-4" />}
-                      disabled={answeredCount < examQuestions.length}
+                      disabled={savingAssessment || answeredCount < examQuestions.length}
                       onClick={handleFinishExam}
                     >
-                      Submit Assessment ({answeredCount}/{examQuestions.length})
+                      {savingAssessment ? 'Submitting…' : `Submit Assessment (${answeredCount}/${examQuestions.length})`}
                     </Button>
                   )}
                 </div>
@@ -1281,14 +1314,14 @@ export const SellerSafetyQualityView: React.FC = () => {
           <p className="text-xs text-ink-muted max-w-lg mx-auto leading-relaxed">
             located in <strong>{activeSeller.villageName}</strong>, has successfully completed the
             Tazgo {isFood ? 'Food Partner Hygiene & Safe Handling' : 'Kirana & Grocery Quality, Expiry & FIFO/FEFO'} Assessment Program with an examination score of{' '}
-            <strong className="tabular-nums">{metrics.bestExamScore ?? 80}%</strong> and overall compliance rating of{' '}
+            <strong className="tabular-nums">{metrics.bestExamScore ?? '—'}%</strong> and overall compliance rating of{' '}
             <strong className="tabular-nums">{metrics.overallComplianceScore}%</strong>.
           </p>
           <div className="grid grid-cols-3 gap-4 pt-4 border-t border-line text-xs">
             <div>
               <p className="text-ink-muted">Certificate ID</p>
               <p className="font-mono font-bold text-ink mt-0.5">
-                {profile.certificateNumber || 'GB-SAFE-2026'}
+                {profile.certificateNumber}
               </p>
             </div>
             <div>
