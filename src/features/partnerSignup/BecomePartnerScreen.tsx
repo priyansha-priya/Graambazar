@@ -61,7 +61,7 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
   hasStore = false,
   checkingStore = false,
 }) => {
-  const { authUser, dbProfile, authLoading, needsPhoneVerification } = useAuth();
+  const { authUser, dbProfile, authLoading, needsPhoneVerification, phoneOtpEnabled } = useAuth();
   const [application, setApplication] = useState<MyPartnerApplication | null>(null);
   const [sections, setSections] = useState<SignupSection[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -106,7 +106,9 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
 
   const userId = authUser?.uid ?? null;
   const signedIn = userId !== null;
-  const blockedByPhone = needsPhoneVerification || phoneRequired;
+  // Phone OTP off: the account may have no mobile number yet (saved in Profile, no code).
+  const missingPhone = !phoneOtpEnabled && signedIn && dbProfile !== null && !dbProfile.phone;
+  const blockedByPhone = needsPhoneVerification || phoneRequired || missingPhone;
   // Load once per signed-in account: the session refreshes (authLoading flips) must not reload.
   const loadedFor = useRef<string | null>(null);
   useEffect(() => {
@@ -158,7 +160,7 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
     } catch (e) {
       if (e instanceof PartnerSignupError) {
         if (e.status === 401) setSessionExpired(true);
-        else if (e.code === 'PHONE_VERIFICATION_REQUIRED') setPhoneRequired(true);
+        else if (e.code === 'PHONE_VERIFICATION_REQUIRED' || e.code === 'PHONE_REQUIRED') setPhoneRequired(true);
         else if (e.code === 'ALREADY_SELLER') setAlreadyPartner(true);
         else if (e.code === 'APPLICATION_EXISTS') await load();
         else if (e.field === 'ownerName') {
@@ -215,12 +217,14 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
         ) : blockedByPhone ? (
           <Card className="text-center space-y-3">
             <PhoneCall className="w-8 h-8 mx-auto text-brand-ink" />
-            <h2 className="text-sm font-bold">Verify your mobile number first</h2>
+            <h2 className="text-sm font-bold">
+              {phoneOtpEnabled ? 'Verify your mobile number first' : 'Add your mobile number first'}
+            </h2>
             <p className="text-xs text-ink-muted">
               Partners are registered on their mobile number, so our team can reach you while you set up.
             </p>
             <Button size="sm" onClick={onVerifyPhone}>
-              Verify mobile number
+              {phoneOtpEnabled ? 'Verify mobile number' : 'Add mobile number'}
             </Button>
           </Card>
         ) : loadError ? (

@@ -9,7 +9,9 @@ export interface ProfileSummary {
   /** Null for none (phone-only accounts have a hidden placeholder address). */
   email: string | null;
   emailVerified: boolean;
+  /** While phone OTP is off, also a number saved without a code (phoneNumberVerified false). */
   phoneNumber: string | null;
+  phoneNumberVerified: boolean;
   image: string | null;
   hasPassword: boolean;
   providers: string[];
@@ -20,6 +22,8 @@ export interface ProfileFeatures {
   emailChange: boolean;
   /** False when the server has no Cloudinary account configured. */
   avatarUpload: boolean;
+  /** Mobile numbers are verified by SMS code; false until an SMS provider is set up. */
+  phoneOtp: boolean;
 }
 
 async function readError(response: Response, fallback: string): Promise<Error> {

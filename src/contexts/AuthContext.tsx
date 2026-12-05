@@ -28,6 +28,15 @@ interface AuthContextValue {
   dbProfile: DbUserProfile | null;
   /** Signed in, but no verified phone yet: the API refuses protected requests until then. */
   needsPhoneVerification: boolean;
+  /**
+   * Mobile OTP (sign-in, verifying a number, reset by mobile) is on, from GET /api/auth/features.
+   * False until the server says otherwise: there is no SMS provider yet (PHONE_OTP_ENABLED).
+   */
+  phoneOtpEnabled: boolean;
+  /** GET /api/auth/features has answered (or failed), so phoneOtpEnabled is final. */
+  authFeaturesLoaded: boolean;
+  /** While phone OTP is off: saves a mobile number to the account without a code. */
+  savePhoneNumber: (mobile: string) => Promise<void>;
   authLoading: boolean;
   /** Redirects to Google; the page reloads signed in. */
   /** Google sign-in; comes back to `returnPath` (default: the current page). */
@@ -80,6 +89,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [dbProfile, setDbProfile] = useState<DbUserProfile | null>(null);
   const [needsPhoneVerification, setNeedsPhoneVerification] = useState(false);
   const [profileLoading, setProfileLoading] = useState(false);
+  const [phoneOtpEnabled, setPhoneOtpEnabled] = useState(false);
+  const [authFeaturesLoaded, setAuthFeaturesLoaded] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/auth/features')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { phoneOtp?: boolean } | null) => {
+        if (!cancelled && data) setPhoneOtpEnabled(data.phoneOtp === true);
+      })
+      .catch(() => {
+        // Keep mobile OTP hidden when the server can't be asked.
+      })
+      .finally(() => {
+        if (!cancelled) setAuthFeaturesLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const sessionUser = session?.user ?? null;
   const authUser: AuthUser | null = sessionUser
@@ -208,6 +237,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await refreshProfile();
   }, [refreshProfile]);
 
+  const savePhoneNumber = useCallback(
+    async (mobile: string) => {
+      const response = await fetch('/api/profile/phone', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phoneNumber: requireMobile(mobile) }),
+      });
+      if (!response.ok) {
+        const data = (await response.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(data?.error || 'Unable to save your mobile number right now.');
+      }
+      await reloadAccount();
+    },
+    [reloadAccount]
+  );
+
   const signOutUser = useCallback(async () => {
     await authClient.signOut();
     setDbProfile(null);
@@ -225,6 +270,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         authUser,
         dbProfile,
         needsPhoneVerification,
+        phoneOtpEnabled,
+        authFeaturesLoaded,
+        savePhoneNumber,
         authLoading: isPending || profileLoading,
         signInWithGoogle,
         signInWithEmail,

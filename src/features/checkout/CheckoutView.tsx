@@ -29,7 +29,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
 }) => {
   const { getCart, clearCart, setShop } = useCart();
   const { location, savedAddresses, addressesLoading, addressError } = useLocation();
-  const { authUser, authLoading, needsPhoneVerification } = useAuth();
+  const { authUser, dbProfile, authLoading, needsPhoneVerification } = useAuth();
   const cart = getCart(verticalId);
   const { quote, loading, error, retry } = useCartQuote(cart, location);
   const [submitting, setSubmitting] = useState(false);
@@ -52,10 +52,14 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
   // Only the address the customer chose: with just a pincode selected, checkout asks for one
   // (never a default address from another pincode than the cart was priced for).
   const selectedAddress = savedAddresses.find((a) => a.id === location?.savedAddressId);
+  // Pickup orders use the account's mobile number (delivery ones the address's). While phone OTP
+  // is off an account may not have one yet.
+  const needsPickupPhone = !delivery && Boolean(authUser) && dbProfile !== null && !dbProfile.phone;
   const ready =
     Boolean(authUser) &&
     !authLoading &&
     !needsPhoneVerification &&
+    !needsPickupPhone &&
     (!delivery || Boolean(selectedAddress)) &&
     Boolean(quote?.canPlaceOrder) &&
     !quote?.storeChanged &&
@@ -64,7 +68,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
 
   const placeOrder = async () => {
     if (!authUser) return onRequireAuth();
-    if (needsPhoneVerification) return onRequireAuth(true);
+    if (needsPhoneVerification || needsPickupPhone) return onRequireAuth(true);
     if (!ready || !quote || inFlight.current) return;
     inFlight.current = true;
     setSubmitting(true);
@@ -124,6 +128,14 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
           Verify your mobile number to place this order.
           <Button variant="outline" size="sm" onClick={() => onRequireAuth(true)}>
             Verify phone
+          </Button>
+        </div>
+      )}
+      {authUser && !needsPhoneVerification && needsPickupPhone && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-warning-soft p-4 text-sm text-warning-ink">
+          Add your mobile number so the shop can reach you about this pickup.
+          <Button variant="outline" size="sm" onClick={() => onRequireAuth(true)}>
+            Add mobile number
           </Button>
         </div>
       )}

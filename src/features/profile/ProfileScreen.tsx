@@ -16,6 +16,7 @@ import { Input } from '../../components/ui/Input';
 import { useAuth } from '../../contexts/AuthContext';
 import { AuthPasswordField } from '../auth/components/AuthPasswordField';
 import { PhoneOtpForm } from '../auth/components/PhoneOtpForm';
+import { toIndianE164 } from '../../lib/authClient';
 import {
   changePassword,
   fetchProfile,
@@ -179,7 +180,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ notice, onBack, on
             )}
             <PhotoSection profile={profile} features={features} onChanged={refreshAll} />
             <NameSection profile={profile} onChanged={refreshAll} />
-            <PhoneSection profile={profile} onChanged={refreshAll} />
+            <PhoneSection profile={profile} phoneOtp={features.phoneOtp} onChanged={refreshAll} />
             <EmailSection profile={profile} features={features} />
             <PasswordSection profile={profile} onChanged={refreshAll} />
           </>
@@ -335,20 +336,84 @@ const NameSection: React.FC<{ profile: ProfileSummary; onChanged: () => Promise<
   );
 };
 
-const PhoneSection: React.FC<{ profile: ProfileSummary; onChanged: () => Promise<void> }> = ({ profile, onChanged }) => {
+const PhoneSection: React.FC<{ profile: ProfileSummary; phoneOtp: boolean; onChanged: () => Promise<void> }> = ({
+  profile,
+  phoneOtp,
+  onChanged,
+}) => {
+  const { savePhoneNumber } = useAuth();
   const [editing, setEditing] = useState(false);
   const [status, setStatus] = useState<Status>(null);
+  const [mobile, setMobile] = useState('');
+  const [mobileError, setMobileError] = useState<string | undefined>();
+  const [saving, setSaving] = useState(false);
+
+  // No SMS provider yet (phone OTP off): the number is saved without a code.
+  const handleSave = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!toIndianE164(mobile)) {
+      setMobileError('Please enter a valid 10-digit Indian mobile number.');
+      return;
+    }
+    if (profile.phoneNumber && toIndianE164(mobile) === profile.phoneNumber) {
+      setMobileError('This is already your mobile number.');
+      return;
+    }
+    setSaving(true);
+    setMobileError(undefined);
+    try {
+      await savePhoneNumber(mobile);
+      setEditing(false);
+      setMobile('');
+      setStatus({ tone: 'success', text: 'Mobile number saved.' });
+      await onChanged();
+    } catch (e) {
+      setMobileError(errorText(e, 'Unable to save your mobile number right now.'));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <Section
       icon={<Smartphone className="w-4 h-4" />}
       title="Mobile number"
-      hint="Used to sign in and for delivery updates. A new number is confirmed with an SMS code."
+      hint={
+        phoneOtp
+          ? 'Used to sign in and for delivery updates. A new number is confirmed with an SMS code.'
+          : 'Shops use it to reach you about your orders.'
+      }
     >
       <p className="text-sm font-semibold">
         {profile.phoneNumber ? formatPhone(profile.phoneNumber) : <span className="text-ink-muted font-normal">No mobile number yet</span>}
       </p>
-      {editing ? (
+      {editing && !phoneOtp ? (
+        <form onSubmit={handleSave} noValidate className="space-y-3">
+          <Input
+            label={profile.phoneNumber ? 'New mobile number' : 'Mobile number'}
+            name="mobile"
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            placeholder="e.g. 98765 43210"
+            value={mobile}
+            onChange={(e) => {
+              setMobile(e.target.value);
+              setMobileError(undefined);
+            }}
+            leftIcon={<Smartphone className="w-4 h-4" />}
+            error={mobileError}
+          />
+          <div className="flex gap-2">
+            <Button size="sm" type="submit" disabled={saving}>
+              {saving ? 'Saving...' : 'Save'}
+            </Button>
+            <Button size="sm" variant="ghost" type="button" onClick={() => setEditing(false)}>
+              Cancel
+            </Button>
+          </div>
+        </form>
+      ) : editing ? (
         <div className="space-y-3">
           <PhoneOtpForm
             mobileLabel={profile.phoneNumber ? 'New mobile number' : 'Mobile number'}
