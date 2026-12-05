@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import type { ReturnState } from '../../../routing/routes';
+import { LANDING_KEY } from '../../../routing/access';
 
 /** "Continue with Google": redirects to Google and back, signed in. */
 export const GoogleSignInButton: React.FC = () => {
@@ -15,6 +16,12 @@ export const GoogleSignInButton: React.FC = () => {
     setError(undefined);
     setLoading(true);
     try {
+      // Back from Google, the app sends this account to its own area (see App.tsx).
+      try {
+        sessionStorage.setItem(LANDING_KEY, returnPath);
+      } catch {
+        // Landing on the right page is a convenience.
+      }
       await signInWithGoogle(returnPath); // navigates away on success
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Google sign-in is not available right now.');

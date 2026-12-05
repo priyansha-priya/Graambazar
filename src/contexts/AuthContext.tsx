@@ -89,6 +89,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [dbProfile, setDbProfile] = useState<DbUserProfile | null>(null);
   const [needsPhoneVerification, setNeedsPhoneVerification] = useState(false);
   const [profileLoading, setProfileLoading] = useState(false);
+  /** The session whose profile has been asked for, so a new sign-in counts as loading until then. */
+  const [profileFor, setProfileFor] = useState<string | null>(null);
   const [phoneOtpEnabled, setPhoneOtpEnabled] = useState(false);
   const [authFeaturesLoaded, setAuthFeaturesLoaded] = useState(false);
 
@@ -154,10 +156,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Load the app profile whenever the signed-in user (or their phone status) changes.
   useEffect(() => {
     if (sessionKey) {
-      void refreshProfile();
+      void refreshProfile().then(() => setProfileFor(sessionKey));
     } else {
       setDbProfile(null);
       setNeedsPhoneVerification(false);
+      setProfileFor(null);
     }
   }, [sessionKey, refreshProfile]);
 
@@ -280,7 +283,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         phoneOtpEnabled,
         authFeaturesLoaded,
         savePhoneNumber,
-        authLoading: isPending || profileLoading,
+        authLoading: isPending || profileLoading || profileFor !== sessionKey,
         signInWithGoogle,
         signInWithEmail,
         signUpWithEmail,

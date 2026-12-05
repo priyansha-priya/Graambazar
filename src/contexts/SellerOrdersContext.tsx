@@ -63,6 +63,8 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [stores, setStores] = useState<ManagedStore[]>([]);
   const [storesLoading, setStoresLoading] = useState(true);
   const [storesVersion, setStoresVersion] = useState(0);
+  /** The user whose stores are loaded (right after a sign-in they are not yet). */
+  const [storesFor, setStoresFor] = useState<string | null>(null);
   const reloadStores = useCallback(() => setStoresVersion((v) => v + 1), []);
   const [storeId, setStoreId] = useState<string | null>(() => {
     try {
@@ -87,6 +89,7 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setStores([]);
     if (!userId) {
       setStoresLoading(false);
+      setStoresFor(null);
       return;
     }
     let cancelled = false;
@@ -97,7 +100,11 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
         if (!cancelled) setStores(response.ok ? data.stores ?? [] : []);
       })
       .catch(() => !cancelled && setStores([]))
-      .finally(() => !cancelled && setStoresLoading(false));
+      .finally(() => {
+        if (cancelled) return;
+        setStoresLoading(false);
+        setStoresFor(userId);
+      });
     return () => {
       cancelled = true;
     };
@@ -210,7 +217,7 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const value = useMemo<SellerOrdersContextType>(
     () => ({
       stores,
-      storesLoading,
+      storesLoading: storesLoading || storesFor !== userId,
       reloadStores,
       store,
       selectStore,
@@ -223,7 +230,7 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
       act,
       setPaused,
     }),
-    [stores, storesLoading, reloadStores, store, selectStore, orders, ordersLoading, error, lastUpdated, refresh, act, setPaused]
+    [stores, storesLoading, storesFor, userId, reloadStores, store, selectStore, orders, ordersLoading, error, lastUpdated, refresh, act, setPaused]
   );
 
   return <SellerOrdersContext.Provider value={value}>{children}</SellerOrdersContext.Provider>;
