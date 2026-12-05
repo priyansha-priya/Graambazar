@@ -20,6 +20,7 @@ import {
 } from '../../../../types/admin';
 import { Order, OrderStatus } from '../../../../types/order';
 import { formatINR } from '../../../../utils/currency';
+import { partnerLabel } from '../../../../utils/partnerLabel';
 import {
   FinanceOverviewMetrics,
   computeFinanceOverview,
@@ -999,7 +1000,7 @@ export function buildDashboardActivityFeed(params: {
         id: `act_audit_${log.id}`,
         kind: 'ADMIN_ACTION',
         category: 'ADMIN',
-        title: `Admin Action • ${log.actionType.replace(/_/g, ' ')}`,
+        title: `Admin Action • ${partnerLabel(log.actionType).replace(/_/g, ' ')}`,
         description: `${log.details}${log.reason ? ` — ${log.reason}` : ''}`,
         actor: log.actor,
         timestamp: log.timestamp,
