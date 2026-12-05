@@ -32,6 +32,10 @@ export interface BecomePartnerScreenProps {
   onVerifyPhone: () => void;
   /** Open the partner portal (for accounts that already have a store). */
   onOpenPartnerPortal: () => void;
+  /** The signed-in account already manages a store (from `/api/seller/my-stores`). */
+  hasStore?: boolean;
+  /** The store list is still loading: wait before offering the form. */
+  checkingStore?: boolean;
 }
 
 const SHOP_NAME_MAX = 80;
@@ -54,6 +58,8 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
   onRequireLogin,
   onVerifyPhone,
   onOpenPartnerPortal,
+  hasStore = false,
+  checkingStore = false,
 }) => {
   const { authUser, dbProfile, authLoading, needsPhoneVerification } = useAuth();
   const [application, setApplication] = useState<MyPartnerApplication | null>(null);
@@ -90,21 +96,28 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
     }
   }, [onRequireLogin]);
 
-  const signedIn = Boolean(authUser);
+  // Wait for the first store list only; later refreshes must not hide the form.
+  const [storeKnown, setStoreKnown] = useState(!checkingStore);
+  useEffect(() => {
+    if (!checkingStore) setStoreKnown(true);
+  }, [checkingStore]);
+
+  const userId = authUser?.uid ?? null;
+  const signedIn = userId !== null;
   const blockedByPhone = needsPhoneVerification || phoneRequired;
+  // Load once per signed-in account: the session refreshes (authLoading flips) must not reload.
+  const loadedFor = useRef<string | null>(null);
   useEffect(() => {
     if (authLoading) return;
     // Signed out: show a sign-in card (opening login here would loop when the user backs out of it).
-    if (!signedIn) {
+    if (!userId || needsPhoneVerification) {
       setLoading(false);
       return;
     }
-    if (needsPhoneVerification) {
-      setLoading(false);
-      return;
-    }
+    if (loadedFor.current === userId) return;
+    loadedFor.current = userId;
     void load();
-  }, [authLoading, signedIn, needsPhoneVerification, load, onRequireLogin]);
+  }, [authLoading, userId, needsPhoneVerification, load]);
 
   const accountName = dbProfile?.displayName || authUser?.displayName || '';
   const needsOwnerName = isPlaceholderName(accountName);
@@ -158,7 +171,7 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
   };
 
   const status = application?.status;
-  const showForm = loaded && !alreadyPartner && (!application || status === 'REJECTED');
+  const showForm = loaded && !alreadyPartner && !hasStore && (!application || status === 'REJECTED');
 
   return (
     <div className="min-h-screen bg-page text-ink">
@@ -180,7 +193,7 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
       </header>
 
       <main className="max-w-2xl mx-auto px-3 sm:px-6 py-5 space-y-4">
-        {authLoading || (loading && !blockedByPhone) ? (
+        {(authLoading && !loaded) || (loading && !blockedByPhone) || (signedIn && !storeKnown && !hasStore) ? (
           <div className="flex items-center justify-center gap-2 py-20 text-sm text-ink-muted" role="status">
             <Loader2 className="w-4 h-4 animate-spin" /> Loading your partner registration…
           </div>
@@ -213,7 +226,7 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
               Try again
             </Button>
           </Card>
-        ) : alreadyPartner || status === 'APPROVED' ? (
+        ) : alreadyPartner || hasStore || status === 'APPROVED' ? (
           <Card className="text-center space-y-3">
             <ShieldCheck className="w-8 h-8 mx-auto text-success" />
             <h2 className="text-sm font-bold">You're already a Tazgo partner</h2>
@@ -274,7 +287,8 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
                   value={verticalId}
                   onChange={(e) => setVerticalId(e.target.value)}
                   error={fieldErrors.verticalId}
-                  options={[{ label: 'Choose a section', value: '' }, ...sections.map((s) => ({ label: s.name, value: s.id }))]}
+                  placeholder="Choose a section"
+                  options={sections.map((s) => ({ label: s.name, value: s.id }))}
                   required
                 />
                 <Input

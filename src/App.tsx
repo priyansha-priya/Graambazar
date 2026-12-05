@@ -193,6 +193,7 @@ function MainMarketplaceApp() {
     newOrderCount: sellerNewOrderCount,
     store: sellerStore,
     stores: sellerStores,
+    storesLoading: sellerStoresLoading,
     selectStore: selectSellerStore,
   } = useSellerOrders();
   const { activeSeller } = useSeller();
@@ -573,6 +574,8 @@ function MainMarketplaceApp() {
         onRequireLogin={openLoginFromProfile}
         onVerifyPhone={() => setAuthScreen('VERIFY_PHONE')}
         onOpenPartnerPortal={() => navigate(sellerPath('DASHBOARD'))}
+        hasStore={canUseSeller}
+        checkingStore={sellerStoresLoading}
       />
     );
   }
