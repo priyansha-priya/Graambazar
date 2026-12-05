@@ -725,7 +725,7 @@ export const AdminProductsView: React.FC = () => {
                 label="Partner Store"
                 required
                 value={form.sellerId}
-                options={sellers.map((s) => ({ label: `${s.name} (${s.villageName})`, value: s.id }))}
+                options={sellers.map((s) => ({ label: `${s.name} (${s.villageName}, ${s.pinCode ?? s.villageId})`, value: s.id }))}
                 onChange={(e) => setForm({ ...form, sellerId: e.target.value })}
               />
               <Select

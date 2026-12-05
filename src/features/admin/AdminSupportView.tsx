@@ -93,7 +93,7 @@ export const AdminSupportView: React.FC = () => {
     setIssueFilter('ALL');
   };
 
-  const handleUpdateStatus = (status: SupportCaseRecord['status']) => {
+  const handleUpdateStatus = async (status: SupportCaseRecord['status']) => {
     if (!selectedCase || !canManage) return;
     if (!resolutionNotes.trim()) {
       setFormError('Mandatory mediation remarks must be provided before updating case status.');
@@ -121,12 +121,13 @@ export const AdminSupportView: React.FC = () => {
       approvedRefundPaise = paise;
     }
 
-    updateSupportCaseStatus(
+    const saved = await updateSupportCaseStatus(
       selectedCase.id,
       status,
       resolutionNotes.trim(),
       approvedRefundPaise
     );
+    if (!saved) return;
     setFeedback(
       status === 'REFUND_APPROVED' && approvedRefundPaise !== undefined
         ? `Case ${selectedCase.id} approved for ${formatINR(approvedRefundPaise)} refund/credit.`

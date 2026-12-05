@@ -271,6 +271,7 @@ const SellerOrderCard: React.FC<{ order: SellerOrder }> = ({ order }) => {
           action={asking}
           orderNumber={order.orderNumber}
           busy={busy === asking.status}
+          error={error}
           onCancel={() => setAsking(null)}
           onConfirm={(reason) => void run(asking, reason)}
         />
@@ -305,13 +306,16 @@ const AcceptTimer: React.FC<{ order: SellerOrder }> = ({ order }) => {
   );
 };
 
-const ReasonDialog: React.FC<{
+/** Asks for the reason an action needs (`needsReason`); the customer sees it. */
+export const ReasonDialog: React.FC<{
   action: SellerAction;
   orderNumber: string;
   busy: boolean;
+  /** The last failure of this action, shown inside the dialog (the card is behind it). */
+  error?: string;
   onCancel: () => void;
   onConfirm: (reason: string) => void;
-}> = ({ action, orderNumber, busy, onCancel, onConfirm }) => {
+}> = ({ action, orderNumber, busy, error, onCancel, onConfirm }) => {
   const [reason, setReason] = useState('');
   const valid = reason.trim().length >= 3;
   return (
@@ -349,6 +353,11 @@ const ReasonDialog: React.FC<{
           placeholder="e.g. Item out of stock"
         />
       </label>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-error-ink">
+          {error}
+        </p>
+      )}
     </Modal>
   );
 };

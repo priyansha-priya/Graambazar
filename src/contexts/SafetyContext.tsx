@@ -3,14 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { MOCK_SELLERS } from '../constants/mockData';
-import {
-  PASSING_EXAM_SCORE_PERCENT,
-  getChecklistItemsForTrack,
-  getExamQuestionsForTrack,
-  getTrainingModulesForTrack,
-} from '../constants/safetyData';
+import { getTrainingModulesForTrack } from '../constants/safetyData';
 import {
   AdminInspectionAudit,
   CertificationBadgeLevel,
@@ -33,9 +28,14 @@ function getTodayDateKey(): string {
   return `${y}-${m}-${d}`;
 }
 
-function getDaysFromNowIso(daysAhead: number): string {
-  return new Date(Date.now() + daysAhead * 86400_000).toISOString();
-}
+type PublicExamQuestion = Omit<import('../types/safety').SafetyExamQuestion, 'correctIndex' | 'explanation'>;
+type SafetyAssessment = {
+  track: SellerSafetyTrack;
+  passingScorePercent: number;
+  checklistItems: import('../types/safety').DailyChecklistItem[];
+  examQuestions: PublicExamQuestion[];
+};
+type ExamReview = { id: string; pickedIndex: number; correctIndex: number; correctAnswer: string; explanation: string; isCorrect: boolean }[];
 
 /** Food or grocery track, from the seller list (which includes the real store being followed). */
 function resolveSellerTrack(sellerId: string, sellers: Seller[] = MOCK_SELLERS): SellerSafetyTrack {
@@ -122,6 +122,8 @@ export function computeSellerSafetyMetrics(profile: SellerSafetyProfile): Comput
 
 interface SafetyContextValue {
   profiles: Record<string, SellerSafetyProfile>;
+  assessments: Record<string, SafetyAssessment>;
+  loadAssessment: (sellerId: string) => Promise<SafetyAssessment | null>;
   getSellerProfile: (sellerId: string) => SellerSafetyProfile;
   getSellerMetrics: (sellerId: string) => ComputedSellerSafetyMetrics;
   toggleModuleCompletion: (sellerId: string, moduleId: string) => void;
@@ -130,12 +132,12 @@ interface SafetyContextValue {
     sellerId: string,
     checkedItemIds: string[],
     notes?: string
-  ) => DailyChecklistSubmission;
+  ) => Promise<DailyChecklistSubmission | null>;
   submitExamAttempt: (
     sellerId: string,
     answers: Record<string, number>,
     timeTakenSeconds: number
-  ) => SafetyExamAttempt;
+  ) => Promise<{ attempt: SafetyExamAttempt; review: ExamReview } | null>;
   recordAdminInspection: (
     sellerId: string,
     inspectorName: string,
@@ -143,10 +145,10 @@ interface SafetyContextValue {
     outcome: InspectionOutcome,
     remarks: string,
     findings: string[]
-  ) => AdminInspectionAudit;
-  assignRetraining: (sellerId: string, reason: string) => void;
-  clearRetraining: (sellerId: string) => void;
-  toggleSafetySuspension: (sellerId: string, suspend: boolean, reason?: string) => void;
+  ) => Promise<AdminInspectionAudit | null>;
+  assignRetraining: (sellerId: string, reason: string) => Promise<boolean>;
+  clearRetraining: (sellerId: string) => Promise<boolean>;
+  toggleSafetySuspension: (sellerId: string, suspend: boolean, reason?: string) => Promise<boolean>;
 }
 
 const SafetyContext = createContext<SafetyContextValue | undefined>(undefined);
@@ -154,9 +156,8 @@ const SafetyContext = createContext<SafetyContextValue | undefined>(undefined);
 export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { authUser, getAuthHeaders } = useAuth();
   const { allSellers } = useSeller();
-  const sellersRef = useRef(allSellers);
-  sellersRef.current = allSellers;
   const [profiles, setProfiles] = useState<Record<string, SellerSafetyProfile>>({});
+  const [assessments, setAssessments] = useState<Record<string, SafetyAssessment>>({});
 
   const safetyRequest = useCallback(
     async <T,>(url: string, init: RequestInit): Promise<T | null> => {
@@ -212,6 +213,16 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, [authUser, getAuthHeaders]);
 
+  const loadAssessment = useCallback(async (sellerId: string) => {
+    const result = await safetyRequest<{ assessment?: SafetyAssessment }>(
+      `/api/safety/sellers/${encodeURIComponent(sellerId)}/assessment`,
+      { method: 'GET' }
+    );
+    if (!result?.assessment) return null;
+    setAssessments((previous) => ({ ...previous, [sellerId]: result.assessment! }));
+    return result.assessment;
+  }, [safetyRequest]);
+
   useEffect(() => {
     void hydrateSafetyProfiles();
   }, [hydrateSafetyProfiles]);
@@ -242,7 +253,7 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const toggleModuleCompletion = useCallback(
     (sellerId: string, moduleId: string) => {
-      const track = resolveSellerTrack(sellerId, sellersRef.current);
+      const track = resolveSellerTrack(sellerId, allSellers);
       setProfiles((prev) => {
         const current = prev[sellerId] ?? {
           sellerId,
@@ -271,7 +282,7 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         `/api/safety/sellers/${encodeURIComponent(sellerId)}/modules`,
         {
           method: 'PATCH',
-          body: JSON.stringify({ moduleId, action: 'toggle', track }),
+          body: JSON.stringify({ moduleId, action: 'toggle' }),
         }
       ).then((res) => {
         if (res?.profile) {
@@ -281,12 +292,12 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         }
       });
     },
-    [safetyRequest, hydrateSafetyProfiles]
+    [allSellers, safetyRequest, hydrateSafetyProfiles]
   );
 
   const markModuleCompleted = useCallback(
     (sellerId: string, moduleId: string) => {
-      const track = resolveSellerTrack(sellerId, sellersRef.current);
+      const track = resolveSellerTrack(sellerId, allSellers);
       setProfiles((prev) => {
         const current = prev[sellerId] ?? {
           sellerId,
@@ -312,7 +323,7 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         `/api/safety/sellers/${encodeURIComponent(sellerId)}/modules`,
         {
           method: 'PATCH',
-          body: JSON.stringify({ moduleId, action: 'complete', track }),
+          body: JSON.stringify({ moduleId, action: 'complete' }),
         }
       ).then((res) => {
         if (res?.profile) {
@@ -322,318 +333,125 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         }
       });
     },
-    [safetyRequest, hydrateSafetyProfiles]
+    [allSellers, safetyRequest, hydrateSafetyProfiles]
   );
 
   const submitDailyChecklist = useCallback(
-    (
+    async (
       sellerId: string,
       checkedItemIds: string[],
       notes?: string
-    ): DailyChecklistSubmission => {
-      const current = getSellerProfile(sellerId);
-      const items = getChecklistItemsForTrack(current.track);
-      const totalWeight = items.reduce((sum, item) => sum + item.weight, 0);
-      const earnedWeight = items
-        .filter((item) => checkedItemIds.includes(item.id))
-        .reduce((sum, item) => sum + item.weight, 0);
-      const scorePercent = totalWeight > 0 ? Math.round((earnedWeight / totalWeight) * 100) : 0;
-      const criticalItems = items.filter((i) => i.critical);
-      const completedCriticalCount = criticalItems.filter((i) =>
-        checkedItemIds.includes(i.id)
-      ).length;
-
-      const todayKey = getTodayDateKey();
-      const submission: DailyChecklistSubmission = {
-        id: `chk_${Date.now()}`,
-        sellerId,
-        dateKey: todayKey,
-        track: current.track,
-        checkedItemIds,
-        scorePercent,
-        completedCriticalCount,
-        totalCriticalCount: criticalItems.length,
-        submittedAt: new Date().toISOString(),
-        notes: notes?.trim() || undefined,
-      };
-
-      setProfiles((prev) => {
-        const existing = prev[sellerId] ?? current;
-        const otherDays = existing.checklistSubmissions.filter((s) => s.dateKey !== todayKey);
-        return {
-          ...prev,
-          [sellerId]: {
-            ...existing,
-            checklistSubmissions: [submission, ...otherDays],
-          },
-        };
-      });
-
-      void safetyRequest<{ profile?: SellerSafetyProfile }>(
+    ): Promise<DailyChecklistSubmission | null> => {
+      const result = await safetyRequest<{ profile?: SellerSafetyProfile; submission?: DailyChecklistSubmission }>(
         `/api/safety/sellers/${encodeURIComponent(sellerId)}/checklists`,
         {
           method: 'POST',
-          body: JSON.stringify(submission),
+          body: JSON.stringify({ checkedItemIds, notes: notes?.trim() || undefined }),
         }
-      ).then((res) => {
-        if (res?.profile) {
-          setProfiles((prev) => ({ ...prev, [sellerId]: res.profile! }));
-        } else {
-          void hydrateSafetyProfiles();
-        }
-      });
-
-      return submission;
+      );
+      if (!result?.profile || !result.submission) return null;
+      setProfiles((prev) => ({ ...prev, [sellerId]: result.profile! }));
+      return result.submission;
     },
-    [getSellerProfile, safetyRequest, hydrateSafetyProfiles]
+    [safetyRequest]
   );
 
   const submitExamAttempt = useCallback(
-    (
+    async (
       sellerId: string,
       answers: Record<string, number>,
       timeTakenSeconds: number
-    ): SafetyExamAttempt => {
-      const current = getSellerProfile(sellerId);
-      const questions = getExamQuestionsForTrack(current.track);
-      let correctCount = 0;
-      const weakTopicsSet = new Set<string>();
-
-      questions.forEach((q) => {
-        if (answers[q.id] === q.correctIndex) {
-          correctCount += 1;
-        } else {
-          weakTopicsSet.add(q.topic);
-        }
-      });
-
-      const scorePercent =
-        questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0;
-      const passed = scorePercent >= PASSING_EXAM_SCORE_PERCENT;
-      const nowIso = new Date().toISOString();
-
-      const attempt: SafetyExamAttempt = {
-        id: `exam_${Date.now()}`,
-        sellerId,
-        track: current.track,
-        submittedAt: nowIso,
-        scorePercent,
-        correctCount,
-        totalQuestions: questions.length,
-        passed,
-        timeTakenSeconds,
-        weakTopics: Array.from(weakTopicsSet),
-        answers,
-      };
-
-      setProfiles((prev) => {
-        const existing = prev[sellerId] ?? current;
-        const certPrefix = existing.track === 'FOOD' ? 'GB-FOOD-2026' : 'GB-GROC-2026';
-        const nextCertNum =
-          passed && !existing.certificateNumber
-            ? `${certPrefix}-${Math.floor(3000 + Math.random() * 6000)}`
-            : existing.certificateNumber;
-
-        return {
-          ...prev,
-          [sellerId]: {
-            ...existing,
-            examAttempts: [attempt, ...existing.examAttempts],
-            retrainingRequired: passed ? false : existing.retrainingRequired,
-            retrainingReason: passed ? undefined : existing.retrainingReason,
-            certificateNumber: nextCertNum,
-            certifiedAt: passed ? nowIso : existing.certifiedAt,
-            certificateValidUntil: passed ? getDaysFromNowIso(365) : existing.certificateValidUntil,
-          },
-        };
-      });
-
-      void safetyRequest<{ profile?: SellerSafetyProfile }>(
+    ): Promise<{ attempt: SafetyExamAttempt; review: ExamReview } | null> => {
+      const result = await safetyRequest<{ profile?: SellerSafetyProfile; attempt?: SafetyExamAttempt; review?: ExamReview }>(
         `/api/safety/sellers/${encodeURIComponent(sellerId)}/exams`,
         {
           method: 'POST',
-          body: JSON.stringify(attempt),
+          body: JSON.stringify({ answers, timeTakenSeconds }),
         }
-      ).then((res) => {
-        if (res?.profile) {
-          setProfiles((prev) => ({ ...prev, [sellerId]: res.profile! }));
-        } else {
-          void hydrateSafetyProfiles();
-        }
-      });
-
-      return attempt;
+      );
+      if (!result?.profile || !result.attempt || !result.review) return null;
+      setProfiles((prev) => ({ ...prev, [sellerId]: result.profile! }));
+      return { attempt: result.attempt, review: result.review };
     },
-    [getSellerProfile, safetyRequest, hydrateSafetyProfiles]
+    [safetyRequest]
   );
 
   const recordAdminInspection = useCallback(
-    (
+    async (
       sellerId: string,
       inspectorName: string,
       scorePercent: number,
       outcome: InspectionOutcome,
       remarks: string,
       findings: string[]
-    ): AdminInspectionAudit => {
-      const audit: AdminInspectionAudit = {
-        id: `insp_${Date.now()}`,
-        sellerId,
-        inspectorName,
-        inspectedAt: new Date().toISOString(),
-        scorePercent,
-        outcome,
-        remarks,
-        findings,
-      };
-
-      setProfiles((prev) => {
-        const existing = prev[sellerId] ?? getSellerProfile(sellerId);
-        const needsRetraining = outcome === 'RETRAINING_REQUIRED';
-        return {
-          ...prev,
-          [sellerId]: {
-            ...existing,
-            inspections: [audit, ...existing.inspections],
-            retrainingRequired: needsRetraining
-              ? true
-              : outcome === 'PASSED'
-              ? false
-              : existing.retrainingRequired,
-            retrainingReason: needsRetraining
-              ? remarks
-              : outcome === 'PASSED'
-              ? undefined
-              : existing.retrainingReason,
-          },
-        };
-      });
-
-      void safetyRequest<{ profile?: SellerSafetyProfile }>(
+    ): Promise<AdminInspectionAudit | null> => {
+      const result = await safetyRequest<{ profile?: SellerSafetyProfile; audit?: AdminInspectionAudit }>(
         `/api/admin/safety/sellers/${encodeURIComponent(sellerId)}/inspections`,
         {
           method: 'POST',
-          body: JSON.stringify({
-            id: audit.id,
-            inspectorName,
-            scorePercent,
-            outcome,
-            remarks,
-            findings,
-          }),
+          body: JSON.stringify({ inspectorName, scorePercent, outcome, remarks, findings }),
         }
-      ).then((res) => {
-        if (res?.profile) {
-          setProfiles((prev) => ({ ...prev, [sellerId]: res.profile! }));
-        } else {
-          void hydrateSafetyProfiles();
-        }
-      });
-
-      return audit;
+      );
+      if (!result?.profile || !result.audit) return null;
+      setProfiles((prev) => ({ ...prev, [sellerId]: result.profile! }));
+      return result.audit;
     },
-    [getSellerProfile, safetyRequest, hydrateSafetyProfiles]
+    [safetyRequest]
   );
 
   const assignRetraining = useCallback(
-    (sellerId: string, reason: string) => {
-      setProfiles((prev) => {
-        const existing = prev[sellerId] ?? getSellerProfile(sellerId);
-        return {
-          ...prev,
-          [sellerId]: {
-            ...existing,
-            retrainingRequired: true,
-            retrainingReason: reason,
-          },
-        };
-      });
-
-      void safetyRequest<{ profile?: SellerSafetyProfile }>(
+    async (sellerId: string, reason: string) => {
+      const result = await safetyRequest<{ profile?: SellerSafetyProfile }>(
         `/api/admin/safety/sellers/${encodeURIComponent(sellerId)}/retraining`,
         {
           method: 'PATCH',
           body: JSON.stringify({ required: true, reason }),
         }
-      ).then((res) => {
-        if (res?.profile) {
-          setProfiles((prev) => ({ ...prev, [sellerId]: res.profile! }));
-        } else {
-          void hydrateSafetyProfiles();
-        }
-      });
+      );
+      if (!result?.profile) return false;
+      setProfiles((prev) => ({ ...prev, [sellerId]: result.profile! }));
+      return true;
     },
-    [getSellerProfile, safetyRequest, hydrateSafetyProfiles]
+    [safetyRequest]
   );
 
   const clearRetraining = useCallback(
-    (sellerId: string) => {
-      setProfiles((prev) => {
-        const existing = prev[sellerId] ?? getSellerProfile(sellerId);
-        return {
-          ...prev,
-          [sellerId]: {
-            ...existing,
-            retrainingRequired: false,
-            retrainingReason: undefined,
-          },
-        };
-      });
-
-      void safetyRequest<{ profile?: SellerSafetyProfile }>(
+    async (sellerId: string) => {
+      const result = await safetyRequest<{ profile?: SellerSafetyProfile }>(
         `/api/admin/safety/sellers/${encodeURIComponent(sellerId)}/retraining`,
         {
           method: 'PATCH',
           body: JSON.stringify({ required: false }),
         }
-      ).then((res) => {
-        if (res?.profile) {
-          setProfiles((prev) => ({ ...prev, [sellerId]: res.profile! }));
-        } else {
-          void hydrateSafetyProfiles();
-        }
-      });
+      );
+      if (!result?.profile) return false;
+      setProfiles((prev) => ({ ...prev, [sellerId]: result.profile! }));
+      return true;
     },
-    [getSellerProfile, safetyRequest, hydrateSafetyProfiles]
+    [safetyRequest]
   );
 
   const toggleSafetySuspension = useCallback(
-    (sellerId: string, suspend: boolean, reason?: string) => {
-      setProfiles((prev) => {
-        const existing = prev[sellerId] ?? getSellerProfile(sellerId);
-        return {
-          ...prev,
-          [sellerId]: {
-            ...existing,
-            suspendedForSafety: suspend,
-            retrainingRequired: suspend ? true : existing.retrainingRequired,
-            retrainingReason: suspend
-              ? reason || 'Store paused by Quality & Safety Admin pending hygiene compliance review.'
-              : existing.retrainingReason,
-          },
-        };
-      });
-
-      void safetyRequest<{ profile?: SellerSafetyProfile }>(
+    async (sellerId: string, suspend: boolean, reason?: string) => {
+      const result = await safetyRequest<{ profile?: SellerSafetyProfile }>(
         `/api/admin/safety/sellers/${encodeURIComponent(sellerId)}/suspension`,
         {
           method: 'PATCH',
           body: JSON.stringify({ suspended: suspend, reason }),
         }
-      ).then((res) => {
-        if (res?.profile) {
-          setProfiles((prev) => ({ ...prev, [sellerId]: res.profile! }));
-        } else {
-          void hydrateSafetyProfiles();
-        }
-      });
+      );
+      if (!result?.profile) return false;
+      setProfiles((prev) => ({ ...prev, [sellerId]: result.profile! }));
+      return true;
     },
-    [getSellerProfile, safetyRequest, hydrateSafetyProfiles]
+    [safetyRequest]
   );
 
   const value = useMemo<SafetyContextValue>(
     () => ({
       profiles,
+      assessments,
+      loadAssessment,
       getSellerProfile,
       getSellerMetrics,
       toggleModuleCompletion,
@@ -647,6 +465,8 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }),
     [
       profiles,
+      assessments,
+      loadAssessment,
       getSellerProfile,
       getSellerMetrics,
       toggleModuleCompletion,

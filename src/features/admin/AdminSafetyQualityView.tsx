@@ -17,7 +17,6 @@ import {
   FileCheck2,
   AlertTriangle,
 } from 'lucide-react';
-import { MOCK_SELLERS } from '../../constants/mockData';
 import { useSafety } from '../../contexts/SafetyContext';
 import { useAdmin } from '../../contexts/AdminContext';
 import { CertificationBadgeLevel, InspectionOutcome } from '../../types/safety';
@@ -26,7 +25,7 @@ import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 
 export const AdminSafetyQualityView: React.FC = () => {
-  const { currentAdmin } = useAdmin();
+  const { currentAdmin, sellers } = useAdmin();
   const {
     getSellerProfile,
     getSellerMetrics,
@@ -54,12 +53,18 @@ export const AdminSafetyQualityView: React.FC = () => {
   };
 
   const sellerRows = useMemo(() => {
-    return MOCK_SELLERS.map((seller) => {
+    return sellers.map((record) => {
+      const seller = {
+        id: record.id,
+        publicName: record.name,
+        villageName: [record.pinCode, record.district, record.state].filter(Boolean).join(', ') || 'Location unavailable',
+        sellerType: record.vertical,
+      };
       const profile = getSellerProfile(seller.id);
       const metrics = getSellerMetrics(seller.id);
       return { seller, profile, metrics };
     });
-  }, [getSellerProfile, getSellerMetrics]);
+  }, [sellers, getSellerProfile, getSellerMetrics]);
 
   const kpiStats = useMemo(() => {
     const total = sellerRows.length;
@@ -108,7 +113,7 @@ export const AdminSafetyQualityView: React.FC = () => {
     setInspectionFinding('');
   };
 
-  const handleSaveInspection = () => {
+  const handleSaveInspection = async () => {
     if (!selectedRecord) return;
     const remarksText =
       inspectionRemarks.trim() ||
@@ -120,7 +125,7 @@ export const AdminSafetyQualityView: React.FC = () => {
       .map((f) => f.trim())
       .filter(Boolean);
 
-    recordAdminInspection(
+    const saved = await recordAdminInspection(
       selectedRecord.seller.id,
       `${currentAdmin.name} (Admin Quality Audit)`,
       inspectionScore,
@@ -128,6 +133,7 @@ export const AdminSafetyQualityView: React.FC = () => {
       remarksText,
       findings
     );
+    if (!saved) return showToast('Inspection could not be saved. Please try again.');
     showToast(
       `Inspection logged for ${selectedRecord.seller.publicName} (${inspectionScore}% · ${inspectionOutcome.replace(/_/g, ' ')}).`
     );
@@ -157,7 +163,7 @@ export const AdminSafetyQualityView: React.FC = () => {
             Food &amp; Grocery Safety, Quality &amp; Assessments
           </h1>
           <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
-            Monitor partner hygiene training, daily compliance checklists, examination scores, and field inspections across all villages.
+            Monitor partner hygiene training, daily compliance checklists, examination scores, and field inspections across all service areas.
           </p>
         </div>
       </div>
@@ -237,7 +243,7 @@ export const AdminSafetyQualityView: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search shop name, village, or certificate ID..."
+            placeholder="Search shop name, city, or certificate ID..."
             className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-full text-xs text-ink outline-none focus:border-brand"
           />
         </div>
@@ -289,7 +295,7 @@ export const AdminSafetyQualityView: React.FC = () => {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-page border-b border-line text-[11px] font-bold text-ink-muted uppercase tracking-wider">
-                <th className="py-3 px-4">Partner &amp; Village</th>
+                <th className="py-3 px-4">Partner &amp; City</th>
                 <th className="py-3 px-4">Track</th>
                 <th className="py-3 px-4">Training</th>
                 <th className="py-3 px-4 text-right">Checklist</th>
@@ -451,9 +457,9 @@ export const AdminSafetyQualityView: React.FC = () => {
                   <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() => {
-                      clearRetraining(selectedRecord.seller.id);
-                      showToast(`Retraining flag cleared for ${selectedRecord.seller.publicName}.`);
+                    onClick={async () => {
+                      const saved = await clearRetraining(selectedRecord.seller.id);
+                      showToast(saved ? `Retraining flag cleared for ${selectedRecord.seller.publicName}.` : 'Could not update retraining status.');
                     }}
                   >
                     Clear Retraining
@@ -463,12 +469,12 @@ export const AdminSafetyQualityView: React.FC = () => {
                     variant="secondary"
                     size="sm"
                     leftIcon={<AlertTriangle className="w-3.5 h-3.5 text-warning" />}
-                    onClick={() => {
-                      assignRetraining(
+                    onClick={async () => {
+                      const saved = await assignRetraining(
                         selectedRecord.seller.id,
                         'Admin requested refresher training on hygiene, storage & expiry controls.'
                       );
-                      showToast(`Retraining assigned to ${selectedRecord.seller.publicName}.`);
+                      showToast(saved ? `Retraining assigned to ${selectedRecord.seller.publicName}.` : 'Could not update retraining status.');
                     }}
                   >
                     Assign Retraining
@@ -478,14 +484,14 @@ export const AdminSafetyQualityView: React.FC = () => {
                 <Button
                   variant={selectedRecord.profile.suspendedForSafety ? 'primary' : 'destructive'}
                   size="sm"
-                  onClick={() => {
+                  onClick={async () => {
                     const nextPause = !selectedRecord.profile.suspendedForSafety;
-                    toggleSafetySuspension(selectedRecord.seller.id, nextPause);
-                    showToast(
+                    const saved = await toggleSafetySuspension(selectedRecord.seller.id, nextPause);
+                    showToast(saved ? (
                       nextPause
                         ? `${selectedRecord.seller.publicName} paused pending safety compliance.`
                         : `${selectedRecord.seller.publicName} restored to active standing.`
-                    );
+                    ) : 'Could not update safety suspension.');
                   }}
                 >
                   {selectedRecord.profile.suspendedForSafety

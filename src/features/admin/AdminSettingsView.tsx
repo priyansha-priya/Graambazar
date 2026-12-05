@@ -184,7 +184,7 @@ export const AdminSettingsView: React.FC = () => {
             <label className="flex items-center justify-between p-3 rounded-xl bg-page border border-line cursor-pointer">
               <div>
                 <p className="text-sm font-semibold text-ink">Multi-Vertical Partner Support</p>
-                <p className="text-xs text-ink-muted">Allow a single village shop to list across multiple verticals (e.g. Hardware + Electronics)</p>
+                <p className="text-xs text-ink-muted">Allow a local shop to list across multiple verticals (e.g. Hardware + Electronics)</p>
               </div>
               <input
                 type="checkbox"

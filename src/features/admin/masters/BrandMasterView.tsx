@@ -400,7 +400,7 @@ export const BrandMasterView: React.FC = () => {
             label="Manufacturer / Parent Company"
             value={form.manufacturer}
             onChange={(e) => setForm({ ...form, manufacturer: e.target.value })}
-            placeholder="e.g., ITC Foods Ltd. or Local Village Dairy"
+            placeholder="e.g., ITC Foods Ltd. or a local dairy"
           />
 
           <div className="space-y-1.5">

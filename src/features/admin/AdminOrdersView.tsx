@@ -792,7 +792,7 @@ export const AdminOrdersView: React.FC = () => {
                 <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                   <tr>
                     <th className="py-3.5 px-4 first:rounded-tl-2xl">Order & Placed Time</th>
-                    <th className="py-3.5 px-4">Customer & Village</th>
+                    <th className="py-3.5 px-4">Customer &amp; Delivery Location</th>
                     <th className="py-3.5 px-4">Vertical & Shop</th>
                     <th className="py-3.5 px-4">Total & Refunds</th>
                     <th className="py-3.5 px-4">Payment</th>
@@ -1038,7 +1038,7 @@ export const AdminOrdersView: React.FC = () => {
             <EmptyState
               icon={<ClipboardList className="w-6 h-6" />}
               title="No matching orders found"
-              description="Try adjusting your search query or clearing active status, payment, village, or date filters."
+              description="Try adjusting your search query or clearing active status, payment, pincode, or date filters."
               actionText={hasActiveFilters ? 'Reset All Filters' : undefined}
               onAction={hasActiveFilters ? resetFilters : undefined}
             />

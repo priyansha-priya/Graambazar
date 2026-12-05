@@ -148,7 +148,13 @@ town or village. This repo is the React app; the API lives in the separate `back
       store choice (Analytics and Safety switchers list the real stores, shown with 2+; the safety
       track comes from the store's vertical); signing out drops it. Store Analytics uses only
       `GET /api/seller/:sellerCode/analytics` (zeros and "No orders" when there are none, no demo
-      figures). Dispatch details, settings and safety progress are still demo data
+      figures). Store Settings loads and saves `GET|PATCH /api/seller/:sellerCode/profile` (name, phone,
+      opening hours from two time pickers as "HH:MM AM - HH:MM PM", delivery distance, minimum order,
+      delivery and packaging fees in whole paise; FSSAI badge from `fssaiVerified`; no UPI, COD only).
+      Dispatch lists the store's DELIVERY orders from `SellerOrdersContext` ("Ready to send" =
+      `ready_for_delivery`, "Out for delivery"), assigns a runner with `POST …/orders/:orderNumber/assign-runner`
+      and shows only `nextActions`. Training lessons are static content; checklist submissions,
+      exam scoring, certification and Safety profiles use the real API records
 - [x] **Seller stock & menu**: Menu &
       Products and Inventory & Stock on `/api/seller/:sellerCode/products` (+ `catalog-listings` for
       quick stores) via `useStoreProducts`; edit price / MRP / stock / prep time / max per order,
@@ -165,10 +171,12 @@ town or village. This repo is the React app; the API lives in the separate `back
       suspended wording; the account menu keeps a non-admin's own name with no admin role
 - [ ] **Admin Phase B**: B1 is done (orders read return / refund info and `refundedPaise`; fee
       rules, offers, tax slabs, cancellation rules, payouts and refunds save server-first with the
-      server's ids and audit; finance screens say city, offers target a pincode). B2 is left:
-      masters (retire packaging), banners and broadcasts, customers, support, reviews, safety (the
-      Phase 6 shape changes below). Those screens still call their pincode lists "villages"
-      (`serviceAreas` is now built from seller coverage, one entry per shop pincode)
+      server's ids and audit; finance screens say city, offers target a pincode). B2: masters,
+      banners, broadcasts, customers, support and reviews now use the adopted server shapes, and
+      admin location labels use city / pincode wording. Safety remains pending the server-authoritative
+      grading work; targeted broadcasts are blocked by a backend enum/schema mismatch. Broadcast APIs
+      currently save announcement records only; actual SMS, WhatsApp or push delivery needs a separate
+      provider integration later.
 - [x] **Profile & settings**: account menu item and page (photo, name, mobile, email, password), no
       role label for guests, mobile + password sign-in, forgot password by mobile OTP or email link
 - [x] **URL routing**: `react-router-dom` (`BrowserRouter` in `main.tsx`); every portal,
@@ -213,24 +221,22 @@ town or village. This repo is the React app; the API lives in the separate `back
   the cap (send `null`, not `undefined`, when the field is emptied: `AdminOffersView.tsx` handleSave).
   Finance creates and updates now return 409 for duplicate coupon / cancellation rule codes and 400 with
   a readable `error` for invalid values or an unknown vertical (was 500 "Unable to …"). Masters writes
-  are audited on the server, so the `logAuditEvent` calls for masters in `src/contexts/AdminContext.tsx`
-  write a second audit row for every change: remove them with the masters work in Admin Phase B2.
+  are audited on the server; duplicate client `logAuditEvent` calls were removed from the masters in
+  `src/contexts/AdminContext.tsx`.
 - **Reverse geocoding (adopted):** `GET /api/location/reverse?lat=&lng=` returns `{ location: { pincode, city,
   state, area, latitude, longitude } }` (400 outside India, 404 no pincode, 429 too many, 502/503 unavailable;
   `error` is a message to show). Used by `lookupPlace` / `locateMe` in `src/contexts/LocationContext.tsx`: the
   picker's "Use my current location" and the address form fill empty pincode / city / state.
 
-- `GET /api/catalog/masters`: `packagingMasters: [records] → []`; `variantMasters` now represents `catalog_items` (UUID `id`, schema `categoryId`/`unitId`, `family_key` in `productId`, shared catalog MRP). Per-store `sellingPricePaise`, `stockQuantity`, and `lowStockThreshold` are removed from this shared catalog list; store values come from products. Consumers: `src/contexts/AdminContext.tsx`, `src/features/admin/masters/ProductVariantSizeMasterView.tsx`, `src/features/seller/components/SellerAddProductModal.tsx`, and `src/features/seller/SellerCatalogView.tsx`. `src/features/admin/masters/PackagingMasterView.tsx` must be retired or hidden.
+- **Adopted:** `GET /api/catalog/masters` returns `packagingMasters: []`; the admin packaging master is retired. `variantMasters` represents `catalog_items` (UUID `id`, schema `categoryId`/`unitId`, `family_key` in `productId`, shared catalog MRP), with per-store selling price and stock read from store products. Consumers: `src/contexts/AdminContext.tsx` and `src/features/admin/masters/ProductVariantSizeMasterView.tsx`.
 
 ### Phase 6 backend shape changes to adopt
 
-- Exact Phase 6 response changes still to adopt (envelopes and field names are retained; the finance and offer parts are done): `GET /api/admin/customers` keeps `villageId` / `villageName` but now returns pincode / city; `GET /api/admin/cms/banners` and `/api/admin/broadcasts` keep `targetVillage` but return pincode, city, or state. UUIDs replace legacy IDs in `id` fields on engagement and safety records. Consumers: `src/contexts/AdminContext.tsx`, `src/features/admin/AdminCustomersView.tsx`, `src/features/admin/AdminCmsBannersView.tsx`, `src/features/admin/AdminBroadcastsView.tsx`, and `src/features/admin/AdminSupportView.tsx`.
-- Safety profile keys continue to accept legacy seller aliases such as `seller_gupta_kirana`; `sellerId` matches the requested alias or actual slug. Admin inspection outcome `WARNING` maps to schema value `WARNING_ISSUED` and back to `WARNING` in the response. Consumers: `src/contexts/SafetyContext.tsx` and `src/features/admin/AdminSafetyQualityView.tsx`.
+- **Adopted for engagement:** `GET /api/admin/customers` keeps `villageId` / `villageName` but returns pincode / city; banners and broadcasts keep `targetVillage` but return pincode, city, or state. Engagement record UUIDs and server-confirmed writes are consumed by `src/contexts/AdminContext.tsx` and the customer, banner, broadcast, support and review views. Broadcast audience targeting still needs backend enum/schema alignment before it can be used.
+- Safety profile keys continue to accept legacy seller aliases such as `seller_gupta_kirana`; `sellerId` matches the requested alias or actual slug. Admin inspection outcome `WARNING` maps to schema value `WARNING_ISSUED` and back to `WARNING` in the response. `GET /api/safety/sellers/:sellerCode/assessment` provides the track, checklist and answer-key-free exam questions. Checklist submissions send only checked IDs and notes; exam submissions send answers and elapsed seconds, with scores and certificate issuance returned by the server. The exam response includes server-derived review details. Consumers: `src/contexts/SafetyContext.tsx`, `src/features/seller/SellerSafetyQualityView.tsx` and `src/features/admin/AdminSafetyQualityView.tsx`.
 
 ### Seller portal & guard backend shape changes to adopt
 
-- `/api/seller/:sellerCode/*` (all routes except public `GET /api/seller/:sellerCode/profile`) now enforce `requireSellerAccess` (store `ownerUserId` or admin role from DB) and return `404` for unauthorized users or other stores; `GET /api/seller/:sellerCode/profile` and `GET /api/catalog/seller-profiles` return public operational fields only (no bank details or private owner fields) and `PATCH /api/seller/:sellerCode/profile` ignores `upiId`. Consumers: `src/contexts/SellerContext.tsx`, `src/features/seller/SellerSettingsView.tsx`.
-- `/api/seller/:sellerCode/runners` and `POST /api/seller/:sellerCode/orders/:orderNumber/assign-runner`: runner `id` is now a UUID from `seller_runners` (no `externalId`), `sellerId` is the store slug, `activeOrdersCount` is computed from active orders, and `assign-runner` returns `404` if either the runner or order does not belong to the store. Consumers: `src/contexts/SellerContext.tsx`, `src/features/seller/SellerDispatchView.tsx`.
 - `/api/seller/:sellerCode/orders` and `PATCH /api/seller/:sellerCode/orders/:orderNumber/status`: order `id` is now a UUID (replacing `ord_db_<n>`), `villageId` is removed, and records include `deliveryPincode`, `deliveryCity`, `deliveryState`, `deliveryDistanceKm`, `vertical`, `orderFlow`, `statusLabel`, `handlingFeePaise`, `smallCartFeePaise`, `taxPaise`, and `items[].id`/`selectedOptions`/`variantId`/`variantLabel`. Status transitions enforce vertical policies and `orders.seller_id = guarded store` (returning `{ order: { id, orderNumber, status, statusLabel, paymentStatus } }`). Consumers: `src/contexts/SellerContext.tsx`, `src/features/seller/SellerOrdersTerminal.tsx`.
 - `/api/seller/:sellerCode/products` (`POST`, `PATCH /:id`, `PATCH /:id/inventory`, `PATCH /:id/availability`): product `id`, `unitId`, and `brandId` are schema UUIDs, `sellerId` is the store slug, `categoryId` is a category slug, and `stockQuantity` is absent when untracked. Seller creates ignore `id`/`sellerId`/`moderationStatus` and start `PENDING_REVIEW`; seller edits cannot change `sellerId` or `moderationStatus`, and wrong-store/missing product IDs return `404`. Consumers: `src/contexts/SellerContext.tsx`, `src/features/seller/SellerCatalogView.tsx`.
 

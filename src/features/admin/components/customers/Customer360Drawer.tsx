@@ -333,7 +333,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
         isOpen={isOpen}
         onClose={onClose}
         title={`${customer.name} • Customer 360°`}
-        subtitle={`${customer.id} • ${customer.phone} • ${customer.villageName}`}
+        subtitle={`${customer.id} • ${customer.phone} • ${customer.city || customer.villageName}`}
         width="max-w-4xl"
         footer={
           <div className="w-full flex items-center justify-between gap-3 flex-wrap">
@@ -408,7 +408,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="w-3.5 h-3.5 text-brand-ink" />
-                    {customer.villageName}
+                    {[customer.city || customer.villageName, customer.pincode || customer.villageId].filter(Boolean).join(' · ')}
                   </span>
                 </div>
               </div>
@@ -633,9 +633,8 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                   <Button
                     variant="primary"
                     size="sm"
-                    onClick={() => {
-                      updateCustomerNotes(customer.id, notesDraft.trim());
-                      onShowToast('Saved customer profile notes.');
+                    onClick={async () => {
+                      if (await updateCustomerNotes(customer.id, notesDraft.trim())) onShowToast('Saved customer profile notes.');
                     }}
                   >
                     Save Notes
@@ -1053,9 +1052,8 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                               <Button
                                 variant="secondary"
                                 size="sm"
-                                onClick={() => {
-                                  moderateReview(rev.id, 'PUBLISHED', 'Approved from Customer 360°');
-                                  onShowToast('Review published.');
+                                onClick={async () => {
+                                  if (await moderateReview(rev.id, 'PUBLISHED', 'Approved from Customer 360°')) onShowToast('Review published.');
                                 }}
                               >
                                 Approve
@@ -1065,9 +1063,8 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => {
-                                  moderateReview(rev.id, 'HIDDEN', 'Hidden from Customer 360°');
-                                  onShowToast('Review hidden.');
+                                onClick={async () => {
+                                  if (await moderateReview(rev.id, 'HIDDEN', 'Hidden from Customer 360°')) onShowToast('Review hidden.');
                                 }}
                               >
                                 Hide

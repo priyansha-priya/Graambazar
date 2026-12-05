@@ -10,7 +10,7 @@ import {
   PaymentTransactionRecord,
   RefundLedgerRecord,
   SupportCaseRecord,
-  VillageServiceAreaRecord,
+  ServiceAreaRecord,
 } from '../../../../types/admin';
 import { CreditLedgerEntry, CustomerCreditProfile } from '../../../../types/credit';
 import { Order } from '../../../../types/order';
@@ -352,7 +352,7 @@ export function computeCustomer360Summary(params: {
   completeOrders: CustomerUnifiedOrderRow[];
   refunds: RefundLedgerRecord[];
   udhariProfiles: CustomerCreditProfile[];
-  serviceAreas: VillageServiceAreaRecord[];
+  serviceAreas: ServiceAreaRecord[];
 }): Customer360Summary {
   const {
     customer,
@@ -402,12 +402,10 @@ export function computeCustomer360Summary(params: {
   const totalRefundsPaise = ledgerRefundPaise + extraLiveRefundPaise;
   const refundCount = committedLedgerRefunds.length + extraLiveOrderRefunds.length;
 
-  // Compose complete address from customer landmark + village service area + latest order delivery address
+  // Compose the address from the customer record and latest order delivery address.
   const matchedArea = serviceAreas.find(
     (a) =>
-      a.id === customer.villageId ||
-      a.name.toLowerCase() === customer.villageName.toLowerCase() ||
-      customer.villageName.toLowerCase().includes(a.name.toLowerCase())
+      a.postalCode === (customer.pincode || customer.villageId)
   );
   const latestDeliveryAddr = liveOrders.find((o) => o.deliveryAddress)?.deliveryAddress;
   const addressParts: string[] = [];
@@ -417,7 +415,7 @@ export function computeCustomer360Summary(params: {
   if (customer.landmark && !addressParts.some((p) => p.includes(customer.landmark))) {
     addressParts.push(customer.landmark);
   }
-  addressParts.push(customer.villageName);
+  addressParts.push(customer.city || customer.villageName);
   if (matchedArea) {
     addressParts.push(`${matchedArea.district}, ${matchedArea.state} - ${matchedArea.postalCode}`);
   }
@@ -507,7 +505,7 @@ export function buildCustomerActivityTimeline(params: {
       id: `reg_${customer.id}`,
       type: 'REGISTERED',
       title: 'Customer Account Registered',
-      description: `Joined Tazgo in ${customer.villageName} (${customer.landmark})`,
+      description: `Joined Tazgo in ${customer.city || customer.villageName} (${customer.landmark})`,
       timestamp: customer.joinedAt,
       sortTs: new Date(customer.joinedAt).getTime() || 0,
     });

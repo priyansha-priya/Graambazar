@@ -33,7 +33,7 @@ import {
   ORDER_STATUS_META,
   PAYMENT_STATUS_META,
 } from '../orderManagementHelpers';
-import { TopSellingProductRow, VillageSalesRow } from './dashboardHelpers';
+import { TopSellingProductRow, ServiceAreaSalesRow } from './dashboardHelpers';
 
 /* ============================================================================
  * 1. PLATFORM REVENUE OVERVIEW (Uses computeFinanceOverview — zero double-counting)
@@ -508,27 +508,27 @@ export const TopSellingProductsWidget: React.FC<TopSellingProductsWidgetProps> =
 };
 
 /* ============================================================================
- * 4. VILLAGE-WISE SALES OVERVIEW (Dynamic village comparison)
+ * 4. SERVICE-AREA SALES OVERVIEW
  * ========================================================================== */
 
-export interface VillageSalesOverviewWidgetProps {
-  villages: VillageSalesRow[];
+export interface ServiceAreaSalesOverviewWidgetProps {
+  serviceAreas: ServiceAreaSalesRow[];
   onNavigate: (view: AdminViewType) => void;
 }
 
-export const VillageSalesOverviewWidget: React.FC<VillageSalesOverviewWidgetProps> = ({
-  villages,
+export const ServiceAreaSalesOverviewWidget: React.FC<ServiceAreaSalesOverviewWidgetProps> = ({
+  serviceAreas,
   onNavigate,
 }) => {
-  const topVillage = villages[0];
+  const topArea = serviceAreas[0];
 
   return (
     <section className="bg-card rounded-2xl border border-line p-5 shadow-xs space-y-4">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
-          <h2 className="text-sm font-bold text-ink">Village-wise Sales Overview</h2>
+          <h2 className="text-sm font-bold text-ink">Service-area Sales Overview</h2>
           <p className="text-xs text-ink-muted">
-            Dynamic performance comparison across active pilot villages
+            Performance comparison across active service areas
           </p>
         </div>
         <div className="flex items-center gap-1.5">
@@ -550,8 +550,8 @@ export const VillageSalesOverviewWidget: React.FC<VillageSalesOverviewWidgetProp
         </div>
       </div>
 
-      {/* Top Performing Village Callout */}
-      {topVillage && topVillage.totalSalesPaise > 0 && (
+      {/* Top Performing Service Area Callout */}
+      {topArea && topArea.totalSalesPaise > 0 && (
         <div className="p-3.5 rounded-xl bg-brand-soft/60 border border-brand/25 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shrink-0">
@@ -559,30 +559,30 @@ export const VillageSalesOverviewWidget: React.FC<VillageSalesOverviewWidgetProp
             </div>
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-ink">
-                Top Performing Village
+                Top Performing City
               </p>
               <p className="text-sm font-black text-ink">
-                {topVillage.villageName}{' '}
+                {topArea.areaName}{' '}
                 <span className="text-xs font-semibold text-brand-ink">
-                  ({topVillage.sharePct}% of marketplace GMV)
+                  ({topArea.sharePct}% of marketplace GMV)
                 </span>
               </p>
             </div>
           </div>
           <div className="text-right">
             <p className="text-sm font-black text-ink">
-              {formatINR(topVillage.totalSalesPaise)}
+              {formatINR(topArea.totalSalesPaise)}
             </p>
             <p className="text-[11px] text-ink-muted">
-              {topVillage.totalOrders} orders • {topVillage.activeSellers} active partner(s)
+              {topArea.totalOrders} orders • {topArea.activeSellers} active partner(s)
             </p>
           </div>
         </div>
       )}
 
-      {/* Village Comparison Bars & Metrics */}
+      {/* Service Area Comparison Bars & Metrics */}
       <div className="space-y-2.5">
-        {villages.map((v) => (
+        {serviceAreas.map((v) => (
           <div
             key={v.id}
             className="p-3 rounded-xl border border-line bg-page space-y-2"
@@ -590,7 +590,7 @@ export const VillageSalesOverviewWidget: React.FC<VillageSalesOverviewWidgetProp
             <div className="flex items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 min-w-0">
                 <MapPin className="w-3.5 h-3.5 text-brand-ink shrink-0" />
-                <span className="font-bold text-ink truncate">{v.villageName}</span>
+                <span className="font-bold text-ink truncate">{v.areaName}</span>
                 {v.district && (
                   <span className="text-[10px] text-ink-muted hidden sm:inline">
                     {v.district}
