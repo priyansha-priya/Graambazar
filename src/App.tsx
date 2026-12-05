@@ -31,12 +31,10 @@ import {
   CheckCircle2,
   MapPin,
   ChevronDown,
-  ArrowRight,
   ClipboardList,
   BookOpen,
   Shield,
   Menu,
-  Bell,
   LayoutGrid,
   X,
 } from 'lucide-react';
@@ -45,11 +43,11 @@ import {
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { formatLocation, LocationProvider, useLocation } from './contexts/LocationContext';
 import { CartProvider, useCart } from './contexts/CartContext';
-import { OrderProvider, useOrders } from './contexts/OrderContext';
+import { OrderProvider } from './contexts/OrderContext';
 import { CustomerOrdersProvider, useCustomerOrders } from './contexts/CustomerOrdersContext';
 import { SellerOrdersProvider, useSellerOrders } from './contexts/SellerOrdersContext';
 import { sellerOrderGroup } from './types/sellerOrders';
-import { SellerProvider, useSeller } from './contexts/SellerContext';
+import { SellerProvider } from './contexts/SellerContext';
 import { UdhariProvider, useUdhari } from './contexts/UdhariContext';
 import { AdminProvider, useAdmin } from './contexts/AdminContext';
 import { SafetyProvider } from './contexts/SafetyContext';
@@ -57,7 +55,6 @@ import { ThemeProvider, brandModeForVertical, useTheme } from './contexts/ThemeC
 
 // Design System & Layout Components
 import { Button } from './components/ui/Button';
-import { Badge } from './components/ui/Badge';
 import { Breadcrumbs } from './components/layout/Breadcrumbs';
 import { CustomerDrawer } from './components/layout/CustomerDrawer';
 import { SellerSidebar, SellerViewType } from './components/layout/SellerSidebar';
@@ -130,6 +127,7 @@ import { LogoutConfirmModal } from './features/auth/components/LogoutConfirmModa
 import { AuthAccountSummary, AuthScreenType } from './features/auth/types';
 
 import { formatINR } from './utils/currency';
+import { SellerOrderBell } from './features/seller/components/SellerOrderBell';
 
 const ADMIN_VIEW_LABELS: Record<AdminViewType, string> = {
   DASHBOARD: 'Overview & Metrics',
@@ -174,16 +172,7 @@ function MainMarketplaceApp() {
     useAuth();
   const { location, needsAddressChoice } = useLocation();
   const { itemCount } = useCart();
-  const {
-    orders,
-    sellerNotifications,
-    latestIncomingNotification,
-    dismissLatestNotification,
-    markNotificationRead,
-    markSellerNotificationsRead,
-  } = useOrders();
-  // The customer's real orders (header badge, My Orders, tracking); `orders` above is the demo
-  // data the seller and admin screens still use.
+  // The customer's real orders (header badge, My Orders, tracking).
   const {
     orders: customerOrders,
     activeOrders: customerActiveOrders,
@@ -196,9 +185,7 @@ function MainMarketplaceApp() {
     stores: sellerStores,
     storesLoading: sellerStoresLoading,
     reloadStores: reloadSellerStores,
-    selectStore: selectSellerStore,
   } = useSellerOrders();
-  const { activeSeller } = useSeller();
   const { getCustomerLedgersGrouped } = useUdhari();
   const {
     currentAdmin,
@@ -384,7 +371,6 @@ function MainMarketplaceApp() {
   const locationLabel = location ? formatLocation(location) : 'Add delivery location';
 
   // Seller notification dropdown
-  const [isSellerNotifOpen, setIsSellerNotifOpen] = useState(false);
 
   // Only an active admin sees admin screens; everyone else gets the access gate.
   const isActiveAdmin = Boolean(currentAdmin.id) && currentAdmin.status !== 'SUSPENDED';
@@ -458,19 +444,7 @@ function MainMarketplaceApp() {
   // Every seller screen works on the signed-in user's real store (SellerContext follows it).
   const sellerScreenStoreName = sellerStore?.name ?? 'Partner portal';
 
-  const unreadSellerNotifs = sellerNotifications.filter((n) => !n.read);
   const sellerHeaderBadgeCount = Math.max(sellerPendingCount, incomingOrdersCount);
-
-  const handleOpenSellerOrderTerminal = (sellerId: string, notifId?: string) => {
-    // Notifications name a store; open it only if it is one of the user's own stores.
-    if (sellerStores.some((s) => s.id === sellerId)) selectSellerStore(sellerId);
-    setSellerView('TERMINAL');
-    setIsSellerNotifOpen(false);
-    dismissLatestNotification();
-    if (notifId) {
-      markNotificationRead(notifId);
-    }
-  };
 
   const customerLedgers = getCustomerLedgersGrouped('user_cust_1');
   const totalCustomerUdharOwed = customerLedgers.reduce(
@@ -813,117 +787,8 @@ function MainMarketplaceApp() {
                   {sellerScreenStoreName}
                 </span>
 
-                {/* Seller Order Notification Bell + Dropdown (still demo notifications; hidden on
-                    phones so the header fits — the Live Queue badge shows new orders there) */}
-                <div className="relative hidden sm:block">
-                  <button
-                    type="button"
-                    onClick={() => setIsSellerNotifOpen((prev) => !prev)}
-                    className={`relative w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
-                      unreadSellerNotifs.length > 0
-                        ? 'bg-warning-soft border-accent text-warning'
-                        : 'bg-card border-line text-ink-muted hover:bg-page'
-                    }`}
-                    title="Incoming Partner Order Notifications"
-                    aria-label="Partner order notifications"
-                  >
-                    <Bell
-                      className={`w-4 h-4 ${
-                        unreadSellerNotifs.length > 0 ? 'animate-bounce' : ''
-                      }`}
-                    />
-                    {unreadSellerNotifs.length > 0 && (
-                      <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-error-fill text-white text-[10px] font-extrabold flex items-center justify-center">
-                        {unreadSellerNotifs.length}
-                      </span>
-                    )}
-                  </button>
-
-                  {isSellerNotifOpen && (
-                    <>
-                      <div
-                        className="fixed inset-0 z-40"
-                        onClick={() => setIsSellerNotifOpen(false)}
-                      />
-                      <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-card rounded-2xl border border-line shadow-2xl z-50 overflow-hidden text-left">
-                        <div className="px-4 py-3 bg-page border-b border-line flex items-center justify-between">
-                          <div>
-                            <p className="text-xs font-extrabold text-ink">
-                              Partner Order Notifications
-                            </p>
-                            <p className="text-[11px] text-ink-muted">
-                              {unreadSellerNotifs.length} pending acceptance
-                            </p>
-                          </div>
-                          {unreadSellerNotifs.length > 0 && (
-                            <button
-                              type="button"
-                              onClick={() => markSellerNotificationsRead(activeSeller.id)}
-                              className="text-[11px] font-bold text-brand-ink hover:underline cursor-pointer"
-                            >
-                              Mark shop read
-                            </button>
-                          )}
-                        </div>
-
-                        <div className="max-h-80 overflow-y-auto divide-y divide-line">
-                          {sellerNotifications.length === 0 ? (
-                            <div className="p-6 text-center text-xs text-ink-muted">
-                              No order notifications yet.
-                            </div>
-                          ) : (
-                            sellerNotifications.slice(0, 8).map((notif) => (
-                              <div
-                                key={notif.id}
-                                className={`p-3.5 transition-colors ${
-                                  notif.read ? 'bg-card' : 'bg-warning-soft'
-                                }`}
-                              >
-                                <div className="flex items-start justify-between gap-2">
-                                  <div className="min-w-0">
-                                    <div className="flex items-center gap-1.5 flex-wrap">
-                                      {!notif.read && (
-                                        <span className="w-2 h-2 rounded-full bg-error-fill shrink-0" />
-                                      )}
-                                      <span className="font-mono text-[11px] font-bold text-ink">
-                                        {notif.orderNumber}
-                                      </span>
-                                      <Badge
-                                        variant={notif.read ? 'neutral' : 'warning'}
-                                        size="sm"
-                                      >
-                                        {notif.paymentMethod}
-                                      </Badge>
-                                    </div>
-                                    <p className="text-xs font-bold text-ink mt-1 truncate">
-                                      {notif.sellerName}
-                                    </p>
-                                    <p className="text-[11px] text-ink-muted mt-0.5">
-                                      {notif.customerName} • {notif.itemsCount}{' '}
-                                      {notif.itemsCount === 1 ? 'item' : 'items'} •{' '}
-                                      <strong className="text-brand-ink">
-                                        {formatINR(notif.totalPaise)}
-                                      </strong>
-                                    </p>
-                                  </div>
-                                  <Button
-                                    variant="primary"
-                                    size="sm"
-                                    onClick={() =>
-                                      handleOpenSellerOrderTerminal(notif.sellerId, notif.id)
-                                    }
-                                  >
-                                    Accept
-                                  </Button>
-                                </div>
-                              </div>
-                            ))
-                          )}
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
+                {/* New orders waiting to be accepted (hidden on phones; the Live Queue badge shows them) */}
+                <SellerOrderBell onOpenQueue={() => setSellerView('TERMINAL')} />
 
                 <button
                   onClick={() => setSellerView('TERMINAL')}
@@ -1268,84 +1133,6 @@ function MainMarketplaceApp() {
           showToast('Signed out of Tazgo.');
         }}
       />
-
-      {/* Live Seller Order Notification Pop-up Card (Triggered immediately on Customer Order) */}
-      {latestIncomingNotification && (
-        <div className="fixed top-20 right-4 left-4 sm:left-auto sm:w-[400px] z-50 bg-card rounded-2xl border-2 border-accent shadow-2xl overflow-hidden animate-slide-up text-left">
-          <div className="px-4 py-2.5 bg-warning-soft border-b border-warning-line flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="w-7 h-7 rounded-full bg-accent text-on-accent flex items-center justify-center shrink-0 animate-pulse">
-                <Bell className="w-3.5 h-3.5" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[10px] font-extrabold uppercase tracking-wider text-warning">
-                  Live Partner Notification Sent
-                </p>
-                <p className="text-xs font-extrabold text-ink truncate">
-                  {latestIncomingNotification.sellerName}
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={dismissLatestNotification}
-              className="w-6 h-6 rounded-full hover:bg-warning-soft text-warning-ink flex items-center justify-center cursor-pointer shrink-0"
-              aria-label="Dismiss notification"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <div className="p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <div>
-                <p className="font-mono font-bold text-ink">
-                  {latestIncomingNotification.orderNumber}
-                </p>
-                <p className="text-ink-muted mt-0.5">
-                  Customer: <strong className="text-ink">{latestIncomingNotification.customerName}</strong> •{' '}
-                  {latestIncomingNotification.itemsCount}{' '}
-                  {latestIncomingNotification.itemsCount === 1 ? 'item' : 'items'}
-                </p>
-              </div>
-              <div className="text-right shrink-0">
-                <p className="text-sm font-extrabold text-brand-ink">
-                  {formatINR(latestIncomingNotification.totalPaise)}
-                </p>
-                <Badge variant="primary" size="sm">
-                  {latestIncomingNotification.paymentMethod}
-                </Badge>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-error-soft border border-error-line text-[11px] font-semibold text-error-ink">
-              <Clock className="w-3.5 h-3.5 text-error shrink-0" />
-              <span>
-                Accept countdown timer (5:00 min) started on Partner Kitchen &amp; Packing Terminal.
-              </span>
-            </div>
-
-            <div className="flex items-center justify-end gap-2">
-              <Button variant="ghost" size="sm" onClick={dismissLatestNotification}>
-                Stay Here
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
-                onClick={() =>
-                  handleOpenSellerOrderTerminal(
-                    latestIncomingNotification.sellerId,
-                    latestIncomingNotification.id
-                  )
-                }
-              >
-                Open Partner Terminal
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Notification Toast */}
       {toastMessage && (

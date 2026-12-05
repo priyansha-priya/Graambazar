@@ -140,7 +140,8 @@ town or village. This repo is the React app; the API lives in the separate `back
 - [x] **Seller orders**: Live Orders Queue
       on `GET /api/seller/my-stores` + `/api/seller/:sellerCode/orders` (`SellerOrdersContext`,
       15 s refresh, new-order sound when the buzzer is on), buttons from `nextActions`, reason
-      prompt for reject / cancel
+      prompt for reject / cancel. The header bell (`SellerOrderBell`) lists the same store's new
+      orders with the server's accept action; the demo notifications are no longer shown
 - [x] **Seller real store**: dashboard (store header, pause / resume, figures from real orders,
       runners), sidebar store card and pause, and the seller account menu use the signed-in user's
       real store (`my-stores`); signed-out and no-store states. Every seller screen follows the one
