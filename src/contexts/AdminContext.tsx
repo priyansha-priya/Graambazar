@@ -859,9 +859,13 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [runOrderAction]
   );
 
+  // Only active admins call /api/admin/*: anyone else would just get 401/403 (console noise) and
+  // the public lists. The server still checks every call.
+  const signedInAsAdmin = ADMIN_ROLES.includes(dbProfile?.role as AdminRole);
+
   const hydrateFromDatabase = useCallback(async () => {
     try {
-      const authHeaders = await getAuthHeaders();
+      const authHeaders = signedInAsAdmin ? await getAuthHeaders() : null;
       const hasAuth = Boolean(authHeaders);
 
       const [
@@ -881,7 +885,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         fetch('/api/catalog/masters'),
         fetch('/api/catalog/categories'),
         // Admins (session cookie) get every product; everyone else the public, approved list.
-        fetch('/api/admin/products').then((r) => (r.ok ? r : fetch('/api/catalog/products'))),
+        // Signed out: straight to the public list (asking the admin route first only logs a 401).
+        hasAuth
+          ? fetch('/api/admin/products').then((r) => (r.ok ? r : fetch('/api/catalog/products')))
+          : fetch('/api/catalog/products'),
         hasAuth && authHeaders
           ? fetch('/api/admin/sellers', { headers: authHeaders }).then((r) =>
               r.ok ? r : fetch('/api/catalog/admin-sellers')
@@ -1084,7 +1091,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } finally {
       setIsInitialLoading(false);
     }
-  }, [getAuthHeaders, mapDbAdminOrder]);
+  }, [getAuthHeaders, mapDbAdminOrder, signedInAsAdmin]);
 
   useEffect(() => {
     void hydrateFromDatabase();

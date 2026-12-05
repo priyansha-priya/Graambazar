@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { authClient, authErrorMessage, toIndianE164 } from '../lib/authClient';
 
 /** App user from GET /api/auth/me (public.users + role). */
@@ -111,15 +111,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const sessionUser = session?.user ?? null;
-  const authUser: AuthUser | null = sessionUser
-    ? {
-        uid: sessionUser.id,
-        email: visibleEmail(sessionUser.email),
-        displayName: sessionUser.name || null,
-        phoneNumber: (sessionUser as { phoneNumber?: string | null }).phoneNumber ?? null,
-        image: sessionUser.image ?? null,
-      }
-    : null;
+  // One object per real change: screens and contexts load data whenever `authUser` changes, so a
+  // new object on every render (profile load, session refetch on focus) made them fetch again.
+  const userId = sessionUser?.id ?? null;
+  const userEmail = visibleEmail(sessionUser?.email);
+  const userName = sessionUser?.name || null;
+  const userPhone = (sessionUser as { phoneNumber?: string | null } | null)?.phoneNumber ?? null;
+  const userImage = sessionUser?.image ?? null;
+  const authUser: AuthUser | null = useMemo(
+    () =>
+      userId
+        ? { uid: userId, email: userEmail, displayName: userName, phoneNumber: userPhone, image: userImage }
+        : null,
+    [userId, userEmail, userName, userPhone, userImage]
+  );
   const sessionKey = sessionUser
     ? `${sessionUser.id}:${(sessionUser as { phoneNumberVerified?: boolean | null }).phoneNumberVerified ?? false}`
     : null;
@@ -259,10 +264,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setNeedsPhoneVerification(false);
   }, []);
 
+  // New function only when the account or its phone verification changes, so screens that load
+  // on it reload after a mobile number is verified, but not on every session refetch.
   const getAuthHeaders = useCallback(async (): Promise<Record<string, string> | null> => {
-    if (!sessionUser) return null;
+    if (!sessionKey) return null;
     return { 'Content-Type': 'application/json' };
-  }, [sessionUser]);
+  }, [sessionKey]);
 
   return (
     <AuthContext.Provider
