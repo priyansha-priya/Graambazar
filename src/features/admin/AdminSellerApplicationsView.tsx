@@ -295,7 +295,8 @@ export const AdminSellerApplicationsView: React.FC = () => {
                           size="sm"
                           onClick={() => {
                             setSelectedAppId(app.id);
-                            setReviewNotes(app.reviewNotes || '');
+                            // Notes belong to one decision: start empty (the last note is shown above the box).
+                            setReviewNotes('');
                             setReviewError('');
                             setAssistNotes(app.assistNotes || '');
                             setAssistState('idle');
@@ -517,6 +518,11 @@ export const AdminSellerApplicationsView: React.FC = () => {
               <label className="text-xs font-bold text-ink block">
                 Official Review Notes & Audit Remarks
               </label>
+              {selectedApp.reviewNotes && (
+                <p className="text-[11px] text-ink-muted">
+                  Last note{selectedApp.reviewedBy ? ` by ${selectedApp.reviewedBy}` : ''}: {selectedApp.reviewNotes}
+                </p>
+              )}
               {reviewError && (
                 <div className="p-2.5 bg-error-soft text-error text-xs font-semibold rounded-xl">
                   {reviewError}

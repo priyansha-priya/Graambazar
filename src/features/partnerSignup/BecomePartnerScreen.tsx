@@ -288,7 +288,6 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
               Your store starts <span className="font-semibold text-ink">paused</span>, so customers don't see it yet. Add
               your products and prices in the partner portal, then turn the store on.
             </p>
-            {application.reviewNotes && <p className="text-xs text-ink">Note from our team: {application.reviewNotes}</p>}
             <Button size="sm" leftIcon={<Store className="w-3.5 h-3.5" />} onClick={onOpenPartnerPortal}>
               Open partner portal
             </Button>
