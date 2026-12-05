@@ -1,10 +1,10 @@
 import React, { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
-  CheckCircle2,
-  Circle,
   Clock,
   Loader2,
+  PartyPopper,
   PhoneCall,
   RotateCcw,
   ShieldCheck,
@@ -21,8 +21,10 @@ import {
   isPlaceholderName,
   startPartnerApplication,
   type MyPartnerApplication,
+  type PartnerSignupFeatures,
   type SignupSection,
 } from './partnerSignupApi';
+import { PartnerChecklist } from './PartnerChecklist';
 
 export interface BecomePartnerScreenProps {
   onBack: () => void;
@@ -32,6 +34,8 @@ export interface BecomePartnerScreenProps {
   onVerifyPhone: () => void;
   /** Open the partner portal (for accounts that already have a store). */
   onOpenPartnerPortal: () => void;
+  /** The application is approved (its store exists now): reload the account's store list. */
+  onApproved?: () => void;
   /** The signed-in account already manages a store (from `/api/seller/my-stores`). */
   hasStore?: boolean;
   /** The store list is still loading: wait before offering the form. */
@@ -58,12 +62,16 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
   onRequireLogin,
   onVerifyPhone,
   onOpenPartnerPortal,
+  onApproved,
   hasStore = false,
   checkingStore = false,
 }) => {
   const { authUser, dbProfile, authLoading, needsPhoneVerification, phoneOtpEnabled } = useAuth();
   const [application, setApplication] = useState<MyPartnerApplication | null>(null);
   const [sections, setSections] = useState<SignupSection[]>([]);
+  const [features, setFeatures] = useState<PartnerSignupFeatures>({ documentUpload: false, bankDetails: false });
+  /** Shown above the checklist, e.g. when it went to review from another device meanwhile. */
+  const [notice, setNotice] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -88,6 +96,7 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
       const data = await fetchMyPartnerApplication();
       setApplication(data.application);
       setSections(data.verticals);
+      setFeatures(data.features);
       setLoaded(true);
     } catch (e) {
       if (e instanceof PartnerSignupError && e.status === 401) setSessionExpired(true);
@@ -181,6 +190,41 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
   const status = application?.status;
   const showForm = loaded && !alreadyPartner && !hasStore && (!application || status === 'REJECTED');
 
+  /** Errors every step handles the same way: signed out, or the application changed meanwhile. */
+  const handleStepError = useCallback(
+    (e: unknown): boolean => {
+      if (!(e instanceof PartnerSignupError)) return false;
+      if (e.status === 401) {
+        setSessionExpired(true);
+        return true;
+      }
+      if (e.code === 'NOT_EDITABLE' || e.code === 'NO_APPLICATION') {
+        setNotice(
+          e.code === 'NOT_EDITABLE'
+            ? 'Your registration is with our team for review, so it cannot be changed now.'
+            : 'Your partner registration was not found. Please check it below.'
+        );
+        void load();
+        return true;
+      }
+      return false;
+    },
+    [load]
+  );
+
+  const handleSaved = useCallback((next: MyPartnerApplication) => {
+    setNotice(null);
+    setApplication(next);
+  }, []);
+
+  // Approved: the store exists now, so the partner portal must load the store list again.
+  const approvedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (status !== 'APPROVED' || !application || hasStore || approvedFor.current === application.id) return;
+    approvedFor.current = application.id;
+    onApproved?.();
+  }, [status, application, hasStore, onApproved]);
+
   return (
     <div className="min-h-screen bg-page text-ink">
       <header className="sticky top-0 z-40 bg-card border-b border-line">
@@ -236,7 +280,20 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
               Try again
             </Button>
           </Card>
-        ) : alreadyPartner || hasStore || status === 'APPROVED' ? (
+        ) : status === 'APPROVED' && application ? (
+          <Card className="text-center space-y-3">
+            <PartyPopper className="w-8 h-8 mx-auto text-success" />
+            <h2 className="text-sm font-bold">You're approved! {application.businessName} is now a Tazgo partner</h2>
+            <p className="text-xs text-ink-muted">
+              Your store starts <span className="font-semibold text-ink">paused</span>, so customers don't see it yet. Add
+              your products and prices in the partner portal, then turn the store on.
+            </p>
+            {application.reviewNotes && <p className="text-xs text-ink">Note from our team: {application.reviewNotes}</p>}
+            <Button size="sm" leftIcon={<Store className="w-3.5 h-3.5" />} onClick={onOpenPartnerPortal}>
+              Open partner portal
+            </Button>
+          </Card>
+        ) : alreadyPartner || hasStore ? (
           <Card className="text-center space-y-3">
             <ShieldCheck className="w-8 h-8 mx-auto text-success" />
             <h2 className="text-sm font-bold">You're already a Tazgo partner</h2>
@@ -338,40 +395,31 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
               </div>
               {status === 'PENDING_REVIEW' && (
                 <p className="text-xs text-ink-muted flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5" /> Sent for review. We'll let you know once it's checked.
-                </p>
-              )}
-              {status === 'CHANGES_REQUESTED' && (
-                <p className="text-xs text-error">
-                  Our team asked for changes{application.reviewNotes ? `: ${application.reviewNotes}` : '.'}
+                  <Clock className="w-3.5 h-3.5 shrink-0" /> Under review. We'll let you know once our team has checked
+                  it.
                 </p>
               )}
             </Card>
-            <Card>
-              <h2 className="text-sm font-bold mb-3">Your setup checklist</h2>
-              <ol className="space-y-3">
-                {application.progress.steps.map((step) => {
-                  const isNext = step.key === application.progress.nextStep;
-                  return (
-                    <li key={step.key} className="flex items-start gap-3">
-                      {step.done ? (
-                        <CheckCircle2 className="w-5 h-5 text-success shrink-0" aria-label="Done" />
-                      ) : (
-                        <Circle className={`w-5 h-5 shrink-0 ${isNext ? 'text-brand-ink' : 'text-ink-subtle'}`} aria-label="Not done" />
-                      )}
-                      <div className="min-w-0">
-                        <p className={`text-sm ${step.done ? 'text-ink' : isNext ? 'font-semibold text-ink' : 'text-ink-muted'}`}>
-                          {step.label}
-                        </p>
-                        {!step.done && step.key !== 'SUBMITTED' && (
-                          <p className="text-[11px] text-ink-muted">Coming soon: you'll be able to add this here.</p>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            </Card>
+            {status === 'CHANGES_REQUESTED' && (
+              <div className="rounded-2xl border border-error bg-error-soft px-4 py-3 text-xs space-y-1" role="status">
+                <p className="font-bold text-error flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5" /> Our team asked for changes
+                </p>
+                {application.reviewNotes && <p className="text-ink whitespace-pre-line">{application.reviewNotes}</p>}
+                <p className="text-ink-muted">Update the steps below, then send it for review again.</p>
+              </div>
+            )}
+            {notice && (
+              <p className="rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs text-ink" role="status">
+                {notice}
+              </p>
+            )}
+            <PartnerChecklist
+              application={application}
+              features={features}
+              onSaved={handleSaved}
+              onApiError={handleStepError}
+            />
             <Card className="flex items-start gap-3">
               <PhoneCall className="w-5 h-5 text-brand-ink shrink-0" />
               <p className="text-xs text-ink-muted">
