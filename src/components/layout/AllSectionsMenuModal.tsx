@@ -10,8 +10,6 @@ import {
   X,
   Search,
   LayoutGrid,
-  Utensils,
-  ShoppingBag,
   ShoppingCart,
   ClipboardList,
   Navigation,
@@ -65,7 +63,9 @@ import { useSeller } from '../../contexts/SellerContext';
 import { useUdhari } from '../../contexts/UdhariContext';
 import { formatLocation, useLocation } from '../../contexts/LocationContext';
 import { useAuth } from '../../contexts/AuthContext';
-import { MOCK_SELLERS } from '../../constants/mockData';
+import type { PublicVertical } from '../../types/verticals';
+import { fetchVerticals, isAbort } from '../../features/verticals/verticalApi';
+import { verticalIcon } from '../../features/verticals/VerticalTabs';
 import { formatINR } from '../../utils/currency';
 
 export type PortalRole = 'CUSTOMER' | 'SELLER' | 'ADMIN';
@@ -105,13 +105,12 @@ interface AllSectionsMenuModalProps {
   onClose: () => void;
   activePortalRole: PortalRole;
   customerView: CustomerViewType;
-  customerVertical: 'FOOD' | 'GROCERY';
+  /** The section (vertical id) the customer is browsing. */
+  customerVerticalId: string;
   sellerView: SellerViewType;
   adminView: AdminViewType;
-  onNavigateCustomer: (
-    view: CustomerViewType,
-    vertical?: 'FOOD' | 'GROCERY'
-  ) => void;
+  /** `verticalId` opens that section of the home (an id from GET /api/catalog/verticals). */
+  onNavigateCustomer: (view: CustomerViewType, verticalId?: string) => void;
   onTrackLatestOrder: () => void;
   onOpenVillageModal: () => void;
   /** Seller / admin (and masters) sections are listed only for people who can use them. */
@@ -128,7 +127,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
   onClose,
   activePortalRole,
   customerView,
-  customerVertical,
+  customerVerticalId,
   sellerView,
   adminView,
   showCustomer = true,
@@ -187,14 +186,19 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
     };
   }, [isOpen]);
 
-  const foodShopsTotal = useMemo(
-    () => MOCK_SELLERS.filter((s) => s.primaryVertical === 'FOOD').length,
-    []
-  );
-  const groceryShopsTotal = useMemo(
-    () => MOCK_SELLERS.filter((s) => s.primaryVertical === 'GROCERY').length,
-    []
-  );
+  // The sections offered at this location (the same list as the home tabs), loaded on open.
+  // Shop counts come from the server and are only sent when a location is known.
+  const [verticals, setVerticals] = useState<PublicVertical[]>([]);
+  useEffect(() => {
+    if (!isOpen || !showCustomer) return;
+    const controller = new AbortController();
+    fetchVerticals(location, controller.signal)
+      .then(setVerticals)
+      .catch((err) => {
+        if (!isAbort(err)) setVerticals([]);
+      });
+    return () => controller.abort();
+  }, [isOpen, showCustomer, location]);
   const sellerPendingCount = useMemo(
     () =>
       orders.filter(
@@ -248,34 +252,33 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
         id: 'customer_marketplace',
         category: 'CUSTOMER',
         title: 'Customer Marketplace',
-        subtitle: 'Browse shops, place orders, track deliveries, and manage village udhar',
+        subtitle: 'Browse shops, place orders and track deliveries',
         items: [
-          {
-            id: 'cust_food',
-            label: 'Food & Dhaba Delivery',
-            description: 'Village kitchens, thalis, sweets & snacks',
-            keywords: 'customer food dhaba restaurant hotel meals snacks thali',
-            icon: <Utensils className="w-4 h-4 text-warning" />,
-            metaText: `${foodShopsTotal} shops`,
-            isActive:
-              activePortalRole === 'CUSTOMER' &&
-              customerView === 'MARKETPLACE' &&
-              customerVertical === 'FOOD',
-            onSelect: () => runAndClose(() => onNavigateCustomer('MARKETPLACE', 'FOOD')),
-          },
-          {
-            id: 'cust_grocery',
-            label: 'Grocery & Kirana Mart',
-            description: 'Daily staples, atta, pulses, spices & oil',
-            keywords: 'customer grocery kirana general store staples atta dal',
-            icon: <ShoppingBag className="w-4 h-4 text-brand-ink" />,
-            metaText: `${groceryShopsTotal} shops`,
-            isActive:
-              activePortalRole === 'CUSTOMER' &&
-              customerView === 'MARKETPLACE' &&
-              customerVertical === 'GROCERY',
-            onSelect: () => runAndClose(() => onNavigateCustomer('MARKETPLACE', 'GROCERY')),
-          },
+          ...verticals.map((vertical): SectionMenuItem => {
+            const Icon = verticalIcon(vertical);
+            const shops = vertical.shopCount;
+            return {
+              id: `cust_vertical_${vertical.id}`,
+              label: vertical.name,
+              description:
+                vertical.serviceable === false
+                  ? vertical.reason || 'Not available at your location yet'
+                  : vertical.description || `Shop ${vertical.name.toLowerCase()} near you`,
+              keywords: `customer section shop ${vertical.name} ${vertical.hindiName ?? ''} ${vertical.kind === 'QUICK' ? 'quick instant grocery' : 'shops stores'}`,
+              icon: <Icon className="w-4 h-4 text-brand-ink" />,
+              metaText:
+                vertical.serviceable === false
+                  ? 'Not here yet'
+                  : vertical.kind === 'STORES' && shops !== undefined
+                  ? `${shops} ${shops === 1 ? 'shop' : 'shops'}`
+                  : undefined,
+              isActive:
+                activePortalRole === 'CUSTOMER' &&
+                customerView === 'MARKETPLACE' &&
+                customerVerticalId === vertical.id,
+              onSelect: () => runAndClose(() => onNavigateCustomer('MARKETPLACE', vertical.id)),
+            };
+          }),
           {
             id: 'cust_cart',
             label: 'Shopping Cart',
@@ -321,7 +324,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             id: 'cust_village',
             label: 'Delivery Location',
             description: `Current location: ${locationLabel}`,
-            keywords: 'village location area address landmark change village',
+            keywords: 'location area address pincode landmark change delivery',
             icon: <MapPin className="w-4 h-4 text-brand-ink" />,
             metaText: locationLabel,
             isActive: false,
@@ -366,7 +369,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
           {
             id: 'seller_dispatch',
             label: 'In-House Delivery Fleet',
-            description: 'Assign shop runners and track village dispatch',
+            description: 'Assign shop runners and track dispatch',
             keywords: 'partner seller delivery fleet runner dispatch riders',
             icon: <Truck className="w-4 h-4 text-brand-ink" />,
             isActive: activePortalRole === 'SELLER' && sellerView === 'DISPATCH',
@@ -394,7 +397,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
           {
             id: 'seller_udhari',
             label: 'Customer Udhari Khata',
-            description: 'Approve village credit limits and record repayments',
+            description: 'Approve customer credit limits and record repayments',
             keywords: 'partner seller udhari khata credit ledger customers due',
             icon: <BookOpen className="w-4 h-4 text-warning" />,
             isActive: activePortalRole === 'SELLER' && sellerView === 'UDHARI',
@@ -704,11 +707,10 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
     authUser,
     activePortalRole,
     customerView,
-    customerVertical,
+    customerVerticalId,
     sellerView,
     adminView,
-    foodShopsTotal,
-    groceryShopsTotal,
+    verticals,
     cartItemCount,
     orders.length,
     customerOrders.length,
