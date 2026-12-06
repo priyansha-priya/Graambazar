@@ -112,6 +112,8 @@ interface AdminContextType {
   ) => Promise<{ success: boolean; message: string; createdSeller?: MasterSellerRecord }>;
   /** Server-first, like `reviewApplication`. */
   toggleApplicationDocVerified: (applicationId: string, docCode: string) => Promise<{ success: boolean; message: string }>;
+  /** Server-first: marks one document not accepted, with the reason the partner sees. */
+  rejectApplicationDoc: (applicationId: string, docCode: string, reason: string) => Promise<{ success: boolean; message: string }>;
   /** A 5-minute link to a partner's uploaded document: fetch it when opened, never keep it. */
   getApplicationDocumentLink: (
     applicationId: string,
@@ -1262,6 +1264,19 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const result = await applicationRequest<{ application?: SellerApplication }>(
       `/api/admin/applications/${encodeURIComponent(applicationId)}/docs/${encodeURIComponent(docCode)}/toggle`,
       { method: 'PATCH' }
+    );
+    if ('error' in result) {
+      return { success: false, message: result.status === 404 ? 'This document has not been uploaded.' : result.error };
+    }
+    if (result.data.application) replaceApplication(result.data.application);
+    else void hydrateFromDatabase();
+    return { success: true, message: 'Saved.' };
+  };
+
+  const rejectApplicationDoc = async (applicationId: string, docCode: string, reason: string) => {
+    const result = await applicationRequest<{ application?: SellerApplication }>(
+      `/api/admin/applications/${encodeURIComponent(applicationId)}/docs/${encodeURIComponent(docCode)}/reject`,
+      { method: 'PATCH', body: JSON.stringify({ reason }) }
     );
     if ('error' in result) {
       return { success: false, message: result.status === 404 ? 'This document has not been uploaded.' : result.error };
@@ -2868,6 +2883,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         pendingApplicationsCount,
         reviewApplication,
         toggleApplicationDocVerified,
+        rejectApplicationDoc,
         getApplicationDocumentLink,
         saveApplicationAssistNotes,
         sellers,

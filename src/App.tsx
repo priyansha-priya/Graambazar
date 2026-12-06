@@ -121,6 +121,7 @@ const AuthExperience = lazy(() => import('./features/auth/AuthExperience').then(
 import { AccountDropdown } from './features/auth/components/AccountDropdown';
 import { ProfileScreen, type ProfileNotice } from './features/profile/ProfileScreen';
 import { BecomePartnerScreen } from './features/partnerSignup/BecomePartnerScreen';
+import { partnerMenuEntry, usePartnerRegistration } from './features/partnerSignup/usePartnerRegistration';
 import { LogoutConfirmModal } from './features/auth/components/LogoutConfirmModal';
 import { AuthAccountSummary, AuthScreenType } from './features/auth/types';
 
@@ -401,6 +402,13 @@ function MainMarketplaceApp() {
   const isSuperAdmin = accountKind === 'SUPER_ADMIN';
   const routeAllowed = mayOpen(accountKind, route);
 
+  // The sidebar's partner entry follows the customer's registration (reloaded on leaving that page).
+  const partnerRegistration = usePartnerRegistration(
+    accountKind === 'CUSTOMER' && !needsPhoneVerification,
+    route.kind === 'becomePartner'
+  );
+  const partnerEntry = partnerMenuEntry(partnerRegistration);
+
   // Right after signing in: the page the sign-in screen was opened from when it is in this
   // account's area, otherwise its home. Google sign-in comes back with a page load, so it leaves
   // the page to land from in sessionStorage.
@@ -624,6 +632,10 @@ function MainMarketplaceApp() {
         onApproved={reloadSellerStores}
         hasStore={canUseSeller}
         checkingStore={sellerStoresLoading}
+        onSubmitted={() => {
+          navigate('/', { replace: true });
+          showToast("Registration sent. We'll let you know once our team has checked it.");
+        }}
       />
     );
   }
@@ -823,7 +835,6 @@ function MainMarketplaceApp() {
               onOpenAuthScreen={(screen) => setAuthScreen(screen)}
               onRequestLogout={() => setIsLogoutModalOpen(true)}
               onOpenProfile={() => setIsProfileOpen(true)}
-              onBecomePartner={accountKind === 'CUSTOMER' || accountKind === 'GUEST' ? openBecomePartner : undefined}
             />
           </div>
         </div>
@@ -1081,6 +1092,7 @@ function MainMarketplaceApp() {
         onOpenAllSections={() => setIsAllSectionsOpen(true)}
         onSwitchPortal={switchPortal}
         onBecomePartner={accountKind === 'CUSTOMER' || accountKind === 'GUEST' ? openBecomePartner : undefined}
+        partnerEntry={partnerEntry}
       />
 
       {/* Universal All Sections Directory Menu */}

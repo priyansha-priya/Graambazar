@@ -24,6 +24,7 @@ import {
   Briefcase,
   ExternalLink,
   Loader2,
+  XCircle,
 } from 'lucide-react';
 import { KycDocCode, SellerApplication } from '../../../types/admin';
 import { Badge } from '../../../components/ui/Badge';
@@ -40,6 +41,8 @@ interface DocumentPreviewModalProps {
   initialDocType?: KycDocType;
   requiredDocs?: KycDocCode[];
   onToggleVerified?: (applicationId: string, docCode: KycDocCode) => Promise<{ success: boolean; message: string }>;
+  /** Rejects the document with a reason the partner sees; absent without the approve permission. */
+  onReject?: (applicationId: string, docCode: KycDocCode, reason: string) => Promise<{ success: boolean; message: string }>;
   /** Fetches a fresh 5-minute link to the stored file; it is never kept beyond this view. */
   getDocumentLink: (applicationId: string, docCode: KycDocCode) => Promise<DocumentLink | { error: string; code?: string }>;
 }
@@ -53,6 +56,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
   initialDocType = 'AADHAAR',
   requiredDocs,
   onToggleVerified,
+  onReject,
   getDocumentLink,
 }) => {
   const [activeDoc, setActiveDoc] = useState<KycDocType>(initialDocType);
@@ -65,11 +69,14 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
   const [reloadKey, setReloadKey] = useState(0);
   const [toggling, setToggling] = useState(false);
   const [toggleError, setToggleError] = useState<string | null>(null);
+  /** The reason box is open (null = closed) and its text. */
+  const [rejectReason, setRejectReason] = useState<string | null>(null);
 
   useEffect(() => {
     setActiveDoc(initialDocType);
     setZoomLevel(100);
     setRotation(0);
+    setRejectReason(null);
   }, [initialDocType, application?.id, isOpen]);
 
   useEffect(() => {
@@ -168,6 +175,21 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
     const res = await onToggleVerified(application.id, currentTab.id);
     setToggling(false);
     if (!res.success) setToggleError(res.message);
+  };
+
+  const handleReject = async () => {
+    if (!onReject || toggling || rejectReason === null) return;
+    const reason = rejectReason.replace(/\s+/g, ' ').trim();
+    if (reason.length < 3) {
+      setToggleError('Please say why this document is not accepted.');
+      return;
+    }
+    setToggling(true);
+    setToggleError(null);
+    const res = await onReject(application.id, currentTab.id, reason);
+    setToggling(false);
+    if (res.success) setRejectReason(null);
+    else setToggleError(res.message);
   };
 
   const viewer = (() => {
@@ -367,6 +389,13 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-success bg-success-soft px-2 py-0.5 rounded-full border border-success-line">
                     <CheckCircle2 className="w-3 h-3 text-success" /> Verified & Saved
                   </span>
+                ) : uploaded?.status === 'REJECTED' ? (
+                  <span
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-error bg-error-soft px-2 py-0.5 rounded-full border border-error"
+                    title={uploaded.rejectionReason}
+                  >
+                    <XCircle className="w-3 h-3" /> Not accepted{uploaded.rejectionReason ? `: ${uploaded.rejectionReason}` : ''}
+                  </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-warning bg-warning-soft px-2 py-0.5 rounded-full border border-warning-line">
                     <AlertTriangle className="w-3 h-3 text-accent-ink" /> Pending Verification
@@ -374,6 +403,31 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
                 )}
               </div>
             </div>
+            {rejectReason !== null && (
+              <div className="w-full space-y-1.5">
+                <label htmlFor="doc-reject-reason" className="text-[11px] font-bold text-ink">
+                  Why is it not accepted? The partner sees this.
+                </label>
+                <textarea
+                  id="doc-reject-reason"
+                  value={rejectReason}
+                  onChange={(e) => setRejectReason(e.target.value.slice(0, 300))}
+                  rows={2}
+                  maxLength={300}
+                  placeholder="e.g. The photo is blurred; please upload a clear copy."
+                  className="w-full rounded-xl border border-line bg-card px-3 py-2 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-brand"
+                  autoFocus
+                />
+                <div className="flex gap-2">
+                  <Button variant="destructive" size="sm" isLoading={toggling} disabled={toggling} onClick={() => void handleReject()}>
+                    Reject document
+                  </Button>
+                  <Button variant="ghost" size="sm" disabled={toggling} onClick={() => setRejectReason(null)}>
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            )}
             {toggleError && (
               <p className="text-[11px] text-error font-semibold w-full" role="alert">
                 {toggleError}
@@ -403,6 +457,20 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
                 leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
               >
                 {isCurrentVerified ? 'Mark Pending' : 'Verify Document'}
+              </Button>
+            )}
+            {onReject && uploaded && uploaded.status !== 'REJECTED' && rejectReason === null && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={toggling}
+                onClick={() => {
+                  setToggleError(null);
+                  setRejectReason('');
+                }}
+                leftIcon={<XCircle className="w-3.5 h-3.5" />}
+              >
+                Reject
               </Button>
             )}
             <Button variant="secondary" size="sm" onClick={onClose}>
