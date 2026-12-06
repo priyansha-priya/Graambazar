@@ -379,7 +379,7 @@ export const TopSellingProductsWidget: React.FC<TopSellingProductsWidgetProps> =
                   {/* Visual Product Thumbnail / Rank Tile */}
                   <div className="relative w-11 h-11 rounded-xl bg-card border border-line flex items-center justify-center shrink-0">
                     <span className="text-xs font-black text-brand-ink">{initials}</span>
-                    <span className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-inverse text-white text-xs font-bold flex items-center justify-center">
+                    <span className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-inverse text-on-inverse text-xs font-bold flex items-center justify-center">
                       {idx + 1}
                     </span>
                   </div>
@@ -554,7 +554,7 @@ export const ServiceAreaSalesOverviewWidget: React.FC<ServiceAreaSalesOverviewWi
       {topArea && topArea.totalSalesPaise > 0 && (
         <div className="p-3.5 rounded-xl bg-brand-soft/60 border border-brand/25 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-brand text-on-brand flex items-center justify-center shrink-0">
               <Award className="w-4 h-4" />
             </div>
             <div>

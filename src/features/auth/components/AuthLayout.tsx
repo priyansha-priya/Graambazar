@@ -5,197 +5,125 @@ import { AuthScreenType } from '../types';
 
 export interface AuthLayoutProps {
   activeScreen: AuthScreenType;
-  editorialEyebrow: string;
+  /** Kept for the callers; the layout no longer shows an eyebrow. */
+  editorialEyebrow?: string;
   editorialHeading: string;
   editorialSubtext: string;
-  onChangeScreen: (screen: AuthScreenType) => void;
+  /** Kept for the callers; each screen links to the others itself. */
+  onChangeScreen?: (screen: AuthScreenType) => void;
   onReturnToMarketplace: () => void;
   children: ReactNode;
 }
 
-const SCREEN_PREVIEW_LINKS: { id: AuthScreenType; label: string }[] = [
-  { id: 'LOGIN', label: 'Login' },
-  { id: 'SIGNUP', label: 'Sign Up' },
-  { id: 'FORGOT_PASSWORD', label: 'Forgot Password' },
-  { id: 'RESET_PASSWORD', label: 'Reset Password' },
+const TRUST_POINTS = [
+  { icon: Zap, title: 'Fast delivery', text: 'Groceries and essentials in minutes' },
+  { icon: UtensilsCrossed, title: 'Food near you', text: 'Hot meals from nearby kitchens' },
+  { icon: Banknote, title: 'Cash on delivery', text: 'Pay when your order arrives' },
 ];
 
+const BrandMark: React.FC = () => (
+  <span
+    className="w-9 h-9 shrink-0 rounded-full bg-brand text-on-brand flex items-center justify-center font-extrabold text-sm"
+    aria-hidden="true"
+  >
+    TZ
+  </span>
+);
+
+/**
+ * Shell for the sign-in, sign-up and password screens. Phones get a slim brand bar and the form on
+ * the page (no card), so the main button stays above the fold; from 1024 px the photo panel returns.
+ */
 export const AuthLayout: React.FC<AuthLayoutProps> = ({
-  activeScreen,
-  editorialEyebrow,
   editorialHeading,
   editorialSubtext,
-  onChangeScreen,
   onReturnToMarketplace,
   children,
 }) => {
   const [imageFailed, setImageFailed] = useState(false);
 
-  const heroAlt = 'An Indian thali with fresh vegetables, spices and everyday groceries';
-
   return (
-    <div className="auth-surface min-h-screen bg-page text-ink flex flex-col lg:grid lg:grid-cols-12">
-      {/* LEFT EDITORIAL MARKETPLACE SHOWCASE (Desktop full-height / Mobile compact visual header) */}
-      <aside className="relative lg:col-span-5 xl:col-span-5 bg-charcoal text-white overflow-hidden flex flex-col justify-between min-h-[210px] sm:min-h-[240px] lg:min-h-screen">
-        {/* Resilient Photography Layer with a charcoal + section-brand glow fallback */}
-        <div
-          className="absolute inset-0 bg-charcoal"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--tz-brand-vivid) 35%, transparent), transparent 60%)',
-          }}
-          aria-hidden="true"
-        />
-
+    <div className="auth-surface min-h-dvh bg-page text-ink flex flex-col lg:grid lg:grid-cols-12">
+      {/* Laptop: photo panel */}
+      <aside className="hidden lg:flex lg:col-span-5 relative overflow-hidden bg-charcoal text-on-inverse flex-col justify-between min-h-dvh">
         {!imageFailed && (
           <img
             src={heroImg}
-            alt={heroAlt}
-            referrerPolicy="no-referrer"
+            alt="An Indian thali with fresh vegetables, spices and everyday groceries"
             onError={() => setImageFailed(true)}
-            className="absolute inset-0 w-full h-full object-cover object-center scale-[1.01]"
+            className="absolute inset-0 w-full h-full object-cover object-center"
           />
         )}
+        {/* Scrim keeps the text readable over the photo */}
+        <div className="absolute inset-0 bg-gradient-to-t from-charcoal/95 via-charcoal/60 to-charcoal/55" aria-hidden="true" />
 
-        {/* Measured Contrast Scrim (>= 4.5:1 readability over sunlit imagery) */}
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-charcoal/95 via-charcoal/60 to-charcoal/55"
-          aria-hidden="true"
-        />
+        <button
+          type="button"
+          onClick={onReturnToMarketplace}
+          className="relative z-10 m-10 self-start flex items-center gap-3 min-h-11 cursor-pointer"
+        >
+          <BrandMark />
+          <span className="text-left">
+            <span className="auth-display block text-lg font-extrabold tracking-tight leading-tight">Tazgo</span>
+            <span className="block text-xs text-on-inverse/85">Fresh food. Fast essentials.</span>
+          </span>
+        </button>
 
-        {/* Top Brand Lockup inside Editorial Panel */}
-        <div className="relative z-10 px-6 pt-6 sm:px-8 sm:pt-8 lg:px-10 lg:pt-10 flex items-center justify-between">
-          <button
-            type="button"
-            onClick={onReturnToMarketplace}
-            className="flex items-center gap-3 text-left group cursor-pointer"
-          >
-            <div className="w-10 h-10 rounded-full bg-brand border border-white/25 text-white flex items-center justify-center font-extrabold text-base shadow-sm transition-transform group-hover:scale-105">
-              TZ
-            </div>
-            <div>
-              <span className="auth-display block text-lg font-extrabold tracking-tight text-white leading-tight">
-                Tazgo
-              </span>
-              <span className="block text-[11px] font-medium tracking-wide text-white/85">
-                Fresh food. Fast essentials.
-              </span>
-            </div>
-          </button>
-
-          {/* Compact mobile return action */}
-          <button
-            type="button"
-            onClick={onReturnToMarketplace}
-            className="lg:hidden inline-flex items-center gap-1.5 text-xs font-semibold text-white/90 hover:text-white transition-colors py-2 px-2.5 rounded-full hover:bg-white/10 cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back</span>
-          </button>
-        </div>
-
-        {/* Bottom Editorial Copy & Highlights */}
-        <div className="relative z-10 px-6 pb-6 pt-8 sm:px-8 sm:pb-8 lg:px-10 lg:pb-12 space-y-5">
-          <div className="space-y-2.5 max-w-md">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-turmeric-500">
-              {editorialEyebrow}
-            </p>
-            <h2 className="auth-display text-2xl sm:text-3xl lg:text-[2.15rem] font-extrabold tracking-tight text-white leading-[1.15]">
-              {editorialHeading}
-            </h2>
-            <p className="hidden sm:block text-sm text-white/85 leading-relaxed">
-              {editorialSubtext}
-            </p>
+        <div className="relative z-10 px-10 pb-12 space-y-6">
+          <div className="space-y-2 max-w-md">
+            <h2 className="auth-display text-3xl font-extrabold tracking-tight leading-tight">{editorialHeading}</h2>
+            <p className="text-sm text-on-inverse/85 leading-relaxed">{editorialSubtext}</p>
           </div>
-
-          {/* Unboxed Horizontal Trust Highlights — Zero Pill Clutter */}
-          <div className="hidden lg:block pt-5 border-t border-white/15">
-            <div className="grid grid-cols-3 gap-4 text-xs text-white/90">
-              <div className="space-y-1">
-                <div className="flex items-center gap-1.5 text-white font-semibold">
-                  <Zap className="w-3.5 h-3.5 text-green-300 shrink-0" aria-hidden="true" />
-                  <span>Instant Delivery</span>
-                </div>
-                <p className="text-[11px] text-white/70 leading-snug">
-                  Groceries &amp; essentials in minutes
+          <ul className="grid grid-cols-3 gap-4 pt-5 border-t border-on-inverse/15">
+            {TRUST_POINTS.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="space-y-1">
+                <p className="flex items-center gap-1.5 text-xs font-semibold">
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  {title}
                 </p>
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-1.5 text-white font-semibold">
-                  <UtensilsCrossed className="w-3.5 h-3.5 text-green-300 shrink-0" aria-hidden="true" />
-                  <span>Food &amp; Restaurants</span>
-                </div>
-                <p className="text-[11px] text-white/70 leading-snug">
-                  Hot meals from kitchens near you
-                </p>
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-1.5 text-white font-semibold">
-                  <Banknote className="w-3.5 h-3.5 text-green-300 shrink-0" aria-hidden="true" />
-                  <span>Cash on Delivery</span>
-                </div>
-                <p className="text-[11px] text-white/70 leading-snug">
-                  Pay when your order arrives
-                </p>
-              </div>
-            </div>
-          </div>
+                <p className="text-xs text-on-inverse/75 leading-snug">{text}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </aside>
 
-      {/* RIGHT AUTHENTICATION WORKSPACE */}
-      <main className="lg:col-span-7 xl:col-span-7 flex flex-col justify-between min-h-[calc(100vh-210px)] lg:min-h-screen px-4 py-6 sm:px-8 sm:py-8 lg:px-12 xl:px-16">
-        {/* Top Utility Bar */}
-        <div className="w-full max-w-[480px] mx-auto flex items-center justify-between gap-4">
+      {/* Phone and tablet: slim brand bar */}
+      <header className="lg:hidden flex items-center justify-between gap-3 px-4 h-14 border-b border-line bg-card">
+        <span className="flex items-center gap-2.5 min-w-0">
+          <BrandMark />
+          <span className="auth-display text-base font-extrabold tracking-tight">Tazgo</span>
+        </span>
+        <button
+          type="button"
+          onClick={onReturnToMarketplace}
+          className="-mr-2 inline-flex items-center gap-1.5 min-h-11 px-2 rounded-full text-sm font-semibold text-ink-muted hover:text-ink cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          Back
+        </button>
+      </header>
+
+      <main className="lg:col-span-7 flex-1 flex flex-col px-4 sm:px-8 lg:px-12 lg:min-h-dvh">
+        <div className="hidden lg:flex w-full max-w-[440px] mx-auto pt-4">
           <button
             type="button"
             onClick={onReturnToMarketplace}
-            className="hidden lg:inline-flex items-center gap-2 text-xs font-semibold text-ink-muted hover:text-brand-ink transition-colors py-1.5 cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-11 text-sm font-semibold text-ink-muted hover:text-ink cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Tazgo Marketplace</span>
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            Back to Tazgo
           </button>
-
         </div>
 
-        {/* Single-Elevation Form Card */}
-        <div className="w-full max-w-[480px] mx-auto my-6 sm:my-8">
-          <div className="bg-card border border-line rounded-2xl shadow-sm p-6 sm:p-9 animate-fade-in">
+        <div className="w-full max-w-[440px] mx-auto flex-1 flex flex-col sm:justify-center py-6 sm:py-10 lg:py-4">
+          <div className="sm:bg-card sm:border sm:border-line sm:rounded-2xl sm:shadow-xs sm:p-8 lg:animate-fade-in">
             {children}
           </div>
         </div>
 
-        {/* Clean Footer with Direct UI Preview Switcher */}
-        <footer className="w-full max-w-[480px] mx-auto pt-4 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-muted">
-          <nav
-            aria-label="Authentication screens"
-            className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5"
-          >
-            {SCREEN_PREVIEW_LINKS.map((item, idx) => (
-              <React.Fragment key={item.id}>
-                <button
-                  type="button"
-                  onClick={() => onChangeScreen(item.id)}
-                  className={`transition-colors cursor-pointer ${
-                    activeScreen === item.id
-                      ? 'text-brand-ink font-semibold'
-                      : 'text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  {item.label}
-                </button>
-                {idx < SCREEN_PREVIEW_LINKS.length - 1 && (
-                  <span className="text-ink-subtle" aria-hidden="true">
-                    &middot;
-                  </span>
-                )}
-              </React.Fragment>
-            ))}
-          </nav>
-
-          <span className="text-[11px] text-ink-subtle">
-            &copy; {new Date().getFullYear()} Tazgo
-          </span>
+        <footer className="w-full max-w-[440px] mx-auto py-4 lg:py-3 text-center text-xs text-ink-muted">
+          &copy; {new Date().getFullYear()} Tazgo
         </footer>
       </main>
     </div>

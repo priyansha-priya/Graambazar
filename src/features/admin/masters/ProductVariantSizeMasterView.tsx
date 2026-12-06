@@ -239,9 +239,8 @@ export const ProductVariantSizeMasterView: React.FC = () => {
   return (
     <>
       <MasterPageShell
-        icon={<Boxes className="w-5 h-5" />}
-        title="Product Variant & Size Master"
-        subtitle="Standardize pack sizes, food portions, SKUs, units, MRP vs selling prices, and stock thresholds across Food & Grocery categories."
+        title="Variants & sizes"
+        subtitle="Pack sizes and portions with their units, MRP and stock levels."
         totalCount={variantMasters.length}
         activeCount={variantMasters.filter((v) => v.isActive).length}
         addButtonLabel="Add New Variant"
@@ -412,7 +411,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
                     productId: '',
                   });
                 }}
-                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 {verticalConfigs.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -431,7 +430,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
                 onChange={(e) =>
                   setForm({ ...form, categoryId: e.target.value, productId: '' })
                 }
-                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 <option value="">Select category...</option>
                 {modalCategories.map((c) => (
@@ -460,7 +459,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
               <select
                 value={form.unitId}
                 onChange={(e) => setForm({ ...form, unitId: e.target.value })}
-                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 {units.map((u) => (
                   <option key={u.id} value={u.id}>

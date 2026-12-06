@@ -7,6 +7,8 @@ import React, { useMemo, useState } from 'react';
 import {
   Headphones,
   CheckCircle2,
+  ChevronRight,
+  Phone,
   Search,
   AlertCircle,
   IndianRupee,
@@ -15,11 +17,12 @@ import {
 import { useAdmin } from '../../contexts/AdminContext';
 import { SupportCaseRecord, SupportIssueType } from '../../types/admin';
 import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
+import { Badge, BadgeVariant } from '../../components/ui/Badge';
 import { Drawer } from '../../components/ui/Drawer';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { VerticalBadge } from './components/VerticalBadge';
 import { formatINR } from '../../utils/currency';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 const ISSUE_TYPE_LABELS: Record<SupportIssueType, string> = {
   FOOD_QUALITY: 'Food Quality',
@@ -43,8 +46,23 @@ const CASE_STATUSES: ReadonlyArray<'ALL' | SupportCaseRecord['status']> = [
   'CLOSED',
 ];
 
+const CASE_STATUS_VARIANT: Record<SupportCaseRecord['status'], BadgeVariant> = {
+  OPEN: 'warning',
+  INVESTIGATING: 'info',
+  REFUND_APPROVED: 'success',
+  RESOLVED: 'success',
+  CLOSED: 'neutral',
+};
+
+const caseStatusLabel = (status: SupportCaseRecord['status']) => {
+  const text = status.replace(/_/g, ' ').toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+const issueLabel = (issue: SupportIssueType) => ISSUE_TYPE_LABELS[issue] || issue.replace(/_/g, ' ');
+
 export const AdminSupportView: React.FC = () => {
-  const { supportCases, updateSupportCaseStatus, hasPermission } = useAdmin();
+  const { supportCases, updateSupportCaseStatus, hasPermission, lastApiError } = useAdmin();
 
   const canManage = hasPermission('SUPPORT', 'manage');
   const canApproveRefund = hasPermission('SUPPORT', 'approve');
@@ -56,7 +74,10 @@ export const AdminSupportView: React.FC = () => {
   const [resolutionNotes, setResolutionNotes] = useState('');
   const [refundAmountInr, setRefundAmountInr] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const shownError = formError || (saveFailed ? lastApiError || 'The case could not be updated. Please try again.' : null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const openCaseDrawer = (c: SupportCaseRecord) => {
     setSelectedCase(c);
@@ -64,6 +85,7 @@ export const AdminSupportView: React.FC = () => {
     const defaultRefund = c.approvedRefundPaise ?? c.amountPaise;
     setRefundAmountInr((defaultRefund / 100).toFixed(2));
     setFormError(null);
+    setSaveFailed(false);
   };
 
   const filteredCases = useMemo(() => {
@@ -121,13 +143,19 @@ export const AdminSupportView: React.FC = () => {
       approvedRefundPaise = paise;
     }
 
+    if (saving) return;
+    setSaveFailed(false);
+    setSaving(true);
     const saved = await updateSupportCaseStatus(
       selectedCase.id,
       status,
       resolutionNotes.trim(),
       approvedRefundPaise
-    );
-    if (!saved) return;
+    ).finally(() => setSaving(false));
+    if (!saved) {
+      setSaveFailed(true);
+      return;
+    }
     setFeedback(
       status === 'REFUND_APPROVED' && approvedRefundPaise !== undefined
         ? `Case ${selectedCase.id} approved for ${formatINR(approvedRefundPaise)} refund/credit.`
@@ -146,47 +174,41 @@ export const AdminSupportView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in text-left">
-      {/* Header */}
-      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 mb-1">
-            <h1 className="text-xl font-black text-ink">Customer Disputes & Grievance Support</h1>
-            <Badge variant={openCount > 0 ? 'warning' : 'primary'}>
-              {openCount} Active / {supportCases.length} Total
-            </Badge>
-          </div>
-          <p className="text-xs text-ink-muted">
-            Mediate food quality, missing items, wrong variants, defective electronics/hardware, warranty claims, and Udhari disputes across all verticals.
-          </p>
-        </div>
+      <PageHeader
+        title="Support cases"
+        description="Food quality, missing items, wrong variants, defects and warranty claims across all sections."
+        badge={<Badge variant={openCount > 0 ? 'warning' : 'neutral'} size="sm">{openCount} open of {supportCases.length}</Badge>}
+        actions={
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative min-w-[220px]">
+                <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="search"
+                  aria-label="Search support cases"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search case, order, customer, shop..."
+                  className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-full text-base sm:text-xs text-ink outline-none focus:border-brand"
+                />
+              </div>
 
-        {/* Search & Issue Filter */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[220px]">
-            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search case, order, customer, shop..."
-              className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-full text-xs text-ink outline-none focus:border-brand"
-            />
-          </div>
-
-          <select
-            value={issueFilter}
-            onChange={(e) => setIssueFilter(e.target.value as 'ALL' | SupportIssueType)}
-            className="h-10 px-3 bg-page border border-line rounded-full text-xs font-semibold text-ink outline-none focus:border-brand"
-          >
-            <option value="ALL">All Issue Types</option>
-            {(Object.keys(ISSUE_TYPE_LABELS) as SupportIssueType[]).map((key) => (
-              <option key={key} value={key}>
-                {ISSUE_TYPE_LABELS[key]}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+              <select
+                value={issueFilter}
+                onChange={(e) => setIssueFilter(e.target.value as 'ALL' | SupportIssueType)}
+                className="h-10 px-3 bg-page border border-line rounded-full text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
+              >
+                <option value="ALL">All Issue Types</option>
+                {(Object.keys(ISSUE_TYPE_LABELS) as SupportIssueType[]).map((key) => (
+                  <option key={key} value={key}>
+                    {ISSUE_TYPE_LABELS[key]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </>
+        }
+      />
 
       {/* Status Filter Pills */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -195,13 +217,13 @@ export const AdminSupportView: React.FC = () => {
             <button
               key={status}
               onClick={() => setStatusFilter(status)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+              className={`min-h-10 pointer-coarse:min-h-11 px-3 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer ${
                 statusFilter === status
-                  ? 'bg-brand text-white'
+                  ? 'bg-brand text-on-brand'
                   : 'bg-card text-ink-muted border border-line hover:bg-page'
               }`}
             >
-              {status.replace(/_/g, ' ')}
+              {status === 'ALL' ? 'All' : caseStatusLabel(status)}
             </button>
           ))}
         </div>
@@ -225,92 +247,110 @@ export const AdminSupportView: React.FC = () => {
         </div>
       )}
 
-      {/* Disputes Table */}
       <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
         {filteredCases.length > 0 ? (
-          <div className="overflow-x-auto scroll-shadow-x">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
-                <tr>
-                  <th className="py-3.5 px-4">Case ID & Order</th>
-                  <th className="py-3.5 px-4">Customer Details</th>
-                  <th className="py-3.5 px-4">Merchant & Vertical</th>
-                  <th className="py-3.5 px-4">Issue Classification</th>
-                  <th className="py-3.5 px-4">Disputed / Refund</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4 text-right">Mediation</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {filteredCases.map((c) => (
-                  <tr key={c.id} className="hover:bg-page/80 transition-colors">
-                    <td className="py-3.5 px-4">
-                      <p className="font-mono font-bold text-ink">{c.id}</p>
-                      <p className="text-xs font-mono text-ink-muted">{c.orderId}</p>
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <p className="font-bold text-ink">{c.customerName}</p>
-                      <p className="text-xs text-ink-muted">{c.customerPhone}</p>
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <p className="font-semibold text-ink mb-0.5">{c.sellerName}</p>
-                      {c.vertical && <VerticalBadge vertical={c.vertical} />}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <Badge
-                        variant={
-                          c.issueType === 'FOOD_QUALITY' ||
-                          c.issueType === 'DEFECTIVE_PRODUCT' ||
-                          c.issueType === 'DAMAGED_IN_TRANSIT'
-                            ? 'error'
-                            : c.issueType === 'UDHARI_DISPUTE' ||
-                              c.issueType === 'WARRANTY_CLAIM'
-                            ? 'info'
-                            : 'warning'
-                        }
-                        size="sm"
-                      >
-                        {ISSUE_TYPE_LABELS[c.issueType] || c.issueType.replace(/_/g, ' ')}
-                      </Badge>
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <p className="font-bold text-ink">{formatINR(c.amountPaise)}</p>
-                      {c.approvedRefundPaise !== undefined && (
-                        <p className="text-xs font-semibold text-brand-ink">
-                          Refund: {formatINR(c.approvedRefundPaise)}
-                        </p>
-                      )}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <Badge
-                        variant={
-                          c.status === 'RESOLVED' ||
-                          c.status === 'REFUND_APPROVED' ||
-                          c.status === 'CLOSED'
-                            ? 'primary'
-                            : c.status === 'OPEN'
-                            ? 'error'
-                            : 'warning'
-                        }
-                        size="sm"
-                      >
-                        {c.status.replace(/_/g, ' ')}
-                      </Badge>
-                    </td>
-                    <td className="py-3.5 px-4 text-right">
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => openCaseDrawer(c)}
-                      >
-                        Manage Case
-                      </Button>
-                    </td>
+          <>
+            <div className="hidden md:block overflow-x-auto scroll-shadow-x">
+              <table className="w-full text-xs text-left">
+                <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
+                  <tr>
+                    <th className="py-2.5 px-3">Case &amp; order</th>
+                    <th className="py-2.5 px-3">Customer</th>
+                    <th className="py-2.5 px-3">Partner</th>
+                    <th className="py-2.5 px-3">Issue</th>
+                    <th className="py-2.5 px-3 text-right">Amount</th>
+                    <th className="py-2.5 px-3">Status</th>
+                    <th className="py-2.5 px-3"><span className="sr-only">Open</span></th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {filteredCases.map((c) => (
+                    <tr key={c.id} onClick={() => openCaseDrawer(c)} className="hover:bg-page/80 cursor-pointer">
+                      <td className="py-2.5 px-3">
+                        <p className="font-mono font-bold text-ink max-w-[150px] truncate" title={c.id}>{c.id}</p>
+                        <p className="text-xs font-mono text-ink-muted max-w-[150px] truncate" title={c.orderId}>{c.orderId}</p>
+                      </td>
+                      <td className="py-2.5 px-3 max-w-[170px]">
+                        <p className="font-bold text-ink truncate" title={c.customerName}>{c.customerName || 'Customer'}</p>
+                        <p className="text-xs text-ink-muted">{c.customerPhone}</p>
+                      </td>
+                      <td className="py-2.5 px-3 max-w-[170px]">
+                        <p className="font-semibold text-ink mb-0.5 truncate" title={c.sellerName}>{c.sellerName}</p>
+                        {c.vertical && <VerticalBadge vertical={c.vertical} />}
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <Badge variant="neutral" size="sm">{issueLabel(c.issueType)}</Badge>
+                      </td>
+                      <td className="py-2.5 px-3 text-right whitespace-nowrap tabular-nums">
+                        <p className="font-bold text-ink">{formatINR(c.amountPaise)}</p>
+                        {c.approvedRefundPaise !== undefined && (
+                          <p className="text-xs font-semibold text-success-ink">
+                            Refund {formatINR(c.approvedRefundPaise)}
+                          </p>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-3 whitespace-nowrap">
+                        <Badge variant={CASE_STATUS_VARIANT[c.status]} size="sm" dot>
+                          {caseStatusLabel(c.status)}
+                        </Badge>
+                      </td>
+                      <td className="py-2.5 pl-1 pr-2 text-right">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openCaseDrawer(c);
+                          }}
+                          aria-label={`Open case ${c.id}`}
+                          className="w-8 h-8 pointer-coarse:w-11 pointer-coarse:h-11 inline-flex items-center justify-center rounded-full text-ink-subtle hover:text-ink hover:bg-page cursor-pointer"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <ul className="md:hidden divide-y divide-line">
+              {filteredCases.map((c) => (
+                <li key={c.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-bold text-sm text-ink [overflow-wrap:anywhere]">{c.customerName || 'Customer'}</p>
+                      <p className="text-xs text-ink-muted [overflow-wrap:anywhere]">
+                        {issueLabel(c.issueType)} · {c.sellerName}
+                      </p>
+                    </div>
+                    <Badge variant={CASE_STATUS_VARIANT[c.status]} size="sm" dot>
+                      {caseStatusLabel(c.status)}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-ink-muted line-clamp-2">{c.description}</p>
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-mono text-ink-muted truncate">{c.orderId}</span>
+                    <span className="font-bold text-ink tabular-nums shrink-0">{formatINR(c.amountPaise)}</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {c.customerPhone ? (
+                      <a
+                        href={`tel:${c.customerPhone}`}
+                        className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-card text-xs font-bold text-ink"
+                      >
+                        <Phone className="w-4 h-4" /> Call customer
+                      </a>
+                    ) : (
+                      <span />
+                    )}
+                    <Button variant="primary" size="md" onClick={() => openCaseDrawer(c)}>
+                      Open case
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
           <div className="p-8">
             <EmptyState
@@ -324,147 +364,139 @@ export const AdminSupportView: React.FC = () => {
         )}
       </div>
 
-      {/* Case Management Drawer */}
       <Drawer
         isOpen={!!selectedCase}
         onClose={() => {
           setSelectedCase(null);
           setFormError(null);
+          setSaveFailed(false);
         }}
-        title={selectedCase ? `Dispute Resolution: ${selectedCase.id}` : 'Case Mediation'}
+        title={selectedCase ? selectedCase.customerName || 'Customer' : 'Support case'}
+        subtitle={selectedCase ? `${selectedCase.id} · ${caseStatusLabel(selectedCase.status)}` : undefined}
+        footer={
+          selectedCase && canManage && selectedCase.status !== 'CLOSED' ? (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={saving}
+                onClick={() => void handleUpdateStatus('INVESTIGATING')}
+              >
+                Mark investigating
+              </Button>
+              {canApproveRefund && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={saving}
+                  onClick={() => void handleUpdateStatus('REFUND_APPROVED')}
+                >
+                  Approve refund / credit
+                </Button>
+              )}
+              <Button
+                variant="primary"
+                size="sm"
+                isLoading={saving}
+                disabled={saving}
+                onClick={() => void handleUpdateStatus('CLOSED')}
+              >
+                Close case
+              </Button>
+            </div>
+          ) : undefined
+        }
       >
         {selectedCase && (
           <div className="space-y-5 text-left">
-            <div className="p-4 bg-page rounded-xl border border-line flex items-center justify-between gap-2">
-              <div>
-                <p className="text-xs text-ink-muted">Associated Order</p>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <p className="text-sm font-mono font-bold text-ink">
+            <div className="p-4 bg-page rounded-xl border border-line space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-xs text-ink-muted">Order</p>
+                  <p className="text-sm font-mono font-bold text-ink [overflow-wrap:anywhere]">
                     {selectedCase.orderId}
                   </p>
-                  {selectedCase.vertical && (
-                    <VerticalBadge vertical={selectedCase.vertical} />
-                  )}
                 </div>
+                {selectedCase.vertical && <VerticalBadge vertical={selectedCase.vertical} />}
               </div>
-              <Badge variant="primary">{selectedCase.status.replace(/_/g, ' ')}</Badge>
-            </div>
-
-            {/* Customer Statement */}
-            <div className="p-4 bg-error-soft/50 rounded-xl border border-error-line space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-error-ink">
-                  {ISSUE_TYPE_LABELS[selectedCase.issueType] ||
-                    selectedCase.issueType.replace(/_/g, ' ')}
-                </span>
-                <span className="text-xs font-bold text-error-ink">
-                  Disputed: {formatINR(selectedCase.amountPaise)}
-                </span>
-              </div>
-              <p className="text-xs text-ink leading-relaxed italic bg-card p-3 rounded-xl border border-error-line">
-                "{selectedCase.description}"
-              </p>
-              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-ink-muted">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
                 <span>
-                  Customer: <strong>{selectedCase.customerName}</strong>
+                  Partner: <strong className="text-ink">{selectedCase.sellerName}</strong>
                 </span>
-                <span>•</span>
-                <span>
-                  Phone: <strong>{selectedCase.customerPhone}</strong>
-                </span>
+                {selectedCase.customerPhone && (
+                  <a
+                    href={`tel:${selectedCase.customerPhone}`}
+                    className="min-h-10 pointer-coarse:min-h-11 inline-flex items-center gap-1.5 px-3 rounded-xl border border-line bg-card font-bold text-ink"
+                  >
+                    <Phone className="w-3.5 h-3.5" /> {selectedCase.customerPhone}
+                  </a>
+                )}
               </div>
             </div>
 
-            {/* Merchant Details */}
-            <div className="p-3 bg-card rounded-xl border border-line text-xs flex items-center justify-between">
-              <div>
-                <span className="text-ink-muted">Respondent Merchant:</span>
-                <p className="font-bold text-ink text-sm">{selectedCase.sellerName}</p>
+            <div className="p-4 bg-card rounded-xl border border-line space-y-2">
+              <div className="flex items-center justify-between gap-2 text-xs font-bold text-ink">
+                <span>{issueLabel(selectedCase.issueType)}</span>
+                <span className="tabular-nums">Disputed {formatINR(selectedCase.amountPaise)}</span>
               </div>
-              <span className="font-mono text-xs text-ink-muted">{selectedCase.sellerId}</span>
+              <p className="text-xs text-ink leading-relaxed">{selectedCase.description}</p>
             </div>
 
-            {/* Optional Partial / Full Refund Input */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-ink flex items-center justify-between">
-                <span>Approved Refund / Shop Credit Amount (₹)</span>
+              <label htmlFor="support-refund" className="text-xs font-bold text-ink flex items-center justify-between">
+                <span>Refund / shop credit (₹)</span>
                 <span className="text-xs font-normal text-ink-muted">
-                  Max: {formatINR(selectedCase.amountPaise)}
+                  Max {formatINR(selectedCase.amountPaise)}
                 </span>
               </label>
               <div className="relative">
                 <IndianRupee className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
+                  id="support-refund"
                   type="number"
+                  inputMode="decimal"
                   min={0}
                   max={selectedCase.amountPaise / 100}
                   step="0.50"
                   value={refundAmountInr}
                   onChange={(e) => {
                     setRefundAmountInr(e.target.value);
-                    if (formError) setFormError(null);
+                    setFormError(null);
+                    setSaveFailed(false);
                   }}
-                  disabled={!canApproveRefund}
-                  placeholder="Enter full or partial refund amount"
-                  className="w-full h-10 pl-9 pr-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand disabled:opacity-60"
+                  disabled={!canApproveRefund || selectedCase.status === 'CLOSED'}
+                  placeholder="Full or part refund"
+                  className="w-full h-10 pl-9 pr-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand disabled:opacity-60"
                 />
               </div>
               <p className="text-xs text-ink-muted">
-                Used when clicking "Approve Shop Credit / Refund". Supports partial item refunds without cancelling the full order.
+                Used by "Approve refund / credit". A part refund does not cancel the order.
               </p>
             </div>
 
-            {/* Resolution Form */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-ink block">
-                Official Mediation Notes & Resolution Log *
+              <label htmlFor="support-notes" className="text-xs font-bold text-ink block">
+                Notes for the case log *
               </label>
               <textarea
+                id="support-notes"
                 value={resolutionNotes}
                 onChange={(e) => {
                   setResolutionNotes(e.target.value);
-                  if (formError) setFormError(null);
+                  setFormError(null);
+                  setSaveFailed(false);
                 }}
-                rows={3}
-                disabled={!canManage}
-                placeholder="Document resolution discussions with customer and shopkeeper..."
-                className="w-full p-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand disabled:opacity-60"
+                rows={4}
+                disabled={!canManage || selectedCase.status === 'CLOSED'}
+                placeholder="What was agreed with the customer and the partner…"
+                className="w-full p-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand disabled:opacity-60"
               />
             </div>
 
-            {formError && (
-              <div className="p-3 bg-error-soft border border-error-line rounded-xl text-xs text-error-ink font-semibold flex items-start gap-2">
+            {shownError && (
+              <div role="alert" className="p-3 bg-error-soft border border-error-line rounded-xl text-xs text-error-ink font-semibold flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{formError}</span>
-              </div>
-            )}
-
-            {/* Decision Actions */}
-            {canManage && (
-              <div className="pt-4 border-t border-line flex flex-wrap items-center justify-end gap-2.5">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => handleUpdateStatus('INVESTIGATING')}
-                >
-                  Mark Under Investigation
-                </Button>
-                {canApproveRefund && (
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => handleUpdateStatus('REFUND_APPROVED')}
-                  >
-                    Approve Shop Credit / Refund
-                  </Button>
-                )}
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => handleUpdateStatus('RESOLVED')}
-                >
-                  Mark Resolved & Close
-                </Button>
+                <span>{shownError}</span>
               </div>
             )}
           </div>

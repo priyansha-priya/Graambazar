@@ -59,7 +59,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             ref={ref}
             disabled={disabled}
-            className={`w-full h-11 px-3.5 text-sm text-ink bg-card border placeholder-ink-subtle transition-colors
+            className={`w-full h-11 px-3.5 text-base sm:text-sm text-ink bg-card border placeholder-ink-subtle transition-colors
               ${leftAddon ? 'rounded-r-xl' : leftIcon ? 'pl-10 rounded-xl' : 'rounded-xl'}
               ${rightAddon ? 'rounded-r-none' : rightIcon ? 'pr-10' : ''}
               ${

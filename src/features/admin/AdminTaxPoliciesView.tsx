@@ -17,6 +17,7 @@ import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { VerticalBadge } from './components/VerticalBadge';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 export const AdminTaxPoliciesView: React.FC = () => {
   const {
@@ -182,29 +183,24 @@ export const AdminTaxPoliciesView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in text-left">
-      {/* Header */}
-      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-ink">Tax / GST &amp; Cancellation Policies</h1>
-            <Badge variant="primary">Compliance Rules</Badge>
-          </div>
-          <p className="text-xs text-ink-muted">
-            Configure vertical-wise GST tax slabs (0%, 5%, 12%, 18%) and standardized cancellation / auto-refund policies.
-          </p>
-        </div>
-
-        {canManage && (
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => (activeTab === 'TAX' ? openTaxModal() : openRuleModal())}
-            leftIcon={<Plus className="w-3.5 h-3.5" />}
-          >
-            {activeTab === 'TAX' ? 'Add GST Slab' : 'Add Cancellation Rule'}
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Tax & cancellation rules"
+        description="GST slabs per section (0%, 5%, 12%, 18%) and cancellation / auto-refund rules."
+        actions={
+          <>
+            {canManage && (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => (activeTab === 'TAX' ? openTaxModal() : openRuleModal())}
+                leftIcon={<Plus className="w-3.5 h-3.5" />}
+              >
+                {activeTab === 'TAX' ? 'Add GST Slab' : 'Add Cancellation Rule'}
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {toastMsg && (
         <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">

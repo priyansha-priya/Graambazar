@@ -76,7 +76,7 @@ export const AuthPasswordField: React.FC<AuthPasswordFieldProps> = ({
           aria-pressed={isVisible}
           aria-controls={inputId}
           title={isVisible ? 'Hide password' : 'Show password'}
-          className={`absolute right-1.5 z-10 w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+          className={`absolute right-px top-px bottom-px z-10 w-11 rounded-r-[11px] flex items-center justify-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
             isVisible
               ? 'text-brand-ink bg-brand-soft hover:bg-brand-soft/70'
               : 'text-ink-muted hover:text-brand-ink hover:bg-surface-muted'

@@ -276,9 +276,8 @@ export const UnitMeasurementMasterView: React.FC = () => {
   return (
     <>
       <MasterPageShell
-        icon={<Scale className="w-5 h-5" />}
-        title="Unit & Measurement Master"
-        subtitle="Configure standardized and rural local units (kg, g, Pav, Litre, Full Plate, Half Plate, Bori) with compatible base unit conversion rules."
+        title="Units & measurements"
+        subtitle="Standard and local units (kg, pav, full plate, bori) and how they convert."
         totalCount={units.length}
         activeCount={units.filter((u) => u.isActive).length}
         addButtonLabel="Add New Unit"
@@ -487,7 +486,7 @@ export const UnitMeasurementMasterView: React.FC = () => {
                     baseUnit: meta?.defaultBase || '',
                   });
                 }}
-                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 {UNIT_FAMILIES.map((f) => (
                   <option key={f.value} value={f.value}>
@@ -529,7 +528,7 @@ export const UnitMeasurementMasterView: React.FC = () => {
                     onClick={() => toggleVertical(v.id)}
                     className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                       selected
-                        ? 'bg-brand text-white'
+                        ? 'bg-brand text-on-brand'
                         : 'bg-card text-ink-muted border border-line hover:border-brand'
                     }`}
                   >

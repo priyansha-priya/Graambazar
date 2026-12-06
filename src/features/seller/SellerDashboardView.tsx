@@ -163,7 +163,7 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
           className="w-full flex items-center justify-between gap-3 rounded-2xl border border-warning-line bg-warning-soft p-4 text-left cursor-pointer transition-[scale] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] active:scale-[0.99]"
         >
           <span className="flex items-center gap-3 min-w-0">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-warning-fill text-white">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-warning-fill text-on-inverse">
               <BellRing className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="min-w-0">

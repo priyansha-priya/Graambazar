@@ -33,7 +33,7 @@ export const PartnerPhoneBar: React.FC<{
         <span className="relative">
           {icon}
           {badge ? (
-            <span className="absolute -top-1.5 -right-3 min-w-5 h-5 px-1 rounded-full bg-error-fill text-white text-xs font-semibold leading-5 text-center tabular-nums">
+            <span className="absolute -top-1.5 -right-3 min-w-5 h-5 px-1 rounded-full bg-error-fill text-on-inverse text-xs font-semibold leading-5 text-center tabular-nums">
               {badge}
             </span>
           ) : null}

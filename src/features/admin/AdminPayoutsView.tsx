@@ -8,6 +8,7 @@ import {
   AlertTriangle,
   BarChart3,
   CheckCircle2,
+  ChevronRight,
   Clock,
   CreditCard,
   Download,
@@ -31,6 +32,7 @@ import {
 } from '../../types/admin';
 import { KPICard } from '../../components/data-display/KPICard';
 import { Pagination } from '../../components/data-display/Pagination';
+import { PageHeader } from '../../components/layout/PageHeader';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { Tabs } from '../../components/ui/Tabs';
 import { Button } from '../../components/ui/Button';
@@ -552,22 +554,11 @@ export const AdminPayoutsView: React.FC = () => {
   // ── Render ─────────────────────────────────────────────────────────────
   return (
     <div className="space-y-6 animate-fade-in text-left">
-      {/* Page Header */}
-      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs space-y-3">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl font-black text-ink">
-                Payments, Settlements &amp; Finance
-              </h1>
-              <Badge variant="primary">Finance &amp; Settlements</Badge>
-            </div>
-            <p className="text-xs text-ink-muted mt-1">
-              Reconcile customer UPI/COD/Udhari transactions, investigate failed payments, manage partner settlements with UTR proofs, process refunds, and track net platform earnings.
-            </p>
-          </div>
-
-          {canExport && (
+      <PageHeader
+        title="Payments & settlements"
+        description="Customer payments, failed payments, partner settlements with UTR proof, refunds and platform earnings."
+        actions={
+          canExport ? (
             <Button
               variant="secondary"
               size="sm"
@@ -576,9 +567,9 @@ export const AdminPayoutsView: React.FC = () => {
             >
               {exportButtonLabel[activeTab]}
             </Button>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
       {/* Feedback Toast */}
       {toastMsg && (
@@ -601,7 +592,7 @@ export const AdminPayoutsView: React.FC = () => {
               From recorded payments and refunds
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3.5">
+          <div className="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3">
             <KPICard
               title="Total Txn Amount"
               value={formatINR(overviewMetrics.totalTransactionAmountPaise)}
@@ -663,7 +654,7 @@ export const AdminPayoutsView: React.FC = () => {
               GMV Tracked: {formatINR(overviewMetrics.gmvPaise)} (Partner Sales, Not Platform Revenue)
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
             <KPICard
               title="Total Partner Settlements"
               value={formatINR(overviewMetrics.totalSettledPayoutsPaise)}
@@ -760,7 +751,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setPayoutPage(1);
                   }}
                   placeholder="Search Partner Name, Partner ID, Settlement ID, or UTR..."
-                  className="w-full h-10 pl-9 pr-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
+                  className="w-full h-10 pl-9 pr-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
                 />
               </div>
 
@@ -772,7 +763,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setPayoutStatusFilter(e.target.value as 'ALL' | SellerPayoutRecord['status']);
                     setPayoutPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
+                  className="w-full h-10 px-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="PENDING">Pending</option>
@@ -790,7 +781,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setPayoutSellerFilter(e.target.value);
                     setPayoutPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
+                  className="w-full h-10 px-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Partners</option>
                   {payoutSellers.map((s) => (
@@ -809,7 +800,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setPayoutVillageFilter(e.target.value);
                     setPayoutPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
+                  className="w-full h-10 px-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Cities</option>
                   {payoutVillages.map((v) => (
@@ -828,7 +819,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setPayoutDatePreset(e.target.value as FinanceDatePreset);
                     setPayoutPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
+                  className="w-full h-10 px-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   {DATE_PRESET_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -850,7 +841,7 @@ export const AdminPayoutsView: React.FC = () => {
                       setPayoutCustomFrom(e.target.value);
                       setPayoutPage(1);
                     }}
-                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-base sm:text-xs"
                   />
                 </div>
                 <div className="flex items-center gap-2">
@@ -862,7 +853,7 @@ export const AdminPayoutsView: React.FC = () => {
                       setPayoutCustomTo(e.target.value);
                       setPayoutPage(1);
                     }}
-                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-base sm:text-xs"
                   />
                 </div>
               </div>
@@ -902,19 +893,14 @@ export const AdminPayoutsView: React.FC = () => {
                   <table className="w-full text-xs text-left">
                     <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-xs">
                       <tr>
-                        <th className="py-3.5 px-3">Settlement ID</th>
-                        <th className="py-3.5 px-3">Partner Name</th>
-                        <th className="py-3.5 px-3">Partner ID</th>
-                        <th className="py-3.5 px-3 text-right">Orders</th>
-                        <th className="py-3.5 px-3 text-right">Gross Sales</th>
-                        <th className="py-3.5 px-3 text-right">Commission</th>
-                        <th className="py-3.5 px-3 text-right">Other Ded.</th>
-                        <th className="py-3.5 px-3 text-right">Refund / Adj</th>
-                        <th className="py-3.5 px-3 text-right">Net Settlement</th>
-                        <th className="py-3.5 px-3">Status</th>
-                        <th className="py-3.5 px-3">Date</th>
-                        <th className="py-3.5 px-3">UTR</th>
-                        <th className="py-3.5 px-3 text-right">Actions</th>
+                        <th className="py-2.5 px-3">Settlement</th>
+                        <th className="py-2.5 px-3">Partner</th>
+                        <th className="py-2.5 px-3 text-right">Orders</th>
+                        <th className="py-2.5 px-3 text-right">Gross sales</th>
+                        <th className="py-2.5 px-3 text-right">Deductions</th>
+                        <th className="py-2.5 px-3 text-right">Net</th>
+                        <th className="py-2.5 px-3">Status</th>
+                        <th className="py-2.5 px-3 text-right"><span className="sr-only">Actions</span></th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
@@ -922,27 +908,23 @@ export const AdminPayoutsView: React.FC = () => {
                         const meta = PAYOUT_STATUS_META[p.status];
                         const displayDate = p.settledAt || p.settlementDate;
                         return (
-                          <tr
-                            key={p.id}
-                            className="hover:bg-page/80 transition-colors"
-                          >
-                            <td className="py-3 px-3 font-mono font-bold text-ink whitespace-nowrap">
+                          <tr key={p.id} className="hover:bg-page/80">
+                            <td className="py-2.5 px-3">
                               <button
                                 type="button"
                                 onClick={() => setSelectedPayoutId(p.id)}
-                                className="hover:text-brand-ink hover:underline cursor-pointer"
+                                title={p.id}
+                                className="block max-w-[150px] truncate font-mono font-bold text-ink hover:text-brand-ink hover:underline cursor-pointer"
                               >
                                 {p.id}
                               </button>
+                              <p className="font-mono text-xs text-ink-muted">UTR {p.utrNumber || '—'}</p>
                             </td>
-                            <td className="py-3 px-3">
-                              <p className="font-bold text-ink whitespace-nowrap">{p.sellerName}</p>
-                              <p className="text-xs text-ink-muted whitespace-nowrap">
+                            <td className="py-2.5 px-3 max-w-[200px]">
+                              <p className="font-bold text-ink truncate" title={p.sellerName}>{p.sellerName}</p>
+                              <p className="text-xs text-ink-muted truncate">
                                 {p.villageName} • {p.periodLabel}
                               </p>
-                            </td>
-                            <td className="py-3 px-3 font-mono text-xs text-ink-muted whitespace-nowrap">
-                              {p.sellerId}
                             </td>
                             <td className="py-3 px-3 text-right font-semibold text-ink">
                               {p.ordersCount}
@@ -950,47 +932,30 @@ export const AdminPayoutsView: React.FC = () => {
                             <td className="py-3 px-3 text-right font-semibold text-ink whitespace-nowrap">
                               {formatINR(p.grossAmountPaise)}
                             </td>
-                            <td className="py-3 px-3 text-right text-ink-muted whitespace-nowrap">
-                              -{formatINR(p.commissionPaise)}
-                            </td>
-                            <td className="py-3 px-3 text-right text-ink-muted whitespace-nowrap">
-                              {(p.otherDeductionsPaise || 0) > 0
-                                ? `-${formatINR(p.otherDeductionsPaise || 0)}`
-                                : '₹0'}
-                            </td>
-                            <td className="py-3 px-3 text-right whitespace-nowrap">
-                              {p.refundDeductionsPaise > 0 ? (
-                                <span className="text-error font-semibold">
-                                  -{formatINR(p.refundDeductionsPaise)}
-                                </span>
-                              ) : (
-                                <span className="text-ink-muted">₹0</span>
+                            <td className="py-2.5 px-3 text-right text-xs text-ink-muted whitespace-nowrap">
+                              <p>Commission -{formatINR(p.commissionPaise)}</p>
+                              {(p.otherDeductionsPaise || 0) > 0 && (
+                                <p>Other -{formatINR(p.otherDeductionsPaise || 0)}</p>
+                              )}
+                              {p.refundDeductionsPaise > 0 && (
+                                <p className="text-error-ink font-semibold">
+                                  Refunds -{formatINR(p.refundDeductionsPaise)}
+                                </p>
                               )}
                             </td>
                             <td className="py-3 px-3 text-right font-black text-brand-ink whitespace-nowrap">
                               {formatINR(p.netPayablePaise)}
                             </td>
-                            <td className="py-3 px-3 whitespace-nowrap">
+                            <td className="py-2.5 px-3 whitespace-nowrap">
                               <Badge variant={meta.variant} size="sm" dot>
                                 {meta.label}
                               </Badge>
+                              <p className="text-xs text-ink-muted mt-1">
+                                {displayDate ? formatDateTime(displayDate).split(',')[0] : p.periodLabel}
+                              </p>
                             </td>
-                            <td className="py-3 px-3 text-xs text-ink-muted whitespace-nowrap">
-                              {displayDate ? formatDateTime(displayDate).split(',')[0] : p.periodLabel}
-                            </td>
-                            <td className="py-3 px-3 font-mono text-xs text-ink-muted whitespace-nowrap">
-                              {p.utrNumber || '—'}
-                            </td>
-                            <td className="py-3 px-3 text-right whitespace-nowrap">
+                            <td className="py-2.5 pl-3 pr-2 text-right whitespace-nowrap">
                               <div className="inline-flex items-center gap-1.5">
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => setSelectedPayoutId(p.id)}
-                                  leftIcon={<Eye className="w-3.5 h-3.5" />}
-                                >
-                                  Details
-                                </Button>
                                 {canManage && p.status === 'PENDING' && (
                                   <Button
                                     variant="secondary"
@@ -1009,6 +974,14 @@ export const AdminPayoutsView: React.FC = () => {
                                     Mark Settled
                                   </Button>
                                 )}
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedPayoutId(p.id)}
+                                  aria-label={`Open settlement ${p.id}`}
+                                  className="w-8 h-8 pointer-coarse:w-11 pointer-coarse:h-11 inline-flex items-center justify-center rounded-full text-ink-subtle hover:text-ink hover:bg-page cursor-pointer"
+                                >
+                                  <ChevronRight className="w-4 h-4" />
+                                </button>
                               </div>
                             </td>
                           </tr>
@@ -1081,6 +1054,8 @@ export const AdminPayoutsView: React.FC = () => {
                         >
                           View Details
                         </Button>
+                        {/* Finance is view-only on phones: decisions from a tablet or laptop. */}
+                        <span className="hidden md:contents">
                         {canManage && p.status === 'PENDING' && (
                           <Button
                             variant="outline"
@@ -1099,6 +1074,7 @@ export const AdminPayoutsView: React.FC = () => {
                             Mark Settled
                           </Button>
                         )}
+                        </span>
                       </div>
                     </div>
                   );
@@ -1135,7 +1111,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setTxnPage(1);
                   }}
                   placeholder="Search Txn ID, Order ID, Customer Name, or Mobile..."
-                  className="w-full h-10 pl-9 pr-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
+                  className="w-full h-10 pl-9 pr-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
                 />
               </div>
 
@@ -1148,7 +1124,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setTxnPage(1);
                   }}
                   placeholder="Filter Order ID..."
-                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
+                  className="w-full h-10 px-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
                 />
               </div>
 
@@ -1162,7 +1138,7 @@ export const AdminPayoutsView: React.FC = () => {
                     );
                     setTxnPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
+                  className="w-full h-10 px-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="SUCCESSFUL">Successful</option>
@@ -1180,7 +1156,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setTxnMethodFilter(e.target.value as 'ALL' | PaymentTransactionRecord['method']);
                     setTxnPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
+                  className="w-full h-10 px-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Methods</option>
                   <option value="UPI">UPI</option>
@@ -1197,7 +1173,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setTxnVillageFilter(e.target.value);
                     setTxnPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
+                  className="w-full h-10 px-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Cities</option>
                   {txnVillages.map((v) => (
@@ -1222,7 +1198,7 @@ export const AdminPayoutsView: React.FC = () => {
                     }}
                     className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                       txnDatePreset === opt.value
-                        ? 'bg-brand text-white'
+                        ? 'bg-brand text-on-brand'
                         : 'bg-page text-ink-muted border border-line hover:bg-surface-muted'
                     }`}
                   >
@@ -1259,7 +1235,7 @@ export const AdminPayoutsView: React.FC = () => {
                       setTxnCustomFrom(e.target.value);
                       setTxnPage(1);
                     }}
-                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-base sm:text-xs"
                   />
                 </div>
                 <div className="flex items-center gap-2">
@@ -1271,7 +1247,7 @@ export const AdminPayoutsView: React.FC = () => {
                       setTxnCustomTo(e.target.value);
                       setTxnPage(1);
                     }}
-                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-base sm:text-xs"
                   />
                 </div>
               </div>
@@ -1294,15 +1270,13 @@ export const AdminPayoutsView: React.FC = () => {
                   <table className="w-full text-xs text-left">
                     <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-xs">
                       <tr>
-                        <th className="py-3.5 px-4">Txn ID &amp; Order</th>
-                        <th className="py-3.5 px-4">Customer &amp; Mobile</th>
-                        <th className="py-3.5 px-4">Partner &amp; City</th>
-                        <th className="py-3.5 px-4">Method</th>
-                        <th className="py-3.5 px-4">Gateway / Ref</th>
-                        <th className="py-3.5 px-4 text-right">Amount</th>
-                        <th className="py-3.5 px-4">Date &amp; Time</th>
-                        <th className="py-3.5 px-4">Status</th>
-                        <th className="py-3.5 px-4 text-right">Action</th>
+                        <th className="py-2.5 px-3">Txn &amp; order</th>
+                        <th className="py-2.5 px-3">Customer</th>
+                        <th className="py-2.5 px-3">Partner &amp; city</th>
+                        <th className="py-2.5 px-3">Method &amp; ref</th>
+                        <th className="py-2.5 px-3 text-right">Amount</th>
+                        <th className="py-2.5 px-3">Status</th>
+                        <th className="py-2.5 px-3"><span className="sr-only">Open</span></th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
@@ -1313,51 +1287,49 @@ export const AdminPayoutsView: React.FC = () => {
                           <tr
                             key={t.id}
                             onClick={() => setSelectedTxnId(t.id)}
-                            className="hover:bg-page/80 transition-colors cursor-pointer"
+                            className="hover:bg-page/80 cursor-pointer"
                           >
-                            <td className="py-3.5 px-4 whitespace-nowrap">
-                              <p className="font-mono font-bold text-ink">{t.id}</p>
-                              <p className="font-mono text-xs text-brand-ink">{t.orderId}</p>
+                            <td className="py-2.5 px-3">
+                              <p className="font-mono font-bold text-ink max-w-[150px] truncate" title={t.id}>{t.id}</p>
+                              <p className="font-mono text-xs text-brand-ink max-w-[150px] truncate" title={t.orderId}>{t.orderId}</p>
                             </td>
-                            <td className="py-3.5 px-4">
-                              <p className="font-semibold text-ink">{t.customerName}</p>
+                            <td className="py-2.5 px-3 max-w-[170px]">
+                              <p className="font-semibold text-ink truncate" title={t.customerName}>{t.customerName}</p>
                               <p className="text-xs text-ink-muted">{t.customerPhone || '—'}</p>
                             </td>
-                            <td className="py-3.5 px-4">
-                              <p className="font-semibold text-ink">{t.sellerName}</p>
-                              <p className="text-xs text-ink-muted">{t.villageName}</p>
+                            <td className="py-2.5 px-3 max-w-[170px]">
+                              <p className="font-semibold text-ink truncate" title={t.sellerName}>{t.sellerName}</p>
+                              <p className="text-xs text-ink-muted truncate">{t.villageName}</p>
                             </td>
-                            <td className="py-3.5 px-4 whitespace-nowrap">
+                            <td className="py-2.5 px-3">
                               <Badge variant={methodMeta.variant} size="sm">
                                 {methodMeta.label}
                               </Badge>
+                              <p className="font-mono text-xs text-ink-muted mt-1 max-w-[140px] truncate" title={t.gatewayRef}>
+                                {t.gatewayRef}
+                              </p>
                             </td>
-                            <td className="py-3.5 px-4 font-mono text-xs text-ink-muted whitespace-nowrap">
-                              {t.gatewayRef}
-                            </td>
-                            <td className="py-3.5 px-4 text-right font-bold text-ink whitespace-nowrap">
+                            <td className="py-2.5 px-3 text-right font-bold text-ink whitespace-nowrap tabular-nums">
                               {formatINR(t.amountPaise)}
                             </td>
-                            <td className="py-3.5 px-4 text-xs text-ink-muted whitespace-nowrap">
-                              {formatDateTime(t.createdAt)}
-                            </td>
-                            <td className="py-3.5 px-4 whitespace-nowrap">
+                            <td className="py-2.5 px-3 whitespace-nowrap">
                               <Badge variant={statusMeta.variant} size="sm" dot>
                                 {statusMeta.label}
                               </Badge>
+                              <p className="text-xs text-ink-muted mt-1">{formatDateTime(t.createdAt)}</p>
                             </td>
                             <td
-                              className="py-3.5 px-4 text-right whitespace-nowrap"
+                              className="py-2.5 pl-1 pr-2 text-right"
                               onClick={(e) => e.stopPropagation()}
                             >
-                              <Button
-                                variant="ghost"
-                                size="sm"
+                              <button
+                                type="button"
                                 onClick={() => setSelectedTxnId(t.id)}
-                                leftIcon={<Eye className="w-3.5 h-3.5" />}
+                                aria-label={`Open transaction ${t.id}`}
+                                className="w-8 h-8 pointer-coarse:w-11 pointer-coarse:h-11 inline-flex items-center justify-center rounded-full text-ink-subtle hover:text-ink hover:bg-page cursor-pointer"
                               >
-                                Details
-                              </Button>
+                                <ChevronRight className="w-4 h-4" />
+                              </button>
                             </td>
                           </tr>
                         );
@@ -1463,7 +1435,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setFailedPage(1);
                   }}
                   placeholder="Search Txn ID, Order ID, Customer, Mobile, or Failure Reason..."
-                  className="w-full h-10 pl-9 pr-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
+                  className="w-full h-10 pl-9 pr-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
                 />
               </div>
 
@@ -1475,7 +1447,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setFailedMethodFilter(e.target.value as 'ALL' | PaymentTransactionRecord['method']);
                     setFailedPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
+                  className="w-full h-10 px-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Methods</option>
                   <option value="UPI">UPI</option>
@@ -1492,7 +1464,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setFailedVillageFilter(e.target.value);
                     setFailedPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
+                  className="w-full h-10 px-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Cities</option>
                   {txnVillages.map((v) => (
@@ -1511,7 +1483,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setFailedDatePreset(e.target.value as FinanceDatePreset);
                     setFailedPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
+                  className="w-full h-10 px-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   {DATE_PRESET_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -1533,7 +1505,7 @@ export const AdminPayoutsView: React.FC = () => {
                       setFailedCustomFrom(e.target.value);
                       setFailedPage(1);
                     }}
-                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-base sm:text-xs"
                   />
                 </div>
                 <div className="flex items-center gap-2">
@@ -1545,7 +1517,7 @@ export const AdminPayoutsView: React.FC = () => {
                       setFailedCustomTo(e.target.value);
                       setFailedPage(1);
                     }}
-                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-base sm:text-xs"
                   />
                 </div>
               </div>
@@ -1587,66 +1559,63 @@ export const AdminPayoutsView: React.FC = () => {
                   <table className="w-full text-xs text-left">
                     <thead className="bg-error-soft/60 text-error-ink uppercase tracking-wider font-semibold border-b border-error-line text-xs">
                       <tr>
-                        <th className="py-3.5 px-4">Txn &amp; Order ID</th>
-                        <th className="py-3.5 px-4">Customer</th>
-                        <th className="py-3.5 px-4">Partner &amp; City</th>
-                        <th className="py-3.5 px-4">Method &amp; Amount</th>
-                        <th className="py-3.5 px-4">Failure Reason</th>
-                        <th className="py-3.5 px-4">Date &amp; Time</th>
-                        <th className="py-3.5 px-4 text-right">Actions</th>
+                        <th className="py-2.5 px-3">Txn &amp; order</th>
+                        <th className="py-2.5 px-3">Customer</th>
+                        <th className="py-2.5 px-3">Partner &amp; city</th>
+                        <th className="py-2.5 px-3">Amount &amp; method</th>
+                        <th className="py-2.5 px-3">Failure reason</th>
+                        <th className="py-2.5 px-3 text-right"><span className="sr-only">Actions</span></th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
                       {paginatedFailed.map((t) => {
                         const methodMeta = PAYMENT_METHOD_META[t.method];
                         return (
-                          <tr key={t.id} className="hover:bg-error-soft/30 transition-colors">
-                            <td className="py-3.5 px-4 whitespace-nowrap">
-                              <p className="font-mono font-bold text-ink">{t.id}</p>
-                              <p className="font-mono text-xs text-error">{t.orderId}</p>
+                          <tr key={t.id} className="hover:bg-page/80">
+                            <td className="py-2.5 px-3">
+                              <p className="font-mono font-bold text-ink max-w-[150px] truncate" title={t.id}>{t.id}</p>
+                              <p className="font-mono text-xs text-ink-muted max-w-[150px] truncate" title={t.orderId}>{t.orderId}</p>
+                              <p className="text-xs text-ink-muted">{formatDateTime(t.createdAt)}</p>
                             </td>
-                            <td className="py-3.5 px-4">
-                              <p className="font-semibold text-ink">{t.customerName}</p>
+                            <td className="py-2.5 px-3 max-w-[160px]">
+                              <p className="font-semibold text-ink truncate" title={t.customerName}>{t.customerName}</p>
                               <p className="text-xs text-ink-muted">{t.customerPhone || '—'}</p>
                             </td>
-                            <td className="py-3.5 px-4">
-                              <p className="font-semibold text-ink">{t.sellerName}</p>
-                              <p className="text-xs text-ink-muted">{t.villageName}</p>
+                            <td className="py-2.5 px-3 max-w-[160px]">
+                              <p className="font-semibold text-ink truncate" title={t.sellerName}>{t.sellerName}</p>
+                              <p className="text-xs text-ink-muted truncate">{t.villageName}</p>
                             </td>
-                            <td className="py-3.5 px-4 whitespace-nowrap">
+                            <td className="py-2.5 px-3 whitespace-nowrap">
                               <p className="font-black text-ink">{formatINR(t.amountPaise)}</p>
                               <Badge variant={methodMeta.variant} size="sm" className="mt-1">
                                 {methodMeta.label}
                               </Badge>
                             </td>
-                            <td className="py-3.5 px-4 max-w-[260px]">
-                              <div className="p-2 rounded-xl bg-error-soft border border-error-line text-error-ink font-medium leading-snug">
+                            <td className="py-2.5 px-3">
+                              <p className="max-w-[220px] text-error-ink font-medium leading-snug line-clamp-2">
                                 {t.failureReason || 'Gateway authorization declined'}
-                              </div>
+                              </p>
                             </td>
-                            <td className="py-3.5 px-4 text-xs text-ink-muted whitespace-nowrap">
-                              {formatDateTime(t.createdAt)}
-                            </td>
-                            <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                              <div className="inline-flex items-center gap-1.5">
+                            <td className="py-2.5 pl-3 pr-2 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center gap-1">
                                 <Button
-                                  variant="secondary"
-                                  size="sm"
-                                  onClick={() => setSelectedTxnId(t.id)}
-                                  leftIcon={<Eye className="w-3.5 h-3.5" />}
-                                >
-                                  View Details
-                                </Button>
-                                <Button
-                                  variant="outline"
+                                  variant="ghost"
                                   size="sm"
                                   onClick={() =>
                                     setRelatedOrderModalRef({ orderId: t.orderId, txnId: t.id })
                                   }
                                   leftIcon={<Package className="w-3.5 h-3.5" />}
                                 >
-                                  View Order
+                                  View order
                                 </Button>
+                                <button
+                                type="button"
+                                onClick={() => setSelectedTxnId(t.id)}
+                                aria-label={`Open transaction ${t.id}`}
+                                className="w-8 h-8 pointer-coarse:w-11 pointer-coarse:h-11 inline-flex items-center justify-center rounded-full text-ink-subtle hover:text-ink hover:bg-page cursor-pointer"
+                              >
+                                <ChevronRight className="w-4 h-4" />
+                              </button>
                               </div>
                             </td>
                           </tr>
@@ -1741,7 +1710,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setRefundPage(1);
                   }}
                   placeholder="Search Refund ID, Order ID, Customer, or Partner..."
-                  className="w-full h-10 pl-9 pr-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
+                  className="w-full h-10 pl-9 pr-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand focus:bg-card"
                 />
               </div>
 
@@ -1753,7 +1722,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setRefundStatusFilter(e.target.value as 'ALL' | RefundLedgerRecord['status']);
                     setRefundPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
+                  className="w-full h-10 px-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="INITIATED">Pending</option>
@@ -1774,7 +1743,7 @@ export const AdminPayoutsView: React.FC = () => {
                     );
                     setRefundPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
+                  className="w-full h-10 px-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   <option value="ALL">All Refund Methods</option>
                   <option value="ORIGINAL_UPI">Original UPI Account</option>
@@ -1791,7 +1760,7 @@ export const AdminPayoutsView: React.FC = () => {
                     setRefundDatePreset(e.target.value as FinanceDatePreset);
                     setRefundPage(1);
                   }}
-                  className="w-full h-10 px-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
+                  className="w-full h-10 px-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand text-ink"
                 >
                   {DATE_PRESET_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -1813,7 +1782,7 @@ export const AdminPayoutsView: React.FC = () => {
                       setRefundCustomFrom(e.target.value);
                       setRefundPage(1);
                     }}
-                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-base sm:text-xs"
                   />
                 </div>
                 <div className="flex items-center gap-2">
@@ -1825,7 +1794,7 @@ export const AdminPayoutsView: React.FC = () => {
                       setRefundCustomTo(e.target.value);
                       setRefundPage(1);
                     }}
-                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-base sm:text-xs"
                   />
                 </div>
               </div>
@@ -1864,16 +1833,12 @@ export const AdminPayoutsView: React.FC = () => {
                   <table className="w-full text-xs text-left">
                     <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-xs">
                       <tr>
-                        <th className="py-3.5 px-3">Refund &amp; Order ID</th>
-                        <th className="py-3.5 px-3">Customer</th>
-                        <th className="py-3.5 px-3">Partner</th>
-                        <th className="py-3.5 px-3 text-right">Orig. Amount</th>
-                        <th className="py-3.5 px-3 text-right">Refund Amt</th>
-                        <th className="py-3.5 px-3">Reason</th>
-                        <th className="py-3.5 px-3">Refund Method</th>
-                        <th className="py-3.5 px-3">Status</th>
-                        <th className="py-3.5 px-3">Requested</th>
-                        <th className="py-3.5 px-3 text-right">Actions</th>
+                        <th className="py-2.5 px-3">Refund &amp; order</th>
+                        <th className="py-2.5 px-3">Customer &amp; partner</th>
+                        <th className="py-2.5 px-3 text-right">Refund</th>
+                        <th className="py-2.5 px-3">Reason &amp; method</th>
+                        <th className="py-2.5 px-3">Status</th>
+                        <th className="py-2.5 px-3 text-right"><span className="sr-only">Actions</span></th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
@@ -1881,54 +1846,40 @@ export const AdminPayoutsView: React.FC = () => {
                         const meta = REFUND_STATUS_META[r.status];
                         const isActionable = r.status === 'INITIATED' || r.status === 'PROCESSING';
                         return (
-                          <tr key={r.id} className="hover:bg-page/80 transition-colors">
-                            <td className="py-3.5 px-3 whitespace-nowrap">
+                          <tr key={r.id} className="hover:bg-page/80">
+                            <td className="py-2.5 px-3">
                               <button
                                 type="button"
                                 onClick={() => setSelectedRefundId(r.id)}
-                                className="font-mono font-bold text-ink hover:text-brand-ink hover:underline cursor-pointer"
+                                title={r.id}
+                                className="block max-w-[150px] truncate font-mono font-bold text-ink hover:text-brand-ink hover:underline cursor-pointer"
                               >
                                 {r.id}
                               </button>
-                              <p className="font-mono text-xs text-ink-muted">{r.orderId}</p>
+                              <p className="font-mono text-xs text-ink-muted max-w-[150px] truncate" title={r.orderId}>{r.orderId}</p>
                             </td>
-                            <td className="py-3.5 px-3">
-                              <p className="font-semibold text-ink">{r.customerName}</p>
-                              <p className="text-xs text-ink-muted">{r.villageName || r.customerPhone || '—'}</p>
+                            <td className="py-2.5 px-3 max-w-[180px]">
+                              <p className="font-semibold text-ink truncate" title={r.customerName}>{r.customerName}</p>
+                              <p className="text-xs text-ink-muted truncate" title={r.sellerName}>{r.sellerName}</p>
                             </td>
-                            <td className="py-3.5 px-3 font-medium text-ink">
-                              {r.sellerName}
+                            <td className="py-2.5 px-3 text-right whitespace-nowrap tabular-nums">
+                              <p className="font-black text-error-ink">{formatINR(r.amountPaise)}</p>
+                              <p className="text-xs text-ink-muted">
+                                of {formatINR(r.originalAmountPaise || r.amountPaise)}
+                              </p>
                             </td>
-                            <td className="py-3.5 px-3 text-right font-semibold text-ink-muted whitespace-nowrap">
-                              {formatINR(r.originalAmountPaise || r.amountPaise)}
+                            <td className="py-2.5 px-3 text-ink-muted">
+                              <p className="max-w-[200px] line-clamp-2">{r.reason}</p>
+                              <p className="text-xs font-semibold text-ink">{REFUND_CHANNEL_LABELS[r.refundChannel]}</p>
                             </td>
-                            <td className="py-3.5 px-3 text-right font-black text-error whitespace-nowrap">
-                              {formatINR(r.amountPaise)}
-                            </td>
-                            <td className="py-3.5 px-3 text-ink-muted max-w-[200px]">
-                              <p className="line-clamp-2">{r.reason}</p>
-                            </td>
-                            <td className="py-3.5 px-3 font-semibold text-ink whitespace-nowrap">
-                              {REFUND_CHANNEL_LABELS[r.refundChannel]}
-                            </td>
-                            <td className="py-3.5 px-3 whitespace-nowrap">
+                            <td className="py-2.5 px-3 whitespace-nowrap">
                               <Badge variant={meta.variant} size="sm" dot>
                                 {meta.label}
                               </Badge>
+                              <p className="text-xs text-ink-muted mt-1">{formatDateTime(r.requestedAt)}</p>
                             </td>
-                            <td className="py-3.5 px-3 text-xs text-ink-muted whitespace-nowrap">
-                              {formatDateTime(r.requestedAt)}
-                            </td>
-                            <td className="py-3.5 px-3 text-right whitespace-nowrap">
+                            <td className="py-2.5 pl-3 pr-2 text-right whitespace-nowrap">
                               <div className="inline-flex items-center gap-1.5">
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => setSelectedRefundId(r.id)}
-                                  leftIcon={<Eye className="w-3.5 h-3.5" />}
-                                >
-                                  Details
-                                </Button>
                                 {canApprove && isActionable && (
                                   <>
                                     <Button
@@ -1951,6 +1902,14 @@ export const AdminPayoutsView: React.FC = () => {
                                     </Button>
                                   </>
                                 )}
+                                <button
+                                type="button"
+                                onClick={() => setSelectedRefundId(r.id)}
+                                aria-label={`Open refund ${r.id}`}
+                                className="w-8 h-8 pointer-coarse:w-11 pointer-coarse:h-11 inline-flex items-center justify-center rounded-full text-ink-subtle hover:text-ink hover:bg-page cursor-pointer"
+                              >
+                                <ChevronRight className="w-4 h-4" />
+                              </button>
                               </div>
                             </td>
                           </tr>
@@ -2009,6 +1968,8 @@ export const AdminPayoutsView: React.FC = () => {
                         >
                           View Details
                         </Button>
+                        {/* Finance is view-only on phones: decisions from a tablet or laptop. */}
+                        <span className="hidden md:contents">
                         {canApprove && isActionable && (
                           <>
                             <Button
@@ -2032,6 +1993,7 @@ export const AdminPayoutsView: React.FC = () => {
                             </Button>
                           </>
                         )}
+                        </span>
                       </div>
                     </div>
                   );

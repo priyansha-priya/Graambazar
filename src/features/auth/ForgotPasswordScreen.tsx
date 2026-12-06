@@ -97,8 +97,8 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
         setStep(value);
         setErrors({});
       }}
-      className={`flex-1 h-9 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-        step === value ? 'bg-card text-ink shadow-sm' : 'text-ink-muted hover:text-ink'
+      className={`flex-1 h-11 rounded-full text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
+        step === value ? 'bg-card text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
       }`}
       aria-pressed={step === value}
     >
@@ -133,10 +133,10 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
       <button
         type="button"
         onClick={() => onChangeScreen('LOGIN')}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-brand-ink transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 min-h-11 text-sm font-semibold text-ink-muted hover:text-brand-ink transition-colors cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
-        <span>Back to Sign In</span>
+        <span>Back to sign in</span>
       </button>
     </div>
   );
@@ -166,7 +166,7 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
             <button
               type="button"
               onClick={() => setStep('EMAIL')}
-              className="font-semibold text-brand-ink hover:underline cursor-pointer"
+              className="min-h-11 px-1 text-sm font-semibold text-brand-ink hover:underline cursor-pointer"
             >
               Use another email
             </button>
@@ -218,9 +218,9 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
           </div>
 
           {phoneOtpEnabled && (step === 'MOBILE' || step === 'EMAIL') && (
-            <div className="flex gap-1 p-1 rounded-xl bg-surface-muted">
-              {methodButton('MOBILE', 'Mobile', <Smartphone className="w-3.5 h-3.5" />)}
-              {methodButton('EMAIL', 'Email', <Mail className="w-3.5 h-3.5" />)}
+            <div role="group" aria-label="Reset with" className="flex gap-1 p-1 rounded-full bg-surface-muted">
+              {methodButton('MOBILE', 'Mobile', <Smartphone className="w-4 h-4" />)}
+              {methodButton('EMAIL', 'Email', <Mail className="w-4 h-4" />)}
             </div>
           )}
 
@@ -359,7 +359,11 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
                   {resendIn > 0 ? `Resend code in ${resendIn}s` : 'Resend code'}
                 </button>
               </div>
-              {errors.form && <p className="text-xs font-medium text-error">{errors.form}</p>}
+              {errors.form && (
+              <p role="alert" className="rounded-xl border border-error-line bg-error-soft px-3 py-2.5 text-sm font-medium text-error-ink">
+                {errors.form}
+              </p>
+            )}
               <Button
                 type="submit"
                 variant="primary"

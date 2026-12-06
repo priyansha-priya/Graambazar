@@ -13,6 +13,7 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { formatINR } from '../../utils/currency';
 import { exportToCsv } from '../../utils/exportCsv';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 type RangeKey = '7D' | '30D' | '90D' | 'ALL';
 
@@ -105,58 +106,55 @@ export const AdminAnalyticsView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in text-left">
-      {/* Header */}
-      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-ink">Reports &amp; Business Analytics</h1>
-            <Badge variant="primary">Executive Insights</Badge>
-          </div>
-          <p className="text-xs text-ink-muted">
-            Track GMV velocity, service-area growth, payment mix (UPI / COD / Udhari), cancellations, and SLA compliance.
-          </p>
-        </div>
+      <PageHeader
+        title="Reports & analytics"
+        description="GMV, service-area growth, payment mix, cancellations and delivery times."
+        actions={
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex bg-surface-muted p-1 rounded-full border border-line">
+                {(['7D', '30D', '90D', 'ALL'] as RangeKey[]).map((key) => (
+                  <button
+                    key={key}
+                    onClick={() => setRange(key)}
+                    aria-pressed={range === key}
+                    className={`min-h-8 pointer-coarse:min-h-10 px-3 rounded-full text-xs font-bold cursor-pointer ${
+                      range === key ? 'bg-brand text-on-brand' : 'text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    {key}
+                  </button>
+                ))}
+              </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex bg-surface-muted p-1 rounded-full border border-line">
-            {(['7D', '30D', '90D', 'ALL'] as RangeKey[]).map((key) => (
-              <button
-                key={key}
-                onClick={() => setRange(key)}
-                className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-colors ${
-                  range === key ? 'bg-brand text-white' : 'text-ink-muted hover:text-ink'
-                }`}
+              <select
+                value={cityFilter}
+                onChange={(e) => setCityFilter(e.target.value)}
+                aria-label="Filter by city"
+                className="h-10 max-w-full min-w-0 px-3 text-base sm:text-xs font-semibold text-ink bg-card border border-line rounded-full"
               >
-                {key}
-              </button>
-            ))}
-          </div>
+                <option value="ALL">All Cities</option>
+                {serviceAreas.map((a) => (
+                  <option key={a.id} value={a.name}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
 
-          <select
-            value={cityFilter}
-            onChange={(e) => setCityFilter(e.target.value)}
-            className="h-9 px-3 text-xs font-semibold text-ink bg-card border border-line rounded-full"
-          >
-            <option value="ALL">All Cities</option>
-            {serviceAreas.map((a) => (
-              <option key={a.id} value={a.name}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-
-          {canExport && (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleExportReport}
-              leftIcon={<Download className="w-3.5 h-3.5" />}
-            >
-              Export CSV
-            </Button>
-          )}
-        </div>
-      </div>
+              {canExport && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleExportReport}
+                  leftIcon={<Download className="w-3.5 h-3.5" />}
+                >
+                  Export CSV
+                </Button>
+              )}
+            </div>
+          </>
+        }
+      />
 
       {/* KPI Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -207,11 +205,11 @@ export const AdminAnalyticsView: React.FC = () => {
             </span>
           </div>
 
-          <div className="h-56 flex items-end justify-between gap-3 pt-6 px-2 border-b border-line">
+          <div className="h-56 flex items-end justify-between gap-1 sm:gap-3 pt-6 sm:px-2 border-b border-line">
             {scaledSeries.map((pt) => {
               const heightPct = Math.max(12, Math.round((pt.gmvInr / maxGmv) * 100));
               return (
-                <div key={pt.label} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+                <div key={pt.label} className="flex-1 min-w-0 flex flex-col items-center gap-2 h-full justify-end">
                   <span className="text-xs font-bold text-ink">
                     ₹{(pt.gmvInr / 1000).toFixed(1)}k
                   </span>

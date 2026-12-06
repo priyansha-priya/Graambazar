@@ -49,7 +49,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             id={selectId}
             ref={ref}
             disabled={disabled}
-            className={`w-full h-11 pl-3.5 pr-10 text-sm text-ink bg-card border rounded-xl appearance-none transition-colors
+            className={`w-full h-11 pl-3.5 pr-10 text-base sm:text-sm text-ink bg-card border rounded-xl appearance-none transition-colors
               ${
                 error
                   ? 'border-error focus:border-error focus:ring-1 focus:ring-error'

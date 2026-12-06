@@ -257,13 +257,13 @@ const SafetyBody: React.FC<{ seller: Seller }> = ({ seller: activeSeller }) => {
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {/* Store switcher: only for someone with more than one real store */}
           {store && stores.length > 1 && (
-            <div className="flex items-center gap-2 bg-page border border-line rounded-full px-3 h-10">
+            <div className="flex items-center gap-2 bg-page border border-line rounded-full px-3 h-10 pointer-coarse:h-11">
               <Store className="w-4 h-4 text-brand-ink shrink-0" />
               <select
                 aria-label="Switch active shop"
                 value={store.id}
                 onChange={(e) => selectStore(e.target.value)}
-                className="bg-transparent text-xs font-bold text-ink outline-none pr-1 max-w-[200px] cursor-pointer"
+                className="self-stretch bg-transparent text-xs font-bold text-ink outline-none pr-1 max-w-[200px] cursor-pointer"
               >
                 {stores.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -393,7 +393,7 @@ const SafetyBody: React.FC<{ seller: Seller }> = ({ seller: activeSeller }) => {
               onClick={() => setActiveTab(tab.key)}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 isActive
-                  ? 'bg-brand text-white'
+                  ? 'bg-brand text-on-brand'
                   : 'text-ink-muted hover:bg-page hover:text-ink'
               }`}
             >
@@ -649,9 +649,9 @@ const SafetyBody: React.FC<{ seller: Seller }> = ({ seller: activeSeller }) => {
                     <span
                       className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
                         isDone
-                          ? 'bg-success-fill text-white'
+                          ? 'bg-success-fill text-on-inverse'
                           : isSelected
-                          ? 'bg-brand text-white'
+                          ? 'bg-brand text-on-brand'
                           : 'bg-surface-muted text-ink-muted'
                       }`}
                     >
@@ -1207,7 +1207,7 @@ const SafetyBody: React.FC<{ seller: Seller }> = ({ seller: activeSeller }) => {
                       onClick={() => setCurrentQuestionIdx(idx)}
                       className={`w-8 h-8 rounded-xl text-xs font-bold tabular-nums transition-colors cursor-pointer ${
                         isCurrent
-                          ? 'bg-brand text-white'
+                          ? 'bg-brand text-on-brand'
                           : isAnswered
                           ? 'bg-brand-soft text-brand-ink border border-brand/30'
                           : 'bg-surface-muted text-ink-muted hover:bg-line'
@@ -1250,7 +1250,7 @@ const SafetyBody: React.FC<{ seller: Seller }> = ({ seller: activeSeller }) => {
                             <span
                               className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
                                 isPicked
-                                  ? 'bg-brand text-white'
+                                  ? 'bg-brand text-on-brand'
                                   : 'bg-surface-muted text-ink-muted'
                               }`}
                             >
@@ -1330,7 +1330,7 @@ const SafetyBody: React.FC<{ seller: Seller }> = ({ seller: activeSeller }) => {
         }
       >
         <div className="border-2 border-brand rounded-2xl p-6 sm:p-8 bg-page text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-brand text-white flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-full bg-brand text-on-brand flex items-center justify-center mx-auto">
             {isFood ? <Utensils className="w-6 h-6" /> : <ShoppingBag className="w-6 h-6" />}
           </div>
           <div className="space-y-1">

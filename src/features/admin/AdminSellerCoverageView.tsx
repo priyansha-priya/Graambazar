@@ -13,6 +13,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { EmptyState } from '../../components/feedback/EmptyState';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 /** Same rule as the backend: six digits, not starting with 0. */
 const PINCODE = /^[1-9][0-9]{5}$/;
@@ -152,29 +153,24 @@ export const AdminSellerCoverageView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in text-left">
-      {/* Header */}
-      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-ink">Partner Delivery Coverage</h1>
-            <Badge variant="primary">{sellerCoverage.length} Shops</Badge>
-          </div>
-          <p className="text-xs text-ink-muted">
-            Where each shop delivers. With a delivery pincode list, the shop delivers only to those pincodes
-            (and within its radius, if set). Without a list it delivers within its radius, or only to its own
-            pincode when it has no coordinates. Customers only see shops that cover their address.
-          </p>
-        </div>
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => void refresh()}
-          isLoading={refreshing}
-          leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
-        >
-          Refresh
-        </Button>
-      </div>
+      <PageHeader
+        title="Partner coverage"
+        description="Where each shop delivers. With a delivery pincode list, the shop delivers only to those pincodes (and within its radius, if set). Without a list it delivers within its radius, or only to its own pincode when it has no coordinates. Customers only see shops that cover their address."
+        badge={<Badge variant="neutral" size="sm">{sellerCoverage.length} shops</Badge>}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => void refresh()}
+              isLoading={refreshing}
+              leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+            >
+              Refresh
+            </Button>
+          </>
+        }
+      />
 
       {toast && (
         <div role="status" className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold">
@@ -244,7 +240,7 @@ export const AdminSellerCoverageView: React.FC = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by shop, slug or pincode…"
-            className="w-full h-11 pl-10 pr-4 rounded-full border border-line bg-page text-sm text-ink placeholder-ink-subtle focus:outline-none focus:border-brand"
+            className="w-full h-11 pl-10 pr-4 rounded-full border border-line bg-page text-base sm:text-sm text-ink placeholder-ink-subtle focus:outline-none focus:border-brand"
           />
         </div>
       </div>
@@ -375,7 +371,7 @@ export const AdminSellerCoverageView: React.FC = () => {
               value={pincodesText}
               onChange={(e) => setPincodesText(e.target.value)}
               placeholder="209801, 209802"
-              className="w-full rounded-xl border border-line bg-page px-3 py-2 text-sm text-ink placeholder-ink-subtle focus:outline-none focus:border-brand font-mono"
+              className="w-full rounded-xl border border-line bg-page px-3 py-2 text-base sm:text-sm text-ink placeholder-ink-subtle focus:outline-none focus:border-brand font-mono"
             />
             <p className="text-xs text-ink-muted mt-1">
               Comma or space separated, up to {MAX_SERVICE_PINCODES}. Leave empty for no pincode limit. A list

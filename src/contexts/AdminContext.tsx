@@ -208,7 +208,8 @@ interface AdminContextType {
   products: UniversalProductRecord[];
   pendingProductsCount: number;
   addProduct: (product: Omit<UniversalProductRecord, 'id' | 'createdAt' | 'updatedAt'>) => void;
-  updateProduct: (productId: string, patch: Partial<UniversalProductRecord>) => void;
+  /** PATCH /api/admin/products/:id; resolves false when the server refused it (message in lastApiError). */
+  updateProduct: (productId: string, patch: Partial<UniversalProductRecord>) => Promise<boolean>;
   deleteProduct: (productId: string) => void;
   moderateProduct: (
     productId: string,
@@ -2174,7 +2175,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setProducts((prev) =>
       prev.map((p) => (p.id === productId ? { ...p, ...patch, updatedAt: new Date().toISOString() } : p))
     );
-    void adminRequest<{ product?: UniversalProductRecord }>(
+    logAuditEvent('PRODUCT_UPDATED', 'Product', productId, `Updated product ${productId}`);
+    return adminRequest<{ product?: UniversalProductRecord }>(
       `/api/admin/products/${encodeURIComponent(productId)}`,
       {
         method: 'PATCH',
@@ -2183,11 +2185,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     ).then((res) => {
       if (res?.product) {
         setProducts((prev) => prev.map((p) => (p.id === productId ? res.product! : p)));
-      } else {
-        void hydrateFromDatabase();
+        return true;
       }
+      void hydrateFromDatabase();
+      return false;
     });
-    logAuditEvent('PRODUCT_UPDATED', 'Product', productId, `Updated product ${productId}`);
   };
 
   const deleteProduct = (productId: string) => {
