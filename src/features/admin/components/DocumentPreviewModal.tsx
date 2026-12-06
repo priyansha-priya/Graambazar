@@ -301,6 +301,9 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
                     setActiveDoc(tab.id);
                     setZoomLevel(100);
                     setRotation(0);
+                    // A half-typed reason belongs to the document it was opened on.
+                    setRejectReason(null);
+                    setToggleError(null);
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
                     isSelected

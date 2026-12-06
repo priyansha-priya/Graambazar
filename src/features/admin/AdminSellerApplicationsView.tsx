@@ -336,7 +336,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
                     <span className="font-mono">
                       {applications.find((a) => a.id === selectedApp.previousApplicationId)?.referenceCode ?? 'a rejected registration'}
                     </span>
-                    : verified documents were kept
+                    : documents that were not rejected were kept
                   </p>
                 )}
               </div>
