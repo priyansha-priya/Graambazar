@@ -496,9 +496,6 @@ function MainMarketplaceApp() {
 
   // The drawer and the all-sections menu still name the old Food / Grocery sections;
   // grocery now lives in the Quick section.
-  const legacyVerticalId = (legacyVertical?: 'FOOD' | 'GROCERY') =>
-    legacyVertical ? (legacyVertical === 'FOOD' ? 'FOOD' : QUICK_VERTICAL_ID) : activeVerticalId;
-
   // The seller's real queue: new + in-progress orders, and new orders waiting to be accepted.
   const sellerPendingCount = sellerOrders.filter((o) => {
     const group = sellerOrderGroup(o.status);
@@ -1088,10 +1085,10 @@ function MainMarketplaceApp() {
         onClose={() => setIsAllSectionsOpen(false)}
         activePortalRole={activePortalRole}
         customerView={customerView}
-        customerVertical={activeVerticalId === 'FOOD' ? 'FOOD' : 'GROCERY'}
+        customerVerticalId={activeVerticalId ?? QUICK_VERTICAL_ID}
         sellerView={sellerView}
         adminView={adminView}
-        onNavigateCustomer={(view, vertical) => setCustomerView(view, legacyVerticalId(vertical))}
+        onNavigateCustomer={(view, verticalId) => setCustomerView(view, verticalId ?? activeVerticalId)}
         onTrackLatestOrder={() => {
           const targetOrder = customerActiveOrders[0] || customerOrders[0];
           if (targetOrder) {
