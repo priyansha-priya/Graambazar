@@ -125,8 +125,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         setMode(value);
         setErrors({});
       }}
-      role="tab"
-      aria-selected={mode === value}
+      aria-pressed={mode === value}
       className={`flex-1 h-11 rounded-full text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
         mode === value ? 'bg-card text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
       }`}
@@ -156,12 +155,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
         <div className="relative flex items-center">
           <div className="flex-grow border-t border-line" />
-          <span className="px-3 text-xs text-ink-subtle">or</span>
+          <span className="px-3 text-xs text-ink-muted">or</span>
           <div className="flex-grow border-t border-line" />
         </div>
 
         {phoneOtpEnabled && (
-          <div role="tablist" aria-label="Sign in with" className="flex gap-1 p-1 rounded-full bg-surface-muted">
+          <div role="group" aria-label="Sign in with" className="flex gap-1 p-1 rounded-full bg-surface-muted">
             {modeButton('MOBILE', 'Mobile', <Smartphone className="w-4 h-4" />)}
             {modeButton('EMAIL', 'Email', <Mail className="w-4 h-4" />)}
           </div>
@@ -169,7 +168,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
         {/* The methods depend on the server's answer: don't show a form that would then switch. */}
         {!authFeaturesLoaded ? (
-          <div className="min-h-[296px] flex items-center justify-center text-sm text-ink-muted" role="status">
+          <div className="min-h-[278px] flex items-center justify-center text-sm text-ink-muted" role="status">
             Loading sign-in options…
           </div>
         ) : mode === 'MOBILE' && mobileMethod === 'OTP' ? (

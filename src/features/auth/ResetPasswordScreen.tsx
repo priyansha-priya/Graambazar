@@ -242,7 +242,11 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
               ))}
             </ul>
 
-            {formError && <p className="text-xs font-medium text-error">{formError}</p>}
+            {formError && (
+              <p role="alert" className="rounded-xl border border-error-line bg-error-soft px-3 py-2.5 text-sm font-medium text-error-ink">
+                {formError}
+              </p>
+            )}
 
             <div className="pt-2">
               <Button
@@ -263,7 +267,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
             <button
               type="button"
               onClick={() => onChangeScreen('LOGIN')}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-brand-ink transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-11 text-sm font-semibold text-ink-muted hover:text-brand-ink transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to sign in</span>

@@ -173,7 +173,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
               is ready to explore local shops and kitchens.
             </p>
             {phoneSaveError && (
-              <p role="alert" className="text-xs text-error leading-relaxed max-w-sm mx-auto">
+              <p role="alert" className="rounded-xl border border-error-line bg-error-soft px-3 py-2.5 text-sm text-error-ink leading-relaxed max-w-sm mx-auto">
                 We couldn't save your mobile number: {phoneSaveError} You can add it later in your profile.
               </p>
             )}
@@ -348,7 +348,11 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
               )}
             </div>
 
-            {errors.form && <p className="text-xs font-medium text-error">{errors.form}</p>}
+            {errors.form && (
+              <p role="alert" className="rounded-xl border border-error-line bg-error-soft px-3 py-2.5 text-sm font-medium text-error-ink">
+                {errors.form}
+              </p>
+            )}
 
             <div className="pt-1">
               <Button

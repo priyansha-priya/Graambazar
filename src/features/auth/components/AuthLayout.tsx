@@ -122,7 +122,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
           </div>
         </div>
 
-        <footer className="w-full max-w-[440px] mx-auto py-4 lg:py-3 text-center text-xs text-ink-subtle">
+        <footer className="w-full max-w-[440px] mx-auto py-4 lg:py-3 text-center text-xs text-ink-muted">
           &copy; {new Date().getFullYear()} Tazgo
         </footer>
       </main>
