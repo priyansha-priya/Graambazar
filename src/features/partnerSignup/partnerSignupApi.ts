@@ -25,6 +25,8 @@ export type PartnerApplicationStatus = 'DRAFT' | 'PENDING_REVIEW' | 'APPROVED' |
 /** `GET /api/seller-applications/mine` → application (the seller's own view; no admin notes). */
 export interface MyPartnerApplication {
   id: string;
+  /** Readable unique code to quote to our team, e.g. TZPA-261239104. */
+  referenceCode?: string;
   status: PartnerApplicationStatus;
   applicantName: string;
   phone: string;
