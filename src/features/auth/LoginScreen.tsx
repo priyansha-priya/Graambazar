@@ -64,30 +64,30 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         setMobileMethod(method);
         setErrors({});
       }}
-      className="w-full text-center text-xs font-semibold text-brand-ink hover:opacity-80 hover:underline cursor-pointer"
+      className="w-full min-h-11 text-center text-sm font-semibold text-brand-ink hover:underline cursor-pointer"
     >
       {method === 'PASSWORD' ? 'Sign in with password instead' : 'Get an SMS code instead'}
     </button>
   );
 
   const rememberAndForgot = (
-    <div className="flex items-center justify-between gap-3 pt-0.5">
-      <label className="inline-flex items-center gap-2.5 text-xs font-medium text-ink-muted cursor-pointer select-none">
+    <div className="flex items-center justify-between gap-3">
+      <label className="inline-flex items-center gap-2.5 min-h-11 text-sm text-ink-muted cursor-pointer select-none">
         <input
           type="checkbox"
           checked={rememberMe}
           onChange={(e) => setRememberMe(e.target.checked)}
-          className="w-4 h-4 rounded border-line-strong text-brand-ink accent-brand cursor-pointer"
+          className="w-5 h-5 rounded border-line-strong accent-brand cursor-pointer"
         />
-        <span>Remember me on this device</span>
+        <span>Remember me</span>
       </label>
 
       <button
         type="button"
         onClick={() => onChangeScreen('FORGOT_PASSWORD')}
-        className="text-xs font-semibold text-brand-ink hover:opacity-80 hover:underline transition-colors cursor-pointer shrink-0"
+        className="min-h-11 text-sm font-semibold text-brand-ink hover:underline cursor-pointer shrink-0"
       >
-        Forgot Password?
+        Forgot password?
       </button>
     </div>
   );
@@ -125,10 +125,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         setMode(value);
         setErrors({});
       }}
-      className={`flex-1 h-9 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-        mode === value ? 'bg-card text-ink shadow-sm' : 'text-ink-muted hover:text-ink'
+      role="tab"
+      aria-selected={mode === value}
+      className={`flex-1 h-11 rounded-full text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
+        mode === value ? 'bg-card text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
       }`}
-      aria-pressed={mode === value}
     >
       {icon}
       {label}
@@ -138,25 +139,16 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   return (
     <AuthLayout
       activeScreen="LOGIN"
-      editorialEyebrow="Instant Delivery · Food & Restaurants"
-      editorialHeading="Groceries in minutes, hot meals from kitchens near you."
-      editorialSubtext="Order daily essentials and food from stores and restaurants that deliver to your address, with clear prices and cash on delivery."
+      editorialHeading="Groceries in minutes. Meals from kitchens near you."
+      editorialSubtext="Daily essentials and food from shops that deliver to your address, with clear prices and cash on delivery."
       onChangeScreen={onChangeScreen}
       onReturnToMarketplace={onReturnToMarketplace}
     >
-      <div className="space-y-6">
-        {/* Card Header */}
-        <div className="space-y-2 text-left">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink">
-            Welcome Back
-          </p>
-          <h1 className="auth-display text-2xl sm:text-[1.75rem] font-extrabold text-ink tracking-tight leading-tight">
-            Sign in to Tazgo
-          </h1>
-          <p className="text-sm text-ink-muted leading-relaxed">
-            {phoneOtpEnabled
-              ? 'Use your mobile number or email to continue shopping on Tazgo.'
-              : 'Use Google or your email to continue shopping on Tazgo.'}
+      <div className="space-y-5">
+        <div className="space-y-1 text-left">
+          <h1 className="auth-display text-2xl font-extrabold text-ink tracking-tight leading-tight">Sign in</h1>
+          <p className="text-sm text-ink-muted">
+            {phoneOtpEnabled ? 'Use Google, your mobile number or your email.' : 'Use Google or your email.'}
           </p>
         </div>
 
@@ -164,24 +156,22 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
         <div className="relative flex items-center">
           <div className="flex-grow border-t border-line" />
-          <span className="px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
-            {phoneOtpEnabled ? 'or sign in with mobile / email' : 'or sign in with email'}
-          </span>
+          <span className="px-3 text-xs text-ink-subtle">or</span>
           <div className="flex-grow border-t border-line" />
         </div>
 
         {phoneOtpEnabled && (
-          <div className="flex gap-1 p-1 rounded-xl bg-surface-muted">
-            {modeButton('MOBILE', 'Mobile', <Smartphone className="w-3.5 h-3.5" />)}
-            {modeButton('EMAIL', 'Email & Password', <Mail className="w-3.5 h-3.5" />)}
+          <div role="tablist" aria-label="Sign in with" className="flex gap-1 p-1 rounded-full bg-surface-muted">
+            {modeButton('MOBILE', 'Mobile', <Smartphone className="w-4 h-4" />)}
+            {modeButton('EMAIL', 'Email', <Mail className="w-4 h-4" />)}
           </div>
         )}
 
         {/* The methods depend on the server's answer: don't show a form that would then switch. */}
         {!authFeaturesLoaded ? (
-          <p className="py-6 text-center text-sm text-ink-muted" role="status">
-            Loading…
-          </p>
+          <div className="min-h-[296px] flex items-center justify-center text-sm text-ink-muted" role="status">
+            Loading sign-in options…
+          </div>
         ) : mode === 'MOBILE' && mobileMethod === 'OTP' ? (
           <div className="space-y-4">
             <PhoneOtpForm
@@ -194,7 +184,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         ) : mode === 'MOBILE' ? (
           <form onSubmit={handleMobilePasswordSubmit} noValidate className="space-y-4">
             <Input
-              label="Mobile Number"
+              label="Mobile number"
               name="mobile"
               type="tel"
               inputMode="numeric"
@@ -213,7 +203,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               label="Password"
               name="password"
               autoComplete="current-password"
-              placeholder="Enter your password"
+              enterKeyHint="go"
+              placeholder="Your password"
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value);
@@ -223,23 +214,27 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               required
             />
             {rememberAndForgot}
-            {errors.form && <p className="text-xs font-medium text-error">{errors.form}</p>}
+            {errors.form && (
+              <p role="alert" className="rounded-xl border border-error-line bg-error-soft px-3 py-2.5 text-sm font-medium text-error-ink">
+                {errors.form}
+              </p>
+            )}
             <Button
               type="submit"
               variant="primary"
               size="lg"
               fullWidth
-              disabled={submitting}
+              isLoading={submitting}
               rightIcon={<ArrowRight className="w-4 h-4" />}
             >
-              {submitting ? 'Signing in...' : 'Sign In'}
+              Sign in
             </Button>
             {switchMobileMethod('OTP')}
           </form>
         ) : (
           <form onSubmit={handleEmailSubmit} noValidate className="space-y-4">
             <Input
-              label="Email Address"
+              label="Email"
               name="email"
               type="email"
               autoComplete="email"
@@ -258,7 +253,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               label="Password"
               name="password"
               autoComplete="current-password"
-              placeholder="Enter your password"
+              enterKeyHint="go"
+              placeholder="Your password"
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value);
@@ -270,31 +266,35 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
             {rememberAndForgot}
 
-            {errors.form && <p className="text-xs font-medium text-error">{errors.form}</p>}
+            {errors.form && (
+              <p role="alert" className="rounded-xl border border-error-line bg-error-soft px-3 py-2.5 text-sm font-medium text-error-ink">
+                {errors.form}
+              </p>
+            )}
 
-            <div className="pt-2">
+            <div className="pt-1">
               <Button
                 type="submit"
                 variant="primary"
                 size="lg"
                 fullWidth
-                disabled={submitting}
+                isLoading={submitting}
                 rightIcon={<ArrowRight className="w-4 h-4" />}
               >
-                {submitting ? 'Signing in...' : 'Sign In'}
+                Sign in
               </Button>
             </div>
           </form>
         )}
 
         {/* Bottom Switch Link */}
-        <div className="pt-5 border-t border-line text-center">
+        <div className="pt-4 border-t border-line text-center">
           <p className="text-sm text-ink-muted">
             New to Tazgo?{' '}
             <button
               type="button"
               onClick={() => onChangeScreen('SIGNUP')}
-              className="font-semibold text-brand-ink hover:opacity-80 hover:underline transition-colors cursor-pointer"
+              className="min-h-11 px-1 font-semibold text-brand-ink hover:underline cursor-pointer"
             >
               Create an account
             </button>

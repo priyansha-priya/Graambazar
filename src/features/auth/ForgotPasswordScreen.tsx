@@ -133,10 +133,10 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
       <button
         type="button"
         onClick={() => onChangeScreen('LOGIN')}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-brand-ink transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 min-h-11 text-sm font-semibold text-ink-muted hover:text-brand-ink transition-colors cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
-        <span>Back to Sign In</span>
+        <span>Back to sign in</span>
       </button>
     </div>
   );

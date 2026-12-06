@@ -296,7 +296,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                       />
                     ))}
                   </div>
-                  <span className="text-[11px] font-semibold text-ink-muted min-w-[44px] text-right">
+                  <span className="text-xs font-semibold text-ink-muted min-w-[44px] text-right">
                     {strength.label}
                   </span>
                 </div>
@@ -371,7 +371,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
               <button
                 type="button"
                 onClick={() => onChangeScreen('LOGIN')}
-                className="font-semibold text-brand-ink hover:opacity-80 hover:underline transition-colors cursor-pointer"
+                className="min-h-11 px-1 font-semibold text-brand-ink hover:underline cursor-pointer"
               >
                 Sign in
               </button>

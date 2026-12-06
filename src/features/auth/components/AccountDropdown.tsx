@@ -109,14 +109,14 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
             : 'bg-card border-line hover:bg-page hover:border-line-strong'
         }`}
       >
-        <AccountAvatar account={account} className="w-7 h-7 text-[11px] tracking-tight" tone={avatarTone} />
+        <AccountAvatar account={account} className="w-7 h-7 text-xs tracking-tight" tone={avatarTone} />
 
         <span className="hidden xl:flex flex-col items-start text-left leading-tight max-w-[110px]">
           <span className="text-xs font-semibold text-ink truncate w-full">
             {account.name}
           </span>
           {account.roleLabel && (
-            <span className="text-[10px] text-ink-muted truncate w-full">
+            <span className="text-xs text-ink-muted truncate w-full">
               {account.roleLabel}
             </span>
           )}
@@ -152,7 +152,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
             </div>
 
             {(account.roleLabel || account.locationLabel) && (
-            <div className="mt-2.5 flex items-center gap-1.5 text-[11px] text-ink-muted">
+            <div className="mt-2.5 flex items-center gap-1.5 text-xs text-ink-muted">
               {account.roleLabel && (
                 <span className="font-semibold text-brand-ink">
                   {account.roleLabel}

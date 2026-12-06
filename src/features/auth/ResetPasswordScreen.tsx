@@ -266,7 +266,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-brand-ink transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Back to Sign In</span>
+              <span>Back to sign in</span>
             </button>
           </div>
         </div>
