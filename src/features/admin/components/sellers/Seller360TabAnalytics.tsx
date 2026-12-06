@@ -103,7 +103,7 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
                 onClick={() => setDatePreset(opt.id)}
                 className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   datePreset === opt.id
-                    ? 'bg-brand text-white'
+                    ? 'bg-brand text-on-brand'
                     : 'bg-card text-ink-muted border border-line hover:bg-surface-muted'
                 }`}
               >

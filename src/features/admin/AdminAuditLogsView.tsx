@@ -24,6 +24,7 @@ import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { exportToCsv } from '../../utils/exportCsv';
 import { partnerLabel } from '../../utils/partnerLabel';
 import { Pagination } from '../../components/data-display/Pagination';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 const PAGE_SIZE = 25;
 
@@ -114,37 +115,19 @@ export const AdminAuditLogsView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in text-left">
-      {/* Header */}
-      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 mb-1">
-            <h1 className="text-xl font-black text-ink">
-              Audit Log
-            </h1>
-            <Badge variant="primary">
-              <span className="flex items-center gap-1">
-                <Lock className="w-3 h-3" /> Append-Only
-              </span>
-            </Badge>
-          </div>
-          <p className="text-xs text-ink-muted">
-            Every privileged action, RBAC change, catalog moderation, partner status change, fee rule update, and KYC decision is immutably timestamped.
-          </p>
-        </div>
-
-        {/* Search, Export & Archive */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[200px]">
-            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search action, actor, entity..."
-              className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-full text-xs text-ink outline-none focus:border-brand"
-            />
-          </div>
+    <div className="space-y-5 text-left">
+      <PageHeader
+        title="Audit log"
+        description="Every admin action, role change, moderation, partner status change, fee rule update and KYC decision, with its time."
+        badge={
+          <Badge variant="neutral" size="sm">
+            <span className="flex items-center gap-1">
+              <Lock className="w-3 h-3" /> Append-only
+            </span>
+          </Badge>
+        }
+        actions={
+          <>
           {canExport && (
             <Button
               variant="secondary"
@@ -166,18 +149,30 @@ export const AdminAuditLogsView: React.FC = () => {
               Archive Trail
             </Button>
           )}
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Role & Entity Filters */}
       <div className="bg-card rounded-2xl border border-line p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
+          <div className="relative w-full sm:w-64">
+            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search the audit log"
+              placeholder="Search action, actor, entity…"
+              className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-full text-base sm:text-xs text-ink outline-none focus:border-brand"
+            />
+          </div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-ink-muted">Actor Role:</span>
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="h-9 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+              className="h-10 px-3 bg-page border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
             >
               <option value="ALL">All Roles</option>
               {actorRoles.map((role) => (
@@ -193,7 +188,7 @@ export const AdminAuditLogsView: React.FC = () => {
             <select
               value={entityFilter}
               onChange={(e) => setEntityFilter(e.target.value)}
-              className="h-9 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+              className="h-10 px-3 bg-page border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
             >
               <option value="ALL">All Entities</option>
               {targetEntities.map((entity) => (
@@ -230,44 +225,43 @@ export const AdminAuditLogsView: React.FC = () => {
             <table className="w-full text-xs text-left">
               <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                 <tr>
-                  <th className="py-2.5 pointer-coarse:py-3 px-4">Timestamp</th>
-                  <th className="py-2.5 pointer-coarse:py-3 px-4">Actor & Role</th>
-                  <th className="py-2.5 pointer-coarse:py-3 px-4">Action Event</th>
-                  <th className="py-2.5 pointer-coarse:py-3 px-4">Target Entity</th>
-                  <th className="py-2.5 pointer-coarse:py-3 px-4">Audit Details</th>
-                  <th className="py-2.5 pointer-coarse:py-3 px-4 text-right">Details</th>
+                  <th className="py-2.5 pointer-coarse:py-3 px-3">Timestamp</th>
+                  <th className="py-2.5 pointer-coarse:py-3 px-3">Actor & Role</th>
+                  <th className="py-2.5 pointer-coarse:py-3 px-3">Action Event</th>
+                  <th className="py-2.5 pointer-coarse:py-3 px-3">Target Entity</th>
+                  <th className="py-2.5 pointer-coarse:py-3 px-3">Audit Details</th>
+                  <th className="py-2.5 pointer-coarse:py-3 px-3 text-right">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {pageLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-page/80 transition-colors">
-                    <td className="py-2.5 pointer-coarse:py-3 px-4 font-mono text-ink-muted whitespace-nowrap">
+                  <tr key={log.id} className="hover:bg-page/80">
+                    <td className="py-2.5 pointer-coarse:py-3 px-3 font-mono text-ink-muted whitespace-nowrap">
                       {new Date(log.timestamp).toLocaleString()}
                     </td>
-                    <td className="py-2.5 pointer-coarse:py-3 px-4">
+                    <td className="py-2.5 pointer-coarse:py-3 px-3">
                       <p className="font-bold text-ink">{log.actor}</p>
                       <span className="text-xs text-brand-ink font-semibold">
                         {partnerLabel(log.actorRole)}
                       </span>
                     </td>
-                    <td className="py-2.5 pointer-coarse:py-3 px-4 font-mono font-bold text-ink">
-                      <span className="px-2 py-0.5 rounded-md bg-surface-muted text-ink">
+                    <td className="py-2.5 pointer-coarse:py-3 px-3 font-mono font-bold text-ink">
+                      <span className="px-2 py-0.5 rounded-md bg-surface-muted text-ink [overflow-wrap:anywhere]">
                         {partnerLabel(log.actionType)}
                       </span>
                     </td>
-                    <td className="py-2.5 pointer-coarse:py-3 px-4">
+                    <td className="py-2.5 pointer-coarse:py-3 px-3">
                       <span className="font-mono text-ink-muted">{partnerLabel(log.targetEntity)}</span>
-                      <span className="text-xs text-ink-subtle block font-mono">
+                      <span className="text-xs text-ink-subtle block font-mono max-w-[140px] truncate" title={log.targetId}>
                         #{log.targetId}
                       </span>
                     </td>
-                    <td
-                      className="py-2.5 pointer-coarse:py-3 px-4 text-ink max-w-xs truncate"
-                      title={log.details}
-                    >
-                      {log.details}
+                    <td className="py-2.5 pointer-coarse:py-3 px-3 text-ink">
+                      <p className="max-w-[240px] line-clamp-2" title={log.details}>
+                        {log.details}
+                      </p>
                     </td>
-                    <td className="py-2.5 pointer-coarse:py-3 px-4 text-right">
+                    <td className="py-2.5 pointer-coarse:py-3 px-3 text-right">
                       <Button
                         variant="secondary"
                         size="sm"

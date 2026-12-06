@@ -197,7 +197,7 @@ export const AdminSupportView: React.FC = () => {
               onClick={() => setStatusFilter(status)}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                 statusFilter === status
-                  ? 'bg-brand text-white'
+                  ? 'bg-brand text-on-brand'
                   : 'bg-card text-ink-muted border border-line hover:bg-page'
               }`}
             >

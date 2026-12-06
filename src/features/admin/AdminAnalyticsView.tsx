@@ -124,7 +124,7 @@ export const AdminAnalyticsView: React.FC = () => {
                 key={key}
                 onClick={() => setRange(key)}
                 className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-colors ${
-                  range === key ? 'bg-brand text-white' : 'text-ink-muted hover:text-ink'
+                  range === key ? 'bg-brand text-on-brand' : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 {key}

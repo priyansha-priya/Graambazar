@@ -312,9 +312,8 @@ export const ProductAttributeMasterView: React.FC = () => {
   return (
     <>
       <MasterPageShell
-        icon={<Sliders className="w-5 h-5" />}
-        title="Product Attribute Master"
-        subtitle="Configure category-specific product specifications (Dietary Type, Spice Level, Pack Weight, Shelf Life, Material, Warranty) and variant-generating axes."
+        title="Product attributes"
+        subtitle="Specifications per category (diet type, spice level, pack weight, shelf life) and which ones create variants."
         totalCount={attributes.length}
         activeCount={attributes.filter((a) => a.isActive).length}
         addButtonLabel="Add New Attribute"
@@ -533,7 +532,7 @@ export const ProductAttributeMasterView: React.FC = () => {
                     }
                     className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                       selected
-                        ? 'bg-brand text-white'
+                        ? 'bg-brand text-on-brand'
                         : 'bg-card text-ink-muted border border-line hover:border-brand'
                     }`}
                   >
@@ -564,7 +563,7 @@ export const ProductAttributeMasterView: React.FC = () => {
                       }
                       className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                         selected
-                          ? 'bg-brand text-white'
+                          ? 'bg-brand text-on-brand'
                           : 'bg-card text-ink-muted border border-line hover:border-brand'
                       }`}
                     >

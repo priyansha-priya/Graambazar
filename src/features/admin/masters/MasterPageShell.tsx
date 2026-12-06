@@ -7,9 +7,9 @@ import React from 'react';
 import { Plus, CheckCircle2 } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
+import { PageHeader } from '../../../components/layout/PageHeader';
 
 export interface MasterPageShellProps {
-  icon: React.ReactNode;
   title: string;
   subtitle: string;
   totalCount: number;
@@ -22,7 +22,6 @@ export interface MasterPageShellProps {
 }
 
 export const MasterPageShell: React.FC<MasterPageShellProps> = ({
-  icon,
   title,
   subtitle,
   totalCount,
@@ -34,39 +33,24 @@ export const MasterPageShell: React.FC<MasterPageShellProps> = ({
   children,
 }) => {
   return (
-    <div className="space-y-5 animate-fade-in text-left">
-      {/* Consistent Master Page Header */}
-      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-brand-soft text-brand-ink flex items-center justify-center shrink-0">
-            {icon}
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-1">
-              <h1 className="text-xl font-black text-ink">{title}</h1>
-              <Badge variant="primary" size="sm">
-                {activeCount} Active / {totalCount} Total
-              </Badge>
-            </div>
-            <p className="text-xs text-ink-muted leading-relaxed">{subtitle}</p>
-          </div>
-        </div>
-
-        {canManage && onAddNew && (
-          <div className="shrink-0">
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={onAddNew}
-              leftIcon={<Plus className="w-4 h-4" />}
-            >
+    <div className="space-y-5 text-left">
+      <PageHeader
+        title={title}
+        description={subtitle}
+        badge={
+          <Badge variant="neutral" size="sm">
+            {activeCount} active of {totalCount}
+          </Badge>
+        }
+        actions={
+          canManage && onAddNew ? (
+            <Button variant="primary" size="sm" onClick={onAddNew} leftIcon={<Plus className="w-4 h-4" />}>
               {addButtonLabel}
             </Button>
-          </div>
-        )}
-      </div>
+          ) : undefined
+        }
+      />
 
-      {/* Feedback Banner */}
       {feedback && (
         <div
           role="status"
@@ -77,7 +61,6 @@ export const MasterPageShell: React.FC<MasterPageShellProps> = ({
         </div>
       )}
 
-      {/* Main Content (Unified MasterDataTable) */}
       {children}
     </div>
   );

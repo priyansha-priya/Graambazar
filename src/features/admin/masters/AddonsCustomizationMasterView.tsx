@@ -123,7 +123,7 @@ export const AddonsCustomizationMasterView: React.FC = () => {
                 {group.selectionType}
               </Badge>
               {group.isRequired && (
-                <Badge variant="error" size="sm">
+                <Badge variant="neutral" size="sm">
                   Required
                 </Badge>
               )}
@@ -144,7 +144,7 @@ export const AddonsCustomizationMasterView: React.FC = () => {
             <p className="font-semibold text-ink mb-0.5">
               {group.options.length} choice{group.options.length !== 1 ? 's' : ''}
             </p>
-            <p className="text-xs text-ink-muted max-w-[260px] truncate">
+            <p className="text-xs text-ink-muted max-w-[220px] truncate">
               {group.options
                 .map((o) =>
                   o.priceDeltaPaise > 0
@@ -312,9 +312,8 @@ export const AddonsCustomizationMasterView: React.FC = () => {
   return (
     <>
       <MasterPageShell
-        icon={<ListPlus className="w-5 h-5" />}
-        title="Add-ons & Customization Master"
-        subtitle="Manage reusable customization option groups (Pizza Crust, Toppings, Thali Add-ons, Spice & Portion extras) with min/max selection rules and delta pricing."
+        title="Add-ons & customization"
+        subtitle="Option groups (crust, toppings, thali extras) with selection limits and extra prices."
         totalCount={optionGroups.length}
         activeCount={optionGroups.filter((g) => g.isActive).length}
         addButtonLabel="Add Option Group"
@@ -520,7 +519,7 @@ export const AddonsCustomizationMasterView: React.FC = () => {
                     }
                     className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${
                       selected
-                        ? 'bg-brand text-white'
+                        ? 'bg-brand text-on-brand'
                         : 'bg-card text-ink-muted border border-line'
                     }`}
                   >
@@ -548,7 +547,7 @@ export const AddonsCustomizationMasterView: React.FC = () => {
                       }
                       className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${
                         selected
-                          ? 'bg-brand text-white'
+                          ? 'bg-brand text-on-brand'
                           : 'bg-card text-ink-muted border border-line'
                       }`}
                     >

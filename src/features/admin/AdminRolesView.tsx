@@ -326,7 +326,7 @@ export const AdminRolesView: React.FC = () => {
                   onClick={() => setSelectedRole(role)}
                   className={`px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                     selectedRole === role
-                      ? 'bg-brand text-white shadow-xs'
+                      ? 'bg-brand text-on-brand shadow-xs'
                       : 'bg-surface-muted text-ink-muted hover:bg-line'
                   }`}
                 >

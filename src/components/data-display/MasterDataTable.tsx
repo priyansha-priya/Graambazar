@@ -102,7 +102,7 @@ const EXTRA_ACTION_STYLES: Record<'default' | 'primary' | 'danger', string> = {
   default:
     'border-line bg-card text-ink-muted hover:text-brand-ink hover:border-brand hover:bg-brand-soft/40',
   primary:
-    'border-line bg-card text-ink-muted hover:text-info hover:border-info hover:bg-blue-50',
+    'border-line bg-card text-ink-muted hover:text-info hover:border-info hover:bg-info-soft',
   danger:
     'border-line bg-card text-ink-muted hover:text-error hover:border-error-line hover:bg-error-soft',
 };
@@ -289,7 +289,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
               aria-hidden="true"
             />
             <input
-              type="text"
+              type="search"
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -297,7 +297,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
               }}
               placeholder={searchPlaceholder}
               aria-label={searchPlaceholder}
-              className="w-full h-10 pl-10 pr-9 bg-page border border-line rounded-full text-xs text-ink placeholder:text-ink-muted outline-none focus:border-brand focus:bg-card transition-colors"
+              className="w-full h-10 pl-10 pr-9 bg-page border border-line rounded-full text-base sm:text-xs text-ink placeholder:text-ink-muted outline-none focus:border-brand focus:bg-card"
             />
             {searchQuery && (
               <button
@@ -308,7 +308,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                 }}
                 aria-label="Clear search"
                 title="Clear search"
-                className="w-6 h-6 rounded-full text-ink-muted hover:text-ink hover:bg-line flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full text-ink-muted hover:text-ink hover:bg-line flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -323,7 +323,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                 value={filterValues[filter.id] ?? 'ALL'}
                 onChange={(e) => handleFilterChange(filter.id, e.target.value)}
                 aria-label={filter.label}
-                className="h-10 px-3.5 bg-page border border-line rounded-full text-xs font-semibold text-ink outline-none focus:border-brand focus:bg-card transition-colors cursor-pointer"
+                className="h-10 px-3.5 bg-page border border-line rounded-full text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand focus:bg-card cursor-pointer"
               >
                 <option value="ALL">{filter.allLabel}</option>
                 {filter.options.map((opt) => (
@@ -342,7 +342,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                   setCurrentPage(1);
                 }}
                 aria-label="Filter by status"
-                className="h-10 px-3.5 bg-page border border-line rounded-full text-xs font-semibold text-ink outline-none focus:border-brand focus:bg-card transition-colors cursor-pointer"
+                className="h-10 px-3.5 bg-page border border-line rounded-full text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand focus:bg-card cursor-pointer"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="ACTIVE">Active Only</option>
@@ -387,7 +387,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                 setPageSize(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="h-7 px-2 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand cursor-pointer"
+              className="h-10 px-2 bg-page border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand cursor-pointer"
             >
               {pageSizeOptions.map((size) => (
                 <option key={size} value={size}>
@@ -415,176 +415,175 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
           onAction={hasActiveFilters ? resetFilters : onEmptyAction}
         />
       ) : (
-        <div className="space-y-3">
-          <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
-            <div className="overflow-x-auto scroll-shadow-x">
-              <table className="w-full text-xs text-left border-collapse">
-                <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
-                  <tr>
-                    {columns.map((col) => {
-                      const isSorted = sortConfig?.key === col.key;
-                      const alignClass = ALIGN_CLASSES[col.align || 'left'];
-                      return (
-                        <th
-                          key={col.key}
-                          style={col.width ? { width: col.width } : undefined}
-                          className={`py-2.5 pointer-coarse:py-3 px-4 whitespace-nowrap select-none ${alignClass}`}
-                        >
-                          {col.sortable && col.sortValue ? (
-                            <button
-                              type="button"
-                              onClick={() => handleToggleSort(col.key)}
-                              className={`inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider hover:text-ink transition-colors cursor-pointer ${
-                                isSorted ? 'text-brand-ink' : 'text-ink-muted'
-                              }`}
-                            >
-                              <span>{col.header}</span>
-                              {isSorted ? (
-                                sortConfig.direction === 'asc' ? (
-                                  <ArrowUp className="w-3.5 h-3.5" />
-                                ) : (
-                                  <ArrowDown className="w-3.5 h-3.5" />
-                                )
-                              ) : (
-                                <ArrowUpDown className="w-3 h-3 opacity-60" />
-                              )}
-                            </button>
-                          ) : (
-                            col.header
-                          )}
-                        </th>
-                      );
-                    })}
-
-                    {showStatusColumn && (
-                      <th className="py-2.5 pointer-coarse:py-3 px-4 whitespace-nowrap select-none">Status</th>
-                    )}
-
-                    {hasActionsColumn && (
-                      <th className="py-2.5 pointer-coarse:py-3 px-4 text-right whitespace-nowrap select-none">
-                        Actions
-                      </th>
-                    )}
-                  </tr>
-                </thead>
-
-                <tbody className="divide-y divide-line">
-                  {paginatedRows.map((row, idx) => {
-                    const isRowActive = resolveStatus(row);
-                    const rowLabel = actions?.getRowLabel ? actions.getRowLabel(row) : 'record';
-
+        <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
+          <div className="overflow-x-auto scroll-shadow-x">
+            <table className="w-full text-xs text-left border-collapse">
+              <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
+                <tr>
+                  {columns.map((col) => {
+                    const isSorted = sortConfig?.key === col.key;
+                    const alignClass = ALIGN_CLASSES[col.align || 'left'];
                     return (
-                      <tr
-                        key={row.id}
-                        className={`hover:bg-page/80 transition-colors ${
-                          rowClassName ? rowClassName(row) : ''
-                        }`}
+                      <th
+                        key={col.key}
+                        style={col.width ? { width: col.width } : undefined}
+                        className={`py-2.5 pointer-coarse:py-3 px-3 whitespace-nowrap select-none ${alignClass}`}
                       >
-                        {columns.map((col) => (
-                          <td
-                            key={col.key}
-                            className={`py-2.5 pointer-coarse:py-3 px-4 ${ALIGN_CLASSES[col.align || 'left']} ${
-                              col.cellClassName || ''
+                        {col.sortable && col.sortValue ? (
+                          <button
+                            type="button"
+                            onClick={() => handleToggleSort(col.key)}
+                            className={`inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider hover:text-ink transition-colors cursor-pointer ${
+                              isSorted ? 'text-brand-ink' : 'text-ink-muted'
                             }`}
                           >
-                            {col.render(row, idx)}
-                          </td>
-                        ))}
-
-                        {showStatusColumn && (
-                          <td className="py-2.5 pointer-coarse:py-3 px-4 whitespace-nowrap">
-                            <Badge variant={isRowActive ? 'success' : 'neutral'} size="sm" dot>
-                              {isRowActive ? 'Active' : 'Inactive'}
-                            </Badge>
-                          </td>
+                            <span>{col.header}</span>
+                            {isSorted ? (
+                              sortConfig.direction === 'asc' ? (
+                                <ArrowUp className="w-3.5 h-3.5" />
+                              ) : (
+                                <ArrowDown className="w-3.5 h-3.5" />
+                              )
+                            ) : (
+                              <ArrowUpDown className="w-3 h-3 opacity-60" />
+                            )}
+                          </button>
+                        ) : (
+                          col.header
                         )}
-
-                        {hasActionsColumn && actions && (
-                          <td className="py-2.5 pointer-coarse:py-3 px-4 text-right whitespace-nowrap">
-                            <div className="inline-flex items-center justify-end gap-1.5">
-                              {actions.extraActions?.map((extra) => {
-                                if (extra.visible && !extra.visible(row)) return null;
-                                const styleClass =
-                                  EXTRA_ACTION_STYLES[extra.variant || 'default'];
-                                return (
-                                  <button
-                                    key={extra.id}
-                                    type="button"
-                                    onClick={() => extra.onClick(row)}
-                                    title={extra.label}
-                                    aria-label={`${extra.label}: ${rowLabel}`}
-                                    className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${styleClass}`}
-                                  >
-                                    {extra.icon}
-                                  </button>
-                                );
-                              })}
-
-                              {actions.onView && (
-                                <button
-                                  type="button"
-                                  onClick={() => actions.onView!(row)}
-                                  title="View Details"
-                                  aria-label={`View ${rowLabel}`}
-                                  className="w-8 h-8 rounded-full border border-line bg-card text-ink-muted hover:text-brand-ink hover:border-brand hover:bg-brand-soft/40 flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                                >
-                                  <Eye className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-
-                              {actions.canManage && actions.onEdit && (
-                                <button
-                                  type="button"
-                                  onClick={() => actions.onEdit!(row)}
-                                  title="Edit"
-                                  aria-label={`Edit ${rowLabel}`}
-                                  className="w-8 h-8 rounded-full border border-line bg-card text-ink-muted hover:text-info hover:border-info hover:bg-blue-50 flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-info"
-                                >
-                                  <Edit3 className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-
-                              {actions.canManage && actions.onToggleStatus && (
-                                <button
-                                  type="button"
-                                  onClick={() => actions.onToggleStatus!(row)}
-                                  title={isRowActive ? 'Mark Inactive' : 'Mark Active'}
-                                  aria-label={`${
-                                    isRowActive ? 'Deactivate' : 'Activate'
-                                  } ${rowLabel}`}
-                                  className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-                                    isRowActive
-                                      ? 'border-success-line bg-success-soft text-success hover:bg-warning-soft hover:text-warning hover:border-warning-line'
-                                      : 'border-line bg-surface-muted text-ink-muted hover:bg-success-soft hover:text-success hover:border-success-line'
-                                  }`}
-                                >
-                                  <Power className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-
-                              {actions.canManage && actions.onDelete && (
-                                <button
-                                  type="button"
-                                  onClick={() => actions.onDelete!(row)}
-                                  title="Delete"
-                                  aria-label={`Delete ${rowLabel}`}
-                                  className="w-8 h-8 rounded-full border border-line bg-card text-ink-muted hover:text-error hover:border-error-line hover:bg-error-soft flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-error"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-                            </div>
-                          </td>
-                        )}
-                      </tr>
+                      </th>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
+
+                  {showStatusColumn && (
+                    <th className="py-2.5 pointer-coarse:py-3 px-3 whitespace-nowrap select-none">Status</th>
+                  )}
+
+                  {hasActionsColumn && (
+                    <th className="py-2.5 pointer-coarse:py-3 px-3 text-right whitespace-nowrap select-none">
+                      Actions
+                    </th>
+                  )}
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-line">
+                {paginatedRows.map((row, idx) => {
+                  const isRowActive = resolveStatus(row);
+                  const rowLabel = actions?.getRowLabel ? actions.getRowLabel(row) : 'record';
+
+                  return (
+                    <tr
+                      key={row.id}
+                      className={`hover:bg-page/80 ${
+                        rowClassName ? rowClassName(row) : ''
+                      }`}
+                    >
+                      {columns.map((col) => (
+                        <td
+                          key={col.key}
+                          className={`py-2.5 pointer-coarse:py-3 px-3 ${ALIGN_CLASSES[col.align || 'left']} ${
+                            col.cellClassName || ''
+                          }`}
+                        >
+                          {col.render(row, idx)}
+                        </td>
+                      ))}
+
+                      {showStatusColumn && (
+                        <td className="py-2.5 pointer-coarse:py-3 px-3 whitespace-nowrap">
+                          <Badge variant={isRowActive ? 'success' : 'neutral'} size="sm" dot>
+                            {isRowActive ? 'Active' : 'Inactive'}
+                          </Badge>
+                        </td>
+                      )}
+
+                      {hasActionsColumn && actions && (
+                        <td className="py-2.5 pointer-coarse:py-3 px-3 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            {actions.extraActions?.map((extra) => {
+                              if (extra.visible && !extra.visible(row)) return null;
+                              const styleClass =
+                                EXTRA_ACTION_STYLES[extra.variant || 'default'];
+                              return (
+                                <button
+                                  key={extra.id}
+                                  type="button"
+                                  onClick={() => extra.onClick(row)}
+                                  title={extra.label}
+                                  aria-label={`${extra.label}: ${rowLabel}`}
+                                  className={`w-8 h-8 pointer-coarse:w-11 pointer-coarse:h-11 rounded-full border flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${styleClass}`}
+                                >
+                                  {extra.icon}
+                                </button>
+                              );
+                            })}
+
+                            {actions.onView && (
+                              <button
+                                type="button"
+                                onClick={() => actions.onView!(row)}
+                                title="View Details"
+                                aria-label={`View ${rowLabel}`}
+                                className="w-8 h-8 pointer-coarse:w-11 pointer-coarse:h-11 rounded-full border border-line bg-card text-ink-muted hover:text-brand-ink hover:border-brand hover:bg-brand-soft/40 flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+
+                            {actions.canManage && actions.onEdit && (
+                              <button
+                                type="button"
+                                onClick={() => actions.onEdit!(row)}
+                                title="Edit"
+                                aria-label={`Edit ${rowLabel}`}
+                                className="w-8 h-8 pointer-coarse:w-11 pointer-coarse:h-11 rounded-full border border-line bg-card text-ink-muted hover:text-info hover:border-info hover:bg-info-soft flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-info"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+
+                            {actions.canManage && actions.onToggleStatus && (
+                              <button
+                                type="button"
+                                onClick={() => actions.onToggleStatus!(row)}
+                                title={isRowActive ? 'Mark Inactive' : 'Mark Active'}
+                                aria-label={`${
+                                  isRowActive ? 'Deactivate' : 'Activate'
+                                } ${rowLabel}`}
+                                className={`w-8 h-8 pointer-coarse:w-11 pointer-coarse:h-11 rounded-full border flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                                  isRowActive
+                                    ? 'border-success-line bg-success-soft text-success hover:bg-warning-soft hover:text-warning hover:border-warning-line'
+                                    : 'border-line bg-surface-muted text-ink-muted hover:bg-success-soft hover:text-success hover:border-success-line'
+                                }`}
+                              >
+                                <Power className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+
+                            {actions.canManage && actions.onDelete && (
+                              <button
+                                type="button"
+                                onClick={() => actions.onDelete!(row)}
+                                title="Delete"
+                                aria-label={`Delete ${rowLabel}`}
+                                className="w-8 h-8 pointer-coarse:w-11 pointer-coarse:h-11 rounded-full border border-line bg-card text-ink-muted hover:text-error hover:border-error-line hover:bg-error-soft flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-error"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
 
           <Pagination
+            inCard
             currentPage={safePage}
             totalPages={totalPages}
             totalRecords={filteredAndSortedData.length}

@@ -128,7 +128,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
                 onClick={() => onDatePresetChange(opt.id)}
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   datePreset === opt.id
-                    ? 'bg-brand text-white'
+                    ? 'bg-brand text-on-brand'
                     : 'bg-page text-ink-muted border border-line hover:bg-surface-muted'
                 }`}
               >

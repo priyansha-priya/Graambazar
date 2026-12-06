@@ -178,7 +178,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
             >
               {cfg.workflowMode.replace(/_/g, ' ')}
             </Badge>
-            <p className="text-xs text-ink-muted mt-1 max-w-[240px] truncate">
+            <p className="text-xs text-ink-muted mt-1 max-w-[190px] truncate" title={cfg.serviceSlots.join(' • ')}>
               {cfg.serviceSlots.join(' • ')}
             </p>
           </div>
@@ -346,9 +346,8 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
   return (
     <>
       <MasterPageShell
-        icon={<Clock className="w-5 h-5" />}
-        title="Product Availability & Stock Configuration"
-        subtitle="Configure Food meal prep slots, kitchen SLAs, daily batch caps, and Grocery real-time stock thresholds, restock lead times, and auto-disable policies."
+        title="Availability & stock"
+        subtitle="Meal prep slots, daily caps, low-stock levels, restock times and auto-disable rules."
         totalCount={availabilityConfigs.length}
         activeCount={availabilityConfigs.filter((c) => c.isActive).length}
         addButtonLabel="Add Availability Rule"
@@ -673,7 +672,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
                     onClick={() => toggleSlot(slot)}
                     className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                       selected
-                        ? 'bg-brand text-white'
+                        ? 'bg-brand text-on-brand'
                         : 'bg-page text-ink-muted border border-line hover:border-brand'
                     }`}
                   >

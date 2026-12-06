@@ -91,7 +91,7 @@ export const AdminVerticalsView: React.FC = () => {
   const getVerticalIcon = (iconName: string) => {
     switch (iconName) {
       case 'Utensils':
-        return <Utensils className="w-5 h-5 text-orange-500 dark:text-orange-400" />;
+        return <Utensils className="w-5 h-5 text-warning" />;
       case 'ShoppingBag':
         return <ShoppingBag className="w-5 h-5 text-success" />;
       case 'Sprout':
@@ -99,9 +99,9 @@ export const AdminVerticalsView: React.FC = () => {
       case 'Wrench':
         return <Wrench className="w-5 h-5 text-info" />;
       case 'Shirt':
-        return <Shirt className="w-5 h-5 text-purple-600 dark:text-purple-300" />;
+        return <Shirt className="w-5 h-5 text-brand-ink" />;
       case 'Smartphone':
-        return <Smartphone className="w-5 h-5 text-indigo-600 dark:text-indigo-300" />;
+        return <Smartphone className="w-5 h-5 text-info" />;
       case 'Armchair':
         return <Armchair className="w-5 h-5 text-warning" />;
       default:
@@ -371,7 +371,7 @@ export const AdminVerticalsView: React.FC = () => {
                     type="button"
                     onClick={() => setNewForm({ ...newForm, requiredKycDocs: toggleDoc(newForm.requiredKycDocs, doc.code) })}
                     className={`px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
-                      selected ? 'bg-brand text-white border-brand' : 'bg-card text-ink-muted border-line'
+                      selected ? 'bg-brand text-on-brand border-brand' : 'bg-card text-ink-muted border-line'
                     }`}
                   >
                     {doc.label}
@@ -441,7 +441,7 @@ export const AdminVerticalsView: React.FC = () => {
                       setConfigForm({ ...configForm, requiredKycDocs: toggleDoc(configForm.requiredKycDocs, doc.code) })
                     }
                     className={`px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
-                      selected ? 'bg-brand text-white border-brand' : 'bg-card text-ink-muted border-line'
+                      selected ? 'bg-brand text-on-brand border-brand' : 'bg-card text-ink-muted border-line'
                     }`}
                   >
                     {doc.label}

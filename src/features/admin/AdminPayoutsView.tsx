@@ -1222,7 +1222,7 @@ export const AdminPayoutsView: React.FC = () => {
                     }}
                     className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                       txnDatePreset === opt.value
-                        ? 'bg-brand text-white'
+                        ? 'bg-brand text-on-brand'
                         : 'bg-page text-ink-muted border border-line hover:bg-surface-muted'
                     }`}
                   >

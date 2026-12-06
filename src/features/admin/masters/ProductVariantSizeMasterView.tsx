@@ -239,9 +239,8 @@ export const ProductVariantSizeMasterView: React.FC = () => {
   return (
     <>
       <MasterPageShell
-        icon={<Boxes className="w-5 h-5" />}
-        title="Product Variant & Size Master"
-        subtitle="Standardize pack sizes, food portions, SKUs, units, MRP vs selling prices, and stock thresholds across Food & Grocery categories."
+        title="Variants & sizes"
+        subtitle="Pack sizes and portions with their units, MRP and stock levels."
         totalCount={variantMasters.length}
         activeCount={variantMasters.filter((v) => v.isActive).length}
         addButtonLabel="Add New Variant"

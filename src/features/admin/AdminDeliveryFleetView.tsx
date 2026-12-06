@@ -185,7 +185,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
           value={totalTrips}
           helperText="4.8 ★ avg rider rating"
           icon={<ShieldCheck className="w-5 h-5" />}
-          iconBgClass="bg-purple-100 dark:bg-purple-500/15 text-violet-600 dark:text-violet-300"
+          iconBgClass="bg-surface-muted text-ink-muted"
         />
       </div>
 

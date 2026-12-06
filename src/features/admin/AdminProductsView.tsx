@@ -564,7 +564,7 @@ export const AdminProductsView: React.FC = () => {
                                 <Clock className="w-3.5 h-3.5" /> Prep: {prod.prepTimeMinutes || 20} mins
                               </span>
                             ) : prod.inventoryMode === 'MADE_TO_ORDER' ? (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-orange-800 dark:text-orange-300">
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-warning-ink">
                                 <Clock className="w-3.5 h-3.5" /> Lead Time: {prod.leadTimeDays || 3} days
                               </span>
                             ) : (
@@ -951,7 +951,7 @@ export const AdminProductsView: React.FC = () => {
                       }
                       className={`px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
                         selected
-                          ? 'bg-brand text-white border-brand'
+                          ? 'bg-brand text-on-brand border-brand'
                           : 'bg-card text-ink-muted border-line hover:bg-page'
                       }`}
                     >
