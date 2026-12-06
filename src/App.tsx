@@ -462,9 +462,9 @@ function MainMarketplaceApp() {
   // Notification toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const showToast = (msg: string) => {
+  const showToast = (msg: string, durationMs = 3000) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+    setTimeout(() => setToastMessage(null), durationMs);
   };
 
   // Back from the email change link (/profile?email=changed, or &error=…): say how it went and
@@ -634,7 +634,7 @@ function MainMarketplaceApp() {
         checkingStore={sellerStoresLoading}
         onSubmitted={() => {
           navigate('/', { replace: true });
-          showToast("Registration sent. We'll let you know once our team has checked it.");
+          showToast("Registration sent. We'll let you know once our team has checked it.", 5000);
         }}
       />
     );

@@ -95,7 +95,7 @@ town or village. This repo is the React app; the API lives in the separate `back
   prompts (pickup checkout, Become a partner, `PHONE_REQUIRED`) open Profile. With
   `PHONE_OTP_ENABLED=1` on the backend the OTP screens below come back unchanged.
 - **Partner self-registration** (`src/features/partnerSignup/`, page `/become-a-partner`, opened
-  from the account menu, the customer drawer and the partner portal's no-store screens):
+  from the customer drawer and the partner portal's no-store screens):
   `GET /api/seller-applications/mine` (`application | null` with `progress` steps / `nextStep` /
   `percent`, plus the `verticals` to choose from) and `POST /api/seller-applications`
   `{ businessName, verticalId, pincode, ownerName? }` (400 `{ error, field, code }`, 403
@@ -117,6 +117,13 @@ town or village. This repo is the React app; the API lives in the separate `back
   (409 codes); approve returns `createdSeller` (store opens paused). Documents open through
   `getApplicationDocumentLink` (`GET /api/admin/applications/:id/documents/:docCode/link`, a 5-minute
   link fetched per view, never stored; `hasFile` false = demo row without a file).
+  **Starting again after a rejection:** the start form is filled from the rejected application and the
+  server copies its details and the documents not rejected (`previousApplicationId` on the admin side;
+  documents carry `rejectionReason`). Admins reject one document with `rejectApplicationDoc`
+  (`PATCH /api/admin/applications/:id/docs/:docCode/reject` `{ reason }`, from the document preview).
+  Sending for review shows `PartnerSubmittedCelebration`, then goes home with a toast. The partner entry
+  is only in the customer drawer (not the account menu); its label follows the registration
+  (`usePartnerRegistration` + `partnerMenuEntry`).
 - Public catalog and orders: `src/routes/publicCatalogRoutes.ts` and `orderRoutes.ts` in the backend.
 - Village endpoints were removed from the backend. Locations are now address + pincode + optional lat/lng.
 
