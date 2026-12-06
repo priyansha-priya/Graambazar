@@ -80,7 +80,7 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
             type="button"
             onClick={() => void reload()}
             disabled={refreshing}
-            className="flex min-h-[40px] items-center gap-1 rounded-lg px-2 font-semibold text-brand-ink cursor-pointer disabled:opacity-50"
+            className="flex min-h-[40px] items-center gap-1 rounded-xl px-2 font-semibold text-brand-ink cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" /> Refresh
           </button>
@@ -101,7 +101,7 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
           >
             {label}
             <span
-              className={`rounded-full px-1.5 text-[11px] tabular-nums ${
+              className={`rounded-full px-1.5 text-xs tabular-nums ${
                 key === 'NEW' && grouped.NEW.length && tab !== key ? 'bg-error-fill text-white' : tab === key ? 'bg-white/25' : 'bg-surface-muted'
               }`}
             >
@@ -172,7 +172,7 @@ const SellerOrderCard: React.FC<{ order: SellerOrder }> = ({ order }) => {
             {order.fulfilmentMode === 'PICKUP' ? 'Pickup' : 'Delivery'}
           </p>
         </div>
-        <span className="shrink-0 rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-bold text-ink-muted">{order.statusLabel}</span>
+        <span className="shrink-0 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-bold text-ink-muted">{order.statusLabel}</span>
       </div>
 
       <AcceptTimer order={order} />
@@ -201,7 +201,7 @@ const SellerOrderCard: React.FC<{ order: SellerOrder }> = ({ order }) => {
             <Store className="h-4 w-4 text-brand-ink" aria-hidden="true" /> Customer picks up from the shop
           </p>
         )}
-        {order.deliveryNote && <p className="rounded-lg bg-warning-soft px-2.5 py-1.5 text-xs text-warning-ink">Note: {order.deliveryNote}</p>}
+        {order.deliveryNote && <p className="rounded-xl bg-warning-soft px-2.5 py-1.5 text-xs text-warning-ink">Note: {order.deliveryNote}</p>}
       </div>
 
       <ul className="mt-3 divide-y divide-line border-y border-line text-sm">
@@ -226,7 +226,7 @@ const SellerOrderCard: React.FC<{ order: SellerOrder }> = ({ order }) => {
       </p>
 
       {stopped && (
-        <p className="mt-2 rounded-lg bg-error-soft p-2 text-xs text-error-ink">
+        <p className="mt-2 rounded-xl bg-error-soft p-2 text-xs text-error-ink">
           {order.cancellation?.cancelledBy === 'CUSTOMER' ? 'Cancelled by the customer' : stopped.label}
           {stopped.reason ? ` · “${stopped.reason}”` : ''}
         </p>
@@ -294,7 +294,7 @@ const AcceptTimer: React.FC<{ order: SellerOrder }> = ({ order }) => {
   const urgent = left < 60_000;
   return (
     <p
-      className={`mt-2 flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold ${
+      className={`mt-2 flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-sm font-semibold ${
         urgent ? 'bg-error-soft text-error-ink' : 'bg-warning-soft text-warning-ink'
       }`}
     >
@@ -349,7 +349,7 @@ export const ReasonDialog: React.FC<{
           onChange={(event) => setReason(event.target.value)}
           maxLength={250}
           rows={3}
-          className="mt-1 w-full rounded-lg border border-line px-3 py-2"
+          className="mt-1 w-full rounded-xl border border-line px-3 py-2"
           placeholder="e.g. Item out of stock"
         />
       </label>

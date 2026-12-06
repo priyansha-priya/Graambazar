@@ -212,7 +212,7 @@ export const AdminAnalyticsView: React.FC = () => {
               const heightPct = Math.max(12, Math.round((pt.gmvInr / maxGmv) * 100));
               return (
                 <div key={pt.label} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                  <span className="text-[10px] font-bold text-ink">
+                  <span className="text-xs font-bold text-ink">
                     ₹{(pt.gmvInr / 1000).toFixed(1)}k
                   </span>
                   <div className="w-full max-w-[46px] bg-brand-soft rounded-t-xl h-full flex items-end overflow-hidden">
@@ -224,7 +224,7 @@ export const AdminAnalyticsView: React.FC = () => {
                   </div>
                   <div className="text-center pb-2">
                     <p className="text-xs font-bold text-ink">{pt.label}</p>
-                    <p className="text-[10px] text-ink-muted">{pt.orders} ord</p>
+                    <p className="text-xs text-ink-muted">{pt.orders} ord</p>
                   </div>
                 </div>
               );
@@ -273,7 +273,7 @@ export const AdminAnalyticsView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-card rounded-2xl border border-line p-5 shadow-xs space-y-4">
           <h3 className="text-sm font-bold text-ink">City Growth Comparison</h3>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto scroll-shadow-x">
             <table className="w-full text-xs text-left">
               <thead className="bg-page text-ink-muted uppercase font-semibold border-y border-line">
                 <tr>
@@ -315,7 +315,7 @@ export const AdminAnalyticsView: React.FC = () => {
                   </span>
                   <div className="min-w-0">
                     <p className="font-bold text-ink truncate">{p.name}</p>
-                    <p className="text-[11px] text-ink-muted truncate">
+                    <p className="text-xs text-ink-muted truncate">
                       {p.sellerName} &middot; {p.vertical}
                     </p>
                   </div>

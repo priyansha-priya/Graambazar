@@ -389,7 +389,7 @@ export const PAYMENT_STATUS_META: Record<
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   COD: 'Cash on Delivery (COD)',
   SELLER_UPI: 'Partner UPI',
-  UDHAR: 'Village Udhari Credit',
+  UDHAR: 'Udhari credit',
 };
 
 export const RETURN_STATUS_META: Record<

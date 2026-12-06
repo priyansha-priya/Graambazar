@@ -35,7 +35,6 @@ import { Order } from '../../types/order';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { KPICard } from '../../components/data-display/KPICard';
-import { Breadcrumbs } from '../../components/layout/Breadcrumbs';
 import { VerticalBadge } from './components/VerticalBadge';
 import { formatINR } from '../../utils/currency';
 import { AdminViewType } from '../../components/layout/AdminSidebar';
@@ -449,21 +448,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
 
   return (
     <div className="space-y-6 animate-fade-in text-left">
-      {/* Breadcrumb */}
-      <Breadcrumbs
-        items={[
-          { label: 'Admin Panel' },
-          { label: 'Dashboard', active: true },
-        ]}
-      />
-
       {/* Preserved Top Operations Banner */}
       <div className="p-6 bg-gradient-to-r from-slate-900 via-slate-800 to-brand-hover text-white rounded-2xl shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-2 flex-wrap">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              Universal Marketplace Active
+              Marketplace live
             </span>
             <span className="text-xs text-slate-300">
               {activeVerticalsCount} Live Verticals • {kpis.activeServiceAreas} Active Service Areas
@@ -509,7 +500,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="text-success hover:text-success-ink text-[11px] font-bold cursor-pointer"
+            className="text-success hover:text-success-ink text-xs font-bold cursor-pointer"
           >
             Dismiss
           </button>
@@ -581,7 +572,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           </div>
 
           {/* Desktop Table */}
-          <div className="hidden md:block overflow-x-auto">
+          <div className="hidden md:block overflow-x-auto scroll-shadow-x">
             <table className="w-full text-xs text-left">
               <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-y border-line">
                 <tr>
@@ -611,7 +602,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                         <p className="font-bold text-ink group-hover:text-brand-ink transition-colors">
                           {seller.name}
                         </p>
-                        <p className="text-[11px] text-ink-muted">
+                        <p className="text-xs text-ink-muted">
                           {seller.villageName} • {seller.ownerName}
                         </p>
                       </td>
@@ -623,12 +614,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                       </td>
                       <td className="py-3 px-2.5 text-center whitespace-nowrap">
                         {row.avgRating > 0 ? (
-                          <span className="inline-flex items-center gap-1 font-bold text-ink bg-warning-soft border border-warning-line/70 px-2 py-0.5 rounded-full text-[11px]">
+                          <span className="inline-flex items-center gap-1 font-bold text-ink bg-warning-soft border border-warning-line/70 px-2 py-0.5 rounded-full text-xs">
                             <Star className="w-3 h-3 fill-accent text-accent-ink" />
                             {row.avgRating.toFixed(1)}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-ink-muted">New</span>
+                          <span className="text-xs text-ink-muted">New</span>
                         )}
                       </td>
                       <td className="py-3 px-2.5 text-right tabular-nums whitespace-nowrap">
@@ -678,7 +669,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-ink truncate">{seller.name}</p>
-                      <p className="text-[11px] text-ink-muted">
+                      <p className="text-xs text-ink-muted">
                         {seller.villageName} • {seller.ownerName}
                       </p>
                     </div>
@@ -688,23 +679,23 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   </div>
                   <div className="grid grid-cols-4 gap-2 pt-2 border-t border-line text-center">
                     <div>
-                      <p className="text-[10px] text-ink-muted">Orders</p>
+                      <p className="text-xs text-ink-muted">Orders</p>
                       <p className="text-xs font-bold text-ink">{row.totalOrders}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-ink-muted">Sales</p>
+                      <p className="text-xs text-ink-muted">Sales</p>
                       <p className="text-xs font-bold text-ink">
                         {formatINR(row.totalSalesPaise)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-ink-muted">Rating</p>
+                      <p className="text-xs text-ink-muted">Rating</p>
                       <p className="text-xs font-bold text-ink">
                         {row.avgRating > 0 ? `★ ${row.avgRating.toFixed(1)}` : 'New'}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-ink-muted">Active SKUs</p>
+                      <p className="text-xs text-ink-muted">Active SKUs</p>
                       <p className="text-xs font-bold text-ink">{row.activeProductCount}</p>
                     </div>
                   </div>
@@ -777,7 +768,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   </div>
                   <div className="text-right font-bold text-ink tabular-nums">
                     {formatINR(v.gmvPaise)}{' '}
-                    <span className="text-[11px] font-semibold text-ink-muted">
+                    <span className="text-xs font-semibold text-ink-muted">
                       ({v.pct}%)
                     </span>
                   </div>
@@ -788,7 +779,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                     style={{ width: `${Math.max(v.pct, v.activeSellersCount > 0 ? 4 : 0)}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-between flex-wrap gap-2 text-[11px] text-ink-muted">
+                <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-ink-muted">
                   <span>
                     <strong className="text-ink">{v.ordersCount}</strong> orders •{' '}
                     <strong className="text-ink">{v.productCount}</strong> products
@@ -867,11 +858,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                 title: 'Offers & Coupons Master',
                 subtitle: `${offers.filter((o) => o.isActive).length} active promotions`,
               },
-              {
-                view: 'UDHARI' as AdminViewType,
-                title: 'Udhari / Village Credit Monitor',
-                subtitle: 'Partner-segregated khata oversight',
-              },
             ].map((item) => (
               <button
                 key={item.view}
@@ -883,7 +869,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   <p className="text-xs font-bold text-ink group-hover:text-brand-ink transition-colors">
                     {item.title}
                   </p>
-                  <p className="text-[11px] text-ink-muted">{item.subtitle}</p>
+                  <p className="text-xs text-ink-muted">{item.subtitle}</p>
                 </div>
                 {item.badge ? (
                   <Badge variant={item.badgeVariant || 'primary'} size="sm">

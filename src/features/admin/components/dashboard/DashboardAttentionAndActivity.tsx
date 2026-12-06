@@ -133,7 +133,7 @@ export const PendingAdminActionsWidget: React.FC<PendingAdminActionsWidgetProps>
               >
                 <div className="flex items-start gap-2.5 min-w-0">
                   <div
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${toneClasses.icon}`}
+                    className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${toneClasses.icon}`}
                   >
                     <Icon className="w-4 h-4" />
                   </div>
@@ -143,7 +143,7 @@ export const PendingAdminActionsWidget: React.FC<PendingAdminActionsWidgetProps>
                         {alert.title}
                       </p>
                     </div>
-                    <p className="text-[11px] text-ink-muted leading-snug mt-0.5 line-clamp-2">
+                    <p className="text-xs text-ink-muted leading-snug mt-0.5 line-clamp-2">
                       {alert.description}
                     </p>
                   </div>
@@ -368,7 +368,7 @@ export const RecentActivityFeedWidget: React.FC<RecentActivityFeedWidgetProps> =
               >
                 <div className="flex items-start gap-3 min-w-0">
                   <div
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${style.tone}`}
+                    className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${style.tone}`}
                   >
                     <Icon className="w-4 h-4" />
                   </div>
@@ -381,16 +381,16 @@ export const RecentActivityFeedWidget: React.FC<RecentActivityFeedWidgetProps> =
                         {style.label}
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-ink-muted mt-0.5 line-clamp-2">
+                    <p className="text-xs text-ink-muted mt-0.5 line-clamp-2">
                       {item.description}
                     </p>
-                    <p className="text-[10px] text-ink-muted mt-1">
+                    <p className="text-xs text-ink-muted mt-1">
                       By <span className="font-semibold text-ink-muted">{item.actor}</span>
                     </p>
                   </div>
                 </div>
 
-                <span className="text-[11px] font-medium text-ink-muted whitespace-nowrap shrink-0 mt-0.5">
+                <span className="text-xs font-medium text-ink-muted whitespace-nowrap shrink-0 mt-0.5">
                   {formatActivityTimestamp(item.timestamp)}
                 </span>
               </button>

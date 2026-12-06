@@ -122,7 +122,7 @@ export const ProductAttributeMasterView: React.FC = () => {
         render: (attr) => (
           <div>
             <p className="font-bold text-ink">{attr.name}</p>
-            <p className="text-[11px] text-ink-muted">
+            <p className="text-xs text-ink-muted">
               {attr.hindiName} • <span className="font-mono">{attr.slug}</span>
             </p>
           </div>
@@ -139,12 +139,12 @@ export const ProductAttributeMasterView: React.FC = () => {
               {attr.dataType.replace(/_/g, ' ')}
             </Badge>
             {attr.options && attr.options.length > 0 && (
-              <p className="text-[11px] text-ink-muted mt-1 max-w-[200px] truncate">
+              <p className="text-xs text-ink-muted mt-1 max-w-[200px] truncate">
                 {attr.options.join(', ')}
               </p>
             )}
             {attr.unitSuffix && (
-              <p className="text-[10px] font-mono text-ink-muted mt-0.5">
+              <p className="text-xs font-mono text-ink-muted mt-0.5">
                 Suffix: {attr.unitSuffix}
               </p>
             )}
@@ -163,7 +163,7 @@ export const ProductAttributeMasterView: React.FC = () => {
                   <VerticalBadge key={v} vertical={v} />
                 ))}
               </div>
-              <p className="text-[11px] text-ink-muted">
+              <p className="text-xs text-ink-muted">
                 {linkedCats.length > 0
                   ? `${linkedCats.length} category(ies): ${linkedCats
                       .slice(0, 2)
@@ -365,23 +365,23 @@ export const ProductAttributeMasterView: React.FC = () => {
           <div className="space-y-5 text-xs text-left">
             <div className="p-4 bg-page rounded-xl border border-line grid grid-cols-2 gap-3">
               <div>
-                <p className="text-[11px] text-ink-muted">Data Type</p>
+                <p className="text-xs text-ink-muted">Data Type</p>
                 <p className="font-bold text-ink mt-0.5">{viewingAttr.dataType}</p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Unit Suffix</p>
+                <p className="text-xs text-ink-muted">Unit Suffix</p>
                 <p className="font-bold text-ink mt-0.5">
                   {viewingAttr.unitSuffix || 'None'}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Required on Listing</p>
+                <p className="text-xs text-ink-muted">Required on Listing</p>
                 <p className="font-bold text-ink mt-0.5">
                   {viewingAttr.isRequired ? 'Yes (Mandatory)' : 'Optional'}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Variant Axis</p>
+                <p className="text-xs text-ink-muted">Variant Axis</p>
                 <p className="font-bold text-ink mt-0.5">
                   {viewingAttr.isVariantAxis ? 'Generates Variants / Sizes' : 'Specification Only'}
                 </p>
@@ -390,7 +390,7 @@ export const ProductAttributeMasterView: React.FC = () => {
 
             {viewingAttr.options && viewingAttr.options.length > 0 && (
               <div className="space-y-1.5">
-                <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                   Allowed Values ({viewingAttr.options.length})
                 </h4>
                 <div className="flex flex-wrap gap-1.5">
@@ -404,7 +404,7 @@ export const ProductAttributeMasterView: React.FC = () => {
             )}
 
             <div className="space-y-1.5">
-              <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                 Configured Categories ({getLinkedCategories(viewingAttr).length})
               </h4>
               <div className="flex flex-wrap gap-1.5">
@@ -531,7 +531,7 @@ export const ProductAttributeMasterView: React.FC = () => {
                         verticals: toggleInList(form.verticals, v.id),
                       })
                     }
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
+                    className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                       selected
                         ? 'bg-brand text-white'
                         : 'bg-card text-ink-muted border border-line hover:border-brand'
@@ -562,7 +562,7 @@ export const ProductAttributeMasterView: React.FC = () => {
                           categoryIds: toggleInList(form.categoryIds, c.id),
                         })
                       }
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                         selected
                           ? 'bg-brand text-white'
                           : 'bg-card text-ink-muted border border-line hover:border-brand'

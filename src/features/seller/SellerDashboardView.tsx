@@ -162,7 +162,7 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
           <button
             type="button"
             onClick={() => void refresh()}
-            className="flex min-h-[40px] items-center gap-1 rounded-lg px-2 font-semibold cursor-pointer"
+            className="flex min-h-[40px] items-center gap-1 rounded-xl px-2 font-semibold cursor-pointer"
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" /> Try again
           </button>

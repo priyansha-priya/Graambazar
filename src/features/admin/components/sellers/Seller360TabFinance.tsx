@@ -49,7 +49,7 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         <div className="bg-card rounded-xl border border-line p-3.5">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-[11px] font-semibold">Total Sales (GMV)</span>
+            <span className="text-xs font-semibold">Total Sales (GMV)</span>
             <TrendingUp className="w-4 h-4 text-brand-ink" />
           </div>
           <p className="text-lg font-black text-ink mt-1.5">
@@ -59,7 +59,7 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
 
         <div className="bg-card rounded-xl border border-line p-3.5">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-[11px] font-semibold">Total Commission</span>
+            <span className="text-xs font-semibold">Total Commission</span>
             <IndianRupee className="w-4 h-4 text-info" />
           </div>
           <p className="text-lg font-black text-info mt-1.5">
@@ -69,7 +69,7 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
 
         <div className="bg-card rounded-xl border border-line p-3.5">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-[11px] font-semibold">Total Refunds</span>
+            <span className="text-xs font-semibold">Total Refunds</span>
             <RefreshCcw className="w-4 h-4 text-error" />
           </div>
           <p className="text-lg font-black text-error mt-1.5">
@@ -79,7 +79,7 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
 
         <div className="bg-card rounded-xl border border-line p-3.5">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-[11px] font-semibold">Adjustments</span>
+            <span className="text-xs font-semibold">Adjustments</span>
             <SlidersHorizontal className="w-4 h-4 text-ink-muted" />
           </div>
           <p className="text-lg font-black text-ink mt-1.5">
@@ -89,7 +89,7 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
 
         <div className="bg-brand-soft/50 rounded-xl border border-brand-soft-line p-3.5">
           <div className="flex items-center justify-between text-brand-ink">
-            <span className="text-[11px] font-bold">Total Settled</span>
+            <span className="text-xs font-bold">Total Settled</span>
             <CheckCircle2 className="w-4 h-4 text-brand-ink" />
           </div>
           <p className="text-lg font-black text-brand-ink mt-1.5">
@@ -99,7 +99,7 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
 
         <div className="bg-card rounded-xl border border-line p-3.5">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-[11px] font-semibold">Pending Settlement</span>
+            <span className="text-xs font-semibold">Pending Settlement</span>
             <Wallet className="w-4 h-4 text-warning" />
           </div>
           <p className="text-lg font-black text-warning mt-1.5">
@@ -109,7 +109,7 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
 
         <div className="bg-card rounded-xl border border-line p-3.5 col-span-2 sm:col-span-1 lg:col-span-2">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-[11px] font-semibold">Processing Settlement</span>
+            <span className="text-xs font-semibold">Processing Settlement</span>
             <Clock className="w-4 h-4 text-info" />
           </div>
           <p className="text-lg font-black text-info mt-1.5">
@@ -136,9 +136,9 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
           <>
             {/* Desktop Table */}
             <div className="hidden md:block bg-card rounded-2xl border border-line overflow-hidden">
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto scroll-shadow-x">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-[11px]">
+                  <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-xs">
                     <tr>
                       <th className="py-3 px-3">Settlement ID</th>
                       <th className="py-3 px-3">Period / Date</th>
@@ -168,7 +168,7 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
                           <td className="py-3 px-3 whitespace-nowrap">
                             <p className="font-semibold text-ink">{p.periodLabel}</p>
                             {displayDate && (
-                              <p className="text-[10px] text-ink-muted">
+                              <p className="text-xs text-ink-muted">
                                 {formatDateTime(displayDate).split(',')[0]}
                               </p>
                             )}
@@ -201,7 +201,7 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
                               {meta.label}
                             </Badge>
                           </td>
-                          <td className="py-3 px-3 font-mono text-[11px] text-ink-muted whitespace-nowrap">
+                          <td className="py-3 px-3 font-mono text-xs text-ink-muted whitespace-nowrap">
                             {p.utrNumber || '—'}
                           </td>
                           <td
@@ -243,13 +243,13 @@ export const Seller360TabFinance: React.FC<Seller360TabFinanceProps> = ({
                             {meta.label}
                           </Badge>
                         </div>
-                        <p className="text-[11px] text-ink-muted mt-0.5">{p.periodLabel}</p>
+                        <p className="text-xs text-ink-muted mt-0.5">{p.periodLabel}</p>
                       </div>
                       <p className="text-base font-black text-brand-ink">
                         {formatINR(p.netPayablePaise)}
                       </p>
                     </div>
-                    <div className="grid grid-cols-3 gap-2 text-[11px] p-2.5 rounded-xl bg-page border border-line">
+                    <div className="grid grid-cols-3 gap-2 text-xs p-2.5 rounded-xl bg-page border border-line">
                       <div>
                         <span className="text-ink-muted block">Gross</span>
                         <strong className="text-ink">{formatINR(p.grossAmountPaise)}</strong>

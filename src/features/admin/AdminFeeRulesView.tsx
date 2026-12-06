@@ -207,7 +207,7 @@ export const AdminFeeRulesView: React.FC = () => {
         />
       ) : (
         <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto scroll-shadow-x">
             <table className="w-full text-xs text-left">
               <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                 <tr>
@@ -229,7 +229,7 @@ export const AdminFeeRulesView: React.FC = () => {
                     </td>
                     <td className="py-3.5 px-4 font-bold text-ink">
                       {(rule.commissionBps / 100).toFixed(1)}%{' '}
-                      <span className="text-[10px] text-ink-muted font-normal">({rule.commissionBps} bps)</span>
+                      <span className="text-xs text-ink-muted font-normal">({rule.commissionBps} bps)</span>
                     </td>
                     <td className="py-3.5 px-4 font-semibold text-ink">
                       {formatINR(rule.platformFeePaise)}
@@ -323,7 +323,7 @@ export const AdminFeeRulesView: React.FC = () => {
           <div className="p-3 bg-page rounded-xl border border-line flex items-center justify-between">
             <div>
               <p className="text-xs font-bold text-ink">Enable Shadow Mode</p>
-              <p className="text-[11px] text-ink-muted">Track in reports without charging rural partners</p>
+              <p className="text-xs text-ink-muted">Track in reports without charging rural partners</p>
             </div>
             <input
               type="checkbox"

@@ -218,7 +218,7 @@ export const OrderListSkeleton: React.FC<{ count?: number; label?: string }> = (
 export const OrderTrackingSkeleton: React.FC = () => (
   <LoadingRegion label="Loading your order…" className="space-y-4">
     <div className="space-y-2 rounded-2xl border border-line bg-card p-5">
-      <Skeleton className="h-6 w-1/2 rounded-lg" />
+      <Skeleton className="h-6 w-1/2 rounded-xl" />
       <Skeleton className="h-4 w-1/3 rounded-md" />
     </div>
     <div className="space-y-4 rounded-2xl border border-line bg-card p-5">
@@ -272,7 +272,7 @@ export const PortalPageSkeleton: React.FC = () => (
   <LoadingRegion label="Loading…" className="space-y-5">
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="w-full max-w-md space-y-2 sm:w-2/3">
-        <Skeleton className="h-7 w-2/3 rounded-lg" />
+        <Skeleton className="h-7 w-2/3 rounded-xl" />
         <Skeleton className="h-4 w-full rounded-md" />
       </div>
       <Skeleton className="h-10 w-36" />
@@ -281,7 +281,7 @@ export const PortalPageSkeleton: React.FC = () => (
       {repeat(4).map((i) => (
         <div key={i} className="space-y-2.5 rounded-2xl border border-line bg-card p-4">
           <Skeleton className="h-3 w-2/3 rounded-md" />
-          <Skeleton className="h-7 w-1/2 rounded-lg" />
+          <Skeleton className="h-7 w-1/2 rounded-xl" />
           <Skeleton className="h-3 w-4/5 rounded-md" />
         </div>
       ))}

@@ -158,7 +158,7 @@ export const AdminReviewsView: React.FC = () => {
             >
               <div className="space-y-2 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-black px-2 py-0.5 rounded-lg bg-warning-soft text-warning">
+                  <span className="text-xs font-black px-2 py-0.5 rounded-xl bg-warning-soft text-warning">
                     {rev.rating}.0 ★
                   </span>
                   <span className="text-sm font-bold text-ink">{rev.sellerName}</span>
@@ -181,12 +181,12 @@ export const AdminReviewsView: React.FC = () => {
                 <p className="text-xs text-ink leading-relaxed">{rev.comment}</p>
 
                 {rev.flagReason && (
-                  <p className="text-[11px] font-semibold text-error">
+                  <p className="text-xs font-semibold text-error">
                     Alert: {rev.flagReason}
                   </p>
                 )}
 
-                <p className="text-[11px] text-ink-muted">
+                <p className="text-xs text-ink-muted">
                   By <strong>{rev.customerName}</strong> &middot; Order {rev.orderId} &middot;{' '}
                   {rev.villageName}
                 </p>

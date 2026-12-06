@@ -102,7 +102,7 @@ export const BrandMasterView: React.FC = () => {
             </div>
             <div>
               <p className="font-bold text-ink">{brand.name}</p>
-              <p className="font-mono text-[10px] text-ink-muted">{brand.code || brand.id}</p>
+              <p className="font-mono text-xs text-ink-muted">{brand.code || brand.id}</p>
             </div>
           </div>
         ),
@@ -139,7 +139,7 @@ export const BrandMasterView: React.FC = () => {
                 `Brand "${brand.name}" verification ${brand.isVerified ? 'removed' : 'confirmed'}.`
               );
             }}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-colors ${
               brand.isVerified
                 ? 'bg-success-soft text-success border border-success-line'
                 : 'bg-warning-soft text-warning border border-warning-line'
@@ -299,13 +299,13 @@ export const BrandMasterView: React.FC = () => {
           <div className="space-y-5 text-xs text-left">
             <div className="p-4 bg-page rounded-xl border border-line grid grid-cols-2 gap-3">
               <div>
-                <p className="text-[11px] text-ink-muted">Manufacturer / Company</p>
+                <p className="text-xs text-ink-muted">Manufacturer / Company</p>
                 <p className="font-bold text-ink mt-0.5">
                   {viewingBrand.manufacturer || 'Local / Independent'}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Verification Status</p>
+                <p className="text-xs text-ink-muted">Verification Status</p>
                 <div className="mt-1">
                   <Badge variant={viewingBrand.isVerified ? 'success' : 'warning'} size="sm">
                     {viewingBrand.isVerified ? 'Verified Brand' : 'Pending Verification'}
@@ -313,7 +313,7 @@ export const BrandMasterView: React.FC = () => {
                 </div>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Status</p>
+                <p className="text-xs text-ink-muted">Status</p>
                 <div className="mt-1">
                   <Badge variant={viewingBrand.isActive ? 'success' : 'neutral'} size="sm" dot>
                     {viewingBrand.isActive ? 'Active' : 'Inactive'}
@@ -321,7 +321,7 @@ export const BrandMasterView: React.FC = () => {
                 </div>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Mapped Products</p>
+                <p className="text-xs text-ink-muted">Mapped Products</p>
                 <p className="font-bold text-ink mt-0.5">
                   {getLinkedProductsCount(viewingBrand.id, viewingBrand.productCount)} SKUs
                 </p>
@@ -329,7 +329,7 @@ export const BrandMasterView: React.FC = () => {
             </div>
 
             <div className="space-y-1.5">
-              <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                 Applicable Verticals
               </h4>
               <div className="flex flex-wrap gap-1.5">
@@ -341,7 +341,7 @@ export const BrandMasterView: React.FC = () => {
 
             {viewingBrand.description && (
               <div className="space-y-1.5">
-                <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                   Brand Description
                 </h4>
                 <p className="p-3 bg-card border border-line rounded-xl text-ink-muted leading-relaxed">
@@ -415,7 +415,7 @@ export const BrandMasterView: React.FC = () => {
                     type="button"
                     key={v.id}
                     onClick={() => toggleVertical(v.id)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
+                    className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                       selected
                         ? 'bg-brand text-white'
                         : 'bg-card text-ink-muted border border-line hover:border-brand'

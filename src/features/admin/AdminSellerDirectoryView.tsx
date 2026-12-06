@@ -34,7 +34,6 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { Pagination } from '../../components/data-display/Pagination';
-import { Breadcrumbs } from '../../components/layout/Breadcrumbs';
 import { VerticalBadge } from './components/VerticalBadge';
 import { formatINR } from '../../utils/currency';
 import { exportToCsv } from '../../utils/exportCsv';
@@ -706,16 +705,8 @@ export const AdminSellerDirectoryView: React.FC = () => {
 
   return (
     <div className="space-y-5 animate-fade-in text-left">
-      {/* Breadcrumb + Header */}
+      {/* Header */}
       <div className="space-y-2">
-        <Breadcrumbs
-          items={[
-            { label: 'Admin Panel' },
-            { label: 'Operations' },
-            { label: 'Partner Management', active: true },
-          ]}
-        />
-
         <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5 mb-1 flex-wrap">
@@ -769,7 +760,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="text-success hover:text-success-ink text-[11px] font-bold cursor-pointer"
+            className="text-success hover:text-success-ink text-xs font-bold cursor-pointer"
           >
             Dismiss
           </button>
@@ -793,7 +784,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-ink-muted leading-tight">
+                  <span className="text-xs font-bold text-ink-muted leading-tight">
                     {card.label}
                   </span>
                   <div
@@ -806,7 +797,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
                   <p className="text-2xl font-black text-ink leading-none">
                     {card.value}
                   </p>
-                  <p className="text-[10px] text-ink-muted mt-1.5 truncate">{card.sub}</p>
+                  <p className="text-xs text-ink-muted mt-1.5 truncate">{card.sub}</p>
                 </div>
               </button>
             );
@@ -816,7 +807,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
         {/* Actionable Status Overview Bar */}
         <div className="bg-card rounded-2xl border border-line px-4 py-3 shadow-xs flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-ink-muted mr-1 flex items-center gap-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-muted mr-1 flex items-center gap-1">
               <Filter className="w-3.5 h-3.5 text-brand-ink" />
               Quick Views:
             </span>
@@ -833,7 +824,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
               >
                 <span>{seg.label}</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                  className={`px-1.5 py-0.2 rounded-full text-xs font-bold ${
                     seg.active ? 'bg-white/20 text-white' : 'bg-card text-ink-muted'
                   }`}
                 >
@@ -842,7 +833,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
               </button>
             ))}
           </div>
-          <span className="text-[11px] text-ink-muted">
+          <span className="text-xs text-ink-muted">
             Showing <strong className="text-ink">{filteredSellers.length}</strong> of{' '}
             <strong className="text-ink">{sellers.length}</strong> partners
           </span>
@@ -1005,7 +996,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
         <>
           {/* Desktop Table (xl and above) */}
           <div className="hidden xl:block bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto scroll-shadow-x">
               <table className="w-full text-xs text-left">
                 <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                   <tr>
@@ -1064,11 +1055,11 @@ export const AdminSellerDirectoryView: React.FC = () => {
                                 {seller.name}
                               </p>
                               <div className="flex items-center gap-1.5 mt-0.5">
-                                <span className="text-[10px] font-mono text-ink-muted">
+                                <span className="text-xs font-mono text-ink-muted">
                                   {seller.id}
                                 </span>
                                 {seller.businessType && (
-                                  <span className="text-[10px] font-semibold uppercase px-1.5 py-0.2 rounded bg-surface-muted text-ink-muted">
+                                  <span className="text-xs font-semibold uppercase px-1.5 py-0.2 rounded bg-surface-muted text-ink-muted">
                                     {seller.businessType.replace(/_/g, ' ')}
                                   </span>
                                 )}
@@ -1083,14 +1074,14 @@ export const AdminSellerDirectoryView: React.FC = () => {
                         </td>
 
                         {/* Phone */}
-                        <td className="py-3.5 px-3 text-ink-muted font-mono text-[11px] whitespace-nowrap">
+                        <td className="py-3.5 px-3 text-ink-muted font-mono text-xs whitespace-nowrap">
                           {seller.phone}
                         </td>
 
                         {/* City / Pincode */}
                         <td className="py-3.5 px-3 whitespace-nowrap">
                           <p className="font-semibold text-ink">{seller.villageName}</p>
-                          <p className="text-[10px] text-ink-muted font-mono">{seller.pinCode}</p>
+                          <p className="text-xs text-ink-muted font-mono">{seller.pinCode}</p>
                         </td>
 
                         {/* Vertical / Category */}
@@ -1119,7 +1110,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
                               {kycMeta.label}
                             </Badge>
                             {pendingDocsCount > 0 && (
-                              <span className="text-[10px] font-semibold text-warning">
+                              <span className="text-xs font-semibold text-warning">
                                 {pendingDocsCount} doc{pendingDocsCount > 1 ? 's' : ''} pending
                               </span>
                             )}
@@ -1157,12 +1148,12 @@ export const AdminSellerDirectoryView: React.FC = () => {
                         {/* Rating */}
                         <td className="py-3.5 px-3 text-center whitespace-nowrap">
                           {seller.rating > 0 ? (
-                            <span className="inline-flex items-center gap-1 font-bold text-ink bg-warning-soft border border-warning-line/70 px-2 py-0.5 rounded-full text-[11px]">
+                            <span className="inline-flex items-center gap-1 font-bold text-ink bg-warning-soft border border-warning-line/70 px-2 py-0.5 rounded-full text-xs">
                               <Star className="w-3 h-3 fill-accent text-accent-ink" />
                               {seller.rating.toFixed(1)}
                             </span>
                           ) : (
-                            <span className="text-[11px] text-ink-muted font-medium">New</span>
+                            <span className="text-xs text-ink-muted font-medium">New</span>
                           )}
                         </td>
 
@@ -1241,7 +1232,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
                   </div>
 
                   {/* Contact, Location, Verticals, Registration */}
-                  <div className="grid grid-cols-2 gap-2 text-[11px] text-ink-muted bg-page rounded-xl p-2.5 border border-line">
+                  <div className="grid grid-cols-2 gap-2 text-xs text-ink-muted bg-page rounded-xl p-2.5 border border-line">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <Phone className="w-3.5 h-3.5 text-ink-muted shrink-0" />
                       <span className="truncate font-mono">{seller.phone}</span>
@@ -1277,19 +1268,19 @@ export const AdminSellerDirectoryView: React.FC = () => {
                   {/* Key Metrics */}
                   <div className="grid grid-cols-4 gap-2 pt-2 border-t border-line text-center">
                     <div>
-                      <p className="text-[10px] text-ink-muted">Orders</p>
+                      <p className="text-xs text-ink-muted">Orders</p>
                       <p className="text-xs font-bold text-ink">
                         {m?.displayOrders ?? seller.totalOrders}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-ink-muted">Sales</p>
+                      <p className="text-xs text-ink-muted">Sales</p>
                       <p className="text-xs font-bold text-ink">
                         {formatINR(m?.totalSalesPaise ?? seller.gmvPaise)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-ink-muted">Pending</p>
+                      <p className="text-xs text-ink-muted">Pending</p>
                       <p
                         className={`text-xs font-bold ${
                           pendingPayoutPaise > 0 ? 'text-warning' : 'text-ink-muted'
@@ -1299,7 +1290,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-ink-muted">Rating</p>
+                      <p className="text-xs text-ink-muted">Rating</p>
                       <p className="text-xs font-bold text-ink">
                         {seller.rating > 0 ? `★ ${seller.rating.toFixed(1)}` : 'New'}
                       </p>

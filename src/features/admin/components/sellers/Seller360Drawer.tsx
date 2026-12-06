@@ -315,7 +315,7 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="text-base font-black text-ink">{seller.name}</h2>
-                  <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-card border border-line text-ink-muted">
+                  <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-card border border-line text-ink-muted">
                     {seller.id}
                   </span>
                 </div>

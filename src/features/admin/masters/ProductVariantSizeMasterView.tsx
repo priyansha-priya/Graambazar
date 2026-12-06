@@ -100,7 +100,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
         render: (v) => (
           <div>
             <p className="font-bold text-ink">{v.name}</p>
-            <p className="font-mono text-[10px] text-ink-muted">{v.sku}</p>
+            <p className="font-mono text-xs text-ink-muted">{v.sku}</p>
           </div>
         ),
       },
@@ -114,7 +114,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
             <Badge variant="primary" size="sm">
               {v.sizeLabel}
             </Badge>
-            <p className="text-[11px] text-ink-muted mt-0.5">
+            <p className="text-xs text-ink-muted mt-0.5">
               {v.unitQuantity} × {getUnitLabel(v.unitId)}
             </p>
           </div>
@@ -128,7 +128,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
             <div className="mb-1">
               <VerticalBadge vertical={v.vertical} />
             </div>
-            <p className="text-[11px] text-ink-muted">{getCategoryName(v.categoryId)}</p>
+            <p className="text-xs text-ink-muted">{getCategoryName(v.categoryId)}</p>
           </div>
         ),
       },
@@ -293,27 +293,27 @@ export const ProductVariantSizeMasterView: React.FC = () => {
           <div className="space-y-5 text-xs text-left">
             <div className="p-4 bg-page rounded-xl border border-line grid grid-cols-2 gap-3">
               <div>
-                <p className="text-[11px] text-ink-muted">Size / Pack Label</p>
+                <p className="text-xs text-ink-muted">Size / Pack Label</p>
                 <p className="font-bold text-ink mt-0.5">{viewingVariant.sizeLabel}</p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Measurement Unit</p>
+                <p className="text-xs text-ink-muted">Measurement Unit</p>
                 <p className="font-bold text-ink mt-0.5">
                   {viewingVariant.unitQuantity} × {getUnitLabel(viewingVariant.unitId)}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Catalog MRP</p>
+                <p className="text-xs text-ink-muted">Catalog MRP</p>
                 <p className="font-black text-brand-ink mt-0.5">{formatINR(viewingVariant.mrpPaise)}</p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Category</p>
+                <p className="text-xs text-ink-muted">Category</p>
                 <p className="font-semibold text-ink mt-0.5">
                   {getCategoryName(viewingVariant.categoryId)}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Product Family Key</p>
+                <p className="text-xs text-ink-muted">Product Family Key</p>
                 <p className="font-semibold text-ink mt-0.5">
                   {viewingVariant.productId || '—'}
                 </p>
@@ -322,7 +322,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
 
             {viewingVariant.attributes && Object.keys(viewingVariant.attributes).length > 0 && (
               <div className="space-y-1.5">
-                <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                   Variant Attribute Values
                 </h4>
                 <div className="flex flex-wrap gap-1.5">

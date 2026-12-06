@@ -225,7 +225,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
           key={link.url}
           src={link.url}
           title={`${currentTab.label} (PDF)`}
-          className="w-full h-full min-h-[60vh] bg-card rounded-lg border border-line-strong"
+          className="w-full h-full min-h-[60vh] bg-card rounded-xl border border-line-strong"
         />
       );
     }
@@ -237,7 +237,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
         <img
           src={link.url}
           alt={currentTab.label}
-          className="max-w-full max-h-[70vh] rounded-lg shadow-2xl bg-card"
+          className="max-w-full max-h-[70vh] rounded-xl shadow-lg bg-card"
           onError={() => setFile({ state: 'error', message: 'The document could not be shown. The link may have expired.' })}
         />
       </div>
@@ -256,13 +256,13 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
       aria-modal="true"
     >
       <div
-        className="bg-card w-full max-w-5xl h-[min(92dvh,850px)] max-h-[calc(100dvh-1.5rem)] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-700"
+        className="bg-card w-full max-w-5xl h-[min(92dvh,850px)] max-h-[calc(100dvh-1.5rem)] rounded-2xl shadow-lg flex flex-col overflow-hidden border border-slate-700"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Bar */}
         <div className="shrink-0 bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between border-b border-slate-800">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-white shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-brand flex items-center justify-center text-white shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -272,7 +272,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
                   {application.vertical}
                 </Badge>
               </div>
-              <p className="text-[11px] text-slate-400 truncate">
+              <p className="text-xs text-slate-400 truncate">
                 Applicant: {application.applicantName} • {location}
               </p>
             </div>
@@ -280,7 +280,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
             title="Close (Esc)"
             aria-label="Close"
           >
@@ -325,7 +325,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
           <div className="flex items-center gap-1.5 bg-card border border-line px-2 py-1 rounded-xl shadow-2xs">
             <button
               onClick={() => setZoomLevel((p) => Math.max(p - 20, 60))}
-              className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted cursor-pointer"
+              className="p-1.5 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-muted cursor-pointer"
               title="Zoom out"
             >
               <ZoomOut className="w-4 h-4" />
@@ -333,7 +333,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
             <span className="text-xs font-mono font-bold text-ink min-w-[42px] text-center">{zoomLevel}%</span>
             <button
               onClick={() => setZoomLevel((p) => Math.min(p + 20, 200))}
-              className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted cursor-pointer"
+              className="p-1.5 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-muted cursor-pointer"
               title="Zoom in"
             >
               <ZoomIn className="w-4 h-4" />
@@ -341,7 +341,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
             <div className="h-4 w-px bg-line mx-1" />
             <button
               onClick={() => setRotation((p) => (p + 90) % 360)}
-              className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted cursor-pointer"
+              className="p-1.5 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-muted cursor-pointer"
               title="Rotate 90 degrees"
             >
               <RotateCw className="w-4 h-4" />
@@ -351,7 +351,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
                 setZoomLevel(100);
                 setRotation(0);
               }}
-              className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted cursor-pointer"
+              className="p-1.5 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-muted cursor-pointer"
               title="Reset view"
             >
               <RefreshCw className="w-3.5 h-3.5" />
@@ -389,18 +389,18 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
               <span className="text-ink-muted">Verification Status:</span>
               <div className="mt-0.5">
                 {isCurrentVerified ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-success bg-success-soft px-2 py-0.5 rounded-full border border-success-line">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-success bg-success-soft px-2 py-0.5 rounded-full border border-success-line">
                     <CheckCircle2 className="w-3 h-3 text-success" /> Verified & Saved
                   </span>
                 ) : uploaded?.status === 'REJECTED' ? (
                   <span
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-error bg-error-soft px-2 py-0.5 rounded-full border border-error"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-error bg-error-soft px-2 py-0.5 rounded-full border border-error"
                     title={uploaded.rejectionReason}
                   >
                     <XCircle className="w-3 h-3" /> Not accepted{uploaded.rejectionReason ? `: ${uploaded.rejectionReason}` : ''}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-warning bg-warning-soft px-2 py-0.5 rounded-full border border-warning-line">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-warning bg-warning-soft px-2 py-0.5 rounded-full border border-warning-line">
                     <AlertTriangle className="w-3 h-3 text-accent-ink" /> Pending Verification
                   </span>
                 )}
@@ -408,7 +408,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
             </div>
             {rejectReason !== null && (
               <div className="w-full space-y-1.5">
-                <label htmlFor="doc-reject-reason" className="text-[11px] font-bold text-ink">
+                <label htmlFor="doc-reject-reason" className="text-xs font-bold text-ink">
                   Why is it not accepted? The partner sees this.
                 </label>
                 <textarea
@@ -432,7 +432,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
               </div>
             )}
             {toggleError && (
-              <p className="text-[11px] text-error font-semibold w-full" role="alert">
+              <p className="text-xs text-error font-semibold w-full" role="alert">
                 {toggleError}
               </p>
             )}

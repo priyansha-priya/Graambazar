@@ -361,7 +361,7 @@ export const SellerSettingsView: React.FC = () => {
                   required
                 />
               </div>
-              <p className="text-[11px] text-ink-muted">Customers pay cash on delivery or at pickup.</p>
+              <p className="text-xs text-ink-muted">Customers pay cash on delivery or at pickup.</p>
             </section>
 
             <div className="pt-3 border-t border-line flex items-center justify-end">
@@ -390,7 +390,7 @@ export const SellerSettingsView: React.FC = () => {
                 <span className="font-semibold">FSSAI licence not verified yet</span>
               </div>
             )}
-            <p className="text-[11px] text-ink-muted">The Tazgo team verifies your licence from your partner documents.</p>
+            <p className="text-xs text-ink-muted">The Tazgo team verifies your licence from your partner documents.</p>
           </div>
         </form>
       )}

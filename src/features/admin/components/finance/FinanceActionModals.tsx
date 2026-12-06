@@ -245,7 +245,7 @@ export const MarkProcessingModal: React.FC<MarkProcessingModalProps> = ({
       }
     >
       {shownError && (
-        <p className="mb-3 p-2.5 rounded-lg bg-error-soft text-error text-xs font-semibold text-left">{shownError}</p>
+        <p className="mb-3 p-2.5 rounded-xl bg-error-soft text-error text-xs font-semibold text-left">{shownError}</p>
       )}
       <div className="flex items-start gap-3 text-left text-xs">
         <div className="w-9 h-9 rounded-full bg-warning-soft text-warning flex items-center justify-center shrink-0">
@@ -428,7 +428,7 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
                     setReason(preset);
                     setErrorMsg('');
                   }}
-                  className="text-[11px] px-2.5 py-1 rounded-full bg-page border border-line text-ink-muted hover:border-error hover:text-error transition-colors cursor-pointer"
+                  className="text-xs px-2.5 py-1 rounded-full bg-page border border-line text-ink-muted hover:border-error hover:text-error transition-colors cursor-pointer"
                 >
                   {preset}
                 </button>

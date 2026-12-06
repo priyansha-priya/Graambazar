@@ -234,7 +234,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
         />
       ) : (
         <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto scroll-shadow-x">
             <table className="w-full text-xs text-left">
               <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                 <tr>
@@ -256,11 +256,11 @@ export const AdminSellerApplicationsView: React.FC = () => {
                     <tr key={app.id} className="hover:bg-page/80 transition-colors">
                       <td className="py-3.5 px-4">
                         <p className="font-bold text-ink">{app.businessName}</p>
-                        <p className="text-[11px] text-ink-muted">{app.applicantName} • {app.phone}</p>
+                        <p className="text-xs text-ink-muted">{app.applicantName} • {app.phone}</p>
                       </td>
                       <td className="py-3.5 px-4">
                         <p className="font-semibold text-ink">{app.city || app.villageName}</p>
-                        <p className="text-[11px] text-ink-muted font-mono">{app.pincode ?? app.villageId}</p>
+                        <p className="text-xs text-ink-muted font-mono">{app.pincode ?? app.villageId}</p>
                       </td>
                       <td className="py-3.5 px-4">
                         <div className="flex flex-wrap gap-1">
@@ -269,7 +269,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
                           ))}
                         </div>
                         {app.businessType && (
-                          <span className="text-[10px] text-ink-muted mt-1 block">
+                          <span className="text-xs text-ink-muted mt-1 block">
                             {app.businessType.replace(/_/g, ' ')}
                           </span>
                         )}
@@ -290,7 +290,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
                           {STATUS_LABELS[app.status]}
                         </Badge>
                         {app.status === 'DRAFT' && app.progress && (
-                          <span className="text-[10px] text-ink-muted mt-1 block">{app.progress.percent}% set up</span>
+                          <span className="text-xs text-ink-muted mt-1 block">{app.progress.percent}% set up</span>
                         )}
                       </td>
                       <td className="py-3.5 px-4 text-right">
@@ -340,7 +340,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
                 <p className="text-xs text-ink-muted">Application ID</p>
                 <p className="text-sm font-mono font-bold text-ink">{selectedApp.referenceCode ?? selectedApp.id}</p>
                 {selectedApp.previousApplicationId && (
-                  <p className="text-[11px] text-ink-muted mt-0.5">
+                  <p className="text-xs text-ink-muted mt-0.5">
                     Carried over from{' '}
                     <span className="font-mono">
                       {applications.find((a) => a.id === selectedApp.previousApplicationId)?.referenceCode ?? 'a rejected registration'}
@@ -351,7 +351,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
               </div>
               <div className="flex flex-col items-end gap-1">
                 <Badge variant={statusVariant(selectedApp.status)}>{STATUS_LABELS[selectedApp.status]}</Badge>
-                {refreshingApp && <span className="text-[10px] text-ink-muted">Updating…</span>}
+                {refreshingApp && <span className="text-xs text-ink-muted">Updating…</span>}
               </div>
             </div>
 
@@ -359,13 +359,13 @@ export const AdminSellerApplicationsView: React.FC = () => {
               <div className="space-y-3 p-4 bg-info-soft rounded-xl border border-line">
                 <div>
                   <p className="text-xs font-bold text-ink">Not sent for review yet</p>
-                  <p className="text-[11px] text-ink-muted">
+                  <p className="text-xs text-ink-muted">
                     The partner started registering and has not finished. Call them on {selectedApp.phone} to help.
                   </p>
                 </div>
                 {selectedApp.progress && (
                   <div className="space-y-1.5">
-                    <p className="text-[11px] font-bold text-ink">Setup checklist · {selectedApp.progress.percent}% done</p>
+                    <p className="text-xs font-bold text-ink">Setup checklist · {selectedApp.progress.percent}% done</p>
                     <ul className="space-y-1">
                       {selectedApp.progress.steps.map((step) => (
                         <li key={step.key} className="flex items-center gap-2 text-xs">
@@ -381,7 +381,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
                   </div>
                 )}
                 <div className="space-y-1.5">
-                  <label htmlFor="assist-notes" className="text-[11px] font-bold text-ink block">
+                  <label htmlFor="assist-notes" className="text-xs font-bold text-ink block">
                     Notes for helping this partner (team only)
                   </label>
                   <textarea
@@ -397,9 +397,9 @@ export const AdminSellerApplicationsView: React.FC = () => {
                     className="w-full p-3 text-xs bg-card border border-line rounded-xl outline-none focus:border-brand"
                   />
                   <div className="flex items-center justify-end gap-2">
-                    {assistState === 'saved' && <span className="text-[11px] text-success font-semibold">Saved</span>}
+                    {assistState === 'saved' && <span className="text-xs text-success font-semibold">Saved</span>}
                     {assistState === 'error' && (
-                      <span className="text-[11px] text-error font-semibold" role="alert">
+                      <span className="text-xs text-error font-semibold" role="alert">
                         {lastApiError || 'Could not save the notes.'}
                       </span>
                     )}
@@ -467,7 +467,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
                 <h4 className="text-xs font-bold text-ink-muted uppercase tracking-wider">
                   2. Required Compliance Documents ({selectedApp.vertical})
                 </h4>
-                <span className="text-[10px] text-brand-ink font-bold">
+                <span className="text-xs text-brand-ink font-bold">
                   {getRequiredDocs(selectedApp).filter((d) => selectedApp.verifiedDocs?.[d]).length}/
                   {getRequiredDocs(selectedApp).length} Verified
                 </span>
@@ -492,7 +492,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
                         )}
                         <div>
                           <p className="text-xs font-bold text-ink">{DOC_LABELS[docCode]}</p>
-                          <p className="text-[11px] text-ink-muted">
+                          <p className="text-xs text-ink-muted">
                             {isVerified
                               ? 'Verified & Logged'
                               : uploaded?.status === 'REJECTED'
@@ -546,7 +546,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
                 Official Review Notes & Audit Remarks
               </label>
               {selectedApp.reviewNotes && (
-                <p className="text-[11px] text-ink-muted">
+                <p className="text-xs text-ink-muted">
                   Last note
                   {selectedApp.reviewedAt ? ` (${new Date(selectedApp.reviewedAt).toLocaleDateString('en-IN')})` : ''}:{' '}
                   {selectedApp.reviewNotes}
@@ -572,7 +572,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
             {/* Never sent for review (a draft, or a rejected draft): the server only allows rejecting it.
                 Approved: the store is open, so the decision can't change (suspend the store instead). */}
             {selectedApp.status === 'APPROVED' && (
-              <p className="pt-4 border-t border-line text-[11px] text-ink-muted">
+              <p className="pt-4 border-t border-line text-xs text-ink-muted">
                 Approved: the partner's store has been created. To stop it, suspend the store from Partners.
               </p>
             )}

@@ -75,7 +75,7 @@ export const OrderStatusWorkflowDropdown: React.FC<OrderStatusWorkflowDropdownPr
         aria-expanded={isOpen}
         aria-label={`Order status: ${currentMeta.label}. Click to change workflow status`}
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all whitespace-nowrap ${
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-all whitespace-nowrap ${
           currentMeta.bgClass
         } ${currentMeta.textClass} ${currentMeta.borderClass} ${
           disabled ? 'opacity-80 cursor-default' : `${currentMeta.hoverClass} cursor-pointer shadow-2xs`
@@ -100,10 +100,10 @@ export const OrderStatusWorkflowDropdown: React.FC<OrderStatusWorkflowDropdownPr
           } w-60 bg-card border border-line rounded-2xl shadow-xl py-1.5 z-50 animate-fade-in`}
         >
           <div className="px-3 py-1.5 border-b border-line flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
               {allowedKeys ? 'Admin actions' : 'Status Workflow'}
             </span>
-            <span className="text-[10px] font-semibold text-ink-subtle">
+            <span className="text-xs font-semibold text-ink-subtle">
               {fulfilmentMode === 'PICKUP' ? 'Pickup' : 'Delivery'}
             </span>
           </div>
@@ -136,7 +136,7 @@ export const OrderStatusWorkflowDropdown: React.FC<OrderStatusWorkflowDropdownPr
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold border ${opt.bgClass} ${opt.textClass} ${opt.borderClass}`}
+                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-bold border ${opt.bgClass} ${opt.textClass} ${opt.borderClass}`}
                     >
                       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${opt.dotClass}`} />
                       {displayLabel}
@@ -248,7 +248,7 @@ export const OrderStatusFilterDropdown: React.FC<OrderStatusFilterDropdownProps>
             }`}
           >
             <span>All Workflow Statuses</span>
-            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface-muted text-ink-muted">
+            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-surface-muted text-ink-muted">
               {totalCount}
             </span>
           </button>
@@ -274,13 +274,13 @@ export const OrderStatusFilterDropdown: React.FC<OrderStatusFilterDropdownProps>
                   }`}
                 >
                   <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${opt.bgClass} ${opt.textClass} ${opt.borderClass}`}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${opt.bgClass} ${opt.textClass} ${opt.borderClass}`}
                   >
                     <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${opt.dotClass}`} />
                     {opt.label}
                   </span>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-bold text-ink-muted">{count}</span>
+                    <span className="text-xs font-bold text-ink-muted">{count}</span>
                     {isSelected && <Check className={`w-3.5 h-3.5 ${opt.textClass}`} />}
                   </div>
                 </button>

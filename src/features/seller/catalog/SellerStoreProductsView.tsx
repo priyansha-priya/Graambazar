@@ -222,8 +222,8 @@ const AvailabilitySwitch: React.FC<{ product: StoreProduct; onToggle: () => Prom
       >
         <span className={`absolute top-1 h-5 w-5 rounded-full bg-card shadow transition-all ${product.isAvailable ? 'left-6' : 'left-1'}`} />
       </button>
-      <span className="mt-0.5 text-[10px] font-semibold text-ink-muted">{product.isAvailable ? 'Available' : 'Hidden'}</span>
-      {error && <span className="mt-0.5 max-w-[140px] text-right text-[10px] text-error-ink">{error}</span>}
+      <span className="mt-0.5 text-xs font-semibold text-ink-muted">{product.isAvailable ? 'Available' : 'Hidden'}</span>
+      {error && <span className="mt-0.5 max-w-[140px] text-right text-xs text-error-ink">{error}</span>}
     </div>
   );
 };
@@ -261,13 +261,13 @@ const ProductCard: React.FC<{ product: StoreProduct; category: string; onEdit: (
         {product.listing?.maxQtyPerOrder ? <span className="text-xs text-ink-muted">Max {product.listing.maxQtyPerOrder} per order</span> : null}
       </div>
       <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-        <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${approval.tone}`}>{approval.label}</span>
+        <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${approval.tone}`}>{approval.label}</span>
         <Button variant="secondary" size="sm" leftIcon={<Pencil className="h-3.5 w-3.5" />} onClick={onEdit}>
           Edit
         </Button>
       </div>
       {product.moderationStatus === 'REJECTED' && product.moderationNotes && (
-        <p className="rounded-lg bg-error-soft p-2 text-xs text-error-ink">Admin note: {product.moderationNotes}</p>
+        <p className="rounded-xl bg-error-soft p-2 text-xs text-error-ink">Admin note: {product.moderationNotes}</p>
       )}
       {product.moderationStatus === 'PENDING_REVIEW' && (
         <p className="text-xs text-ink-muted">Customers see this product after an admin approves it.</p>
@@ -337,7 +337,7 @@ const StockRow: React.FC<{ product: StoreProduct; onSave: (qty: number) => Promi
                 setValue(event.target.value);
                 setMessage(null);
               }}
-              className="h-10 w-20 rounded-lg border border-line px-2 text-right tabular-nums"
+              className="h-10 w-20 rounded-xl border border-line px-2 text-right tabular-nums"
             />
           </label>
           <span className="text-xs text-ink-muted">{stockUnit(product)}</span>

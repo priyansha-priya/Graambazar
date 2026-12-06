@@ -109,7 +109,7 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                 key={opt.key}
                 type="button"
                 onClick={() => handlePresetSwitch(opt.key)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                   datePreset === opt.key
                     ? 'bg-brand text-white shadow-xs'
                     : 'text-ink-muted hover:text-ink'
@@ -128,7 +128,7 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                 aria-label="Trend start date"
                 value={customFrom}
                 onChange={(e) => onCustomFromChange(e.target.value)}
-                className="text-xs bg-card border border-line rounded-lg px-2 py-1 text-ink outline-none focus:border-brand"
+                className="text-xs bg-card border border-line rounded-xl px-2 py-1 text-ink outline-none focus:border-brand"
               />
               <span className="text-xs text-ink-muted">to</span>
               <input
@@ -136,7 +136,7 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                 aria-label="Trend end date"
                 value={customTo}
                 onChange={(e) => onCustomToChange(e.target.value)}
-                className="text-xs bg-card border border-line rounded-lg px-2 py-1 text-ink outline-none focus:border-brand"
+                className="text-xs bg-card border border-line rounded-xl px-2 py-1 text-ink outline-none focus:border-brand"
               />
             </div>
           )}
@@ -166,7 +166,7 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                   key={opt.key}
                   type="button"
                   onClick={() => setGranularity(opt.key)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
+                  className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                     granularity === opt.key
                       ? 'bg-brand text-white'
                       : 'text-ink-muted hover:text-ink'
@@ -184,7 +184,7 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
               <p className="text-xs font-semibold text-ink">
                 No sales orders in selected date range
               </p>
-              <p className="text-[11px] text-ink-muted mt-0.5">
+              <p className="text-xs text-ink-muted mt-0.5">
                 Choose a broader window or clear custom dates to view live sales activity.
               </p>
             </div>
@@ -206,14 +206,14 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                     >
                       {/* Hover tooltip */}
                       <div
-                        className={`absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-1 rounded-lg bg-inverse text-white text-[10px] font-semibold whitespace-nowrap shadow-md pointer-events-none transition-opacity z-10 ${
+                        className={`absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-1 rounded-xl bg-inverse text-white text-xs font-semibold whitespace-nowrap shadow-md pointer-events-none transition-opacity z-10 ${
                           isHovered ? 'opacity-100' : 'opacity-0'
                         }`}
                       >
                         {bucket.label}: {formatINR(bucket.gmvPaise)} ({bucket.totalOrders} ord)
                       </div>
 
-                      <span className="text-[10px] font-bold text-ink mb-1 tabular-nums truncate max-w-full">
+                      <span className="text-xs font-bold text-ink mb-1 tabular-nums truncate max-w-full">
                         {formatINR(bucket.gmvPaise)}
                       </span>
 
@@ -226,7 +226,7 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                         />
                       </div>
 
-                      <span className="text-[10px] font-medium text-ink-muted mt-1.5 truncate max-w-full">
+                      <span className="text-xs font-medium text-ink-muted mt-1.5 truncate max-w-full">
                         {bucket.label}
                       </span>
                     </div>
@@ -253,7 +253,7 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-medium text-ink-muted">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium text-ink-muted">
               <span className="inline-flex items-center gap-1">
                 <span className="w-2.5 h-2.5 rounded-xs bg-success-fill" />
                 Completed
@@ -275,7 +275,7 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
               <p className="text-xs font-semibold text-ink">
                 No orders recorded in selected period
               </p>
-              <p className="text-[11px] text-ink-muted mt-0.5">
+              <p className="text-xs text-ink-muted mt-0.5">
                 Orders placed or updated within the date filter will appear here automatically.
               </p>
             </div>
@@ -309,7 +309,7 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                     >
                       {/* Hover tooltip */}
                       <div
-                        className={`absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-inverse text-white text-[10px] font-semibold whitespace-nowrap shadow-md pointer-events-none transition-opacity z-10 ${
+                        className={`absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-xl bg-inverse text-white text-xs font-semibold whitespace-nowrap shadow-md pointer-events-none transition-opacity z-10 ${
                           isHovered ? 'opacity-100' : 'opacity-0'
                         }`}
                       >
@@ -317,7 +317,7 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                         {bucket.pendingOrders} pend • {bucket.cancelledOrders} canc
                       </div>
 
-                      <span className="text-[10px] font-bold text-ink mb-1 tabular-nums">
+                      <span className="text-xs font-bold text-ink mb-1 tabular-nums">
                         {bucket.totalOrders}
                       </span>
 
@@ -353,7 +353,7 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                         </div>
                       </div>
 
-                      <span className="text-[10px] font-medium text-ink-muted mt-1.5 truncate max-w-full">
+                      <span className="text-xs font-medium text-ink-muted mt-1.5 truncate max-w-full">
                         {bucket.label}
                       </span>
                     </div>

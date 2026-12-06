@@ -21,7 +21,6 @@ import { useAdmin } from '../../contexts/AdminContext';
 import { AdminCustomerRecord } from '../../types/admin';
 import { KPICard } from '../../components/data-display/KPICard';
 import { Pagination } from '../../components/data-display/Pagination';
-import { Breadcrumbs } from '../../components/layout/Breadcrumbs';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
@@ -178,16 +177,8 @@ export const AdminCustomersView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in text-left">
-      {/* Breadcrumb + Header */}
+      {/* Header (the page's breadcrumb trail is drawn once, above every admin page) */}
       <div className="space-y-2">
-        <Breadcrumbs
-          items={[
-            { label: 'Admin Panel' },
-            { label: 'Operations' },
-            { label: 'Customer Management', active: true },
-          ]}
-        />
-
         <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1 flex-wrap">
@@ -345,7 +336,7 @@ export const AdminCustomersView: React.FC = () => {
         <>
           {/* Desktop Table */}
           <div className="hidden md:block bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto scroll-shadow-x">
               <table className="w-full text-xs text-left">
                 <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                   <tr>
@@ -375,11 +366,11 @@ export const AdminCustomersView: React.FC = () => {
                               <p className="font-bold text-ink group-hover:text-brand-ink transition-colors truncate">
                                 {c.name}
                               </p>
-                              <span className="text-[10px] font-mono text-ink-muted">
+                              <span className="text-xs font-mono text-ink-muted">
                                 {c.id}
                               </span>
                             </div>
-                            <p className="text-[11px] text-ink-muted truncate">
+                            <p className="text-xs text-ink-muted truncate">
                               {c.phone} &middot; {c.email}
                             </p>
                           </div>
@@ -390,7 +381,7 @@ export const AdminCustomersView: React.FC = () => {
                           <MapPin className="w-3 h-3 text-brand-ink shrink-0" />
                           {[c.city || c.villageName, c.pincode || c.villageId].filter(Boolean).join(' · ')}
                         </p>
-                        <p className="text-[11px] text-ink-muted truncate max-w-[210px]">
+                        <p className="text-xs text-ink-muted truncate max-w-[210px]">
                           {c.landmark}
                         </p>
                       </td>
@@ -464,7 +455,7 @@ export const AdminCustomersView: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-ink truncate">{c.name}</p>
-                      <p className="text-[11px] text-ink-muted truncate">
+                      <p className="text-xs text-ink-muted truncate">
                         {c.phone} • <span className="font-mono">{c.id}</span>
                       </p>
                     </div>
@@ -479,22 +470,22 @@ export const AdminCustomersView: React.FC = () => {
                     <MapPin className="w-3.5 h-3.5 text-brand-ink" />
                     {[c.city || c.villageName, c.pincode || c.villageId].filter(Boolean).join(' · ')}
                   </p>
-                  <p className="text-[11px] text-ink-muted mt-0.5">{c.landmark}</p>
+                  <p className="text-xs text-ink-muted mt-0.5">{c.landmark}</p>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 pt-1 text-center">
                   <div>
-                    <p className="text-[10px] text-ink-muted">Orders</p>
+                    <p className="text-xs text-ink-muted">Orders</p>
                     <p className="text-xs font-bold text-ink">{c.totalOrders}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-ink-muted">Spend</p>
+                    <p className="text-xs text-ink-muted">Spend</p>
                     <p className="text-xs font-bold text-brand-ink">
                       {formatINR(c.totalSpendPaise)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-ink-muted">Udhari</p>
+                    <p className="text-xs text-ink-muted">Udhari</p>
                     <p
                       className={`text-xs font-bold ${
                         c.udhariBalancePaise > 0 ? 'text-warning' : 'text-ink-muted'

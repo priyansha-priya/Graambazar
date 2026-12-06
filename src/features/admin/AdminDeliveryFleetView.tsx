@@ -191,7 +191,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
 
       {/* Fleet Table */}
       <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto scroll-shadow-x">
           <table className="w-full text-xs text-left">
             <thead className="bg-page text-ink-muted uppercase font-semibold border-b border-line">
               <tr>
@@ -209,7 +209,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
                 <tr key={d.id} className="hover:bg-page/80">
                   <td className="py-3.5 px-4">
                     <p className="font-bold text-ink">{d.name}</p>
-                    <p className="text-[11px] text-ink-muted">{d.phone}</p>
+                    <p className="text-xs text-ink-muted">{d.phone}</p>
                   </td>
                   <td className="py-3.5 px-4 font-semibold text-ink">
                     <span className="inline-flex items-center gap-1">
@@ -219,7 +219,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
                   </td>
                   <td className="py-3.5 px-4">
                     <p className="font-semibold text-ink">{d.vehicleType.replace('_', '-')}</p>
-                    <p className="text-[11px] text-ink-muted font-mono">{d.vehicleNumber || 'Non-motorized'}</p>
+                    <p className="text-xs text-ink-muted font-mono">{d.vehicleNumber || 'Non-motorized'}</p>
                   </td>
                   <td className="py-3.5 px-4">
                     <Badge variant={d.kycVerified ? 'success' : 'warning'} size="sm">

@@ -133,11 +133,11 @@ export const PlatformRevenueOverviewCard: React.FC<PlatformRevenueOverviewCardPr
               className="rounded-xl border border-line bg-page p-3.5 flex flex-col justify-between gap-2"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-ink-muted leading-tight">
+                <span className="text-xs font-semibold text-ink-muted leading-tight">
                   {item.label}
                 </span>
                 <div
-                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${item.tone}`}
+                  className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${item.tone}`}
                 >
                   <Icon className="w-3.5 h-3.5" />
                 </div>
@@ -146,14 +146,14 @@ export const PlatformRevenueOverviewCard: React.FC<PlatformRevenueOverviewCardPr
                 <p className={`text-lg font-black tabular-nums ${item.valueClass}`}>
                   {item.value}
                 </p>
-                <p className="text-[10px] text-ink-muted mt-1 leading-snug">{item.note}</p>
+                <p className="text-xs text-ink-muted mt-1 leading-snug">{item.note}</p>
               </div>
             </div>
           );
         })}
       </div>
 
-      <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-page border border-line text-[11px] text-ink-muted">
+      <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-page border border-line text-xs text-ink-muted">
         <Info className="w-3.5 h-3.5 text-info shrink-0" />
         <span>
           <strong>Accounting Rule:</strong> GMV represents gross customer order value and is strictly separated from Platform Revenue (Commission + Platform Fees). Refunds are deducted from partner payables and never counted as revenue.
@@ -219,7 +219,7 @@ export const RecentOrdersWidget: React.FC<RecentOrdersWidgetProps> = ({
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block overflow-x-auto">
+          <div className="hidden md:block overflow-x-auto scroll-shadow-x">
             <table className="w-full text-xs text-left">
               <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-y border-line">
                 <tr>
@@ -247,7 +247,7 @@ export const RecentOrdersWidget: React.FC<RecentOrdersWidgetProps> = ({
                       </td>
                       <td className="py-3 px-3">
                         <p className="font-semibold text-ink">{order.customerName}</p>
-                        <p className="text-[10px] text-ink-muted">{order.customerPhone}</p>
+                        <p className="text-xs text-ink-muted">{order.customerPhone}</p>
                       </td>
                       <td className="py-3 px-3 font-medium text-ink-muted max-w-[180px] truncate">
                         {order.sellerName}
@@ -295,7 +295,7 @@ export const RecentOrdersWidget: React.FC<RecentOrdersWidgetProps> = ({
                       {formatINR(order.totalPaise)}
                     </span>
                   </div>
-                  <div className="text-[11px] text-ink-muted">
+                  <div className="text-xs text-ink-muted">
                     <p className="font-semibold text-ink">{order.customerName}</p>
                     <p className="truncate">{order.sellerName}</p>
                   </div>
@@ -308,7 +308,7 @@ export const RecentOrdersWidget: React.FC<RecentOrdersWidgetProps> = ({
                         {payMeta?.label || order.paymentStatus}
                       </Badge>
                     </div>
-                    <span className="text-[10px] text-ink-muted">
+                    <span className="text-xs text-ink-muted">
                       {formatOrderDate(order.createdAt)}
                     </span>
                   </div>
@@ -379,7 +379,7 @@ export const TopSellingProductsWidget: React.FC<TopSellingProductsWidgetProps> =
                   {/* Visual Product Thumbnail / Rank Tile */}
                   <div className="relative w-11 h-11 rounded-xl bg-card border border-line flex items-center justify-center shrink-0">
                     <span className="text-xs font-black text-brand-ink">{initials}</span>
-                    <span className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-inverse text-white text-[10px] font-bold flex items-center justify-center">
+                    <span className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-inverse text-white text-xs font-bold flex items-center justify-center">
                       {idx + 1}
                     </span>
                   </div>
@@ -388,7 +388,7 @@ export const TopSellingProductsWidget: React.FC<TopSellingProductsWidgetProps> =
                     <p className="text-xs font-bold text-ink group-hover:text-brand-ink transition-colors truncate">
                       {item.productName}
                     </p>
-                    <p className="text-[11px] text-ink-muted truncate">
+                    <p className="text-xs text-ink-muted truncate">
                       {item.sellerName} • {item.categoryName}
                     </p>
                     <div className="flex items-center gap-1.5 mt-1 flex-wrap">
@@ -404,10 +404,10 @@ export const TopSellingProductsWidget: React.FC<TopSellingProductsWidgetProps> =
                   <p className="text-xs font-black text-ink tabular-nums">
                     {formatINR(item.revenuePaise)}
                   </p>
-                  <p className="text-[11px] text-ink-muted tabular-nums">
+                  <p className="text-xs text-ink-muted tabular-nums">
                     {item.unitsSold} unit{item.unitsSold !== 1 ? 's' : ''} sold
                   </p>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-brand-ink mt-0.5">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-ink mt-0.5">
                     <Eye className="w-3 h-3" /> Inspect
                   </span>
                 </div>
@@ -434,7 +434,7 @@ export const TopSellingProductsWidget: React.FC<TopSellingProductsWidgetProps> =
                 </Badge>
               </div>
               {inspectingProduct.productRecord?.sku && (
-                <span className="font-mono text-[11px] text-ink-muted">
+                <span className="font-mono text-xs text-ink-muted">
                   SKU: {inspectingProduct.productRecord.sku}
                 </span>
               )}
@@ -442,21 +442,21 @@ export const TopSellingProductsWidget: React.FC<TopSellingProductsWidgetProps> =
 
             <div className="grid grid-cols-2 gap-3 bg-page p-3.5 rounded-xl border border-line">
               <div>
-                <p className="text-[10px] text-ink-muted uppercase font-semibold">Partner</p>
+                <p className="text-xs text-ink-muted uppercase font-semibold">Partner</p>
                 <p className="font-bold text-ink mt-0.5">{inspectingProduct.sellerName}</p>
               </div>
               <div>
-                <p className="text-[10px] text-ink-muted uppercase font-semibold">Category</p>
+                <p className="text-xs text-ink-muted uppercase font-semibold">Category</p>
                 <p className="font-bold text-ink mt-0.5">{inspectingProduct.categoryName}</p>
               </div>
               <div>
-                <p className="text-[10px] text-ink-muted uppercase font-semibold">Units Sold</p>
+                <p className="text-xs text-ink-muted uppercase font-semibold">Units Sold</p>
                 <p className="font-bold text-ink mt-0.5">
                   {inspectingProduct.unitsSold} across {inspectingProduct.ordersCount} order(s)
                 </p>
               </div>
               <div>
-                <p className="text-[10px] text-ink-muted uppercase font-semibold">Order Revenue</p>
+                <p className="text-xs text-ink-muted uppercase font-semibold">Order Revenue</p>
                 <p className="font-bold text-brand-ink mt-0.5">
                   {formatINR(inspectingProduct.revenuePaise)}
                 </p>
@@ -466,7 +466,7 @@ export const TopSellingProductsWidget: React.FC<TopSellingProductsWidgetProps> =
             {inspectingProduct.productRecord && (
               <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl border border-line">
                 <div>
-                  <p className="text-[10px] text-ink-muted uppercase font-semibold">
+                  <p className="text-xs text-ink-muted uppercase font-semibold">
                     Catalog Selling Price
                   </p>
                   <p className="font-bold text-ink mt-0.5">
@@ -474,7 +474,7 @@ export const TopSellingProductsWidget: React.FC<TopSellingProductsWidgetProps> =
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-ink-muted uppercase font-semibold">
+                  <p className="text-xs text-ink-muted uppercase font-semibold">
                     Moderation Status
                   </p>
                   <p className="font-bold text-ink mt-0.5">
@@ -558,7 +558,7 @@ export const ServiceAreaSalesOverviewWidget: React.FC<ServiceAreaSalesOverviewWi
               <Award className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-ink">
+              <p className="text-xs font-semibold uppercase tracking-wider text-brand-ink">
                 Top Performing City
               </p>
               <p className="text-sm font-black text-ink">
@@ -573,7 +573,7 @@ export const ServiceAreaSalesOverviewWidget: React.FC<ServiceAreaSalesOverviewWi
             <p className="text-sm font-black text-ink">
               {formatINR(topArea.totalSalesPaise)}
             </p>
-            <p className="text-[11px] text-ink-muted">
+            <p className="text-xs text-ink-muted">
               {topArea.totalOrders} orders • {topArea.activeSellers} active partner(s)
             </p>
           </div>
@@ -592,7 +592,7 @@ export const ServiceAreaSalesOverviewWidget: React.FC<ServiceAreaSalesOverviewWi
                 <MapPin className="w-3.5 h-3.5 text-brand-ink shrink-0" />
                 <span className="font-bold text-ink truncate">{v.areaName}</span>
                 {v.district && (
-                  <span className="text-[10px] text-ink-muted hidden sm:inline">
+                  <span className="text-xs text-ink-muted hidden sm:inline">
                     {v.district}
                   </span>
                 )}
@@ -604,7 +604,7 @@ export const ServiceAreaSalesOverviewWidget: React.FC<ServiceAreaSalesOverviewWi
               </div>
               <div className="text-right shrink-0 font-bold text-ink tabular-nums">
                 {formatINR(v.totalSalesPaise)}{' '}
-                <span className="text-[11px] font-semibold text-ink-muted">
+                <span className="text-xs font-semibold text-ink-muted">
                   ({v.sharePct}%)
                 </span>
               </div>
@@ -617,7 +617,7 @@ export const ServiceAreaSalesOverviewWidget: React.FC<ServiceAreaSalesOverviewWi
               />
             </div>
 
-            <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] text-ink-muted">
+            <div className="flex items-center justify-between gap-2 flex-wrap text-xs text-ink-muted">
               <span className="inline-flex items-center gap-1">
                 <ShoppingBag className="w-3 h-3" />
                 <strong className="text-ink">{v.totalOrders}</strong> orders

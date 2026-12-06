@@ -494,7 +494,7 @@ export const AdminProductsView: React.FC = () => {
       ) : (
         <div className="space-y-4">
           <div className="bg-card rounded-2xl border border-line overflow-hidden shadow-xs">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto scroll-shadow-x">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-page border-b border-line text-xs font-bold uppercase tracking-wider text-ink-muted">
@@ -526,14 +526,14 @@ export const AdminProductsView: React.FC = () => {
                             <div>
                               <p className="font-bold text-ink">{prod.name}</p>
                               <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                                <span className="font-mono text-[11px] text-ink-muted">{prod.sku}</span>
+                                <span className="font-mono text-xs text-ink-muted">{prod.sku}</span>
                                 {prod.variants.length > 0 && (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-info-soft text-info px-1.5 py-0.5 rounded">
+                                  <span className="inline-flex items-center gap-1 text-xs font-semibold bg-info-soft text-info px-1.5 py-0.5 rounded">
                                     <Layers className="w-3 h-3" /> {prod.variants.length} SKUs
                                   </span>
                                 )}
                                 {prod.optionGroupIds.length > 0 && (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-warning-soft text-warning px-1.5 py-0.5 rounded">
+                                  <span className="inline-flex items-center gap-1 text-xs font-semibold bg-warning-soft text-warning px-1.5 py-0.5 rounded">
                                     <Sparkles className="w-3 h-3" /> {prod.optionGroupIds.length} Add-on Groups
                                   </span>
                                 )}
@@ -586,7 +586,7 @@ export const AdminProductsView: React.FC = () => {
                               type="button"
                               disabled={!canManage}
                               onClick={() => toggleProductAvailability(prod.id)}
-                              className={`text-[11px] font-semibold cursor-pointer ${
+                              className={`text-xs font-semibold cursor-pointer ${
                                 prod.isAvailable ? 'text-success' : 'text-error'
                               }`}
                             >
@@ -900,7 +900,7 @@ export const AdminProductsView: React.FC = () => {
               {form.variants.length > 0 && (
                 <div className="space-y-1.5 pt-1">
                   {form.variants.map((v) => (
-                    <div key={v.id} className="flex items-center justify-between px-3 py-2 bg-card border border-line rounded-lg text-xs">
+                    <div key={v.id} className="flex items-center justify-between px-3 py-2 bg-card border border-line rounded-xl text-xs">
                       <div>
                         <span className="font-bold text-ink">{v.label}</span>
                         <span className="ml-2 font-mono text-ink-muted">{v.sku}</span>

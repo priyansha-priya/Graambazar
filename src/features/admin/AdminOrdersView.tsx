@@ -14,7 +14,6 @@ import {
   RefreshCw,
   CheckCircle2,
   Calendar,
-  ChevronRight,
   Truck,
   Store,
   XCircle,
@@ -380,16 +379,8 @@ export const AdminOrdersView: React.FC = () => {
 
   return (
     <div className="space-y-5 animate-fade-in text-left">
-      {/* Breadcrumb + Header */}
+      {/* Header */}
       <div className="bg-card rounded-2xl border border-line p-5 shadow-xs space-y-4">
-        <div className="flex items-center gap-1.5 text-xs text-ink-muted font-medium">
-          <span>Admin Panel</span>
-          <ChevronRight className="w-3.5 h-3.5" />
-          <span>Operations</span>
-          <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-ink font-semibold">Order Management</span>
-        </div>
-
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -530,8 +521,8 @@ export const AdminOrdersView: React.FC = () => {
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-ink-muted">{card.label}</span>
-                <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${card.accent}`}>
+                <span className="text-xs font-semibold text-ink-muted">{card.label}</span>
+                <span className={`w-7 h-7 rounded-xl flex items-center justify-center ${card.accent}`}>
                   <Icon className="w-3.5 h-3.5" />
                 </span>
               </div>
@@ -546,7 +537,7 @@ export const AdminOrdersView: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
           {/* Status Workflow Dropdown Filter */}
           <div>
-            <label className="block text-[11px] font-bold text-ink-muted mb-1">
+            <label className="block text-xs font-bold text-ink-muted mb-1">
               Status Workflow
             </label>
             <OrderStatusFilterDropdown
@@ -561,7 +552,7 @@ export const AdminOrdersView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-ink-muted mb-1">Vertical</label>
+            <label className="block text-xs font-bold text-ink-muted mb-1">Vertical</label>
             <select
               value={verticalFilter}
               onChange={(e) => {
@@ -580,7 +571,7 @@ export const AdminOrdersView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-ink-muted mb-1">
+            <label className="block text-xs font-bold text-ink-muted mb-1">
               Delivery Pincode
             </label>
             <select
@@ -601,7 +592,7 @@ export const AdminOrdersView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-ink-muted mb-1">
+            <label className="block text-xs font-bold text-ink-muted mb-1">
               Payment Method
             </label>
             <select
@@ -615,12 +606,12 @@ export const AdminOrdersView: React.FC = () => {
               <option value="ALL">All Methods</option>
               <option value="COD">Cash on Delivery (COD)</option>
               <option value="SELLER_UPI">Partner UPI</option>
-              <option value="UDHAR">Village Udhari Credit</option>
+              <option value="UDHAR">Udhari credit</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-ink-muted mb-1">
+            <label className="block text-xs font-bold text-ink-muted mb-1">
               Payment Status
             </label>
             <select
@@ -643,7 +634,7 @@ export const AdminOrdersView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-ink-muted mb-1">
+            <label className="block text-xs font-bold text-ink-muted mb-1">
               Fulfillment Type
             </label>
             <select
@@ -661,7 +652,7 @@ export const AdminOrdersView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-ink-muted mb-1">Date Filter</label>
+            <label className="block text-xs font-bold text-ink-muted mb-1">Date Filter</label>
             <select
               value={dateRange}
               onChange={(e) => {
@@ -687,7 +678,7 @@ export const AdminOrdersView: React.FC = () => {
               <span>Date Range:</span>
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-[11px] text-ink-muted">From</label>
+              <label className="text-xs text-ink-muted">From</label>
               <input
                 type="date"
                 value={customFromDate}
@@ -695,11 +686,11 @@ export const AdminOrdersView: React.FC = () => {
                   setCustomFromDate(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs text-ink"
+                className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs text-ink"
               />
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-[11px] text-ink-muted">To</label>
+              <label className="text-xs text-ink-muted">To</label>
               <input
                 type="date"
                 value={customToDate}
@@ -707,7 +698,7 @@ export const AdminOrdersView: React.FC = () => {
                   setCustomToDate(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs text-ink"
+                className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs text-ink"
               />
             </div>
           </div>
@@ -730,7 +721,7 @@ export const AdminOrdersView: React.FC = () => {
             >
               <span>All Orders</span>
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                className={`text-xs px-1.5 py-0.5 rounded-full font-bold ${
                   statusFilter === 'ALL' ? 'bg-white/20 text-white' : 'bg-line text-ink-muted'
                 }`}
               >
@@ -758,7 +749,7 @@ export const AdminOrdersView: React.FC = () => {
                   <span className={`w-2 h-2 rounded-full shrink-0 ${opt.dotClass}`} />
                   <span>{opt.label}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                    className={`text-xs px-1.5 py-0.5 rounded-full font-bold ${
                       isSelected ? 'bg-card/70 text-ink' : 'bg-line text-ink-muted'
                     }`}
                   >
@@ -787,7 +778,7 @@ export const AdminOrdersView: React.FC = () => {
         {paginatedOrders.length > 0 ? (
           <>
             {/* Desktop / Tablet Table */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden md:block overflow-x-auto scroll-shadow-x">
               <table className="w-full text-xs text-left">
                 <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                   <tr>
@@ -828,7 +819,7 @@ export const AdminOrdersView: React.FC = () => {
                           <p className="font-mono font-bold text-ink group-hover:text-brand-ink transition-colors">
                             {order.orderNumber}
                           </p>
-                          <p className="text-[11px] text-ink-muted">
+                          <p className="text-xs text-ink-muted">
                             {new Date(order.createdAt).toLocaleDateString('en-IN', {
                               day: '2-digit',
                               month: 'short',
@@ -839,19 +830,19 @@ export const AdminOrdersView: React.FC = () => {
                               minute: '2-digit',
                             })}
                           </p>
-                          <p className="text-[10px] text-ink-subtle">
+                          <p className="text-xs text-ink-subtle">
                             {fin.totalQuantity} item{fin.totalQuantity !== 1 ? 's' : ''}
                           </p>
                         </td>
 
                         <td className="py-3.5 px-4">
                           <p className="font-bold text-ink">{order.customerName}</p>
-                          <p className="text-[11px] text-ink-muted">
+                          <p className="text-xs text-ink-muted">
                             {getDeliveryAddressParts(order)?.area || 'Store Pickup'} •{' '}
                             {getDeliveryAddressParts(order)?.recipientPhone || order.customerPhone}
                           </p>
                           {getDeliveryAddressParts(order)?.line && (
-                            <p className="text-[10px] text-ink-subtle truncate max-w-[180px]">
+                            <p className="text-xs text-ink-subtle truncate max-w-[180px]">
                               {getDeliveryAddressParts(order)?.line}
                             </p>
                           )}
@@ -864,7 +855,7 @@ export const AdminOrdersView: React.FC = () => {
                               {order.sellerName}
                             </span>
                           </div>
-                          <p className="text-[11px] text-ink-muted inline-flex items-center gap-1">
+                          <p className="text-xs text-ink-muted inline-flex items-center gap-1">
                             {order.fulfilmentMode === 'DELIVERY' ? (
                               <>
                                 <Truck className="w-3 h-3" /> Doorstep Delivery
@@ -880,12 +871,12 @@ export const AdminOrdersView: React.FC = () => {
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <p className="font-bold text-ink">{formatINR(order.totalPaise)}</p>
                           {fin.totalDiscountPaise > 0 && (
-                            <p className="text-[10px] font-semibold text-success">
+                            <p className="text-xs font-semibold text-success">
                               Saved {formatINR(fin.totalDiscountPaise)}
                             </p>
                           )}
                           {order.refundInfo && (
-                            <p className="text-[10px] font-semibold text-warning">
+                            <p className="text-xs font-semibold text-warning">
                               Refund: {formatINR(order.refundInfo.amountPaise)} (
                               {REFUND_STATUS_META[order.refundInfo.status].label})
                             </p>
@@ -926,7 +917,7 @@ export const AdminOrdersView: React.FC = () => {
                             />
                             {slaBreached && (
                               <span
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-soft text-error-ink border border-error-line text-[10px] font-bold"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-soft text-error-ink border border-error-line text-xs font-bold"
                                 title={`Food preparation exceeded ${platformSettings.foodPrepSlaMins} minute SLA`}
                               >
                                 <AlertTriangle className="w-3 h-3" />
@@ -935,7 +926,7 @@ export const AdminOrdersView: React.FC = () => {
                             )}
                           </div>
                           {order.returnInfo && order.status !== 'refunded' && (
-                            <p className="text-[10px] text-rose-800 dark:text-rose-300 font-medium mt-1">
+                            <p className="text-xs text-rose-800 dark:text-rose-300 font-medium mt-1">
                               {RETURN_STATUS_META[order.returnInfo.status].label}
                             </p>
                           )}
@@ -979,7 +970,7 @@ export const AdminOrdersView: React.FC = () => {
                         <p className="font-mono font-bold text-sm text-ink">
                           {order.orderNumber}
                         </p>
-                        <p className="text-[11px] text-ink-muted">
+                        <p className="text-xs text-ink-muted">
                           {order.customerName} • {getDeliveryAddressParts(order)?.area || 'Pickup'}
                         </p>
                       </div>

@@ -42,7 +42,7 @@ export const Pagination: React.FC<PaginationProps> = ({
         >
           Previous
         </Button>
-        <div className="px-2.5 py-1 font-semibold text-ink bg-surface-muted rounded-lg">
+        <div className="px-2.5 py-1 font-semibold text-ink bg-surface-muted rounded-xl">
           Page {currentPage} of {Math.max(1, totalPages)}
         </div>
         <Button

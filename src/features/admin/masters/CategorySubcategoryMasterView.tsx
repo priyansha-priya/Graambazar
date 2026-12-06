@@ -123,7 +123,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
             )}
             <div>
               <p className="font-bold text-ink">{cat.name}</p>
-              <p className="text-[11px] text-ink-muted">{cat.hindiName}</p>
+              <p className="text-xs text-ink-muted">{cat.hindiName}</p>
             </div>
           </div>
         ),
@@ -142,11 +142,11 @@ export const CategorySubcategoryMasterView: React.FC = () => {
           const parent = cat.parentId ? categoryMap.get(cat.parentId) : undefined;
           const subCount = childCountOf(cat.id);
           return parent ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
               Sub of {parent.name}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-muted text-ink-muted text-[10px] font-semibold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-muted text-ink-muted text-xs font-semibold">
               Root {subCount > 0 ? `(${subCount} sub)` : ''}
             </span>
           );
@@ -155,7 +155,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
       {
         key: 'linkedMasters',
         header: 'Linked Masters',
-        cellClassName: 'text-[11px] text-ink-muted',
+        cellClassName: 'text-xs text-ink-muted',
         render: (cat) => (
           <>
             <span className="font-semibold">{cat.attributeIds?.length || 0}</span> attrs •{' '}
@@ -312,13 +312,13 @@ export const CategorySubcategoryMasterView: React.FC = () => {
           <div className="space-y-5 text-xs text-left">
             <div className="p-4 bg-page rounded-xl border border-line grid grid-cols-2 gap-3">
               <div>
-                <p className="text-[11px] text-ink-muted">Vertical</p>
+                <p className="text-xs text-ink-muted">Vertical</p>
                 <div className="mt-1">
                   <VerticalBadge vertical={viewingCat.vertical} />
                 </div>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Status</p>
+                <p className="text-xs text-ink-muted">Status</p>
                 <div className="mt-1">
                   <Badge variant={viewingCat.isActive ? 'success' : 'neutral'} size="sm" dot>
                     {viewingCat.isActive ? 'Active' : 'Inactive'}
@@ -326,7 +326,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
                 </div>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Hierarchy</p>
+                <p className="text-xs text-ink-muted">Hierarchy</p>
                 <p className="font-bold text-ink mt-0.5">
                   {viewingCat.parentId
                     ? `Subcategory of ${categoryMap.get(viewingCat.parentId)?.name || viewingCat.parentId}`
@@ -334,7 +334,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Sort Priority & Products</p>
+                <p className="text-xs text-ink-muted">Sort Priority & Products</p>
                 <p className="font-bold text-ink mt-0.5">
                   #{viewingCat.sortOrder} • {productCountOf(viewingCat.id)} catalog items
                 </p>
@@ -342,7 +342,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                 Mapped Product Attributes ({viewingCat.attributeIds?.length || 0})
               </h4>
               <div className="flex flex-wrap gap-1.5">
@@ -362,7 +362,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                 Allowed Measurement Units ({viewingCat.allowedUnitIds?.length || 0})
               </h4>
               <div className="flex flex-wrap gap-1.5">
@@ -502,7 +502,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
                           attributeIds: toggleSelection(form.attributeIds, attr.id),
                         })
                       }
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                         selected
                           ? 'bg-brand text-white'
                           : 'bg-card text-ink-muted border border-line hover:border-brand'
@@ -536,7 +536,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
                         allowedUnitIds: toggleSelection(form.allowedUnitIds, unit.id),
                       })
                     }
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
+                    className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                       selected
                         ? 'bg-brand text-white'
                         : 'bg-card text-ink-muted border border-line hover:border-brand'

@@ -215,7 +215,7 @@ export const AdminCmsBannersView: React.FC = () => {
                   className="p-4 text-white space-y-1.5"
                   style={{ backgroundColor: b.accentColor || DEFAULT_BANNER_COLOR }}
                 >
-                  <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider opacity-90">
+                  <div className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider opacity-90">
                     <span>{b.placement.replace(/_/g, ' ')}</span>
                     <span>Priority #{b.priority}</span>
                   </div>
@@ -274,7 +274,7 @@ export const AdminCmsBannersView: React.FC = () => {
       {/* Tab 2: Featured Shops */}
       {activeTab === 'FEATURED' && (
         <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto scroll-shadow-x">
             <table className="w-full text-xs text-left">
               <thead className="bg-page text-ink-muted uppercase font-semibold border-b border-line">
                 <tr>
@@ -359,7 +359,7 @@ export const AdminCmsBannersView: React.FC = () => {
                 </p>
               </div>
 
-              <div className="pt-2 flex items-center justify-between text-[11px] text-ink-muted">
+              <div className="pt-2 flex items-center justify-between text-xs text-ink-muted">
                 <span>
                   Updated {pol.updatedAt} by {pol.updatedBy}
                 </span>

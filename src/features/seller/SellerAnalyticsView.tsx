@@ -206,21 +206,21 @@ export const SellerAnalyticsView: React.FC = () => {
     <div className="space-y-6 text-left animate-fade-in">
       {/* Header */}
       <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-1">
             <span className="text-xs uppercase font-bold tracking-wider text-ink-muted">Store analytics</span>
             <Badge variant="primary" size="sm">
               दुकान एनालिटिक्स
             </Badge>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 min-w-0">
             <h1 className="text-2xl font-bold text-ink">Store Analytics</h1>
             {stores.length > 1 && (
               <select
                 aria-label="Switch store"
                 value={store.id}
                 onChange={(e) => selectStore(e.target.value)}
-                className="text-xs font-semibold px-2.5 py-1 bg-surface-muted border border-line-strong rounded-lg outline-none text-ink cursor-pointer"
+                className="w-full sm:w-auto min-w-0 max-w-full sm:max-w-xs h-9 pointer-coarse:h-11 text-sm font-semibold px-3 bg-surface-muted border border-line-strong rounded-xl text-ink cursor-pointer"
               >
                 {stores.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -397,10 +397,10 @@ export const SellerAnalyticsView: React.FC = () => {
                         />
                       </div>
                       <div className="mt-2 text-center">
-                        <span className={`block text-[11px] font-bold ${isHovered ? 'text-brand-ink' : 'text-ink'}`}>
+                        <span className={`block text-xs font-bold ${isHovered ? 'text-brand-ink' : 'text-ink'}`}>
                           {days === 30 ? d.dateLabel.split(' ')[0] : d.shortDay}
                         </span>
-                        {days !== 30 && <span className="block text-[9px] text-ink-muted">{d.dateLabel.split(' ')[0]}</span>}
+                        {days !== 30 && <span className="block text-xs text-ink-muted">{d.dateLabel.split(' ')[0]}</span>}
                       </div>
                     </div>
                   );
@@ -460,10 +460,10 @@ export const SellerAnalyticsView: React.FC = () => {
                         <div className="flex items-center gap-6 shrink-0">
                           <div className="text-right">
                             <span className="text-xs font-bold text-ink block">{product.unitsSold} sold</span>
-                            <span className="text-[11px] font-bold text-brand-ink block">{formatINR(product.revenuePaise)}</span>
+                            <span className="text-xs font-bold text-brand-ink block">{formatINR(product.revenuePaise)}</span>
                           </div>
                           <div className="w-20 hidden sm:block">
-                            <div className="flex justify-between text-[10px] text-ink-muted font-semibold mb-1">
+                            <div className="flex justify-between text-xs text-ink-muted font-semibold mb-1">
                               <span>Share</span>
                               <span>{share}%</span>
                             </div>
@@ -494,7 +494,7 @@ export const SellerAnalyticsView: React.FC = () => {
                         <div className="w-full bg-line h-1.5 rounded-full overflow-hidden">
                           <div style={{ width: `${pct(count, totalOrders)}%` }} className="bg-brand h-full rounded-full" />
                         </div>
-                        <span className="text-[10px] text-ink-muted block">
+                        <span className="text-xs text-ink-muted block">
                           {count} orders · {formatINR(amountPaise)}
                         </span>
                       </div>

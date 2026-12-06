@@ -61,9 +61,9 @@ export const SellerOrderBell: React.FC<{ onOpenQueue: () => void }> = ({ onOpenQ
         aria-label={count > 0 ? `${count} new ${count === 1 ? 'order' : 'orders'} waiting` : 'New orders'}
         aria-expanded={open}
       >
-        <Bell className={`w-4 h-4 ${count > 0 ? 'animate-bounce' : ''}`} />
+        <Bell className="w-4 h-4" />
         {count > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-error-fill text-white text-[10px] font-extrabold flex items-center justify-center">
+          <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-error-fill text-white text-xs font-semibold flex items-center justify-center tabular-nums">
             {count}
           </span>
         )}
@@ -72,11 +72,11 @@ export const SellerOrderBell: React.FC<{ onOpenQueue: () => void }> = ({ onOpenQ
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-card rounded-2xl border border-line shadow-2xl z-50 overflow-hidden text-left">
+          <div className="popover-in absolute right-0 mt-2 w-80 sm:w-96 bg-card rounded-2xl border border-line shadow-lg z-50 overflow-hidden text-left">
             <div className="px-4 py-3 bg-page border-b border-line flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-xs font-extrabold text-ink">New orders</p>
-                <p className="text-[11px] text-ink-muted truncate">
+                <p className="text-xs text-ink-muted truncate">
                   {store ? `${store.name} · ${count} waiting to be accepted` : 'No store on this account'}
                 </p>
               </div>
@@ -84,7 +84,7 @@ export const SellerOrderBell: React.FC<{ onOpenQueue: () => void }> = ({ onOpenQ
                 <button
                   type="button"
                   onClick={openQueue}
-                  className="text-[11px] font-bold text-brand-ink hover:underline cursor-pointer shrink-0"
+                  className="text-xs font-bold text-brand-ink hover:underline cursor-pointer shrink-0"
                 >
                   Open Live Queue
                 </button>
@@ -104,16 +104,16 @@ export const SellerOrderBell: React.FC<{ onOpenQueue: () => void }> = ({ onOpenQ
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="w-2 h-2 rounded-full bg-error-fill shrink-0" />
-                            <span className="font-mono text-[11px] font-bold text-ink">{order.orderNumber}</span>
+                            <span className="font-mono text-xs font-bold text-ink">{order.orderNumber}</span>
                             <Badge variant="warning" size="sm">
                               {paymentMethodLabel(order.paymentMethod)}
                             </Badge>
                           </div>
-                          <p className="text-[11px] text-ink-muted mt-1">
+                          <p className="text-xs text-ink-muted mt-1">
                             {order.customerName} • {items} {items === 1 ? 'item' : 'items'} •{' '}
                             <strong className="text-brand-ink">{formatINR(order.totalPaise)}</strong>
                           </p>
-                          <p className="text-[11px] text-ink-subtle mt-0.5">
+                          <p className="text-xs text-ink-subtle mt-0.5">
                             {formatOrderTime(order.createdAt)} · {order.fulfilmentMode === 'PICKUP' ? 'Pickup' : 'Delivery'}
                           </p>
                         </div>
@@ -134,7 +134,7 @@ export const SellerOrderBell: React.FC<{ onOpenQueue: () => void }> = ({ onOpenQ
                         )}
                       </div>
                       {error?.orderNumber === order.orderNumber && (
-                        <p className="mt-1.5 text-[11px] text-error font-medium" role="alert">
+                        <p className="mt-1.5 text-xs text-error font-medium" role="alert">
                           {error.message}
                         </p>
                       )}
