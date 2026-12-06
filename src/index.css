@@ -27,9 +27,9 @@ body {
   }
 }
 
-/* Tapping buttons and links never starts a text selection. */
+/* Tapping buttons and tabs never starts a text selection. Not [role='button']: those are rows and
+   cards (admin orders, store cards) whose text people copy. */
 button,
-[role='button'],
 [role='tab'] {
   -webkit-user-select: none;
   user-select: none;

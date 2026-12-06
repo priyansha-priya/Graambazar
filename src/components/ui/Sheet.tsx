@@ -29,6 +29,9 @@ export const Sheet: React.FC<SheetProps> = ({ onClose, label, className = '', ch
     panelRef.current?.focus();
 
     const onKey = (event: KeyboardEvent) => {
+      // A dialog opened on top (e.g. the replace-cart prompt) handles its own keys.
+      const modals = document.querySelectorAll('[aria-modal="true"]');
+      if (modals[modals.length - 1] !== panelRef.current) return;
       if (event.key === 'Escape') {
         onCloseRef.current();
         return;
