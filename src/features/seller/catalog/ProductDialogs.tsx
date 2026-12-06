@@ -12,7 +12,7 @@ const toPaise = (rupees: string) => (rupees.trim() === '' ? undefined : Math.rou
 const toNumber = (value: string) => (value.trim() === '' ? undefined : Number(value));
 const rupees = (paise: number | undefined) => (paise === undefined ? '' : (paise / 100).toFixed(2));
 
-const inputClass = 'mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm';
+const inputClass = 'mt-1 w-full rounded-xl border border-line px-3 py-2 text-sm';
 
 const Field: React.FC<{ label: string; hint?: string; children: React.ReactNode }> = ({ label, hint, children }) => (
   <label className="block text-sm font-medium text-ink">

@@ -228,7 +228,7 @@ export const AdminSupportView: React.FC = () => {
       {/* Disputes Table */}
       <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
         {filteredCases.length > 0 ? (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto scroll-shadow-x">
             <table className="w-full text-xs text-left">
               <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                 <tr>
@@ -246,11 +246,11 @@ export const AdminSupportView: React.FC = () => {
                   <tr key={c.id} className="hover:bg-page/80 transition-colors">
                     <td className="py-3.5 px-4">
                       <p className="font-mono font-bold text-ink">{c.id}</p>
-                      <p className="text-[11px] font-mono text-ink-muted">{c.orderId}</p>
+                      <p className="text-xs font-mono text-ink-muted">{c.orderId}</p>
                     </td>
                     <td className="py-3.5 px-4">
                       <p className="font-bold text-ink">{c.customerName}</p>
-                      <p className="text-[11px] text-ink-muted">{c.customerPhone}</p>
+                      <p className="text-xs text-ink-muted">{c.customerPhone}</p>
                     </td>
                     <td className="py-3.5 px-4">
                       <p className="font-semibold text-ink mb-0.5">{c.sellerName}</p>
@@ -276,7 +276,7 @@ export const AdminSupportView: React.FC = () => {
                     <td className="py-3.5 px-4">
                       <p className="font-bold text-ink">{formatINR(c.amountPaise)}</p>
                       {c.approvedRefundPaise !== undefined && (
-                        <p className="text-[10px] font-semibold text-brand-ink">
+                        <p className="text-xs font-semibold text-brand-ink">
                           Refund: {formatINR(c.approvedRefundPaise)}
                         </p>
                       )}
@@ -361,7 +361,7 @@ export const AdminSupportView: React.FC = () => {
                   Disputed: {formatINR(selectedCase.amountPaise)}
                 </span>
               </div>
-              <p className="text-xs text-ink leading-relaxed italic bg-card p-3 rounded-lg border border-error-line">
+              <p className="text-xs text-ink leading-relaxed italic bg-card p-3 rounded-xl border border-error-line">
                 "{selectedCase.description}"
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-ink-muted">
@@ -381,14 +381,14 @@ export const AdminSupportView: React.FC = () => {
                 <span className="text-ink-muted">Respondent Merchant:</span>
                 <p className="font-bold text-ink text-sm">{selectedCase.sellerName}</p>
               </div>
-              <span className="font-mono text-[11px] text-ink-muted">{selectedCase.sellerId}</span>
+              <span className="font-mono text-xs text-ink-muted">{selectedCase.sellerId}</span>
             </div>
 
             {/* Optional Partial / Full Refund Input */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-ink flex items-center justify-between">
                 <span>Approved Refund / Shop Credit Amount (₹)</span>
-                <span className="text-[11px] font-normal text-ink-muted">
+                <span className="text-xs font-normal text-ink-muted">
                   Max: {formatINR(selectedCase.amountPaise)}
                 </span>
               </label>
@@ -409,7 +409,7 @@ export const AdminSupportView: React.FC = () => {
                   className="w-full h-10 pl-9 pr-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand disabled:opacity-60"
                 />
               </div>
-              <p className="text-[11px] text-ink-muted">
+              <p className="text-xs text-ink-muted">
                 Used when clicking "Approve Shop Credit / Refund". Supports partial item refunds without cancelling the full order.
               </p>
             </div>

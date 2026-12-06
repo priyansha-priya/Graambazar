@@ -24,7 +24,7 @@ const STOCK: Record<StockState, { label: string; tone: string }> = {
   IN: { label: 'In stock', tone: 'text-success-ink' },
   LOW: { label: 'Low stock', tone: 'text-warning' },
   OUT: { label: 'Out of stock', tone: 'text-error-ink' },
-  UNTRACKED: { label: 'Stock not tracked', tone: 'text-ink-muted' },
+  UNTRACKED: { label: 'Made to order', tone: 'text-ink-muted' },
 };
 
 /** Catalog listings count whole packs; other products use their unit (kg, plate, …). */
@@ -117,7 +117,7 @@ export const SellerStoreProductsView: React.FC<{ mode: Mode; onRequireAuth?: () 
             </button>
           )}
         </label>
-        <div role="group" aria-label="Filter" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label="Filter" className="-mx-1 flex max-w-full gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pb-0">
           {mode === 'CATALOG'
             ? (['ALL', 'APPROVED', 'PENDING_REVIEW', 'REJECTED'] as ApprovalFilter[]).map((key) => (
                 <FilterChip key={key} active={approval === key} onClick={() => setApproval(key)}>
@@ -185,13 +185,33 @@ const FilterChip: React.FC<{ active: boolean; onClick: () => void; children: Rea
     type="button"
     aria-pressed={active}
     onClick={onClick}
-    className={`min-h-[40px] rounded-full border px-3 text-xs font-bold cursor-pointer ${
-      active ? 'border-brand bg-brand-soft text-brand-ink' : 'border-line bg-card text-ink'
+    className={`min-h-10 pointer-coarse:min-h-11 shrink-0 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-colors cursor-pointer ${
+      active ? 'border-brand bg-brand-soft text-brand-ink' : 'border-line bg-card text-ink hover:bg-surface-muted'
     }`}
   >
     {children}
   </button>
 );
+
+/** Product photo (catalog listings have one), else a calm neutral tile. */
+const ProductThumb: React.FC<{ product: StoreProduct }> = ({ product }) => {
+  // A photo that fails to load falls back to the neutral tile instead of a broken-image icon.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const url = product.listing?.imageUrl;
+  return url && url !== failedUrl ? (
+    <img
+      src={url}
+      alt=""
+      loading="lazy"
+      onError={() => setFailedUrl(url)}
+      className="h-12 w-12 shrink-0 rounded-xl border border-line bg-surface-muted object-contain"
+    />
+  ) : (
+    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-ink-subtle" aria-hidden="true">
+      <Package className="h-5 w-5" />
+    </span>
+  );
+};
 
 /** On / off switch for "customers can order this now". */
 const AvailabilitySwitch: React.FC<{ product: StoreProduct; onToggle: () => Promise<void> }> = ({ product, onToggle }) => {
@@ -216,14 +236,22 @@ const AvailabilitySwitch: React.FC<{ product: StoreProduct; onToggle: () => Prom
             setBusy(false);
           }
         }}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors cursor-pointer disabled:opacity-60 ${
-          product.isAvailable ? 'bg-brand' : 'bg-line-strong'
-        }`}
+        className="-my-2 -mr-1 flex h-11 w-14 shrink-0 items-center justify-center cursor-pointer disabled:opacity-60"
       >
-        <span className={`absolute top-1 h-5 w-5 rounded-full bg-card shadow transition-all ${product.isAvailable ? 'left-6' : 'left-1'}`} />
+        {/* 44 px tap area around the 28 px track. */}
+        <span
+          aria-hidden="true"
+          className={`relative h-7 w-12 rounded-full transition-colors ${product.isAvailable ? 'bg-brand' : 'bg-line-strong'}`}
+        >
+          <span
+            className={`absolute top-1 left-1 h-5 w-5 rounded-full bg-card shadow-xs transition-[translate] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] ${
+              product.isAvailable ? 'translate-x-5' : 'translate-x-0'
+            }`}
+          />
+        </span>
       </button>
-      <span className="mt-0.5 text-[10px] font-semibold text-ink-muted">{product.isAvailable ? 'Available' : 'Hidden'}</span>
-      {error && <span className="mt-0.5 max-w-[140px] text-right text-[10px] text-error-ink">{error}</span>}
+      <span className="mt-0.5 text-xs font-semibold text-ink-muted">{product.isAvailable ? 'Available' : 'Hidden'}</span>
+      {error && <span className="mt-0.5 max-w-[140px] text-right text-xs text-error-ink">{error}</span>}
     </div>
   );
 };
@@ -239,8 +267,9 @@ const ProductCard: React.FC<{ product: StoreProduct; category: string; onEdit: (
   return (
     <article className="flex h-full flex-col gap-2 rounded-2xl border border-line bg-card p-4">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="font-bold text-ink">{product.name}</p>
+        <ProductThumb product={product} />
+        <div className="min-w-0 flex-1">
+          <p className="font-bold text-ink [overflow-wrap:anywhere]">{product.name}</p>
           {product.hindiName && <p className="text-xs text-ink-muted">{product.hindiName}</p>}
           <p className="mt-0.5 truncate text-xs text-ink-muted">
             {category}
@@ -261,13 +290,18 @@ const ProductCard: React.FC<{ product: StoreProduct; category: string; onEdit: (
         {product.listing?.maxQtyPerOrder ? <span className="text-xs text-ink-muted">Max {product.listing.maxQtyPerOrder} per order</span> : null}
       </div>
       <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-        <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${approval.tone}`}>{approval.label}</span>
+        {/* Approved is the normal state: only waiting or rejected products get a label. */}
+        {product.moderationStatus !== 'APPROVED' ? (
+          <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${approval.tone}`}>{approval.label}</span>
+        ) : (
+          <span />
+        )}
         <Button variant="secondary" size="sm" leftIcon={<Pencil className="h-3.5 w-3.5" />} onClick={onEdit}>
           Edit
         </Button>
       </div>
       {product.moderationStatus === 'REJECTED' && product.moderationNotes && (
-        <p className="rounded-lg bg-error-soft p-2 text-xs text-error-ink">Admin note: {product.moderationNotes}</p>
+        <p className="rounded-xl bg-error-soft p-2 text-xs text-error-ink">Admin note: {product.moderationNotes}</p>
       )}
       {product.moderationStatus === 'PENDING_REVIEW' && (
         <p className="text-xs text-ink-muted">Customers see this product after an admin approves it.</p>
@@ -309,12 +343,16 @@ const StockRow: React.FC<{ product: StoreProduct; onSave: (qty: number) => Promi
 
   return (
     <article className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-card p-4">
+      <ProductThumb product={product} />
       <div className="min-w-0 flex-1 basis-40">
-        <p className="truncate font-bold text-ink">{product.name}</p>
-        <p className={`text-xs font-semibold ${stock.tone}`}>
-          {stock.label}
-          {product.lowStockThreshold !== undefined && tracked ? ` · alert at ${product.lowStockThreshold}` : ''}
-        </p>
+        <p className="line-clamp-2 font-bold text-ink [overflow-wrap:anywhere]">{product.name}</p>
+        {/* Untracked products say "Made to order" once, on the right. */}
+        {tracked && (
+          <p className={`text-xs font-semibold ${stock.tone}`}>
+            {stock.label}
+            {product.lowStockThreshold !== undefined ? ` · alert at ${product.lowStockThreshold}` : ''}
+          </p>
+        )}
         {message && <p className={`text-xs ${message.ok ? 'text-brand-ink' : 'text-error-ink'}`}>{message.text}</p>}
       </div>
       {tracked ? (
@@ -337,7 +375,7 @@ const StockRow: React.FC<{ product: StoreProduct; onSave: (qty: number) => Promi
                 setValue(event.target.value);
                 setMessage(null);
               }}
-              className="h-10 w-20 rounded-lg border border-line px-2 text-right tabular-nums"
+              className="h-10 w-20 rounded-xl border border-line px-2 text-right tabular-nums"
             />
           </label>
           <span className="text-xs text-ink-muted">{stockUnit(product)}</span>

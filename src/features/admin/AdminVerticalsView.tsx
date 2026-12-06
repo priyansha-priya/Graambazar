@@ -229,7 +229,7 @@ export const AdminVerticalsView: React.FC = () => {
                     </div>
                     <div>
                       <h3 className="font-bold text-sm text-ink">{vertical.name}</h3>
-                      <p className="text-[11px] text-ink-muted">{vertical.hindiName}</p>
+                      <p className="text-xs text-ink-muted">{vertical.hindiName}</p>
                     </div>
                   </div>
 
@@ -253,12 +253,12 @@ export const AdminVerticalsView: React.FC = () => {
 
                 {/* Special Domain Rules */}
                 <div className="pt-2 border-t border-line space-y-1.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-ink-subtle">
+                  <p className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
                     Domain Rules & Attributes:
                   </p>
                   <div className="space-y-1">
                     {vertical.specialRules.map((rule, idx) => (
-                      <div key={idx} className="flex items-center gap-1.5 text-[11px] text-ink-muted">
+                      <div key={idx} className="flex items-center gap-1.5 text-xs text-ink-muted">
                         <CheckCircle2 className="w-3.5 h-3.5 text-brand-ink shrink-0" />
                         <span>{rule}</span>
                       </div>

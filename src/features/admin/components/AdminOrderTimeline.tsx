@@ -267,7 +267,7 @@ export const AdminOrderTimeline: React.FC<AdminOrderTimelineProps> = ({ order })
           <h4 className="text-xs font-bold text-ink uppercase tracking-wider">
             Order Fulfillment & Post-Order Timeline
           </h4>
-          <p className="text-[11px] text-ink-muted mt-0.5">
+          <p className="text-xs text-ink-muted mt-0.5">
             Chronological milestones derived from live order history & operational actions
           </p>
         </div>
@@ -342,13 +342,13 @@ export const AdminOrderTimeline: React.FC<AdminOrderTimelineProps> = ({ order })
                       </Badge>
                     )}
                     {node.actorRole && node.state !== 'pending' && (
-                      <span className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-surface-muted text-ink-muted">
+                      <span className="text-xs font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-surface-muted text-ink-muted">
                         {node.actorRole}
                       </span>
                     )}
                   </div>
 
-                  <div className="text-[11px] font-mono text-ink-muted shrink-0">
+                  <div className="text-xs font-mono text-ink-muted shrink-0">
                     {node.timestamp ? (
                       <span title={formatDateTime(node.timestamp)}>
                         {formatDateTime(node.timestamp)}{' '}
@@ -360,9 +360,9 @@ export const AdminOrderTimeline: React.FC<AdminOrderTimelineProps> = ({ order })
                   </div>
                 </div>
 
-                <p className="text-[11px] text-ink-muted mt-0.5">{node.description}</p>
+                <p className="text-xs text-ink-muted mt-0.5">{node.description}</p>
                 {node.note && (
-                  <p className="text-[11px] text-ink-muted bg-page border border-line rounded-lg px-2.5 py-1.5 mt-1.5">
+                  <p className="text-xs text-ink-muted bg-page border border-line rounded-xl px-2.5 py-1.5 mt-1.5">
                     {node.note}
                   </p>
                 )}

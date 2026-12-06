@@ -9,6 +9,8 @@ export interface PaginationProps {
   pageSize: number;
   onPageChange: (page: number) => void;
   className?: string;
+  /** Drawn as the bottom row of a table card (top border only, no own card). */
+  inCard?: boolean;
 }
 
 export const Pagination: React.FC<PaginationProps> = ({
@@ -18,13 +20,16 @@ export const Pagination: React.FC<PaginationProps> = ({
   pageSize,
   onPageChange,
   className = '',
+  inCard = false,
 }) => {
   const startItem = totalRecords === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const endItem = Math.min(currentPage * pageSize, totalRecords);
 
   return (
     <div
-      className={`flex flex-col sm:flex-row items-center justify-between gap-4 py-3 px-4 bg-card border border-line rounded-xl text-xs text-ink-muted ${className}`}
+      className={`flex flex-col sm:flex-row items-center justify-between gap-4 py-3 px-4 bg-card text-xs text-ink-muted ${
+        inCard ? 'border-t border-line' : 'border border-line rounded-xl'
+      } ${className}`}
     >
       <div>
         Showing <span className="font-semibold text-ink">{startItem}</span> to{' '}
@@ -42,7 +47,7 @@ export const Pagination: React.FC<PaginationProps> = ({
         >
           Previous
         </Button>
-        <div className="px-2.5 py-1 font-semibold text-ink bg-surface-muted rounded-lg">
+        <div className="px-2.5 py-1 font-semibold text-ink bg-surface-muted rounded-xl">
           Page {currentPage} of {Math.max(1, totalPages)}
         </div>
         <Button

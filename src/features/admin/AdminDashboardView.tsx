@@ -4,30 +4,21 @@
  */
 
 import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
-  AlertTriangle,
   ArrowRight,
-  ArrowUpRight,
-  Ban,
   CalendarClock,
   CheckCircle,
-  CheckCircle2,
+  ChevronRight,
   Clock,
   Eye,
-  FileWarning,
   IndianRupee,
-  MapPin,
-  Package,
-  PackageCheck,
-  PackageX,
   Receipt,
+  Search,
   ShieldCheck,
-  ShoppingBag,
   Star,
   Store,
   UserCheck,
-  Users,
-  Wallet,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
 import { MasterSellerRecord } from '../../types/admin';
@@ -35,7 +26,8 @@ import { Order } from '../../types/order';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { KPICard } from '../../components/data-display/KPICard';
-import { Breadcrumbs } from '../../components/layout/Breadcrumbs';
+import { PageHeader } from '../../components/layout/PageHeader';
+import { adminPath } from '../../routing/routes';
 import { VerticalBadge } from './components/VerticalBadge';
 import { formatINR } from '../../utils/currency';
 import { AdminViewType } from '../../components/layout/AdminSidebar';
@@ -96,10 +88,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     refundLedger,
     applications,
     pendingProductsCount,
-    pendingApplicationsCount,
     serviceAreas,
     openSupportCasesCount,
-    offers,
     reviews,
     auditLogs,
     updateSellerStatus,
@@ -123,6 +113,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     action: SellerGovernanceActionType;
   } | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const navigate = useNavigate();
 
   const showFeedback = (msg: string) => {
     setFeedback(msg);
@@ -192,9 +184,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         kpis,
         pendingProductsCount,
         openSupportCasesCount,
+        applicationsInReview: applications.filter((a) => a.status === 'PENDING_REVIEW').length,
         reviews,
       }),
-    [kpis, pendingProductsCount, openSupportCasesCount, reviews]
+    [kpis, pendingProductsCount, openSupportCasesCount, applications, reviews]
   );
 
   const recentActivities = useMemo(
@@ -217,199 +210,100 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
   const foodFssaiRate = foodSellers.length
     ? Math.round((foodSellers.filter((s) => s.fssaiVerified).length / foodSellers.length) * 100)
     : 100;
-
-  // All 18 required business KPIs grouped into 3 consistent rows using shared KPICard
-  const activeProductPct =
-    kpis.totalProducts > 0
-      ? Math.round((kpis.activeProducts / kpis.totalProducts) * 100)
-      : 0;
   const activeSellerPct =
     kpis.totalSellers > 0
       ? Math.round((kpis.activeSellers / kpis.totalSellers) * 100)
       : 0;
 
-  const kpiGroups: { title: string; tiles: DashboardKpiTile[] }[] = [
+  // The figures an admin checks first; the rest lives on each screen.
+  const keyTiles: DashboardKpiTile[] = [
     {
-      title: 'Orders & Gross Merchandise Value',
-      tiles: [
-        {
-          label: 'Total GMV',
-          value: formatINR(kpis.totalGmvPaise),
-          helper: 'Settlement ledger gross sales',
-          icon: IndianRupee,
-          iconBg: 'bg-brand-soft text-brand-ink',
-          targetView: 'PAYOUTS',
-          actionLabel: 'Finance',
-        },
-        {
-          label: 'Total Orders',
-          value: kpis.totalOrders.toLocaleString('en-IN'),
-          helper: `${kpis.returnedOrRefundedOrders} returned / refunded`,
-          icon: ShoppingBag,
-          iconBg: 'bg-info-soft text-info',
-          targetView: 'ORDERS',
-          actionLabel: 'Orders',
-        },
-        {
-          label: "Today's Orders",
-          value: kpis.todaysOrders.toLocaleString('en-IN'),
-          helper: 'Placed on current calendar day',
-          icon: CalendarClock,
-          iconBg: 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300',
-          targetView: 'ORDERS',
-          actionLabel: 'Orders',
-        },
-        {
-          label: 'Completed Orders',
-          value: kpis.completedOrders.toLocaleString('en-IN'),
-          helper: 'Delivered & fulfilled',
-          icon: CheckCircle2,
-          iconBg: 'bg-success-soft text-success',
-          targetView: 'ORDERS',
-          actionLabel: 'Orders',
-        },
-        {
-          label: 'Pending Orders',
-          value: kpis.pendingOrders.toLocaleString('en-IN'),
-          helper: 'Active fulfillment pipeline',
-          icon: Clock,
-          iconBg: 'bg-warning-soft text-warning',
-          targetView: 'ORDERS',
-          actionLabel: 'Orders',
-        },
-        {
-          label: 'Cancelled Orders',
-          value: kpis.cancelledOrders.toLocaleString('en-IN'),
-          helper: 'Cancelled, rejected & failed',
-          icon: Ban,
-          iconBg: 'bg-error-soft text-error',
-          targetView: 'ORDERS',
-          actionLabel: 'Orders',
-        },
-      ],
+      label: "Today's orders",
+      value: kpis.todaysOrders.toLocaleString('en-IN'),
+      helper: `${kpis.totalOrders.toLocaleString('en-IN')} orders in all`,
+      icon: CalendarClock,
+      iconBg: 'bg-info-soft text-info',
+      targetView: 'ORDERS',
+      actionLabel: 'Orders',
     },
     {
-      title: 'Customers, Partners & Service Areas',
-      tiles: [
-        {
-          label: 'Total Customers',
-          value: kpis.totalCustomers.toLocaleString('en-IN'),
-          helper: 'Registered customers',
-          icon: Users,
-          iconBg: 'bg-info-soft text-info',
-          targetView: 'CUSTOMERS',
-          actionLabel: 'Customers',
-        },
-        {
-          label: 'Active Customers',
-          value: kpis.activeCustomers.toLocaleString('en-IN'),
-          helper: `${kpis.totalCustomers - kpis.activeCustomers} blocked / inactive`,
-          icon: UserCheck,
-          iconBg: 'bg-success-soft text-success',
-          targetView: 'CUSTOMERS',
-          actionLabel: 'Customers',
-        },
-        {
-          label: 'Total Partners',
-          value: kpis.totalSellers.toLocaleString('en-IN'),
-          helper: 'Registered partner stores',
-          icon: Store,
-          iconBg: 'bg-surface-muted text-ink-muted',
-          targetView: 'SELLERS',
-          actionLabel: 'Partners',
-        },
-        {
-          label: 'Active Partners',
-          value: kpis.activeSellers.toLocaleString('en-IN'),
-          badgeText: `${activeSellerPct}% live`,
-          helper: `Live across ${activeVerticalsCount} verticals`,
-          icon: ShieldCheck,
-          iconBg: 'bg-brand-soft text-brand-ink',
-          targetView: 'SELLERS',
-          actionLabel: 'Partners',
-        },
-        {
-          label: 'Pending Partner KYC',
-          value: kpis.pendingSellerKyc.toLocaleString('en-IN'),
-          helper: `${kpis.pendingApplicationsCount} onboarding app(s)`,
-          icon: FileWarning,
-          iconBg: 'bg-warning-soft text-warning',
-          targetView:
-            kpis.pendingSellerKyc > 0 ? 'SELLERS' : 'APPLICATIONS',
-          actionLabel: 'Review KYC',
-        },
-        {
-          label: 'Service Areas',
-          value: kpis.totalServiceAreas.toLocaleString('en-IN'),
-          helper: `${kpis.activeServiceAreas} active service areas`,
-          icon: MapPin,
-          iconBg: 'bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300',
-          targetView: 'SELLER_COVERAGE',
-          actionLabel: 'Coverage',
-        },
-      ],
+      label: 'Orders in progress',
+      value: kpis.pendingOrders.toLocaleString('en-IN'),
+      helper: `${kpis.cancelledOrders.toLocaleString('en-IN')} cancelled or failed`,
+      icon: Clock,
+      iconBg: 'bg-warning-soft text-warning',
+      targetView: 'ORDERS',
+      actionLabel: 'Orders',
     },
     {
-      title: 'Catalog & Platform Finance',
-      tiles: [
-        {
-          label: 'Total Products',
-          value: kpis.totalProducts.toLocaleString('en-IN'),
-          helper: `${pendingProductsCount} pending moderation`,
-          icon: Package,
-          iconBg: 'bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300',
-          targetView: 'PRODUCTS',
-          actionLabel: 'Products',
-        },
-        {
-          label: 'Active Products',
-          value: kpis.activeProducts.toLocaleString('en-IN'),
-          badgeText: `${activeProductPct}% live`,
-          helper: 'Visible in customer storefront',
-          icon: PackageCheck,
-          iconBg: 'bg-success-soft text-success',
-          targetView: 'PRODUCTS',
-          actionLabel: 'Products',
-        },
-        {
-          label: 'Inactive Products',
-          value: kpis.inactiveProducts.toLocaleString('en-IN'),
-          helper: 'Hidden or disabled SKUs',
-          icon: PackageX,
-          iconBg: 'bg-surface-muted text-ink-muted',
-          targetView: 'PRODUCTS',
-          actionLabel: 'Products',
-        },
-        {
-          label: 'Platform Commission Revenue',
-          value: formatINR(kpis.finance.totalCommissionPaise),
-          helper: `Net earnings ${formatINR(kpis.finance.netPlatformEarningsPaise)}`,
-          icon: Receipt,
-          iconBg: 'bg-brand-soft text-brand-ink',
-          targetView: 'PAYOUTS',
-          actionLabel: 'Finance',
-        },
-        {
-          label: 'Pending Payments',
-          value: formatINR(kpis.finance.pendingPaymentsPaise),
-          helper: `${kpis.finance.pendingPaymentsCount} pending transaction(s)`,
-          icon: Clock,
-          iconBg: 'bg-warning-soft text-warning',
-          targetView: 'PAYOUTS',
-          actionLabel: 'Payments',
-        },
-        {
-          label: 'Pending Partner Settlements',
-          value: formatINR(kpis.finance.pendingSellerSettlementsPaise),
-          helper: `${kpis.finance.pendingSellerSettlementsCount} batch(es) pending`,
-          icon: Wallet,
-          iconBg: 'bg-orange-50 dark:bg-orange-500/15 text-warning',
-          targetView: 'PAYOUTS',
-          actionLabel: 'Settlements',
-        },
-      ],
+      label: 'Total GMV',
+      value: formatINR(kpis.totalGmvPaise),
+      helper: 'Gross sales',
+      icon: IndianRupee,
+      iconBg: 'bg-brand-soft text-brand-ink',
+      targetView: 'PAYOUTS',
+      actionLabel: 'Finance',
+    },
+    {
+      label: 'Commission revenue',
+      value: formatINR(kpis.finance.totalCommissionPaise),
+      helper: `Net earnings ${formatINR(kpis.finance.netPlatformEarningsPaise)}`,
+      icon: Receipt,
+      iconBg: 'bg-brand-soft text-brand-ink',
+      targetView: 'PAYOUTS',
+      actionLabel: 'Finance',
+    },
+    {
+      label: 'Active partners',
+      value: kpis.activeSellers.toLocaleString('en-IN'),
+      badgeText: `${activeSellerPct}% live`,
+      helper: `${kpis.totalSellers.toLocaleString('en-IN')} registered`,
+      icon: Store,
+      iconBg: 'bg-success-soft text-success',
+      targetView: 'SELLERS',
+      actionLabel: 'Partners',
+    },
+    {
+      label: 'Active customers',
+      value: kpis.activeCustomers.toLocaleString('en-IN'),
+      helper: `${kpis.totalCustomers.toLocaleString('en-IN')} registered`,
+      icon: UserCheck,
+      iconBg: 'bg-success-soft text-success',
+      targetView: 'CUSTOMERS',
+      actionLabel: 'Customers',
     },
   ];
+
+  // Find an order, partner or customer straight from the dashboard (the first phone task).
+  const query = searchQuery.trim().toLowerCase();
+  const orderMatches = useMemo(
+    () =>
+      query.length < 2
+        ? []
+        : orders
+            .filter(
+              (o) =>
+                o.orderNumber.toLowerCase().includes(query) ||
+                o.customerName.toLowerCase().includes(query) ||
+                (o.customerPhone || '').includes(query)
+            )
+            .slice(0, 5),
+    [orders, query]
+  );
+  const partnerMatches = useMemo(
+    () =>
+      query.length < 2
+        ? []
+        : sellers
+            .filter(
+              (s) =>
+                s.name.toLowerCase().includes(query) ||
+                s.ownerName.toLowerCase().includes(query) ||
+                (s.phone || '').includes(query)
+            )
+            .slice(0, 5),
+    [sellers, query]
+  );
 
   // Governance modal submission (for actions triggered inside Seller360Drawer)
   const handleConfirmGovernance = (
@@ -448,60 +342,17 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
   };
 
   return (
-    <div className="space-y-6 animate-fade-in text-left">
-      {/* Breadcrumb */}
-      <Breadcrumbs
-        items={[
-          { label: 'Admin Panel' },
-          { label: 'Dashboard', active: true },
-        ]}
+    <div className="space-y-6 text-left">
+      <PageHeader
+        title="Dashboard"
+        description={`${activeVerticalsCount} live sections · ${kpis.activeServiceAreas} active service areas`}
       />
 
-      {/* Preserved Top Operations Banner */}
-      <div className="p-6 bg-gradient-to-r from-slate-900 via-slate-800 to-brand-hover text-white rounded-2xl shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-2 flex-wrap">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              Universal Marketplace Active
-            </span>
-            <span className="text-xs text-slate-300">
-              {activeVerticalsCount} Live Verticals • {kpis.activeServiceAreas} Active Service Areas
-            </span>
-          </div>
-          <h1 className="text-2xl font-black tracking-tight text-white">
-            Tazgo Operations Control Center
-          </h1>
-          <p className="text-xs text-slate-300 mt-1 max-w-2xl">
-            Real-time overview of orders, partners, customers, service-area coverage, multi-vertical sales, and platform revenue across Tazgo.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {pendingApplicationsCount > 0 && (
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => onNavigate('APPLICATIONS')}
-              leftIcon={<AlertTriangle className="w-3.5 h-3.5" />}
-            >
-              {pendingApplicationsCount} KYC App{pendingApplicationsCount > 1 ? 's' : ''} Pending
-            </Button>
-          )}
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => onNavigate('ORDERS')}
-            rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
-          >
-            Manage Orders
-          </Button>
-        </div>
-      </div>
-
-      {/* Feedback Banner */}
       {feedback && (
-        <div className="p-3.5 bg-success-soft border border-success-line text-success-ink text-xs font-semibold rounded-xl flex items-center justify-between gap-2">
+        <div
+          role="status"
+          className="p-3.5 bg-success-soft border border-success-line text-success-ink text-xs font-semibold rounded-xl flex items-center justify-between gap-2"
+        >
           <div className="flex items-center gap-2">
             <CheckCircle className="w-4 h-4 text-success shrink-0" />
             <span>{feedback}</span>
@@ -509,44 +360,121 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="text-success hover:text-success-ink text-[11px] font-bold cursor-pointer"
+            className="min-h-10 px-2 text-success-ink text-xs font-bold cursor-pointer"
           >
             Dismiss
           </button>
         </div>
       )}
 
-      {/* SECTION 1 — Comprehensive Business KPI Overview (18 Shared KPICard Tiles, Clickable Navigation) */}
-      <div className="space-y-4">
-        {kpiGroups.map((group) => (
-          <div key={group.title} className="space-y-2">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-ink-muted px-0.5">
-              {group.title}
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3">
-              {group.tiles.map((tile) => {
-                const Icon = tile.icon;
-                return (
-                  <KPICard
-                    key={tile.label}
-                    title={tile.label}
-                    value={tile.value}
-                    badgeText={tile.badgeText}
-                    helperText={tile.helper}
-                    icon={<Icon className="w-4 h-4" />}
-                    iconBgClass={tile.iconBg}
-                    size="sm"
-                    onClick={() => onNavigate(tile.targetView)}
-                    actionLabel={tile.actionLabel}
-                  />
-                );
-              })}
+      <PendingAdminActionsWidget alerts={pendingAlerts} onNavigate={onNavigate} />
+
+      <section className="bg-card rounded-2xl border border-line p-4 shadow-xs space-y-3">
+        <label htmlFor="dashboard-search" className="block text-sm font-bold text-ink">
+          Find an order, partner or customer
+        </label>
+        <div className="relative">
+          <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            id="dashboard-search"
+            type="search"
+            inputMode="search"
+            autoComplete="off"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Order number, name or phone…"
+            className="w-full h-10 pointer-coarse:h-11 pl-10 pr-4 bg-page border border-line rounded-xl text-base sm:text-xs text-ink outline-none focus:border-brand focus:bg-card"
+          />
+        </div>
+        {query.length >= 2 && (
+          <div className="grid gap-3 md:grid-cols-2">
+            <div className="space-y-1">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-ink-muted">Orders</h3>
+              {orderMatches.length === 0 ? (
+                <p className="text-xs text-ink-muted py-2">No orders match.</p>
+              ) : (
+                <ul className="divide-y divide-line">
+                  {orderMatches.map((o) => (
+                    <li key={o.id}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedOrderId(o.id)}
+                        className="w-full min-h-10 pointer-coarse:min-h-11 py-2 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-page"
+                      >
+                        <span className="min-w-0">
+                          <span className="block text-xs font-bold text-ink">{o.orderNumber}</span>
+                          <span className="block text-xs text-ink-muted truncate">
+                            {o.customerName} · {o.sellerName}
+                          </span>
+                        </span>
+                        <span className="flex items-center gap-1 shrink-0 text-xs font-bold text-ink tabular-nums">
+                          {formatINR(o.totalPaise)}
+                          <ChevronRight className="w-4 h-4 text-ink-subtle" />
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
+            <div className="space-y-1">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-ink-muted">Partners</h3>
+              {partnerMatches.length === 0 ? (
+                <p className="text-xs text-ink-muted py-2">No partners match.</p>
+              ) : (
+                <ul className="divide-y divide-line">
+                  {partnerMatches.map((s) => (
+                    <li key={s.id}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSellerId(s.id)}
+                        className="w-full min-h-10 pointer-coarse:min-h-11 py-2 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-page"
+                      >
+                        <span className="min-w-0">
+                          <span className="block text-xs font-bold text-ink truncate">{s.name}</span>
+                          <span className="block text-xs text-ink-muted truncate">
+                            {s.ownerName} · {s.phone}
+                          </span>
+                        </span>
+                        <ChevronRight className="w-4 h-4 text-ink-subtle shrink-0" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate(adminPath('CUSTOMERS'), { state: { q: searchQuery.trim() } })}
+              className="md:col-span-2 min-h-10 pointer-coarse:min-h-11 px-3 rounded-xl border border-line bg-page text-xs font-bold text-brand-ink flex items-center justify-between gap-2 cursor-pointer hover:border-line-strong"
+            >
+              <span className="truncate">Search customers for “{searchQuery.trim()}”</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
+            </button>
           </div>
-        ))}
+        )}
+      </section>
+
+      <div className="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-3">
+        {keyTiles.map((tile) => {
+          const Icon = tile.icon;
+          return (
+            <KPICard
+              key={tile.label}
+              title={tile.label}
+              value={tile.value}
+              badgeText={tile.badgeText}
+              helperText={tile.helper}
+              icon={<Icon className="w-4 h-4" />}
+              iconBgClass={tile.iconBg}
+              size="sm"
+              onClick={() => onNavigate(tile.targetView)}
+              actionLabel={tile.actionLabel}
+            />
+          );
+        })}
       </div>
 
-      {/* SECTION 2 — Dynamic Sales & Order Trends */}
       <DashboardTrendsSection
         orders={orders}
         datePreset={datePreset}
@@ -557,12 +485,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         onCustomToChange={setCustomTo}
       />
 
-      {/* SECTION 8 — Platform Revenue Overview (Reconciled with Payments & Finance) */}
-      <PlatformRevenueOverviewCard finance={kpis.finance} onNavigate={onNavigate} />
+      <RecentOrdersWidget
+        orders={orders}
+        onSelectOrder={(order) => setSelectedOrderId(order.id)}
+        onViewAll={() => onNavigate('ORDERS')}
+      />
 
-      {/* ROW 3 — Seller Performance + Top Selling Products */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <section className="xl:col-span-7 bg-card rounded-2xl border border-line p-5 shadow-xs space-y-4">
+      {/* Top partners and top products sit side by side only on wide screens */}
+      <div className="grid grid-cols-1 2xl:grid-cols-12 gap-6 items-start">
+        <section className="2xl:col-span-7 bg-card rounded-2xl border border-line p-5 shadow-xs space-y-4">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 className="text-sm font-bold text-ink">Top Partners Performance</h2>
@@ -581,7 +512,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           </div>
 
           {/* Desktop Table */}
-          <div className="hidden md:block overflow-x-auto">
+          <div className="hidden md:block overflow-x-auto scroll-shadow-x">
             <table className="w-full text-xs text-left">
               <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-y border-line">
                 <tr>
@@ -611,7 +542,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                         <p className="font-bold text-ink group-hover:text-brand-ink transition-colors">
                           {seller.name}
                         </p>
-                        <p className="text-[11px] text-ink-muted">
+                        <p className="text-xs text-ink-muted">
                           {seller.villageName} • {seller.ownerName}
                         </p>
                       </td>
@@ -623,12 +554,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                       </td>
                       <td className="py-3 px-2.5 text-center whitespace-nowrap">
                         {row.avgRating > 0 ? (
-                          <span className="inline-flex items-center gap-1 font-bold text-ink bg-warning-soft border border-warning-line/70 px-2 py-0.5 rounded-full text-[11px]">
+                          <span className="inline-flex items-center gap-1 font-bold text-ink bg-warning-soft border border-warning-line/70 px-2 py-0.5 rounded-full text-xs">
                             <Star className="w-3 h-3 fill-accent text-accent-ink" />
                             {row.avgRating.toFixed(1)}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-ink-muted">New</span>
+                          <span className="text-xs text-ink-muted">New</span>
                         )}
                       </td>
                       <td className="py-3 px-2.5 text-right tabular-nums whitespace-nowrap">
@@ -678,7 +609,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-ink truncate">{seller.name}</p>
-                      <p className="text-[11px] text-ink-muted">
+                      <p className="text-xs text-ink-muted">
                         {seller.villageName} • {seller.ownerName}
                       </p>
                     </div>
@@ -688,23 +619,23 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   </div>
                   <div className="grid grid-cols-4 gap-2 pt-2 border-t border-line text-center">
                     <div>
-                      <p className="text-[10px] text-ink-muted">Orders</p>
+                      <p className="text-xs text-ink-muted">Orders</p>
                       <p className="text-xs font-bold text-ink">{row.totalOrders}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-ink-muted">Sales</p>
+                      <p className="text-xs text-ink-muted">Sales</p>
                       <p className="text-xs font-bold text-ink">
                         {formatINR(row.totalSalesPaise)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-ink-muted">Rating</p>
+                      <p className="text-xs text-ink-muted">Rating</p>
                       <p className="text-xs font-bold text-ink">
                         {row.avgRating > 0 ? `★ ${row.avgRating.toFixed(1)}` : 'New'}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-ink-muted">Active SKUs</p>
+                      <p className="text-xs text-ink-muted">Active SKUs</p>
                       <p className="text-xs font-bold text-ink">{row.activeProductCount}</p>
                     </div>
                   </div>
@@ -714,7 +645,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
           </div>
         </section>
 
-        <div className="xl:col-span-5">
+        <div className="2xl:col-span-5">
           <TopSellingProductsWidget
             products={topSellingProducts}
             onViewAll={() => onNavigate('PRODUCTS')}
@@ -722,24 +653,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         </div>
       </div>
 
-      {/* ROW 4 — Recent Orders + Pending Admin Actions */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <div className="xl:col-span-8">
-          <RecentOrdersWidget
-            orders={orders}
-            onSelectOrder={(order) => setSelectedOrderId(order.id)}
-            onViewAll={() => onNavigate('ORDERS')}
-          />
-        </div>
-        <div className="xl:col-span-4">
-          <PendingAdminActionsWidget
-            alerts={pendingAlerts}
-            onNavigate={onNavigate}
-          />
-        </div>
-      </div>
+      <PlatformRevenueOverviewCard finance={kpis.finance} onNavigate={onNavigate} />
 
-      {/* ROW 5 — Service-area Sales Overview + Business Vertical Overview */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
         <ServiceAreaSalesOverviewWidget
           serviceAreas={serviceAreaSales}
@@ -777,7 +692,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                   </div>
                   <div className="text-right font-bold text-ink tabular-nums">
                     {formatINR(v.gmvPaise)}{' '}
-                    <span className="text-[11px] font-semibold text-ink-muted">
+                    <span className="text-xs font-semibold text-ink-muted">
                       ({v.pct}%)
                     </span>
                   </div>
@@ -788,7 +703,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
                     style={{ width: `${Math.max(v.pct, v.activeSellersCount > 0 ? 4 : 0)}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-between flex-wrap gap-2 text-[11px] text-ink-muted">
+                <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-ink-muted">
                   <span>
                     <strong className="text-ink">{v.ordersCount}</strong> orders •{' '}
                     <strong className="text-ink">{v.productCount}</strong> products
@@ -802,8 +717,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
             ))}
           </div>
 
-          {/* Preserved Compliance Strip */}
-          <div className="pt-3 border-t border-line flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="pt-3 border-t border-line flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2 text-ink-muted">
               <ShieldCheck className="w-4 h-4 text-brand-ink" />
               <span>
@@ -823,80 +737,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
         </section>
       </div>
 
-      {/* ROW 6 — Recent Platform Activity Feed + Preserved Universal Master Shortcuts */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <div className="xl:col-span-8">
-          <RecentActivityFeedWidget
-            activities={recentActivities}
-            onOpenOrder={(orderId) => setSelectedOrderId(orderId)}
-            onOpenSeller={(sellerId) => setSelectedSellerId(sellerId)}
-            onNavigate={onNavigate}
-          />
-        </div>
-
-        {/* Preserved Dynamic Governance Shortcuts */}
-        <section className="xl:col-span-4 bg-card rounded-2xl border border-line p-5 shadow-xs space-y-4">
-          <h2 className="text-sm font-bold text-ink">Universal Master Shortcuts</h2>
-
-          <div className="space-y-2">
-            {[
-              {
-                view: 'PRODUCTS' as AdminViewType,
-                title: 'Universal Products & Moderation',
-                subtitle: `${products.length} SKUs across all verticals`,
-                badge: pendingProductsCount > 0 ? `${pendingProductsCount} Review` : undefined,
-                badgeVariant: 'warning' as const,
-              },
-              {
-                view: 'MASTER_CATEGORIES' as AdminViewType,
-                title: 'Category & Subcategory Master',
-                subtitle: `${categories.length} taxonomy nodes across verticals`,
-              },
-              {
-                view: 'MASTER_UNITS' as AdminViewType,
-                title: 'Unit & Measurement Master',
-                subtitle: 'Standard & rural units (kg, pav, plate, bori)',
-              },
-              {
-                view: 'SELLER_COVERAGE' as AdminViewType,
-                title: 'Partner Coverage',
-                subtitle: `${kpis.activeServiceAreas} active of ${serviceAreas.length} shop pincodes`,
-              },
-              {
-                view: 'OFFERS' as AdminViewType,
-                title: 'Offers & Coupons Master',
-                subtitle: `${offers.filter((o) => o.isActive).length} active promotions`,
-              },
-              {
-                view: 'UDHARI' as AdminViewType,
-                title: 'Udhari / Village Credit Monitor',
-                subtitle: 'Partner-segregated khata oversight',
-              },
-            ].map((item) => (
-              <button
-                key={item.view}
-                type="button"
-                onClick={() => onNavigate(item.view)}
-                className="w-full flex items-center justify-between p-3 rounded-xl bg-page hover:bg-surface-muted border border-line transition-colors cursor-pointer text-left group"
-              >
-                <div>
-                  <p className="text-xs font-bold text-ink group-hover:text-brand-ink transition-colors">
-                    {item.title}
-                  </p>
-                  <p className="text-[11px] text-ink-muted">{item.subtitle}</p>
-                </div>
-                {item.badge ? (
-                  <Badge variant={item.badgeVariant || 'primary'} size="sm">
-                    {item.badge}
-                  </Badge>
-                ) : (
-                  <ArrowUpRight className="w-4 h-4 text-ink-subtle" />
-                )}
-              </button>
-            ))}
-          </div>
-        </section>
-      </div>
+      <RecentActivityFeedWidget
+        activities={recentActivities}
+        onOpenOrder={(orderId) => setSelectedOrderId(orderId)}
+        onOpenSeller={(sellerId) => setSelectedSellerId(sellerId)}
+        onNavigate={onNavigate}
+      />
 
       {/* Reused Existing Order Detail Drawer */}
       <AdminOrderDetailDrawer

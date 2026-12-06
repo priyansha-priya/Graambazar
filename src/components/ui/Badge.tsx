@@ -12,15 +12,8 @@ export interface BadgeProps {
   children: ReactNode;
 }
 
-export const Badge: React.FC<BadgeProps> = ({
-  variant = 'neutral',
-  size = 'md',
-  dot = false,
-  pulsing = false,
-  className = '',
-  children,
-}) => {
-  const variantStyles: Record<BadgeVariant, { bg: string; text: string; dotColor: string }> = {
+/** Badge colours per variant; status pills built outside `Badge` (menus, chips) reuse these. */
+export const BADGE_TONES: Record<BadgeVariant, { bg: string; text: string; dotColor: string }> = {
     success: {
       bg: 'bg-success-soft border border-success-line',
       text: 'text-success-ink',
@@ -51,14 +44,22 @@ export const Badge: React.FC<BadgeProps> = ({
       text: 'text-brand-ink',
       dotColor: 'bg-brand',
     },
-  };
+};
 
+export const Badge: React.FC<BadgeProps> = ({
+  variant = 'neutral',
+  size = 'md',
+  dot = false,
+  pulsing = false,
+  className = '',
+  children,
+}) => {
   const sizeStyles: Record<BadgeSize, string> = {
     sm: 'text-xs px-2 py-0.5 font-medium gap-1',
     md: 'text-xs px-2.5 py-1 font-semibold gap-1.5',
   };
 
-  const current = variantStyles[variant];
+  const current = BADGE_TONES[variant];
 
   return (
     <span

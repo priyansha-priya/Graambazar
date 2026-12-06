@@ -129,7 +129,7 @@ export const Seller360TabOrders: React.FC<Seller360TabOrdersProps> = ({
         {datePreset === 'CUSTOM' && (
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <div className="flex items-center gap-1.5">
-              <label className="text-[11px] font-semibold text-ink-muted">From</label>
+              <label className="text-xs font-semibold text-ink-muted">From</label>
               <input
                 type="date"
                 value={customFrom}
@@ -137,11 +137,11 @@ export const Seller360TabOrders: React.FC<Seller360TabOrdersProps> = ({
                   setCustomFrom(e.target.value);
                   setPage(1);
                 }}
-                className="h-8 px-2 bg-card border border-line rounded-lg text-xs"
+                className="h-8 px-2 bg-card border border-line rounded-xl text-xs"
               />
             </div>
             <div className="flex items-center gap-1.5">
-              <label className="text-[11px] font-semibold text-ink-muted">To</label>
+              <label className="text-xs font-semibold text-ink-muted">To</label>
               <input
                 type="date"
                 value={customTo}
@@ -149,7 +149,7 @@ export const Seller360TabOrders: React.FC<Seller360TabOrdersProps> = ({
                   setCustomTo(e.target.value);
                   setPage(1);
                 }}
-                className="h-8 px-2 bg-card border border-line rounded-lg text-xs"
+                className="h-8 px-2 bg-card border border-line rounded-xl text-xs"
               />
             </div>
           </div>
@@ -183,9 +183,9 @@ export const Seller360TabOrders: React.FC<Seller360TabOrdersProps> = ({
         <>
           {/* Desktop Table */}
           <div className="hidden md:block bg-card rounded-2xl border border-line overflow-hidden">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto scroll-shadow-x">
               <table className="w-full text-xs text-left">
-                <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-[11px]">
+                <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-xs">
                   <tr>
                     <th className="py-3 px-3.5">Order ID &amp; Date</th>
                     <th className="py-3 px-3.5">Customer</th>
@@ -215,17 +215,17 @@ export const Seller360TabOrders: React.FC<Seller360TabOrdersProps> = ({
                       >
                         <td className="py-3 px-3.5 whitespace-nowrap">
                           <p className="font-mono font-bold text-brand-ink">{o.orderNumber}</p>
-                          <p className="text-[11px] text-ink-muted">{formatDateTime(o.createdAt)}</p>
+                          <p className="text-xs text-ink-muted">{formatDateTime(o.createdAt)}</p>
                         </td>
                         <td className="py-3 px-3.5">
                           <p className="font-semibold text-ink">{o.customerName}</p>
-                          <p className="text-[11px] text-ink-muted">{o.customerPhone}</p>
+                          <p className="text-xs text-ink-muted">{o.customerPhone}</p>
                         </td>
                         <td className="py-3 px-3.5 max-w-[200px]">
                           <p className="text-ink truncate">
                             {o.items.map((i) => `${i.productName} ×${i.requestedQuantity}`).join(', ')}
                           </p>
-                          <p className="text-[11px] text-ink-muted">{o.items.length} item(s)</p>
+                          <p className="text-xs text-ink-muted">{o.items.length} item(s)</p>
                         </td>
                         <td className="py-3 px-3.5 text-right font-bold text-ink whitespace-nowrap">
                           {formatINR(o.totalPaise)}
@@ -249,7 +249,7 @@ export const Seller360TabOrders: React.FC<Seller360TabOrdersProps> = ({
                             )}
                             <span>{o.fulfilmentMode === 'DELIVERY' ? 'Delivery' : 'Pickup'}</span>
                           </div>
-                          <p className="text-[10px] text-ink-muted">{getFulfillmentStatus(o)}</p>
+                          <p className="text-xs text-ink-muted">{getFulfillmentStatus(o)}</p>
                         </td>
                         <td
                           className="py-3 px-3.5 text-right whitespace-nowrap"
@@ -292,7 +292,7 @@ export const Seller360TabOrders: React.FC<Seller360TabOrdersProps> = ({
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="font-mono font-bold text-brand-ink">{o.orderNumber}</p>
-                      <p className="text-[11px] text-ink-muted">{formatDateTime(o.createdAt)}</p>
+                      <p className="text-xs text-ink-muted">{formatDateTime(o.createdAt)}</p>
                     </div>
                     <p className="font-black text-sm text-ink">{formatINR(o.totalPaise)}</p>
                   </div>

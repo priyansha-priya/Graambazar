@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowRight, BarChart3, Clock, IndianRupee, LogIn, MapPin, Power, RefreshCw, ShieldCheck, Store, Truck } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { ArrowRight, BarChart3, BellRing, Bike, Clock, IndianRupee, LogIn, MapPin, Power, RefreshCw, ShieldCheck, Store, Truck } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSeller } from '../../contexts/SellerContext';
 import { useSellerOrders } from '../../contexts/SellerOrdersContext';
@@ -11,6 +11,7 @@ import { OrderListSkeleton } from '../../components/feedback/Skeletons';
 import { StorePicker } from './StorePicker';
 import { sellerOrderGroup, type SellerOrder } from '../../types/sellerOrders';
 import { BecomePartnerButton } from '../partnerSignup/BecomePartnerButton';
+import { usePauseStore } from './components/usePauseStore';
 
 export interface SellerDashboardViewProps {
   onOpenTerminal: () => void;
@@ -56,9 +57,8 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
 }) => {
   const { authUser, authLoading } = useAuth();
   const { runners } = useSeller();
-  const { storesLoading, store, orders, ordersLoading, error, refresh, setPaused } = useSellerOrders();
-  const [pausing, setPausing] = useState(false);
-  const [pauseError, setPauseError] = useState('');
+  const { storesLoading, store, orders, ordersLoading, error, refresh } = useSellerOrders();
+  const { pausing, toggle: togglePause, error: pauseError, dialog: pauseDialog } = usePauseStore();
   const stats = useMemo(() => summarize(orders), [orders]);
 
   if (!authUser && !authLoading) {
@@ -90,18 +90,6 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
     );
   }
 
-  const togglePause = async () => {
-    setPausing(true);
-    setPauseError('');
-    try {
-      await setPaused(!store.isPaused);
-    } catch (err) {
-      setPauseError(err instanceof Error ? err.message : 'Unable to change the store status.');
-    } finally {
-      setPausing(false);
-    }
-  };
-
   // The street line often already names the locality ("…, Bavdhan"): don't repeat it.
   const locality =
     store.locality && !store.addressLine.toLowerCase().includes(store.locality.toLowerCase()) ? store.locality : null;
@@ -110,13 +98,13 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
   const figure = (value: string) => (loadingFigures ? '…' : value);
 
   return (
-    <div className="space-y-6 text-left animate-fade-in">
+    <div className="space-y-5 text-left animate-fade-in">
       {/* Store header */}
       <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-1">
-            <Badge variant={store.isPaused ? 'error' : 'success'} dot>
-              {store.isPaused ? 'Paused' : 'Live & accepting orders'}
+            <Badge variant={store.isPaused ? 'neutral' : 'success'} dot>
+              {store.isPaused ? 'Paused' : 'Accepting orders'}
             </Badge>
             {!store.isOwner && (
               <Badge variant="info">
@@ -135,19 +123,17 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-col items-start gap-1 md:items-end">
-          <button
-            type="button"
-            onClick={() => void togglePause()}
-            disabled={pausing}
-            aria-pressed={store.isPaused}
-            className={`flex min-h-[44px] items-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition-all cursor-pointer shadow-xs disabled:opacity-60 ${
-              store.isPaused ? 'bg-error-fill text-white hover:bg-error-fill/90' : 'bg-brand text-white hover:bg-brand-hover'
-            }`}
+        <div className="flex flex-col items-stretch gap-1 sm:items-start md:items-end">
+          <Button
+            variant={store.isPaused ? 'primary' : 'outline'}
+            className="min-h-11"
+            onClick={togglePause}
+            isLoading={pausing}
+            leftIcon={<Power className="w-4 h-4" aria-hidden="true" />}
           >
-            <Power className="w-4 h-4" aria-hidden="true" />
-            <span>{pausing ? 'Saving…' : store.isPaused ? 'Resume store' : 'Pause store'}</span>
-          </button>
+            {store.isPaused ? 'Resume store' : 'Pause store'}
+          </Button>
+          {pauseDialog}
           {pauseError && (
             <p role="alert" className="text-xs font-semibold text-error-ink">
               {pauseError}
@@ -162,67 +148,105 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
           <button
             type="button"
             onClick={() => void refresh()}
-            className="flex min-h-[40px] items-center gap-1 rounded-lg px-2 font-semibold cursor-pointer"
+            className="flex min-h-[40px] items-center gap-1 rounded-xl px-2 font-semibold cursor-pointer"
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" /> Try again
           </button>
         </div>
       )}
 
+      {/* What needs the partner now: new orders waiting to be accepted come first. */}
+      {stats.newOrders > 0 ? (
+        <button
+          type="button"
+          onClick={onOpenTerminal}
+          className="w-full flex items-center justify-between gap-3 rounded-2xl border border-warning-line bg-warning-soft p-4 text-left cursor-pointer transition-[scale] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] active:scale-[0.99]"
+        >
+          <span className="flex items-center gap-3 min-w-0">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-warning-fill text-white">
+              <BellRing className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-bold text-warning-ink">
+                {stats.newOrders} new {stats.newOrders === 1 ? 'order' : 'orders'} waiting
+              </span>
+              <span className="block text-sm text-warning-ink/90">Accept them before the timer runs out.</span>
+            </span>
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-warning-ink">
+            Open <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </button>
+      ) : (
+        !loadingFigures &&
+        !store.isPaused && (
+          <p className="flex items-center gap-2 rounded-2xl border border-line bg-card px-4 py-3 text-sm text-ink-muted">
+            <Clock className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden="true" />
+            No new orders right now. They appear here and on Live Orders as soon as they come in.
+          </p>
+        )
+      )}
+      {store.isPaused && (
+        <p className="flex items-center gap-2 rounded-2xl border border-line bg-surface-muted px-4 py-3 text-sm text-ink">
+          <Power className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          Your store is paused: customers cannot order until you resume it.
+        </p>
+      )}
+
       {/* Figures from the store's real orders */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <KPICard
+          size="sm"
           title="Orders needing action"
-          value={figure(`${stats.needingAction} ${stats.needingAction === 1 ? 'order' : 'orders'}`)}
+          value={figure(`${stats.needingAction}`)}
           icon={<Clock className="w-5 h-5" />}
-          badgeText={stats.newOrders > 0 ? `${stats.newOrders} new` : undefined}
           helperText="New and in progress"
+          onClick={onOpenTerminal}
+          actionLabel="Open"
         />
         <KPICard
+          size="sm"
           title="Delivered today"
           value={figure(formatINR(stats.deliveredTodayPaise))}
           icon={<IndianRupee className="w-5 h-5" />}
-          helperText={`${stats.deliveredToday} ${stats.deliveredToday === 1 ? 'order' : 'orders'} completed today`}
+          helperText={`${stats.deliveredToday} ${stats.deliveredToday === 1 ? 'order' : 'orders'} completed`}
         />
         <KPICard
-          title="Cash on delivery to collect"
+          size="sm"
+          title="Cash to collect"
           value={figure(formatINR(stats.codToCollectPaise))}
           icon={<Truck className="w-5 h-5" />}
-          helperText={`${stats.outForDelivery} ${stats.outForDelivery === 1 ? 'order' : 'orders'} out for delivery`}
+          helperText={`${stats.outForDelivery} out for delivery`}
         />
         <KPICard
+          size="sm"
           title="Delivery runners"
-          value={`${runners.length} ${runners.length === 1 ? 'runner' : 'runners'}`}
-          icon={<Store className="w-5 h-5" />}
+          value={`${runners.length}`}
+          icon={<Bike className="w-5 h-5" />}
           helperText={`${runners.filter((r) => r.isAvailable).length} available now`}
+          onClick={onOpenDispatch}
+          actionLabel="Manage"
         />
       </div>
 
-      {/* Shortcuts */}
-      <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-6 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      {/* Shortcuts: one card, one button style. */}
+      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold">Live orders</h2>
-          <p className="text-xs text-slate-300 mt-0.5">Accept new orders, prepare and pack them, and hand them to your runners.</p>
+          <h2 className="text-base font-bold text-ink">Run your store</h2>
+          <p className="text-sm text-ink-muted mt-0.5">Accept new orders, prepare and pack them, and hand them to your runners.</p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex w-full sm:w-auto shrink-0 flex-col sm:flex-row flex-wrap lg:flex-nowrap gap-2">
+          <Button variant="primary" className="min-h-11" rightIcon={<ArrowRight className="w-4 h-4" />} onClick={onOpenTerminal}>
+            Open Live Orders
+          </Button>
+          <Button variant="secondary" className="min-h-11" leftIcon={<Truck className="w-4 h-4" />} onClick={onOpenDispatch}>
+            Runners
+          </Button>
           {onOpenAnalytics && (
-            <Button
-              variant="outline"
-              size="md"
-              className="text-white border-slate-600 hover:bg-slate-700 hover:text-white"
-              leftIcon={<BarChart3 className="w-4 h-4" />}
-              onClick={onOpenAnalytics}
-            >
-              Store Analytics
+            <Button variant="secondary" className="min-h-11" leftIcon={<BarChart3 className="w-4 h-4" />} onClick={onOpenAnalytics}>
+              Analytics
             </Button>
           )}
-          <Button variant="secondary" size="md" leftIcon={<Truck className="w-4 h-4" />} onClick={onOpenDispatch}>
-            Manage Runners ({runners.length})
-          </Button>
-          <Button variant="primary" size="md" rightIcon={<ArrowRight className="w-4 h-4" />} onClick={onOpenTerminal}>
-            Open Order Terminal ({stats.newOrders})
-          </Button>
         </div>
       </div>
     </div>

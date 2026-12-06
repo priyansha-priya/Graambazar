@@ -127,6 +127,7 @@ import { AuthAccountSummary, AuthScreenType } from './features/auth/types';
 
 import { formatINR } from './utils/currency';
 import { SellerOrderBell } from './features/seller/components/SellerOrderBell';
+import { PartnerPhoneBar } from './features/seller/components/PartnerPhoneBar';
 
 const ADMIN_VIEW_LABELS: Record<AdminViewType, string> = {
   DASHBOARD: 'Overview & Metrics',
@@ -158,7 +159,7 @@ const ADMIN_VIEW_LABELS: Record<AdminViewType, string> = {
   SUPPORT: 'Disputes & Customer Support',
   ROLES: 'Admin Users & Roles',
   SETTINGS: 'Platform Settings',
-  AUDIT_LOGS: 'Immutable Audit Trail',
+  AUDIT_LOGS: 'Audit Log',
 };
 
 
@@ -512,8 +513,6 @@ function MainMarketplaceApp() {
     const group = sellerOrderGroup(o.status);
     return group === 'NEW' || group === 'IN_PROGRESS';
   }).length;
-  // Every seller screen works on the signed-in user's real store (SellerContext follows it).
-  const sellerScreenStoreName = sellerStore?.name ?? 'Partner portal';
 
 
   const customerLedgers = getCustomerLedgersGrouped('user_cust_1');
@@ -675,16 +674,18 @@ function MainMarketplaceApp() {
             ) : activePortalRole === 'SELLER' ? (
               <button
                 onClick={() => setIsSellerMobileOpen(true)}
-                className="md:hidden w-9 h-9 rounded-xl hover:bg-surface-muted text-ink flex items-center justify-center transition-colors cursor-pointer border border-line"
-                title="Open Partner Menu"
+                className="md:hidden w-11 h-11 -ml-1 rounded-full hover:bg-surface-muted text-ink flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Open partner menu"
+                aria-expanded={isSellerMobileOpen}
               >
                 <Menu className="w-5 h-5" />
               </button>
             ) : showAdminPortal ? (
               <button
                 onClick={() => setIsAdminMobileOpen(true)}
-                className="md:hidden w-9 h-9 rounded-xl hover:bg-surface-muted text-ink flex items-center justify-center transition-colors cursor-pointer border border-line"
-                title="Open Admin Menu"
+                className="md:hidden w-11 h-11 -ml-1 rounded-full hover:bg-surface-muted text-ink flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Open admin menu"
+                aria-expanded={isAdminMobileOpen}
               >
                 <Menu className="w-5 h-5" />
               </button>
@@ -800,25 +801,22 @@ function MainMarketplaceApp() {
             ) : activePortalRole === 'SELLER' ? (
               /* Seller Portal Header Controls */
               <>
-                <span className="hidden lg:inline-block text-xs font-bold text-ink max-w-[180px] truncate">
-                  {sellerScreenStoreName}
-                </span>
-
-                {/* New orders waiting to be accepted (hidden on phones; the Live Queue badge shows them) */}
+                {/* New orders waiting to be accepted (on phones the bottom bar's Orders tab shows the count) */}
                 <SellerOrderBell onOpenQueue={() => setSellerView('TERMINAL')} />
 
                 <button
                   onClick={() => setSellerView('TERMINAL')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+                  aria-label={sellerPendingCount > 0 ? `Live orders, ${sellerPendingCount} open` : 'Live orders'}
+                  className={`hidden md:flex items-center gap-1.5 h-9 pointer-coarse:h-11 px-3 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                     sellerView === 'TERMINAL'
-                      ? 'bg-brand text-white border-brand'
-                      : 'bg-card text-ink-muted border-line'
+                      ? 'bg-brand-soft text-brand-ink border-brand-soft-line'
+                      : 'bg-card text-ink-muted border-line hover:bg-surface-muted'
                   }`}
                 >
                   <Clock className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Live Queue</span>
+                  <span className="hidden sm:inline">Live orders</span>
                   {sellerPendingCount > 0 && (
-                    <span className="w-4 h-4 rounded-full bg-error-fill text-white text-[10px] font-bold flex items-center justify-center">
+                    <span className="min-w-5 h-5 px-1 rounded-full bg-error-fill text-white text-xs font-semibold flex items-center justify-center tabular-nums">
                       {sellerPendingCount}
                     </span>
                   )}
@@ -888,7 +886,7 @@ function MainMarketplaceApp() {
                 items={
                   MASTER_VIEW_KEYS.includes(adminView)
                     ? [
-                        { label: 'Admin Suite', onClick: () => setAdminView('DASHBOARD') },
+                        { label: 'Admin', onClick: () => setAdminView('DASHBOARD') },
                         {
                           label: 'Masters',
                           onClick: () => setAdminView('MASTER_CATEGORIES'),
@@ -896,7 +894,7 @@ function MainMarketplaceApp() {
                         { label: ADMIN_VIEW_LABELS[adminView] },
                       ]
                     : [
-                        { label: 'Admin Suite', onClick: () => setAdminView('DASHBOARD') },
+                        { label: 'Admin', onClick: () => setAdminView('DASHBOARD') },
                         { label: ADMIN_VIEW_LABELS[adminView] },
                       ]
                 }
@@ -975,7 +973,7 @@ function MainMarketplaceApp() {
             <div className="space-y-4">
               <Breadcrumbs
                 items={[
-                  { label: sellerScreenStoreName, onClick: () => setSellerView('DASHBOARD') },
+                  { label: 'Partner portal', onClick: () => setSellerView('DASHBOARD') },
                   {
                     label:
                       sellerView === 'DASHBOARD'
@@ -983,7 +981,7 @@ function MainMarketplaceApp() {
                         : sellerView === 'ANALYTICS'
                         ? 'Store Analytics'
                         : sellerView === 'TERMINAL'
-                        ? 'Live Orders Queue'
+                        ? 'Live Orders'
                         : sellerView === 'DISPATCH'
                         ? 'Delivery Fleet & Dispatch'
                         : sellerView === 'CATALOG'
@@ -1017,6 +1015,7 @@ function MainMarketplaceApp() {
               {sellerView === 'SAFETY_QUALITY' && <SellerSafetyQualityView />}
               {sellerView === 'SETTINGS' && <SellerSettingsView />}
               </Suspense>
+              <PartnerPhoneBar currentView={sellerView} onSelectView={setSellerView} />
             </div>
           ) : (
             /* CUSTOMER MARKETPLACE VIEWS */
@@ -1154,7 +1153,7 @@ function MainMarketplaceApp() {
 
       {/* Notification Toast */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-inverse text-white text-xs font-semibold rounded-full shadow-2xl animate-fade-in border border-slate-700">
+        <div className={`fixed ${activePortalRole === 'SELLER' ? 'bottom-24 md:bottom-6' : 'bottom-6'} right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-inverse text-white text-xs font-semibold rounded-full shadow-2xl animate-fade-in border border-slate-700`}>
           <CheckCircle2 className="w-4 h-4 text-green-300" />
           <span>{toastMessage}</span>
         </div>

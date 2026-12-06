@@ -119,21 +119,21 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
         {datePreset === 'CUSTOM' && (
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <div className="flex items-center gap-1.5">
-              <label className="text-[11px] font-semibold text-ink-muted">From</label>
+              <label className="text-xs font-semibold text-ink-muted">From</label>
               <input
                 type="date"
                 value={customFrom}
                 onChange={(e) => setCustomFrom(e.target.value)}
-                className="h-8 px-2 bg-card border border-line rounded-lg text-xs"
+                className="h-8 px-2 bg-card border border-line rounded-xl text-xs"
               />
             </div>
             <div className="flex items-center gap-1.5">
-              <label className="text-[11px] font-semibold text-ink-muted">To</label>
+              <label className="text-xs font-semibold text-ink-muted">To</label>
               <input
                 type="date"
                 value={customTo}
                 onChange={(e) => setCustomTo(e.target.value)}
-                className="h-8 px-2 bg-card border border-line rounded-lg text-xs"
+                className="h-8 px-2 bg-card border border-line rounded-xl text-xs"
               />
             </div>
           </div>
@@ -154,48 +154,48 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-card rounded-xl border border-line p-3.5">
               <div className="flex items-center justify-between text-ink-muted">
-                <span className="text-[11px] font-semibold">Average Order Value</span>
+                <span className="text-xs font-semibold">Average Order Value</span>
                 <TrendingUp className="w-4 h-4 text-brand-ink" />
               </div>
               <p className="text-lg font-black text-ink mt-1.5">
                 {analytics.avgOrderValuePaise > 0 ? formatINR(analytics.avgOrderValuePaise) : '—'}
               </p>
-              <p className="text-[10px] text-ink-muted mt-0.5">
+              <p className="text-xs text-ink-muted mt-0.5">
                 Across {analytics.scopedOrdersCount} order(s)
               </p>
             </div>
 
             <div className="bg-card rounded-xl border border-line p-3.5">
               <div className="flex items-center justify-between text-ink-muted">
-                <span className="text-[11px] font-semibold">Order Completion Rate</span>
+                <span className="text-xs font-semibold">Order Completion Rate</span>
                 <CheckCircle2 className="w-4 h-4 text-success" />
               </div>
               <p className="text-lg font-black text-success mt-1.5">
                 {analytics.completionRatePct !== null ? `${analytics.completionRatePct}%` : '—'}
               </p>
-              <p className="text-[10px] text-ink-muted mt-0.5">Delivered / Picked Up</p>
+              <p className="text-xs text-ink-muted mt-0.5">Delivered / Picked Up</p>
             </div>
 
             <div className="bg-card rounded-xl border border-line p-3.5">
               <div className="flex items-center justify-between text-ink-muted">
-                <span className="text-[11px] font-semibold">Cancellation Rate</span>
+                <span className="text-xs font-semibold">Cancellation Rate</span>
                 <XCircle className="w-4 h-4 text-error" />
               </div>
               <p className="text-lg font-black text-error mt-1.5">
                 {analytics.cancellationRatePct !== null ? `${analytics.cancellationRatePct}%` : '—'}
               </p>
-              <p className="text-[10px] text-ink-muted mt-0.5">Cancelled &amp; Rejected orders</p>
+              <p className="text-xs text-ink-muted mt-0.5">Cancelled &amp; Rejected orders</p>
             </div>
 
             <div className="bg-card rounded-xl border border-line p-3.5">
               <div className="flex items-center justify-between text-ink-muted">
-                <span className="text-[11px] font-semibold">Scoped Sales Volume</span>
+                <span className="text-xs font-semibold">Scoped Sales Volume</span>
                 <ShoppingBag className="w-4 h-4 text-info" />
               </div>
               <p className="text-lg font-black text-ink mt-1.5">
                 {formatINR(analytics.scopedSalesPaise)}
               </p>
-              <p className="text-[10px] text-ink-muted mt-0.5">Selected window GMV</p>
+              <p className="text-xs text-ink-muted mt-0.5">Selected window GMV</p>
             </div>
           </div>
 
@@ -216,7 +216,7 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
                 <div className="space-y-2.5">
                   {analytics.salesTrend.map((pt) => (
                     <div key={pt.label} className="space-y-1">
-                      <div className="flex justify-between text-[11px]">
+                      <div className="flex justify-between text-xs">
                         <span className="font-semibold text-ink">{pt.label}</span>
                         <span className="font-bold text-brand-ink">{formatINR(pt.salesPaise)}</span>
                       </div>
@@ -249,7 +249,7 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
                 <div className="space-y-2.5">
                   {analytics.salesTrend.map((pt) => (
                     <div key={pt.label} className="space-y-1">
-                      <div className="flex justify-between text-[11px]">
+                      <div className="flex justify-between text-xs">
                         <span className="font-semibold text-ink">{pt.label}</span>
                         <span className="font-bold text-info">
                           {pt.ordersCount} order{pt.ordersCount === 1 ? '' : 's'}
@@ -292,7 +292,7 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
                         <p className="font-bold text-ink truncate">
                           {idx + 1}. {prod.productName}
                         </p>
-                        <p className="text-[11px] text-ink-muted">
+                        <p className="text-xs text-ink-muted">
                           {prod.unitsSold} unit(s) across {prod.orderCount} order(s)
                         </p>
                       </div>
@@ -317,7 +317,7 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
                       const pct = Math.round((cat.revenuePaise / totalCatRev) * 100);
                       return (
                         <div key={cat.categoryName} className="space-y-1">
-                          <div className="flex justify-between text-[11px]">
+                          <div className="flex justify-between text-xs">
                             <span className="font-semibold text-ink">{cat.categoryName}</span>
                             <span className="font-bold text-ink">
                               {formatINR(cat.revenuePaise)} ({pct}%)
@@ -348,7 +348,7 @@ export const Seller360TabAnalytics: React.FC<Seller360TabAnalyticsProps> = ({
                   <div className="space-y-2">
                     {analytics.ratingTrend.map((rt, i) => (
                       <div key={`${rt.dateLabel}-${i}`} className="flex items-center gap-3">
-                        <span className="text-[11px] font-mono text-ink-muted w-14 shrink-0">
+                        <span className="text-xs font-mono text-ink-muted w-14 shrink-0">
                           {rt.dateLabel}
                         </span>
                         <div className="flex-1 h-2 bg-surface-muted rounded-full overflow-hidden">

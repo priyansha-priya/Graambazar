@@ -15,7 +15,7 @@ export const StorePicker: React.FC<{ caption: string }> = ({ caption }) => {
           <select
             value={store.id}
             onChange={(event) => selectStore(event.target.value)}
-            className="max-w-full rounded-lg border border-line bg-card px-2 py-1.5 text-base font-bold text-ink"
+            className="max-w-full rounded-xl border border-line bg-card px-2 py-1.5 text-base font-bold text-ink"
           >
             {stores.map((s) => (
               <option key={s.id} value={s.id}>

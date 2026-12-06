@@ -393,15 +393,6 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             onSelect: () => runAndClose(() => onNavigateSeller('INVENTORY')),
           },
           {
-            id: 'seller_udhari',
-            label: 'Customer Udhari Khata',
-            description: 'Approve customer credit limits and record repayments',
-            keywords: 'partner seller udhari khata credit ledger customers due',
-            icon: <BookOpen className="w-4 h-4 text-warning" />,
-            isActive: activePortalRole === 'SELLER' && sellerView === 'UDHARI',
-            onSelect: () => runAndClose(() => onNavigateSeller('UDHARI')),
-          },
-          {
             id: 'seller_safety',
             label: 'Safety, Quality & Exam',
             description: 'Hygiene training, checklists & certification assessment',
@@ -631,13 +622,6 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             <Receipt className="w-4 h-4 text-ink-muted" />
           ),
           makeAdminItem(
-            'UDHARI',
-            'Udhari Credit Oversight',
-            'Platform-wide credit exposure & overdue flags',
-            'admin udhari credit oversight ledger risk',
-            <BookOpen className="w-4 h-4 text-warning" />
-          ),
-          makeAdminItem(
             'ROLES',
             'Admin Users & Roles',
             'Role-based access control matrix & team invites',
@@ -653,7 +637,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
           ),
           makeAdminItem(
             'AUDIT_LOGS',
-            'Immutable Audit Trail',
+            'Audit Log',
             'Chronological security and administrative action logs',
             'admin audit logs security trail history',
             <History className="w-4 h-4 text-ink" />
@@ -901,7 +885,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`tabular-nums text-[11px] ${
+                    className={`tabular-nums text-xs ${
                       isSelected ? 'text-white/85' : 'text-ink-muted'
                     }`}
                   >
@@ -997,12 +981,12 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
                           )}
                         </div>
 
-                        <p className="text-[11px] text-ink-muted line-clamp-1 mt-0.5">
+                        <p className="text-xs text-ink-muted line-clamp-1 mt-0.5">
                           {item.disabled ? item.disabledReason : item.description}
                         </p>
 
                         {(item.metaText || item.isActive) && !item.disabled && (
-                          <div className="flex items-center gap-1.5 mt-1 text-[11px] tabular-nums">
+                          <div className="flex items-center gap-1.5 mt-1 text-xs tabular-nums">
                             {item.isActive && (
                               <span className="font-semibold text-brand-ink">Current view</span>
                             )}

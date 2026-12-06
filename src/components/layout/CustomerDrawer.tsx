@@ -655,7 +655,6 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
         {onSwitchPortal && (
           <div className="px-4 py-3 border-t border-line shrink-0">
             <PortalViewSwitch
-              tone="light"
               active="CUSTOMER"
               onSelect={(role) => {
                 onClose();

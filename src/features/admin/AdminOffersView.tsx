@@ -245,7 +245,7 @@ export const AdminOffersView: React.FC = () => {
         />
       ) : (
         <div className="bg-card rounded-2xl border border-line overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto scroll-shadow-x">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-page border-b border-line text-xs font-bold uppercase tracking-wider text-ink-muted">
@@ -261,7 +261,7 @@ export const AdminOffersView: React.FC = () => {
                 {filteredOffers.map((offer) => (
                   <tr key={offer.id} className="hover:bg-page transition-colors">
                     <td className="py-3.5 px-5">
-                      <span className="font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-brand-soft text-brand-ink border border-brand/20">
+                      <span className="font-mono font-bold text-xs px-2.5 py-1 rounded-xl bg-brand-soft text-brand-ink border border-brand/20">
                         {offer.code}
                       </span>
                       <p className="font-semibold text-ink mt-1.5">{offer.title}</p>
@@ -311,7 +311,7 @@ export const AdminOffersView: React.FC = () => {
                       <Badge variant={offer.isActive ? 'success' : 'neutral'} dot>
                         {offer.isActive ? 'Active' : 'Paused'}
                       </Badge>
-                      <p className="text-[11px] text-ink-muted mt-1">
+                      <p className="text-xs text-ink-muted mt-1">
                         {offer.validFrom} → {offer.validUntil}
                       </p>
                     </td>

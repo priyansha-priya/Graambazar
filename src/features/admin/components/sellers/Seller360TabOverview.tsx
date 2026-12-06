@@ -166,7 +166,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
           {/* Shop & Vertical Info */}
           <div className="bg-card rounded-xl border border-line p-3.5 space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+            <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
               Shop &amp; Vertical
             </p>
             <p className="font-bold text-sm text-ink">{seller.name}</p>
@@ -181,7 +181,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
                 <VerticalBadge key={v} vertical={v} />
               ))}
             </div>
-            <p className="text-[11px] text-ink-muted flex items-center gap-1 pt-1">
+            <p className="text-xs text-ink-muted flex items-center gap-1 pt-1">
               <MapPin className="w-3.5 h-3.5 text-brand-ink shrink-0" />
               {[seller.villageName, seller.district].filter(Boolean).join(', ')} ({seller.pinCode})
             </p>
@@ -189,7 +189,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
 
           {/* Sales & Order Performance */}
           <div className="bg-card rounded-xl border border-line p-3.5 space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+            <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
               Sales &amp; Order Performance
             </p>
             <div className="flex justify-between">
@@ -220,7 +220,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
 
           {/* Financial Summary */}
           <div className="bg-card rounded-xl border border-line p-3.5 space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+            <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
               Financial Snapshot
             </p>
             <div className="flex justify-between">
@@ -255,7 +255,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         <div className="bg-card rounded-xl border border-line p-3.5">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-[11px] font-semibold">Average Rating</span>
+            <span className="text-xs font-semibold">Average Rating</span>
             <Star className="w-4 h-4 text-accent-ink" />
           </div>
           <p className="text-lg font-black text-ink mt-1.5">
@@ -265,7 +265,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
 
         <div className="bg-card rounded-xl border border-line p-3.5">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-[11px] font-semibold">Total Orders</span>
+            <span className="text-xs font-semibold">Total Orders</span>
             <ShoppingBag className="w-4 h-4 text-brand-ink" />
           </div>
           <p className="text-lg font-black text-ink mt-1.5">
@@ -275,7 +275,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
 
         <div className="bg-card rounded-xl border border-line p-3.5">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-[11px] font-semibold">Total Sales (GMV)</span>
+            <span className="text-xs font-semibold">Total Sales (GMV)</span>
             <TrendingUp className="w-4 h-4 text-brand-ink" />
           </div>
           <p className="text-lg font-black text-ink mt-1.5">
@@ -285,7 +285,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
 
         <div className="bg-card rounded-xl border border-line p-3.5">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-[11px] font-semibold">Total Products</span>
+            <span className="text-xs font-semibold">Total Products</span>
             <Package className="w-4 h-4 text-info" />
           </div>
           <p className="text-lg font-black text-ink mt-1.5">{productCount}</p>
@@ -293,7 +293,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
 
         <div className="bg-card rounded-xl border border-line p-3.5">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-[11px] font-semibold">Pending Settlement</span>
+            <span className="text-xs font-semibold">Pending Settlement</span>
             <Wallet className="w-4 h-4 text-warning" />
           </div>
           <p className="text-lg font-black text-warning mt-1.5">
@@ -303,7 +303,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
 
         <div className="bg-card rounded-xl border border-line p-3.5">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-[11px] font-semibold">Total Commission</span>
+            <span className="text-xs font-semibold">Total Commission</span>
             <IndianRupee className="w-4 h-4 text-info" />
           </div>
           <p className="text-lg font-black text-info mt-1.5">
@@ -313,7 +313,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
 
         <div className="bg-card rounded-xl border border-line p-3.5">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-[11px] font-semibold">Cancellation Rate</span>
+            <span className="text-xs font-semibold">Cancellation Rate</span>
             <XCircle className="w-4 h-4 text-error" />
           </div>
           <p className="text-lg font-black text-ink mt-1.5">
@@ -323,7 +323,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
 
         <div className="bg-card rounded-xl border border-line p-3.5">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-[11px] font-semibold">Commission Slab</span>
+            <span className="text-xs font-semibold">Commission Slab</span>
             <Percent className="w-4 h-4 text-ink-muted" />
           </div>
           <p className="text-lg font-black text-ink mt-1.5">
@@ -340,40 +340,40 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
           </h4>
           <dl className="grid grid-cols-2 gap-y-2.5 gap-x-3">
             <div>
-              <dt className="text-[11px] text-ink-muted">Partner ID</dt>
+              <dt className="text-xs text-ink-muted">Partner ID</dt>
               <dd className="font-mono font-bold text-ink">{seller.id}</dd>
             </div>
             <div>
-              <dt className="text-[11px] text-ink-muted">Owner Name</dt>
+              <dt className="text-xs text-ink-muted">Owner Name</dt>
               <dd className="font-bold text-ink">{seller.ownerName}</dd>
             </div>
             <div>
-              <dt className="text-[11px] text-ink-muted">Mobile Number</dt>
+              <dt className="text-xs text-ink-muted">Mobile Number</dt>
               <dd className="font-semibold text-ink flex items-center gap-1">
                 <Phone className="w-3 h-3 text-ink-muted" /> {seller.phone}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] text-ink-muted">Email</dt>
+              <dt className="text-xs text-ink-muted">Email</dt>
               <dd className="font-semibold text-ink truncate flex items-center gap-1">
                 <Mail className="w-3 h-3 text-ink-muted shrink-0" />
                 <span className="truncate">{seller.email || 'Not provided'}</span>
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] text-ink-muted">Business Type</dt>
+              <dt className="text-xs text-ink-muted">Business Type</dt>
               <dd className="font-semibold text-ink">
                 {(seller.businessType || 'MULTI_CATEGORY').replace(/_/g, ' ')}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] text-ink-muted">Registration Date</dt>
+              <dt className="text-xs text-ink-muted">Registration Date</dt>
               <dd className="font-semibold text-ink flex items-center gap-1">
                 <Calendar className="w-3 h-3 text-ink-muted" /> {seller.joinedAt}
               </dd>
             </div>
             <div className="col-span-2">
-              <dt className="text-[11px] text-ink-muted">Opening Hours &amp; Fulfillment</dt>
+              <dt className="text-xs text-ink-muted">Opening Hours &amp; Fulfillment</dt>
               <dd className="font-semibold text-ink flex items-center gap-2 flex-wrap mt-0.5">
                 <span className="flex items-center gap-1">
                   <Clock className="w-3 h-3 text-ink-muted" /> {seller.openingHours || '09:00 AM - 09:00 PM'}
@@ -394,29 +394,29 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
           </h4>
           <dl className="grid grid-cols-2 gap-y-2.5 gap-x-3">
             <div className="col-span-2">
-              <dt className="text-[11px] text-ink-muted">Shop Address</dt>
+              <dt className="text-xs text-ink-muted">Shop Address</dt>
               <dd className="font-semibold text-ink">
                 {seller.shopAddress || '—'}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] text-ink-muted">Locality</dt>
+              <dt className="text-xs text-ink-muted">Locality</dt>
               <dd className="font-bold text-ink">{seller.villageName}</dd>
             </div>
             <div>
-              <dt className="text-[11px] text-ink-muted">District</dt>
+              <dt className="text-xs text-ink-muted">District</dt>
               <dd className="font-semibold text-ink">{seller.district || '—'}</dd>
             </div>
             <div>
-              <dt className="text-[11px] text-ink-muted">State</dt>
+              <dt className="text-xs text-ink-muted">State</dt>
               <dd className="font-semibold text-ink">{seller.state || '—'}</dd>
             </div>
             <div>
-              <dt className="text-[11px] text-ink-muted">PIN Code</dt>
+              <dt className="text-xs text-ink-muted">PIN Code</dt>
               <dd className="font-mono font-semibold text-ink">{seller.pinCode}</dd>
             </div>
             <div className="col-span-2 pt-2 border-t border-line">
-              <dt className="text-[11px] text-ink-muted">Bank Account (Masked)</dt>
+              <dt className="text-xs text-ink-muted">Bank Account (Masked)</dt>
               <dd className="font-semibold text-ink mt-0.5">
                 {seller.bankAccountHolder || seller.ownerName} •{' '}
                 <span className="font-mono">{seller.bankAccountNumberMasked || 'XXXXXX0000'}</span> •{' '}
@@ -434,7 +434,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
             <h4 className="font-bold text-ink flex items-center gap-1.5">
               <Settings2 className="w-4 h-4 text-brand-ink" /> Store Operations &amp; Serviceability Configuration
             </h4>
-            <p className="text-[11px] text-ink-muted">
+            <p className="text-xs text-ink-muted">
               {seller.serviceableVillageIds?.length
                 ? `Delivers to ${seller.serviceableVillageIds.length} listed pincode(s)`
                 : 'No pincode list (radius or own pincode)'}{' '}
@@ -478,7 +478,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
             </div>
 
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
                 Supported Verticals
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -507,7 +507,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
               </div>
             </div>
 
-            <p className="text-[11px] text-ink-muted">
+            <p className="text-xs text-ink-muted">
               Delivery radius and service pincodes are edited in{' '}
               <span className="font-semibold text-ink">Partner Coverage</span>.
             </p>

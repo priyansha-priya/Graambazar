@@ -224,7 +224,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
 
       {activeTab === 'TAX' && (
         <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto scroll-shadow-x">
             <table className="w-full text-xs text-left">
               <thead className="bg-page text-ink-muted uppercase font-semibold border-b border-line">
                 <tr>
@@ -242,13 +242,13 @@ export const AdminTaxPoliciesView: React.FC = () => {
                   <tr key={t.id} className="hover:bg-page/80">
                     <td className="py-3.5 px-4">
                       <p className="font-bold text-ink">{t.name}</p>
-                      <p className="text-[11px] text-ink-muted">{t.description}</p>
+                      <p className="text-xs text-ink-muted">{t.description}</p>
                     </td>
                     <td className="py-3.5 px-4">
                       <VerticalBadge vertical={t.vertical} />
                     </td>
                     <td className="py-3.5 px-4 font-black text-ink">{t.gstPercent}%</td>
-                    <td className="py-3.5 px-4 font-mono text-[11px] text-ink-muted">{t.hsnPrefix}</td>
+                    <td className="py-3.5 px-4 font-mono text-xs text-ink-muted">{t.hsnPrefix}</td>
                     <td className="py-3.5 px-4">
                       <Badge variant="neutral" size="sm">
                         {t.isInclusive ? 'MRP Inclusive' : 'Added at Checkout'}
@@ -284,7 +284,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
 
       {activeTab === 'CANCELLATION' && (
         <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto scroll-shadow-x">
             <table className="w-full text-xs text-left">
               <thead className="bg-page text-ink-muted uppercase font-semibold border-b border-line">
                 <tr>
@@ -302,7 +302,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
                   <tr key={r.id} className="hover:bg-page/80">
                     <td className="py-3.5 px-4">
                       <p className="font-bold text-ink">{r.label}</p>
-                      <p className="text-[11px] font-mono text-ink-muted">{r.code}</p>
+                      <p className="text-xs font-mono text-ink-muted">{r.code}</p>
                     </td>
                     <td className="py-3.5 px-4">
                       <Badge

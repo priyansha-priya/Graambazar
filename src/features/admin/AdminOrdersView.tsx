@@ -6,19 +6,17 @@
 import React, { useMemo, useState } from 'react';
 import {
   Search,
-  Eye,
   Download,
   AlertTriangle,
   ClipboardList,
   RotateCcw,
-  RefreshCw,
   CheckCircle2,
   Calendar,
   ChevronRight,
+  Phone,
+  SlidersHorizontal,
   Truck,
   Store,
-  XCircle,
-  Clock,
 } from 'lucide-react';
 import {
   AdminCancelOrderPayload,
@@ -31,12 +29,10 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { Pagination } from '../../components/data-display/Pagination';
+import { PageHeader } from '../../components/layout/PageHeader';
 import { VerticalBadge } from './components/VerticalBadge';
 import { AdminOrderDetailDrawer } from './components/AdminOrderDetailDrawer';
-import {
-  OrderStatusWorkflowDropdown,
-  OrderStatusFilterDropdown,
-} from './components/OrderStatusWorkflowDropdown';
+import { OrderStatusWorkflowDropdown } from './components/OrderStatusWorkflowDropdown';
 import {
   AdminCancelOrderModal,
   RecordReturnModal,
@@ -60,7 +56,7 @@ import { exportToCsv } from '../../utils/exportCsv';
 
 type DateRangeFilter = 'ALL' | 'TODAY' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'CUSTOM';
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 25;
 
 /** The only status changes an admin makes; the seller moves orders forward through `nextActions`. */
 const ADMIN_ORDER_ACTIONS: WorkflowStatusKey[] = ['cancelled', 'returned', 'refunded'];
@@ -102,6 +98,7 @@ export const AdminOrdersView: React.FC = () => {
   const [customFromDate, setCustomFromDate] = useState('');
   const [customToDate, setCustomToDate] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [showFilters, setShowFilters] = useState(false);
 
   // Selected Order for Detail Drawer (resolved live from context)
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
@@ -202,22 +199,6 @@ export const AdminOrdersView: React.FC = () => {
     });
     return counts;
   }, [orders]);
-
-  const activeInFlightCount = useMemo(
-    () =>
-      orders.filter((o) =>
-        [
-          'placed',
-          'pending',
-          'accepted',
-          'preparing',
-          'ready_for_pickup',
-          'ready_for_delivery',
-          'out_for_delivery',
-        ].includes(o.status)
-      ).length,
-    [orders]
-  );
 
   const slaBreachCount = useMemo(
     () => orders.filter((o) => isFoodPrepSlaBreached(o)).length,
@@ -378,82 +359,49 @@ export const AdminOrdersView: React.FC = () => {
     );
   };
 
+  const advancedFilterCount =
+    [verticalFilter, villageFilter, paymentFilter, paymentStatusFilter, fulfilmentFilter, dateRange].filter(
+      (v) => v !== 'ALL'
+    ).length;
+
+  const selectClass =
+    'w-full h-10 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand';
+
+  const orderPhone = (order: Order) => getDeliveryAddressParts(order)?.recipientPhone || order.customerPhone;
+
   return (
     <div className="space-y-5 animate-fade-in text-left">
-      {/* Breadcrumb + Header */}
-      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs space-y-4">
-        <div className="flex items-center gap-1.5 text-xs text-ink-muted font-medium">
-          <span>Admin Panel</span>
-          <ChevronRight className="w-3.5 h-3.5" />
-          <span>Operations</span>
-          <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-ink font-semibold">Order Management</span>
-        </div>
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-1">
-              <h1 className="text-xl font-black text-ink">Order Management & Oversight</h1>
-              <Badge variant="primary">{orders.length} Total</Badge>
-              {(workflowCounts.returned || 0) > 0 && (
-                <Badge variant="warning" size="sm">
-                  {workflowCounts.returned} Returned
-                </Badge>
-              )}
-              {(workflowCounts.refunded || 0) > 0 && (
-                <Badge variant="info" size="sm">
-                  {workflowCounts.refunded} Refunded
-                </Badge>
-              )}
-              {slaBreachCount > 0 && (
-                <Badge variant="error" size="sm">
-                  <span className="inline-flex items-center gap-1">
-                    <AlertTriangle className="w-3 h-3" />
-                    {slaBreachCount} SLA Alert{slaBreachCount > 1 ? 's' : ''}
-                  </span>
-                </Badge>
-              )}
-            </div>
-            <p className="text-xs text-ink-muted">
-              Track full order lifecycles, food prep SLAs ({platformSettings.foodPrepSlaMins}m), inline status workflows, cancellations, returns, and customer refunds.
-            </p>
-          </div>
-
-          {/* Search & Export */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <div className="relative min-w-[240px] sm:w-72">
-              <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setCurrentPage(1);
-                }}
-                placeholder="Search Order ID, customer, shop, phone..."
-                className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-full text-xs text-ink outline-none focus:border-brand focus:bg-card"
-              />
-            </div>
-            {canExport && (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={handleExportOrdersCsv}
-                disabled={filteredOrders.length === 0}
-                leftIcon={<Download className="w-3.5 h-3.5" />}
-              >
-                Export CSV
-              </Button>
-            )}
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title="Orders"
+        description="Every order on Tazgo. Open one to cancel it, record a return or refund."
+        badge={
+          slaBreachCount > 0 ? (
+            <Badge variant="error" size="sm">
+              <AlertTriangle className="w-3 h-3" />
+              {slaBreachCount} late ({platformSettings.foodPrepSlaMins}m prep)
+            </Badge>
+          ) : undefined
+        }
+        actions={
+          canExport ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleExportOrdersCsv}
+              disabled={filteredOrders.length === 0}
+              leftIcon={<Download className="w-3.5 h-3.5" />}
+            >
+              Export CSV
+            </Button>
+          ) : undefined
+        }
+      />
 
       {/* Feedback Toast */}
       {toast && (
         <div
           role="status"
-          className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 shadow-2xs"
+          className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-2"
         >
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
@@ -462,342 +410,229 @@ export const AdminOrdersView: React.FC = () => {
           <button
             type="button"
             onClick={() => setToast(null)}
-            className="text-brand-ink/70 hover:text-brand-ink text-xs font-bold cursor-pointer"
+            className="min-h-10 px-2 text-success-ink text-xs font-bold cursor-pointer"
           >
             Dismiss
           </button>
         </div>
       )}
 
-      {/* Quick Operational KPI Strip (Clickable Quick Filters) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        {[
-          {
-            label: 'All Orders',
-            value: orders.length,
-            icon: ClipboardList,
-            accent: 'text-ink bg-surface-muted',
-            targetStatus: 'ALL' as const,
-          },
-          {
-            label: 'Active In-Flight',
-            value: activeInFlightCount,
-            icon: Clock,
-            accent: 'text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15',
-            targetStatus: 'new' as const,
-          },
-          {
-            label: 'Delivered',
-            value: workflowCounts.delivered || 0,
-            icon: CheckCircle2,
-            accent: 'text-success bg-success-soft',
-            targetStatus: 'delivered' as const,
-          },
-          {
-            label: 'Returned Orders',
-            value: workflowCounts.returned || 0,
-            icon: RotateCcw,
-            accent: 'text-error bg-rose-100 dark:bg-rose-500/15',
-            targetStatus: 'returned' as const,
-          },
-          {
-            label: 'Refunded Orders',
-            value: workflowCounts.refunded || 0,
-            icon: RefreshCw,
-            accent: 'text-brand-ink bg-brand-soft',
-            targetStatus: 'refunded' as const,
-          },
-          {
-            label: 'Cancelled',
-            value: workflowCounts.cancelled || 0,
-            icon: XCircle,
-            accent: 'text-error bg-error-soft',
-            targetStatus: 'cancelled' as const,
-          },
-        ].map((card) => {
-          const Icon = card.icon;
-          const isSelected = statusFilter === card.targetStatus;
-          return (
-            <button
-              key={card.label}
-              type="button"
-              onClick={() => {
-                setStatusFilter(card.targetStatus);
-                setCurrentPage(1);
-              }}
-              className={`bg-card rounded-xl border p-3.5 text-left transition-all cursor-pointer hover:border-brand ${
-                isSelected ? 'border-brand ring-2 ring-brand-soft' : 'border-line'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-ink-muted">{card.label}</span>
-                <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${card.accent}`}>
-                  <Icon className="w-3.5 h-3.5" />
-                </span>
-              </div>
-              <p className="text-xl font-black text-ink mt-1.5">{card.value}</p>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Multi-Dimensional Filter Bar */}
-      <div className="bg-card rounded-2xl border border-line p-4 shadow-xs space-y-3.5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
-          {/* Status Workflow Dropdown Filter */}
-          <div>
-            <label className="block text-[11px] font-bold text-ink-muted mb-1">
-              Status Workflow
-            </label>
-            <OrderStatusFilterDropdown
-              value={statusFilter}
-              counts={workflowCounts}
-              totalCount={orders.length}
-              onChange={(next) => {
-                setStatusFilter(next);
-                setCurrentPage(1);
-              }}
-            />
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-bold text-ink-muted mb-1">Vertical</label>
-            <select
-              value={verticalFilter}
-              onChange={(e) => {
-                setVerticalFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full h-9 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
-            >
-              <option value="ALL">All Verticals</option>
-              {verticalConfigs.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-bold text-ink-muted mb-1">
-              Delivery Pincode
-            </label>
-            <select
-              value={villageFilter}
-              onChange={(e) => {
-                setVillageFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full h-9 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
-            >
-              <option value="ALL">All pincodes</option>
-              {villageOptions.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-bold text-ink-muted mb-1">
-              Payment Method
-            </label>
-            <select
-              value={paymentFilter}
-              onChange={(e) => {
-                setPaymentFilter(e.target.value as 'ALL' | PaymentMethod);
-                setCurrentPage(1);
-              }}
-              className="w-full h-9 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
-            >
-              <option value="ALL">All Methods</option>
-              <option value="COD">Cash on Delivery (COD)</option>
-              <option value="SELLER_UPI">Partner UPI</option>
-              <option value="UDHAR">Village Udhari Credit</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-bold text-ink-muted mb-1">
-              Payment Status
-            </label>
-            <select
-              value={paymentStatusFilter}
-              onChange={(e) => {
-                setPaymentStatusFilter(e.target.value as 'ALL' | PaymentStatus);
-                setCurrentPage(1);
-              }}
-              className="w-full h-9 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
-            >
-              <option value="ALL">All Payment Statuses</option>
-              <option value="pending">Pending</option>
-              <option value="collected">Paid / Collected</option>
-              <option value="settled">Settled</option>
-              <option value="refunded">Refunded</option>
-              <option value="partially_refunded">Partially Refunded</option>
-              <option value="reversed">Reversed / Void</option>
-              <option value="failed">Payment Failed</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-bold text-ink-muted mb-1">
-              Fulfillment Type
-            </label>
-            <select
-              value={fulfilmentFilter}
-              onChange={(e) => {
-                setFulfilmentFilter(e.target.value as 'ALL' | 'DELIVERY' | 'PICKUP');
-                setCurrentPage(1);
-              }}
-              className="w-full h-9 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
-            >
-              <option value="ALL">All Modes</option>
-              <option value="DELIVERY">Doorstep Delivery</option>
-              <option value="PICKUP">Self-Pickup</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-bold text-ink-muted mb-1">Date Filter</label>
-            <select
-              value={dateRange}
-              onChange={(e) => {
-                setDateRange(e.target.value as DateRangeFilter);
-                setCurrentPage(1);
-              }}
-              className="w-full h-9 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
-            >
-              <option value="ALL">All Dates</option>
-              <option value="TODAY">Today</option>
-              <option value="LAST_7_DAYS">Last 7 Days</option>
-              <option value="LAST_30_DAYS">Last 30 Days</option>
-              <option value="CUSTOM">Custom Range</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Custom Date Range Pickers */}
-        {dateRange === 'CUSTOM' && (
-          <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-page border border-line text-xs">
-            <div className="flex items-center gap-1.5 font-semibold text-ink-muted">
-              <Calendar className="w-3.5 h-3.5 text-brand-ink" />
-              <span>Date Range:</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <label className="text-[11px] text-ink-muted">From</label>
+      <div className="bg-card rounded-2xl border border-line shadow-xs">
+        {/* Search + status inline, the rest behind "Filters" */}
+        <div className="p-4 space-y-3 border-b border-line">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 min-w-[220px]">
+              <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
-                type="date"
-                value={customFromDate}
+                type="search"
+                value={searchQuery}
                 onChange={(e) => {
-                  setCustomFromDate(e.target.value);
+                  setSearchQuery(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs text-ink"
+                aria-label="Search orders"
+                placeholder="Order number, customer phone or name, partner…"
+                className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-xl text-base sm:text-xs text-ink outline-none focus:border-brand focus:bg-card"
               />
             </div>
-            <div className="flex items-center gap-2">
-              <label className="text-[11px] text-ink-muted">To</label>
-              <input
-                type="date"
-                value={customToDate}
-                onChange={(e) => {
-                  setCustomToDate(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs text-ink"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Status-Specific Colored Workflow Filter Chips */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2.5 border-t border-line">
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-            <button
-              type="button"
-              onClick={() => {
-                setStatusFilter('ALL');
-                setCurrentPage(1);
-              }}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                statusFilter === 'ALL'
-                  ? 'bg-brand text-white'
-                  : 'bg-page text-ink-muted border border-line hover:bg-surface-muted'
-              }`}
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setShowFilters((v) => !v)}
+              aria-expanded={showFilters}
+              leftIcon={<SlidersHorizontal className="w-3.5 h-3.5" />}
             >
-              <span>All Orders</span>
-              <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                  statusFilter === 'ALL' ? 'bg-white/20 text-white' : 'bg-line text-ink-muted'
-                }`}
-              >
-                {orders.length}
-              </span>
-            </button>
+              Filters{advancedFilterCount > 0 ? ` (${advancedFilterCount})` : ''}
+            </Button>
+            {hasActiveFilters && (
+              <Button variant="ghost" size="sm" onClick={resetFilters} leftIcon={<RotateCcw className="w-3.5 h-3.5" />}>
+                Clear
+              </Button>
+            )}
+          </div>
 
-            {WORKFLOW_STATUS_OPTIONS.map((opt) => {
-              const count = workflowCounts[opt.key] || 0;
-              const isSelected = statusFilter === opt.key;
-              return (
-                <button
-                  key={opt.key}
-                  type="button"
-                  onClick={() => {
-                    setStatusFilter(opt.key);
+          {showFilters && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+              <label className="block text-xs font-bold text-ink-muted space-y-1">
+                <span>Vertical</span>
+                <select
+                  value={verticalFilter}
+                  onChange={(e) => {
+                    setVerticalFilter(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer border transition-all ${
+                  className={selectClass}
+                >
+                  <option value="ALL">All verticals</option>
+                  {verticalConfigs.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block text-xs font-bold text-ink-muted space-y-1">
+                <span>Delivery pincode</span>
+                <select
+                  value={villageFilter}
+                  onChange={(e) => {
+                    setVillageFilter(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className={selectClass}
+                >
+                  <option value="ALL">All pincodes</option>
+                  {villageOptions.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block text-xs font-bold text-ink-muted space-y-1">
+                <span>Payment method</span>
+                <select
+                  value={paymentFilter}
+                  onChange={(e) => {
+                    setPaymentFilter(e.target.value as 'ALL' | PaymentMethod);
+                    setCurrentPage(1);
+                  }}
+                  className={selectClass}
+                >
+                  <option value="ALL">All methods</option>
+                  <option value="COD">Cash on Delivery (COD)</option>
+                  <option value="SELLER_UPI">Partner UPI</option>
+                  <option value="UDHAR">Udhari credit</option>
+                </select>
+              </label>
+              <label className="block text-xs font-bold text-ink-muted space-y-1">
+                <span>Payment status</span>
+                <select
+                  value={paymentStatusFilter}
+                  onChange={(e) => {
+                    setPaymentStatusFilter(e.target.value as 'ALL' | PaymentStatus);
+                    setCurrentPage(1);
+                  }}
+                  className={selectClass}
+                >
+                  <option value="ALL">All payment statuses</option>
+                  {(Object.keys(PAYMENT_STATUS_META) as PaymentStatus[]).map((key) => (
+                    <option key={key} value={key}>
+                      {PAYMENT_STATUS_META[key].label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block text-xs font-bold text-ink-muted space-y-1">
+                <span>Fulfilment</span>
+                <select
+                  value={fulfilmentFilter}
+                  onChange={(e) => {
+                    setFulfilmentFilter(e.target.value as 'ALL' | 'DELIVERY' | 'PICKUP');
+                    setCurrentPage(1);
+                  }}
+                  className={selectClass}
+                >
+                  <option value="ALL">Delivery and pickup</option>
+                  <option value="DELIVERY">Delivery</option>
+                  <option value="PICKUP">Pickup</option>
+                </select>
+              </label>
+              <label className="block text-xs font-bold text-ink-muted space-y-1">
+                <span>Placed</span>
+                <select
+                  value={dateRange}
+                  onChange={(e) => {
+                    setDateRange(e.target.value as DateRangeFilter);
+                    setCurrentPage(1);
+                  }}
+                  className={selectClass}
+                >
+                  <option value="ALL">Any date</option>
+                  <option value="TODAY">Today</option>
+                  <option value="LAST_7_DAYS">Last 7 days</option>
+                  <option value="LAST_30_DAYS">Last 30 days</option>
+                  <option value="CUSTOM">Custom range</option>
+                </select>
+              </label>
+              {dateRange === 'CUSTOM' && (
+                <div className="sm:col-span-2 lg:col-span-3 xl:col-span-6 flex flex-wrap items-center gap-3 text-xs">
+                  <Calendar className="w-3.5 h-3.5 text-ink-muted" />
+                  <label className="flex items-center gap-2 text-ink-muted">
+                    From
+                    <input
+                      type="date"
+                      value={customFromDate}
+                      onChange={(e) => {
+                        setCustomFromDate(e.target.value);
+                        setCurrentPage(1);
+                      }}
+                      className="h-10 px-2.5 bg-page border border-line rounded-xl text-xs text-ink"
+                    />
+                  </label>
+                  <label className="flex items-center gap-2 text-ink-muted">
+                    To
+                    <input
+                      type="date"
+                      value={customToDate}
+                      onChange={(e) => {
+                        setCustomToDate(e.target.value);
+                        setCurrentPage(1);
+                      }}
+                      className="h-10 px-2.5 bg-page border border-line rounded-xl text-xs text-ink"
+                    />
+                  </label>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Status chips (the counts live here only) */}
+          <div className="flex items-center gap-1.5 overflow-x-auto md:flex-wrap -mx-1 px-1 pb-0.5">
+            {[{ key: 'ALL' as const, label: 'All', count: orders.length }, ...WORKFLOW_STATUS_OPTIONS.map((opt) => ({
+              key: opt.key,
+              label: opt.label,
+              count: workflowCounts[opt.key] || 0,
+            }))].map((chip) => {
+              const isSelected = statusFilter === chip.key;
+              return (
+                <button
+                  key={chip.key}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    setStatusFilter(chip.key);
+                    setCurrentPage(1);
+                  }}
+                  className={`shrink-0 inline-flex items-center gap-1.5 min-h-9 pointer-coarse:min-h-11 px-3 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer border transition-colors ${
                     isSelected
-                      ? `${opt.bgClass} ${opt.textClass} ${opt.borderClass} ring-2 ring-offset-1 ring-offset-card ring-brand/30`
+                      ? 'bg-brand-soft text-brand-ink border-brand'
                       : 'bg-page text-ink-muted border-line hover:bg-surface-muted'
                   }`}
                 >
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${opt.dotClass}`} />
-                  <span>{opt.label}</span>
-                  <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                      isSelected ? 'bg-card/70 text-ink' : 'bg-line text-ink-muted'
-                    }`}
-                  >
-                    {count}
-                  </span>
+                  {chip.label}
+                  <span className="tabular-nums font-bold">{chip.count}</span>
                 </button>
               );
             })}
           </div>
-
-          {hasActiveFilters && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={resetFilters}
-              leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
-            >
-              Reset
-            </Button>
-          )}
         </div>
-      </div>
 
-      {/* Orders Listing (Desktop Table + Mobile Responsive Cards) */}
-      <div className="bg-card rounded-2xl border border-line shadow-xs">
         {paginatedOrders.length > 0 ? (
           <>
-            {/* Desktop / Tablet Table */}
-            <div className="hidden md:block overflow-x-auto">
+            {/* Laptop table: five columns that fit 1280 px with the sidebar open */}
+            <div className="hidden md:block overflow-x-auto scroll-shadow-x">
               <table className="w-full text-xs text-left">
                 <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                   <tr>
-                    <th className="py-3.5 px-4 first:rounded-tl-2xl">Order & Placed Time</th>
-                    <th className="py-3.5 px-4">Customer &amp; Delivery Location</th>
-                    <th className="py-3.5 px-4">Vertical & Shop</th>
-                    <th className="py-3.5 px-4">Total & Refunds</th>
-                    <th className="py-3.5 px-4">Payment</th>
-                    <th className="py-3.5 px-4">Status Workflow</th>
-                    <th className="py-3.5 px-4 text-right last:rounded-tr-2xl">Action</th>
+                    <th className="py-3 px-4">Order</th>
+                    <th className="py-3 px-3">Customer</th>
+                    <th className="py-3 px-3">Partner</th>
+                    <th className="py-3 px-3 text-right">Amount</th>
+                    <th className="py-3 px-3">Status</th>
+                    <th className="py-3 pl-1 pr-3">
+                      <span className="sr-only">Open</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -806,113 +641,92 @@ export const AdminOrdersView: React.FC = () => {
                     const slaBreached = isFoodPrepSlaBreached(order);
                     const payStatusMeta = PAYMENT_STATUS_META[order.paymentStatus];
                     const fin = computeOrderFinancials(order);
+                    const address = getDeliveryAddressParts(order);
                     const openUpward =
                       paginatedOrders.length > 3 && rowIdx >= paginatedOrders.length - 3;
 
                     return (
                       <tr
                         key={order.id}
-                        tabIndex={0}
-                        role="button"
-                        aria-label={`Inspect order ${order.orderNumber} from ${order.sellerName}`}
                         onClick={() => setSelectedOrderId(order.id)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            setSelectedOrderId(order.id);
-                          }
-                        }}
-                        className="cursor-pointer hover:bg-success-soft/30 focus:bg-success-soft/40 focus:outline-none transition-colors group"
+                        className="cursor-pointer hover:bg-page transition-colors group"
                       >
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-4 whitespace-nowrap">
                           <p className="font-mono font-bold text-ink group-hover:text-brand-ink transition-colors">
                             {order.orderNumber}
                           </p>
-                          <p className="text-[11px] text-ink-muted">
+                          <p className="text-xs text-ink-muted tabular-nums">
                             {new Date(order.createdAt).toLocaleDateString('en-IN', {
                               day: '2-digit',
                               month: 'short',
-                            })}{' '}
-                            •{' '}
-                            {new Date(order.createdAt).toLocaleTimeString([], {
+                            })}
+                            {', '}
+                            {new Date(order.createdAt).toLocaleTimeString('en-IN', {
                               hour: '2-digit',
                               minute: '2-digit',
                             })}
-                          </p>
-                          <p className="text-[10px] text-ink-subtle">
+                            {' · '}
                             {fin.totalQuantity} item{fin.totalQuantity !== 1 ? 's' : ''}
                           </p>
                         </td>
 
-                        <td className="py-3.5 px-4">
-                          <p className="font-bold text-ink">{order.customerName}</p>
-                          <p className="text-[11px] text-ink-muted">
-                            {getDeliveryAddressParts(order)?.area || 'Store Pickup'} •{' '}
-                            {getDeliveryAddressParts(order)?.recipientPhone || order.customerPhone}
+                        <td className="py-2.5 px-3 max-w-[180px]">
+                          <p className="font-bold text-ink truncate" title={order.customerName}>
+                            {order.customerName}
                           </p>
-                          {getDeliveryAddressParts(order)?.line && (
-                            <p className="text-[10px] text-ink-subtle truncate max-w-[180px]">
-                              {getDeliveryAddressParts(order)?.line}
-                            </p>
-                          )}
+                          <p className="text-xs text-ink-muted truncate">
+                            <span className="tabular-nums">{orderPhone(order)}</span>
+                            {' · '}
+                            {address?.area || 'Pickup'}
+                          </p>
                         </td>
 
-                        <td className="py-3.5 px-4">
-                          <div className="flex items-center gap-1.5 mb-0.5">
+                        <td className="py-2.5 px-3 max-w-[180px]">
+                          <div className="flex items-center gap-1.5 min-w-0">
                             <VerticalBadge vertical={primaryVertical} />
-                            <span className="font-bold text-ink truncate max-w-[170px]">
+                            <span className="font-bold text-ink truncate" title={order.sellerName}>
                               {order.sellerName}
                             </span>
                           </div>
-                          <p className="text-[11px] text-ink-muted inline-flex items-center gap-1">
+                          <p className="text-xs text-ink-muted inline-flex items-center gap-1 mt-0.5">
                             {order.fulfilmentMode === 'DELIVERY' ? (
                               <>
-                                <Truck className="w-3 h-3" /> Doorstep Delivery
+                                <Truck className="w-3 h-3" /> Delivery
                               </>
                             ) : (
                               <>
-                                <Store className="w-3 h-3" /> Self-Pickup
+                                <Store className="w-3 h-3" /> Pickup
                               </>
                             )}
                           </p>
                         </td>
 
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <p className="font-bold text-ink">{formatINR(order.totalPaise)}</p>
-                          {fin.totalDiscountPaise > 0 && (
-                            <p className="text-[10px] font-semibold text-success">
-                              Saved {formatINR(fin.totalDiscountPaise)}
-                            </p>
-                          )}
-                          {order.refundInfo && (
-                            <p className="text-[10px] font-semibold text-warning">
-                              Refund: {formatINR(order.refundInfo.amountPaise)} (
-                              {REFUND_STATUS_META[order.refundInfo.status].label})
-                            </p>
-                          )}
-                        </td>
-
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <div className="flex flex-col items-start gap-1">
-                            <Badge
-                              variant={
-                                order.paymentMethod === 'UDHAR'
-                                  ? 'warning'
-                                  : order.paymentMethod === 'SELLER_UPI'
-                                  ? 'info'
-                                  : 'neutral'
+                        <td className="py-2.5 px-3 text-right">
+                          <p className="font-bold text-ink tabular-nums whitespace-nowrap">{formatINR(order.totalPaise)}</p>
+                          <p className="text-xs text-ink-muted mt-0.5 whitespace-nowrap">
+                            {order.paymentMethod === 'SELLER_UPI' ? 'UPI' : order.paymentMethod}
+                            {' · '}
+                            <span
+                              className={
+                                payStatusMeta.variant === 'error'
+                                  ? 'text-error-ink font-semibold'
+                                  : payStatusMeta.variant === 'warning'
+                                  ? 'text-warning-ink font-semibold'
+                                  : ''
                               }
-                              size="sm"
                             >
-                              {order.paymentMethod === 'SELLER_UPI' ? 'UPI' : order.paymentMethod}
-                            </Badge>
-                            <Badge variant={payStatusMeta.variant} size="sm">
                               {payStatusMeta.label}
-                            </Badge>
-                          </div>
+                            </span>
+                          </p>
+                          {order.refundInfo && (
+                            <p className="text-xs font-semibold text-warning-ink">
+                              Refund {formatINR(order.refundInfo.amountPaise)} ·{' '}
+                              {REFUND_STATUS_META[order.refundInfo.status].label}
+                            </p>
+                          )}
                         </td>
 
-                        <td className="py-3.5 px-4">
+                        <td className="py-2.5 px-3">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <OrderStatusWorkflowDropdown
                               currentStatus={order.status}
@@ -925,34 +739,34 @@ export const AdminOrdersView: React.FC = () => {
                               }
                             />
                             {slaBreached && (
-                              <span
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-soft text-error-ink border border-error-line text-[10px] font-bold"
-                                title={`Food preparation exceeded ${platformSettings.foodPrepSlaMins} minute SLA`}
-                              >
-                                <AlertTriangle className="w-3 h-3" />
-                                SLA
+                              <span title={`Food preparation is past ${platformSettings.foodPrepSlaMins} minutes`}>
+                                <Badge variant="error" size="sm">
+                                  <AlertTriangle className="w-3 h-3" />
+                                  Late
+                                </Badge>
                               </span>
                             )}
                           </div>
                           {order.returnInfo && order.status !== 'refunded' && (
-                            <p className="text-[10px] text-rose-800 dark:text-rose-300 font-medium mt-1">
+                            <p className="text-xs text-ink-muted font-medium mt-1">
                               {RETURN_STATUS_META[order.returnInfo.status].label}
                             </p>
                           )}
                         </td>
 
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                          <Button
-                            variant="secondary"
-                            size="sm"
+                        <td className="py-2.5 pl-1 pr-3 text-right">
+                          <button
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               setSelectedOrderId(order.id);
                             }}
-                            leftIcon={<Eye className="w-3.5 h-3.5" />}
+                            aria-label={`Open order ${order.orderNumber}`}
+                            title="Open order"
+                            className="inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink cursor-pointer"
                           >
-                            Inspect
-                          </Button>
+                            <ChevronRight className="w-4 h-4" />
+                          </button>
                         </td>
                       </tr>
                     );
@@ -961,28 +775,33 @@ export const AdminOrdersView: React.FC = () => {
               </table>
             </div>
 
-            {/* Mobile Card Layout (<md) */}
-            <div className="md:hidden divide-y divide-line">
+            {/* Phone cards: order and status first, then customer (with Call), partner and amount */}
+            <ul className="md:hidden divide-y divide-line">
               {paginatedOrders.map((order, idx) => {
-                const primaryVertical = getOrderPrimaryVertical(order);
                 const payStatusMeta = PAYMENT_STATUS_META[order.paymentStatus];
                 const openUpward = paginatedOrders.length > 2 && idx >= paginatedOrders.length - 2;
+                const phone = orderPhone(order);
 
                 return (
-                  <div
-                    key={order.id}
-                    onClick={() => setSelectedOrderId(order.id)}
-                    className="p-4 space-y-2.5 hover:bg-page transition-colors cursor-pointer"
-                  >
+                  <li key={order.id} className="p-4 space-y-3">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="font-mono font-bold text-sm text-ink">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedOrderId(order.id)}
+                        className="min-w-0 min-h-11 text-left cursor-pointer"
+                      >
+                        <p className="font-mono font-bold text-sm text-ink [overflow-wrap:anywhere]">
                           {order.orderNumber}
                         </p>
-                        <p className="text-[11px] text-ink-muted">
-                          {order.customerName} • {getDeliveryAddressParts(order)?.area || 'Pickup'}
+                        <p className="text-xs text-ink-muted tabular-nums">
+                          {new Date(order.createdAt).toLocaleString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
                         </p>
-                      </div>
+                      </button>
                       <OrderStatusWorkflowDropdown
                         currentStatus={order.status}
                         fulfilmentMode={order.fulfilmentMode}
@@ -995,67 +814,63 @@ export const AdminOrdersView: React.FC = () => {
                       />
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <VerticalBadge vertical={primaryVertical} />
-                        <span className="font-semibold text-ink truncate">
-                          {order.sellerName}
-                        </span>
-                      </div>
-                      <span className="font-black text-brand-ink shrink-0">
-                        {formatINR(order.totalPaise)}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-line">
-                      <div className="flex items-center gap-1.5">
-                        <Badge variant="neutral" size="sm">
-                          {order.paymentMethod === 'SELLER_UPI' ? 'UPI' : order.paymentMethod}
-                        </Badge>
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 text-xs">
+                      <p className="font-semibold text-ink truncate">{order.customerName}</p>
+                      <p className="font-bold text-ink tabular-nums text-right">{formatINR(order.totalPaise)}</p>
+                      <p className="text-ink-muted truncate">{order.sellerName}</p>
+                      <p className="text-right">
                         <Badge variant={payStatusMeta.variant} size="sm">
                           {payStatusMeta.label}
                         </Badge>
-                      </div>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedOrderId(order.id);
-                        }}
-                        leftIcon={<Eye className="w-3.5 h-3.5" />}
-                      >
-                        Inspect
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      {phone ? (
+                        <a
+                          href={`tel:${phone}`}
+                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-card text-sm font-semibold text-ink active:scale-[0.97] transition-[scale] duration-[var(--tz-dur-fast)]"
+                        >
+                          <Phone className="w-4 h-4" />
+                          Call customer
+                        </a>
+                      ) : (
+                        <span />
+                      )}
+                      <Button variant="primary" onClick={() => setSelectedOrderId(order.id)}>
+                        Open order
                       </Button>
                     </div>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
+
+            <Pagination
+              inCard
+              currentPage={safeCurrentPage}
+              totalPages={totalPages}
+              totalRecords={filteredOrders.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={setCurrentPage}
+            />
           </>
         ) : (
           <div className="p-8">
             <EmptyState
               icon={<ClipboardList className="w-6 h-6" />}
-              title="No matching orders found"
-              description="Try adjusting your search query or clearing active status, payment, pincode, or date filters."
-              actionText={hasActiveFilters ? 'Reset All Filters' : undefined}
+              title={orders.length === 0 ? 'No orders yet' : 'No orders match'}
+              description={
+                orders.length === 0
+                  ? 'Orders appear here as soon as customers place them.'
+                  : 'Try another search or clear the filters.'
+              }
+              actionText={hasActiveFilters ? 'Clear filters' : undefined}
               onAction={hasActiveFilters ? resetFilters : undefined}
             />
           </div>
         )}
       </div>
-
-      {/* Pagination */}
-      {filteredOrders.length > 0 && (
-        <Pagination
-          currentPage={safeCurrentPage}
-          totalPages={totalPages}
-          totalRecords={filteredOrders.length}
-          pageSize={PAGE_SIZE}
-          onPageChange={setCurrentPage}
-        />
-      )}
 
       {/* Detailed Order Management Drawer */}
       <AdminOrderDetailDrawer

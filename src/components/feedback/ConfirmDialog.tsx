@@ -13,6 +13,8 @@ export interface ConfirmDialogProps {
   cancelText?: string;
   isDestructive?: boolean;
   isLoading?: boolean;
+  /** A failed confirm, shown inside the dialog (it stays open so the person can retry). */
+  error?: string;
 }
 
 export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
@@ -25,6 +27,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   cancelText = 'Cancel',
   isDestructive = false,
   isLoading = false,
+  error,
 }) => {
   return (
     <Modal
@@ -58,6 +61,11 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         </div>
         <p className="text-sm text-ink-muted leading-relaxed pt-1">{message}</p>
       </div>
+      {error && (
+        <p role="alert" className="mt-3 rounded-xl border border-error-line bg-error-soft px-3 py-2 text-sm font-semibold text-error-ink">
+          {error}
+        </p>
+      )}
     </Modal>
   );
 };

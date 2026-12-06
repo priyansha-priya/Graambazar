@@ -190,9 +190,9 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
         <>
           {/* Desktop Table */}
           <div className="hidden md:block bg-card rounded-2xl border border-line overflow-hidden">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto scroll-shadow-x">
               <table className="w-full text-xs text-left">
-                <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-[11px]">
+                <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-xs">
                   <tr>
                     <th className="py-3 px-3.5">Product</th>
                     <th className="py-3 px-3.5">Category</th>
@@ -221,7 +221,7 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
                             <div>
                               <p className="font-bold text-ink">{p.name}</p>
                               {p.hindiName && (
-                                <p className="text-[10px] text-ink-muted">{p.hindiName}</p>
+                                <p className="text-xs text-ink-muted">{p.hindiName}</p>
                               )}
                             </div>
                           </div>
@@ -229,7 +229,7 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
                         <td className="py-3 px-3.5 text-ink-muted">
                           {catNameById.get(p.categoryId) || p.vertical}
                         </td>
-                        <td className="py-3 px-3.5 font-mono text-[11px] text-ink-muted">
+                        <td className="py-3 px-3.5 font-mono text-xs text-ink-muted">
                           {p.sku}
                         </td>
                         <td className="py-3 px-3.5 text-right font-bold text-ink whitespace-nowrap">
@@ -314,7 +314,7 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="font-bold text-ink">{p.name}</p>
-                      <p className="font-mono text-[11px] text-ink-muted">
+                      <p className="font-mono text-xs text-ink-muted">
                         {p.sku} • {catNameById.get(p.categoryId) || p.vertical}
                       </p>
                     </div>
@@ -327,7 +327,7 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
                     <Badge variant={modMeta.variant} size="sm">
                       {modMeta.label}
                     </Badge>
-                    <span className="text-[11px] text-ink-muted">• {getStockLabel(p)}</span>
+                    <span className="text-xs text-ink-muted">• {getStockLabel(p)}</span>
                   </div>
                   <div className="flex flex-wrap justify-end gap-1.5 pt-1">
                     <Button variant="ghost" size="sm" onClick={() => setViewingProduct(p)}>
@@ -386,7 +386,7 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
           <div className="space-y-3 text-left text-xs">
             <div className="grid grid-cols-2 gap-3 p-3.5 bg-page border border-line rounded-xl">
               <div>
-                <p className="text-[11px] text-ink-muted">Selling Price / MRP</p>
+                <p className="text-xs text-ink-muted">Selling Price / MRP</p>
                 <p className="font-black text-ink">
                   {formatINR(viewingProduct.pricePaise)}{' '}
                   <span className="line-through text-ink-muted font-normal">
@@ -395,17 +395,17 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Inventory / Stock</p>
+                <p className="text-xs text-ink-muted">Inventory / Stock</p>
                 <p className="font-bold text-ink">{getStockLabel(viewingProduct)}</p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Category</p>
+                <p className="text-xs text-ink-muted">Category</p>
                 <p className="font-semibold text-ink">
                   {catNameById.get(viewingProduct.categoryId) || viewingProduct.categoryId}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Status</p>
+                <p className="text-xs text-ink-muted">Status</p>
                 <Badge variant={MODERATION_META[viewingProduct.moderationStatus].variant} size="sm">
                   {MODERATION_META[viewingProduct.moderationStatus].label}
                 </Badge>
@@ -467,7 +467,7 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
       >
         <div className="space-y-3 text-left text-xs">
           {rejectError && (
-            <p className="p-2 rounded-lg bg-error-soft text-error font-semibold">{rejectError}</p>
+            <p className="p-2 rounded-xl bg-error-soft text-error font-semibold">{rejectError}</p>
           )}
           <textarea
             rows={3}

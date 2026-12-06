@@ -107,7 +107,7 @@ export const AddonsCustomizationMasterView: React.FC = () => {
         render: (group) => (
           <div>
             <p className="font-bold text-ink">{group.name}</p>
-            <p className="text-[11px] text-ink-muted">{group.hindiName}</p>
+            <p className="text-xs text-ink-muted">{group.hindiName}</p>
           </div>
         ),
       },
@@ -128,7 +128,7 @@ export const AddonsCustomizationMasterView: React.FC = () => {
                 </Badge>
               )}
             </div>
-            <p className="text-[11px] text-ink-muted">
+            <p className="text-xs text-ink-muted">
               Min {group.minSelect} • Max {group.maxSelect}
             </p>
           </div>
@@ -144,7 +144,7 @@ export const AddonsCustomizationMasterView: React.FC = () => {
             <p className="font-semibold text-ink mb-0.5">
               {group.options.length} choice{group.options.length !== 1 ? 's' : ''}
             </p>
-            <p className="text-[11px] text-ink-muted max-w-[260px] truncate">
+            <p className="text-xs text-ink-muted max-w-[260px] truncate">
               {group.options
                 .map((o) =>
                   o.priceDeltaPaise > 0
@@ -377,13 +377,13 @@ export const AddonsCustomizationMasterView: React.FC = () => {
           <div className="space-y-5 text-xs text-left">
             <div className="p-4 bg-page rounded-xl border border-line grid grid-cols-2 gap-3">
               <div>
-                <p className="text-[11px] text-ink-muted">Selection Mode</p>
+                <p className="text-xs text-ink-muted">Selection Mode</p>
                 <p className="font-bold text-ink mt-0.5">
                   {viewingGroup.selectionType} ({viewingGroup.isRequired ? 'Required' : 'Optional'})
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Min / Max Rules</p>
+                <p className="text-xs text-ink-muted">Min / Max Rules</p>
                 <p className="font-bold text-ink mt-0.5">
                   Min {viewingGroup.minSelect} • Max {viewingGroup.maxSelect}
                 </p>
@@ -391,7 +391,7 @@ export const AddonsCustomizationMasterView: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                 Configured Choices ({viewingGroup.options.length})
               </h4>
               <div className="divide-y divide-line border border-line rounded-xl overflow-hidden bg-card">
@@ -400,7 +400,7 @@ export const AddonsCustomizationMasterView: React.FC = () => {
                     <div>
                       <span className="font-bold text-ink">{o.label}</span>
                       {o.isDefault && (
-                        <span className="ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-soft text-brand-ink">
+                        <span className="ml-2 text-xs font-bold px-1.5 py-0.5 rounded bg-brand-soft text-brand-ink">
                           Default
                         </span>
                       )}
@@ -518,7 +518,7 @@ export const AddonsCustomizationMasterView: React.FC = () => {
                     onClick={() =>
                       setForm({ ...form, verticals: toggleInList(form.verticals, v.id) })
                     }
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${
                       selected
                         ? 'bg-brand text-white'
                         : 'bg-card text-ink-muted border border-line'
@@ -546,7 +546,7 @@ export const AddonsCustomizationMasterView: React.FC = () => {
                       onClick={() =>
                         setForm({ ...form, categoryIds: toggleInList(form.categoryIds, c.id) })
                       }
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${
                         selected
                           ? 'bg-brand text-white'
                           : 'bg-card text-ink-muted border border-line'
@@ -587,7 +587,7 @@ export const AddonsCustomizationMasterView: React.FC = () => {
                     value={row.label}
                     onChange={(e) => updateOptionRow(row.id, { label: e.target.value })}
                     placeholder="Option label (e.g., Extra Cheese)"
-                    className="col-span-6 h-9 px-3 bg-card border border-line rounded-lg text-xs outline-none focus:border-brand"
+                    className="col-span-6 h-9 px-3 bg-card border border-line rounded-xl text-xs outline-none focus:border-brand"
                   />
                   <input
                     type="number"
@@ -598,9 +598,9 @@ export const AddonsCustomizationMasterView: React.FC = () => {
                       updateOptionRow(row.id, { priceDeltaInr: e.target.value })
                     }
                     placeholder="₹ extra"
-                    className="col-span-3 h-9 px-3 bg-card border border-line rounded-lg text-xs outline-none focus:border-brand"
+                    className="col-span-3 h-9 px-3 bg-card border border-line rounded-xl text-xs outline-none focus:border-brand"
                   />
-                  <label className="col-span-2 inline-flex items-center gap-1 text-[11px] font-semibold text-ink-muted cursor-pointer">
+                  <label className="col-span-2 inline-flex items-center gap-1 text-xs font-semibold text-ink-muted cursor-pointer">
                     <input
                       type="checkbox"
                       checked={row.isDefault}
@@ -615,7 +615,7 @@ export const AddonsCustomizationMasterView: React.FC = () => {
                     type="button"
                     onClick={() => removeOptionRow(row.id)}
                     disabled={form.options.length <= 1}
-                    className="col-span-1 h-8 w-8 rounded-lg flex items-center justify-center text-ink-muted hover:text-error hover:bg-error-soft disabled:opacity-40 cursor-pointer"
+                    className="col-span-1 h-8 w-8 rounded-xl flex items-center justify-center text-ink-muted hover:text-error hover:bg-error-soft disabled:opacity-40 cursor-pointer"
                     title="Remove option"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
