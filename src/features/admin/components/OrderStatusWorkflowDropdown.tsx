@@ -75,10 +75,10 @@ export const OrderStatusWorkflowDropdown: React.FC<OrderStatusWorkflowDropdownPr
         aria-expanded={isOpen}
         aria-label={`Order status: ${currentMeta.label}. Click to change workflow status`}
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-all whitespace-nowrap ${
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-opacity whitespace-nowrap ${
           currentMeta.bgClass
-        } ${currentMeta.textClass} ${currentMeta.borderClass} ${
-          disabled ? 'opacity-80 cursor-default' : `${currentMeta.hoverClass} cursor-pointer shadow-2xs`
+        } ${currentMeta.textClass} ${
+          disabled ? 'cursor-default' : `${currentMeta.hoverClass} cursor-pointer`
         }`}
       >
         <span className={`w-2 h-2 rounded-full shrink-0 ${currentMeta.dotClass}`} />
@@ -97,7 +97,7 @@ export const OrderStatusWorkflowDropdown: React.FC<OrderStatusWorkflowDropdownPr
           role="listbox"
           className={`absolute left-0 sm:right-0 sm:left-auto ${
             openUpward ? 'bottom-full mb-1.5' : 'mt-1.5'
-          } w-60 bg-card border border-line rounded-2xl shadow-xl py-1.5 z-50 animate-fade-in`}
+          } w-60 bg-card border border-line rounded-2xl shadow-lg py-1.5 z-50 popover-in`}
         >
           <div className="px-3 py-1.5 border-b border-line flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
@@ -130,13 +130,13 @@ export const OrderStatusWorkflowDropdown: React.FC<OrderStatusWorkflowDropdownPr
                       onSelectWorkflowStatus(opt.key);
                     }
                   }}
-                  className={`w-full px-3 py-2 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
-                    isSelected ? `${opt.bgClass}/60` : 'hover:bg-page'
+                  className={`w-full min-h-10 px-3 py-2 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
+                    isSelected ? 'bg-page' : 'hover:bg-page'
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-bold border ${opt.bgClass} ${opt.textClass} ${opt.borderClass}`}
+                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-bold ${opt.bgClass} ${opt.textClass}`}
                     >
                       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${opt.dotClass}`} />
                       {displayLabel}
@@ -149,140 +149,6 @@ export const OrderStatusWorkflowDropdown: React.FC<OrderStatusWorkflowDropdownPr
                   </div>
 
                   {isSelected && <Check className={`w-3.5 h-3.5 shrink-0 ${opt.textClass}`} />}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
-/* ============================================================================
- * 2. FILTER BAR STATUS WORKFLOW DROPDOWN (Filters orders by workflow stage)
- * ========================================================================== */
-
-export interface OrderStatusFilterDropdownProps {
-  value: 'ALL' | WorkflowStatusKey;
-  counts: Record<string, number>;
-  totalCount: number;
-  onChange: (next: 'ALL' | WorkflowStatusKey) => void;
-}
-
-export const OrderStatusFilterDropdown: React.FC<OrderStatusFilterDropdownProps> = ({
-  value,
-  counts,
-  totalCount,
-  onChange,
-}) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const selectedOption =
-    value === 'ALL' ? null : WORKFLOW_STATUS_OPTIONS.find((o) => o.key === value) || null;
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsOpen(false);
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [isOpen]);
-
-  return (
-    <div ref={containerRef} className="relative w-full">
-      <button
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen((prev) => !prev)}
-        className={`w-full h-9 px-3 rounded-xl border text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-          selectedOption
-            ? `${selectedOption.bgClass} ${selectedOption.textClass} ${selectedOption.borderClass}`
-            : 'bg-page text-ink border-line hover:border-brand'
-        }`}
-      >
-        <span className="flex items-center gap-2 truncate">
-          {selectedOption ? (
-            <>
-              <span className={`w-2 h-2 rounded-full shrink-0 ${selectedOption.dotClass}`} />
-              <span className="truncate">{selectedOption.label}</span>
-            </>
-          ) : (
-            <span className="truncate">All Workflow Statuses</span>
-          )}
-        </span>
-        <ChevronDown
-          className={`w-3.5 h-3.5 shrink-0 opacity-75 transition-transform duration-150 ${
-            isOpen ? 'rotate-180' : ''
-          }`}
-        />
-      </button>
-
-      {isOpen && (
-        <div
-          role="listbox"
-          className="absolute left-0 right-0 mt-1.5 min-w-[230px] bg-card border border-line rounded-2xl shadow-xl py-1.5 z-40 animate-fade-in"
-        >
-          <button
-            type="button"
-            role="option"
-            aria-selected={value === 'ALL'}
-            onClick={() => {
-              onChange('ALL');
-              setIsOpen(false);
-            }}
-            className={`w-full px-3 py-2 flex items-center justify-between text-xs font-semibold transition-colors cursor-pointer ${
-              value === 'ALL' ? 'bg-brand-soft text-brand-ink' : 'text-ink hover:bg-page'
-            }`}
-          >
-            <span>All Workflow Statuses</span>
-            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-surface-muted text-ink-muted">
-              {totalCount}
-            </span>
-          </button>
-
-          <div className="my-1 border-t border-line" />
-
-          <div className="max-h-72 overflow-y-auto">
-            {WORKFLOW_STATUS_OPTIONS.map((opt) => {
-              const isSelected = value === opt.key;
-              const count = counts[opt.key] || 0;
-              return (
-                <button
-                  key={opt.key}
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  onClick={() => {
-                    onChange(opt.key);
-                    setIsOpen(false);
-                  }}
-                  className={`w-full px-3 py-2 flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                    isSelected ? `${opt.bgClass}/60` : 'hover:bg-page'
-                  }`}
-                >
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${opt.bgClass} ${opt.textClass} ${opt.borderClass}`}
-                  >
-                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${opt.dotClass}`} />
-                    {opt.label}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-ink-muted">{count}</span>
-                    {isSelected && <Check className={`w-3.5 h-3.5 ${opt.textClass}`} />}
-                  </div>
                 </button>
               );
             })}
