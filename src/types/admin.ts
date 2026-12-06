@@ -109,6 +109,8 @@ export type ApplicationStatus = 'DRAFT' | 'PENDING_REVIEW' | 'APPROVED' | 'REJEC
 
 export interface SellerApplication {
   id: string;
+  /** Readable reference shown to admins and the partner (TZPA-…); `id` stays the API key. */
+  referenceCode?: string;
   applicantName: string;
   businessName: string;
   businessType?: SellerBusinessType;
