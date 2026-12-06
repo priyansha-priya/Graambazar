@@ -7,6 +7,7 @@ import React, { useMemo, useState } from 'react';
 import {
   CheckCircle,
   CheckCircle2,
+  ChevronRight,
   Circle,
   FileText,
   Eye,
@@ -19,7 +20,9 @@ import {
 import { useAdmin } from '../../contexts/AdminContext';
 import { SellerApplication, ApplicationStatus, KycDocCode } from '../../types/admin';
 import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
+import { Badge, BadgeVariant } from '../../components/ui/Badge';
+import { Pagination } from '../../components/data-display/Pagination';
+import { PageHeader } from '../../components/layout/PageHeader';
 import { Drawer } from '../../components/ui/Drawer';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { VerticalBadge } from './components/VerticalBadge';
@@ -33,8 +36,17 @@ const STATUS_LABELS: Record<ApplicationStatus, string> = {
   REJECTED: 'Rejected',
 };
 
-const statusVariant = (status: ApplicationStatus) =>
-  status === 'APPROVED' ? 'success' : status === 'PENDING_REVIEW' ? 'warning' : status === 'DRAFT' ? 'info' : 'error';
+// DESIGN status colours: waiting on someone = warning, not started = neutral, rejected = error.
+const APPLICATION_STATUS_VARIANT: Record<ApplicationStatus, BadgeVariant> = {
+  DRAFT: 'neutral',
+  PENDING_REVIEW: 'warning',
+  CHANGES_REQUESTED: 'warning',
+  APPROVED: 'success',
+  REJECTED: 'error',
+};
+const statusVariant = (status: ApplicationStatus) => APPLICATION_STATUS_VARIANT[status];
+
+const PAGE_SIZE = 25;
 
 const NOT_ADDED = <span className="font-normal italic text-ink-muted">Not added yet</span>;
 
@@ -65,6 +77,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'ALL' | ApplicationStatus>('ALL');
   const [verticalFilter, setVerticalFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
   const [reviewNotes, setReviewNotes] = useState('');
   const [reviewError, setReviewError] = useState('');
@@ -161,177 +174,324 @@ export const AdminSellerApplicationsView: React.FC = () => {
     setTimeout(() => setFeedbackMsg(null), 6000);
   };
 
+  const totalPages = Math.max(1, Math.ceil(filteredApps.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const pagedApps = filteredApps.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const statusCounts = applications.reduce<Record<string, number>>((acc, a) => {
+    acc[a.status] = (acc[a.status] || 0) + 1;
+    return acc;
+  }, {});
+
+  const openApp = (app: SellerApplication) => {
+    setSelectedAppId(app.id);
+    // Notes belong to one decision: start empty (the last note is shown above the box).
+    setReviewNotes('');
+    setReviewError('');
+    setAssistNotes(app.assistNotes || '');
+    setAssistState('idle');
+    // Show the cached row at once, then the server's latest for this partner.
+    setRefreshingApp(true);
+    void refreshApplications(app.id).then((fresh) => {
+      setRefreshingApp(false);
+      // Keep notes the admin has started typing; otherwise show the fresh ones.
+      if (fresh) setAssistNotes((cur) => (cur === (app.assistNotes || '') ? fresh.assistNotes || '' : cur));
+    });
+  };
+
+  const docProgress = (app: SellerApplication) => {
+    const reqDocs = getRequiredDocs(app);
+    const verified = reqDocs.filter((d) => app.verifiedDocs?.[d]).length;
+    return { verified, total: reqDocs.length, pct: Math.round((verified / Math.max(1, reqDocs.length)) * 100) };
+  };
+
+  // Verified documents are progress, so the bar is success-coloured (never error).
+  const progressBar = (pct: number) => (
+    <span className="block w-24 h-1.5 bg-line rounded-full mt-1 overflow-hidden" aria-hidden="true">
+      <span className="block h-full bg-success-fill rounded-full" style={{ width: `${pct}%` }} />
+    </span>
+  );
+
+  const showDecisions =
+    Boolean(selectedApp) &&
+    canApprove &&
+    selectedApp?.status !== 'APPROVED' &&
+    !(neverSubmitted && selectedApp?.status === 'REJECTED');
+
   return (
-    <div className="space-y-6 animate-fade-in text-left">
-      {/* Header */}
-      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-ink">Partner Applications & Vertical KYC Review</h1>
-            <Badge variant="primary">Conditional KYC Engine</Badge>
-          </div>
-          <p className="text-xs text-ink-muted">
-            Verify vertical-specific licenses (FSSAI for Food, Agri License for Seeds, GST/Trade for Retail) and bank payout credentials.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 overflow-x-auto">
-          {(['ALL', 'DRAFT', 'PENDING_REVIEW', 'APPROVED', 'CHANGES_REQUESTED', 'REJECTED'] as const).map(
-            (status) => (
-              <button
-                key={status}
-                onClick={() => setStatusFilter(status)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                  statusFilter === status
-                    ? 'bg-brand text-white'
-                    : 'bg-surface-muted text-ink-muted hover:bg-line'
-                }`}
-              >
-                {status === 'ALL' ? 'All' : STATUS_LABELS[status]}
-              </button>
-            )
-          )}
-        </div>
-      </div>
-
-      {/* Search & Vertical Filter */}
-      <div className="bg-card rounded-2xl border border-line p-4 flex flex-col sm:flex-row gap-3 shadow-xs">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search business name, applicant, phone, city, or pincode..."
-            className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand focus:bg-card"
-          />
-        </div>
-        <select
-          value={verticalFilter}
-          onChange={(e) => setVerticalFilter(e.target.value)}
-          className="h-10 px-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand cursor-pointer sm:w-56"
-        >
-          <option value="ALL">All Verticals</option>
-          {verticalConfigs.map((v) => (
-            <option key={v.id} value={v.id}>{v.name}</option>
-          ))}
-        </select>
-      </div>
+    <div className="space-y-5 animate-fade-in text-left">
+      <PageHeader
+        title="KYC applications"
+        description="Partner registrations. Check the documents, then approve or ask for changes."
+        badge={
+          (statusCounts.PENDING_REVIEW || 0) > 0 ? (
+            <Badge variant="warning" size="sm" dot>
+              {statusCounts.PENDING_REVIEW} waiting for review
+            </Badge>
+          ) : undefined
+        }
+      />
 
       {feedbackMsg && (
-        <div className="p-4 bg-success-soft border border-success-line text-success-ink text-xs font-semibold rounded-xl flex items-center gap-2">
-          <CheckCircle className="w-4 h-4 text-success" />
+        <div
+          role="status"
+          className="px-4 py-3 bg-success-soft border border-success-line text-success-ink text-xs font-semibold rounded-xl flex items-center gap-2"
+        >
+          <CheckCircle className="w-4 h-4 text-success shrink-0" />
           <span>{feedbackMsg}</span>
         </div>
       )}
 
-      {/* Applications Table */}
-      {filteredApps.length === 0 ? (
-        <EmptyState
-          icon={<UserCheck className="w-7 h-7" />}
-          title="No partner applications found"
-          description="All matching partner onboarding applications have been processed or filtered out."
-        />
-      ) : (
-        <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
-          <div className="overflow-x-auto scroll-shadow-x">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
-                <tr>
-                  <th className="py-3.5 px-4">Business / Applicant</th>
-                  <th className="py-3.5 px-4">Location</th>
-                  <th className="py-3.5 px-4">Verticals & Type</th>
-                  <th className="py-3.5 px-4">KYC Progress</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {filteredApps.map((app) => {
-                  const reqDocs = getRequiredDocs(app);
-                  const verifiedCount = reqDocs.filter((d) => app.verifiedDocs?.[d]).length;
-                  const verts = app.supportedVerticals?.length ? app.supportedVerticals : [app.vertical];
+      <div className="bg-card rounded-2xl border border-line shadow-xs">
+        <div className="p-4 space-y-3 border-b border-line">
+          <div className="flex flex-col sm:flex-row gap-2">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
+                aria-label="Search applications"
+                placeholder="Business, applicant, phone, city or pincode…"
+                className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-xl text-base sm:text-xs text-ink outline-none focus:border-brand focus:bg-card"
+              />
+            </div>
+            <select
+              aria-label="Filter by vertical"
+              value={verticalFilter}
+              onChange={(e) => {
+                setVerticalFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="h-10 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand cursor-pointer sm:w-52"
+            >
+              <option value="ALL">All verticals</option>
+              {verticalConfigs.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
-                  return (
-                    <tr key={app.id} className="hover:bg-page/80 transition-colors">
-                      <td className="py-3.5 px-4">
-                        <p className="font-bold text-ink">{app.businessName}</p>
-                        <p className="text-xs text-ink-muted">{app.applicantName} • {app.phone}</p>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <p className="font-semibold text-ink">{app.city || app.villageName}</p>
-                        <p className="text-xs text-ink-muted font-mono">{app.pincode ?? app.villageId}</p>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <div className="flex flex-wrap gap-1">
-                          {verts.map((v) => (
-                            <VerticalBadge key={v} vertical={v} />
-                          ))}
-                        </div>
-                        {app.businessType && (
-                          <span className="text-xs text-ink-muted mt-1 block">
-                            {app.businessType.replace(/_/g, ' ')}
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className="font-semibold text-ink">
-                          {verifiedCount} / {reqDocs.length} Docs Verified
-                        </span>
-                        <div className="w-28 h-1.5 bg-line rounded-full mt-1 overflow-hidden">
-                          <div
-                            className="h-full bg-brand rounded-full"
-                            style={{ width: `${Math.round((verifiedCount / Math.max(1, reqDocs.length)) * 100)}%` }}
-                          />
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <Badge variant={statusVariant(app.status)} size="sm" dot>
-                          {STATUS_LABELS[app.status]}
-                        </Badge>
-                        {app.status === 'DRAFT' && app.progress && (
-                          <span className="text-xs text-ink-muted mt-1 block">{app.progress.percent}% set up</span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4 text-right">
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedAppId(app.id);
-                            // Notes belong to one decision: start empty (the last note is shown above the box).
-                            setReviewNotes('');
-                            setReviewError('');
-                            setAssistNotes(app.assistNotes || '');
-                            setAssistState('idle');
-                            // Show the cached row at once, then the server's latest for this partner.
-                            setRefreshingApp(true);
-                            void refreshApplications(app.id).then((fresh) => {
-                              setRefreshingApp(false);
-                              // Keep notes the admin has started typing; otherwise show the fresh ones.
-                              if (fresh) setAssistNotes((cur) => (cur === (app.assistNotes || '') ? fresh.assistNotes || '' : cur));
-                            });
-                          }}
-                          leftIcon={<Eye className="w-3.5 h-3.5" />}
-                        >
-                          Inspect KYC
-                        </Button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          {/* Status tabs wrap inside the card instead of running off it */}
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by status">
+            {(['ALL', 'PENDING_REVIEW', 'CHANGES_REQUESTED', 'DRAFT', 'APPROVED', 'REJECTED'] as const).map((status) => {
+              const isSelected = statusFilter === status;
+              return (
+                <button
+                  key={status}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    setStatusFilter(status);
+                    setCurrentPage(1);
+                  }}
+                  className={`inline-flex items-center gap-1.5 min-h-9 pointer-coarse:min-h-11 px-3 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer border transition-colors ${
+                    isSelected
+                      ? 'bg-brand-soft text-brand-ink border-brand'
+                      : 'bg-page text-ink-muted border-line hover:bg-surface-muted'
+                  }`}
+                >
+                  {status === 'ALL' ? 'All' : STATUS_LABELS[status]}
+                  <span className="tabular-nums font-bold">
+                    {status === 'ALL' ? applications.length : statusCounts[status] || 0}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
-      )}
+
+        {filteredApps.length === 0 ? (
+          <div className="p-8">
+            <EmptyState
+              icon={<UserCheck className="w-7 h-7" />}
+              title={applications.length === 0 ? 'No applications yet' : 'No applications match'}
+              description={
+                applications.length === 0
+                  ? 'Partner registrations appear here when someone starts one.'
+                  : 'Try another search, status or vertical.'
+              }
+            />
+          </div>
+        ) : (
+          <>
+            <div className="hidden md:block overflow-x-auto scroll-shadow-x">
+              <table className="w-full text-xs text-left">
+                <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
+                  <tr>
+                    <th className="py-3 px-4">Business</th>
+                    <th className="py-3 px-3">Location</th>
+                    <th className="py-3 px-3">Vertical</th>
+                    <th className="py-3 px-3">Documents</th>
+                    <th className="py-3 px-3">Status</th>
+                    <th className="py-3 pl-1 pr-3">
+                      <span className="sr-only">Open</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {pagedApps.map((app) => {
+                    const p = docProgress(app);
+                    const verts = app.supportedVerticals?.length ? app.supportedVerticals : [app.vertical];
+                    return (
+                      <tr key={app.id} onClick={() => openApp(app)} className="hover:bg-page transition-colors cursor-pointer group">
+                        <td className="py-2.5 px-4 max-w-[260px]">
+                          <p className="font-bold text-ink truncate group-hover:text-brand-ink transition-colors" title={app.businessName}>
+                            {app.businessName}
+                          </p>
+                          <p className="text-xs text-ink-muted truncate">
+                            {app.applicantName} · <span className="tabular-nums">{app.phone}</span>
+                          </p>
+                        </td>
+                        <td className="py-2.5 px-3 max-w-[160px]">
+                          <p className="font-semibold text-ink truncate">{app.city || app.villageName}</p>
+                          <p className="text-xs text-ink-muted tabular-nums">{app.pincode ?? app.villageId}</p>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <div className="flex flex-wrap gap-1">
+                            {verts.map((v) => (
+                              <VerticalBadge key={v} vertical={v} />
+                            ))}
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-3 whitespace-nowrap">
+                          <span className="font-semibold text-ink tabular-nums">
+                            {p.verified} of {p.total} verified
+                          </span>
+                          {progressBar(p.pct)}
+                        </td>
+                        <td className="py-2.5 px-3 whitespace-nowrap">
+                          <Badge variant={statusVariant(app.status)} size="sm" dot>
+                            {STATUS_LABELS[app.status]}
+                          </Badge>
+                          {app.status === 'DRAFT' && app.progress && (
+                            <span className="text-xs text-ink-muted mt-1 block">{app.progress.percent}% set up</span>
+                          )}
+                        </td>
+                        <td className="py-2.5 pl-1 pr-3 text-right">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openApp(app);
+                            }}
+                            aria-label={`Review ${app.businessName}`}
+                            title="Review application"
+                            className="inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink cursor-pointer"
+                          >
+                            <ChevronRight className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <ul className="md:hidden divide-y divide-line">
+              {pagedApps.map((app) => {
+                const p = docProgress(app);
+                return (
+                  <li key={app.id}>
+                    <button
+                      type="button"
+                      onClick={() => openApp(app)}
+                      className="w-full p-4 text-left space-y-2 cursor-pointer active:bg-page"
+                    >
+                      <span className="flex items-start justify-between gap-2">
+                        <span className="min-w-0">
+                          <span className="block text-sm font-bold text-ink [overflow-wrap:anywhere]">{app.businessName}</span>
+                          <span className="block text-xs text-ink-muted truncate">
+                            {app.applicantName} · {app.city || app.villageName} {app.pincode ?? app.villageId}
+                          </span>
+                        </span>
+                        <span className="shrink-0">
+                          <Badge variant={statusVariant(app.status)} size="sm" dot>
+                            {STATUS_LABELS[app.status]}
+                          </Badge>
+                        </span>
+                      </span>
+                      <span className="flex items-center justify-between gap-2 text-xs">
+                        <span className="text-ink-muted tabular-nums">
+                          {p.verified} of {p.total} documents verified
+                          {progressBar(p.pct)}
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-semibold text-brand-ink">
+                          Review <ChevronRight className="w-4 h-4" />
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <Pagination
+              inCard
+              currentPage={safePage}
+              totalPages={totalPages}
+              totalRecords={filteredApps.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={setCurrentPage}
+            />
+          </>
+        )}
+      </div>
 
       {/* KYC Inspection Drawer */}
       <Drawer
         isOpen={Boolean(selectedApp)}
         onClose={() => setSelectedAppId(null)}
-        title={selectedApp ? `KYC Dossier: ${selectedApp.businessName}` : 'KYC Review'}
+        title={selectedApp ? selectedApp.businessName : 'KYC review'}
+        subtitle={
+          selectedApp
+            ? `${selectedApp.referenceCode ?? selectedApp.id} · ${STATUS_LABELS[selectedApp.status]}`
+            : undefined
+        }
         width="max-w-lg"
+        footer={
+          selectedApp && showDecisions ? (
+            <>
+              {!neverSubmitted && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={deciding !== null}
+                  isLoading={deciding === 'CHANGES_REQUESTED'}
+                  onClick={() => void handleDecision('CHANGES_REQUESTED')}
+                >
+                  Request changes
+                </Button>
+              )}
+              <Button
+                variant="destructive"
+                size="sm"
+                disabled={deciding !== null}
+                isLoading={deciding === 'REJECTED'}
+                onClick={() => void handleDecision('REJECTED')}
+              >
+                {neverSubmitted ? 'Reject registration' : 'Reject'}
+              </Button>
+              {selectedApp.status === 'PENDING_REVIEW' && (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={deciding !== null}
+                  isLoading={deciding === 'APPROVED'}
+                  onClick={() => void handleDecision('APPROVED')}
+                  leftIcon={<Check className="w-3.5 h-3.5" />}
+                >
+                  Approve and open store (paused)
+                </Button>
+              )}
+            </>
+          ) : undefined
+        }
       >
         {selectedApp && (
           <div className="space-y-6 text-left">
@@ -542,8 +702,8 @@ export const AdminSellerApplicationsView: React.FC = () => {
 
             {/* Review Notes */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-ink block">
-                Official Review Notes & Audit Remarks
+              <label htmlFor="review-notes" className="text-xs font-bold text-ink block">
+                Review notes (needed to reject or ask for changes)
               </label>
               {selectedApp.reviewNotes && (
                 <p className="text-xs text-ink-muted">
@@ -553,64 +713,29 @@ export const AdminSellerApplicationsView: React.FC = () => {
                 </p>
               )}
               {reviewError && (
-                <div className="p-2.5 bg-error-soft text-error text-xs font-semibold rounded-xl">
+                <div role="alert" className="p-2.5 bg-error-soft text-error-ink text-xs font-semibold rounded-xl">
                   {reviewError}
                 </div>
               )}
               <textarea
+                id="review-notes"
                 value={reviewNotes}
                 onChange={(e) => {
                   setReviewNotes(e.target.value);
                   setReviewError('');
                 }}
                 rows={3}
-                placeholder="Enter audit remarks or required corrections..."
-                className="w-full p-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand"
+                placeholder="What should the partner fix, or why is it rejected?"
+                className="w-full p-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand"
               />
             </div>
 
             {/* Never sent for review (a draft, or a rejected draft): the server only allows rejecting it.
                 Approved: the store is open, so the decision can't change (suspend the store instead). */}
             {selectedApp.status === 'APPROVED' && (
-              <p className="pt-4 border-t border-line text-xs text-ink-muted">
+              <p className="text-xs text-ink-muted">
                 Approved: the partner's store has been created. To stop it, suspend the store from Partners.
               </p>
-            )}
-            {canApprove && selectedApp.status !== 'APPROVED' && !(neverSubmitted && selectedApp.status === 'REJECTED') && (
-              <div className="pt-4 border-t border-line flex flex-wrap items-center justify-end gap-2.5">
-                {!neverSubmitted && (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    disabled={deciding !== null}
-                    isLoading={deciding === 'CHANGES_REQUESTED'}
-                    onClick={() => void handleDecision('CHANGES_REQUESTED')}
-                  >
-                    Request Changes
-                  </Button>
-                )}
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  disabled={deciding !== null}
-                  isLoading={deciding === 'REJECTED'}
-                  onClick={() => void handleDecision('REJECTED')}
-                >
-                  {neverSubmitted ? 'Reject registration' : 'Reject KYC'}
-                </Button>
-                {selectedApp.status === 'PENDING_REVIEW' && (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    disabled={deciding !== null}
-                    isLoading={deciding === 'APPROVED'}
-                    onClick={() => void handleDecision('APPROVED')}
-                    leftIcon={<Check className="w-3.5 h-3.5" />}
-                  >
-                    Approve & Open Store (paused)
-                  </Button>
-                )}
-              </div>
             )}
           </div>
         )}

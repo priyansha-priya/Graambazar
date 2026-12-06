@@ -250,29 +250,29 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
 
   const modalMarkup = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-overlay backdrop-blur-xs overflow-hidden text-left"
+      className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-6 bg-overlay backdrop-blur-xs overflow-hidden text-left"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="bg-card w-full max-w-5xl h-[min(92dvh,850px)] max-h-[calc(100dvh-1.5rem)] rounded-2xl shadow-lg flex flex-col overflow-hidden border border-slate-700"
+        className="bg-card w-full max-w-5xl h-[100dvh] sm:h-[min(92dvh,850px)] sm:max-h-[calc(100dvh-1.5rem)] sm:rounded-2xl shadow-lg flex flex-col overflow-hidden sm:border border-line"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Bar */}
-        <div className="shrink-0 bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between border-b border-slate-800">
+        <div className="shrink-0 bg-page text-ink px-4 sm:px-5 py-3 flex items-center justify-between gap-2 border-b border-line">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-brand flex items-center justify-center text-white shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-brand-soft text-brand-ink flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-sm text-white truncate">KYC documents: {application.businessName}</h3>
+                <h3 className="font-bold text-sm text-ink truncate">KYC documents: {application.businessName}</h3>
                 <Badge variant="primary" size="sm">
                   {application.vertical}
                 </Badge>
               </div>
-              <p className="text-xs text-slate-400 truncate">
+              <p className="text-xs text-ink-muted truncate">
                 Applicant: {application.applicantName} • {location}
               </p>
             </div>
@@ -280,7 +280,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-muted hover:text-ink hover:bg-line transition-colors cursor-pointer"
             title="Close (Esc)"
             aria-label="Close"
           >
@@ -305,16 +305,16 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
                     setRejectReason(null);
                     setToggleError(null);
                   }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
+                  className={`shrink-0 min-h-10 px-3 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
                     isSelected
-                      ? 'bg-brand text-white shadow-xs'
+                      ? 'bg-brand-soft text-brand-ink border border-brand'
                       : 'bg-card text-ink-muted border border-line hover:bg-surface-muted'
                   }`}
                 >
                   {tab.icon}
                   <span>{tab.label}</span>
                   <span
-                    className={`w-2 h-2 rounded-full ${isVerified ? 'bg-emerald-400' : 'bg-amber-400'}`}
+                    className={`w-2 h-2 rounded-full ${isVerified ? 'bg-success-fill' : 'bg-warning-fill'}`}
                     title={isVerified ? 'Verified' : 'Pending'}
                   />
                 </button>
