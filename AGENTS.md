@@ -26,6 +26,8 @@ town or village. This repo is the React app; the API lives in the separate `back
   `main`, never push, merge or rewrite history unless asked.
 
 ## Setup
+- Customer UI: follow `DESIGN.md` (tokens, 44 px targets, motion, shared parts) and `PRODUCT.md`
+  (who it is for). Reuse `BackLink`, `Sheet`, `Modal mobileSheet`, `CartBar` and `PayBar`.
 - React + Vite 8 + Tailwind 4. `npm run dev` serves on port 3000. Vite proxies `/api` to the
   backend at `http://localhost:4000` (override with `API_PROXY_TARGET`), so the browser sees one
   origin and the Better Auth session cookie works. Open `http://localhost:3000`, not `0.0.0.0`.

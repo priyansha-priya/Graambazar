@@ -24,7 +24,8 @@ export const VerticalTabs: React.FC<VerticalTabsProps> = ({ verticals, activeId,
     if (!list || !tab) return;
     const left = tab.offsetLeft - list.offsetLeft;
     if (left < list.scrollLeft || left + tab.offsetWidth > list.scrollLeft + list.clientWidth) {
-      list.scrollTo({ left: Math.max(0, left - 16), behavior: 'smooth' });
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      list.scrollTo({ left: Math.max(0, left - 16), behavior: reduce ? 'auto' : 'smooth' });
     }
   }, [activeId, verticals]);
 

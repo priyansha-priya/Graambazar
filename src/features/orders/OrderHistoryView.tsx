@@ -128,7 +128,7 @@ const OrderCard: React.FC<{ order: CustomerOrder; onOpen: () => void }> = ({ ord
     <button
       type="button"
       onClick={onOpen}
-      className="block w-full rounded-2xl border border-line bg-card p-4 text-left shadow-xs cursor-pointer transition-[border-color,translate,scale] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] hover:-translate-y-0.5 hover:border-brand/50 active:scale-[0.99]"
+      className="block w-full rounded-2xl border border-line bg-card p-4 text-left shadow-xs cursor-pointer transition-[border-color,translate,scale] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] motion-safe:hover:-translate-y-0.5 hover:border-brand/50 active:scale-[0.99]"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

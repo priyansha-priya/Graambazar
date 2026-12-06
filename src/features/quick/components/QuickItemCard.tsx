@@ -82,7 +82,7 @@ export const QuickItemImage: React.FC<{ item: QuickItem }> = ({ item }) => (
         src={item.imageUrls[0]}
         alt=""
         loading="lazy"
-        className="h-full w-full object-contain p-2 transition-[scale] duration-[var(--tz-dur-base)] ease-[var(--tz-ease-out)] group-hover:scale-[1.03]"
+        className="h-full w-full object-contain p-2 transition-[scale] duration-[var(--tz-dur-base)] ease-[var(--tz-ease-out)] motion-safe:group-hover:scale-[1.03]"
       />
     ) : (
       <span className="flex h-full w-full items-center justify-center text-ink-subtle">
@@ -109,7 +109,7 @@ export const QuickItemCard: React.FC<{
   <article className={`relative flex w-full flex-col rounded-2xl border border-line bg-card p-2.5 shadow-xs ${item.inStock ? '' : 'opacity-70'}`}>
     <button type="button" onClick={onOpen} className="group text-left cursor-pointer">
       <QuickItemImage item={item} />
-      <span className="mt-2 block min-h-10 text-sm font-semibold leading-5 text-ink line-clamp-2">{item.name}</span>
+      <span className="mt-2 min-h-10 text-sm font-semibold leading-5 text-ink line-clamp-2">{item.name}</span>
       <span className="block truncate text-xs text-ink-muted">{item.brand ? `${item.brand} · ` : ''}{item.packSize}</span>
     </button>
     <p className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5">

@@ -10,12 +10,15 @@
 }
 
 /* Tabular digits app-wide: ₹ prices, ETAs, timers and counts keep the same width, so values
-   don't jump as they update. No grey flash on tap: every control has its own pressed state. */
+   don't jump as they update. No grey flash on tap: every control has its own pressed state.
+   A word longer than its box (a shop or product name from the server) breaks instead of spilling
+   past the card and widening the page. */
 body {
   background-color: var(--tz-background);
   color: var(--tz-text-primary);
   font-variant-numeric: tabular-nums;
   -webkit-tap-highlight-color: transparent;
+  overflow-wrap: break-word;
 }
 
 /* Phones zoom the page into any field under 16 px; keep fields at 16 px there. */
@@ -183,7 +186,17 @@ h3,
   .animate-slide-right,
   .animate-slide-up,
   .sheet-panel,
-  .skeleton-shimmer {
+  .skeleton-shimmer,
+  .animate-pulse,
+  .animate-ping {
     animation: none;
+  }
+
+  /* Colour and state changes still happen, just at once: nothing slides, scales or lifts. */
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
   }
 }

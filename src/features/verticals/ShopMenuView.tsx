@@ -124,10 +124,11 @@ export const ShopMenuView: React.FC<{
   return (
     <section className="mx-auto max-w-3xl space-y-4 text-left" aria-label={`${shop.name} menu`}>
       <header className="rounded-2xl border border-line bg-card p-4 shadow-xs">
-        <button type="button" onClick={onBack} className="-ml-1 flex min-h-11 items-center gap-1 px-1 text-sm font-semibold text-brand-ink cursor-pointer">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All {vertical.name.toLowerCase()} shops
+        <button type="button" onClick={onBack} className="-ml-1 flex min-h-11 items-center gap-1 px-1 text-left text-sm font-semibold text-brand-ink cursor-pointer">
+          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 [overflow-wrap:anywhere]">All {vertical.name.toLowerCase()} shops</span>
         </button>
-        <h1 className="mt-1 text-xl font-bold text-ink">{shop.name}</h1>
+        <h1 className="mt-1 break-words text-xl font-bold text-ink">{shop.name}</h1>
         <p className="text-sm text-ink-muted">{[shop.locality, shop.city].filter(Boolean).join(', ')}</p>
         <div className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold">
           {(menu?.shop.openingHours || shop.openingHours) && (

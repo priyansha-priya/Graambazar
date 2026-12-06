@@ -169,7 +169,7 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, sh
           {visibleShops.length === 0 ? (
             <p className="rounded-2xl bg-card p-5 text-sm text-ink-muted">No shops match “{search.trim()}”.</p>
           ) : (
-            <ul className="grid gap-3 md:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {visibleShops.map((shop) => (
                 <li key={shop.id}>
                   <ShopCard shop={shop} onOpen={() => openShop(shop)} />
@@ -190,7 +190,7 @@ const ShopCard: React.FC<{ shop: PublicShop; onOpen: () => void }> = ({ shop, on
     <button
       type="button"
       onClick={onOpen}
-      className={`flex w-full items-start gap-3 rounded-2xl border border-line bg-card p-3.5 text-left shadow-xs transition-[translate,scale,border-color,box-shadow] duration-[var(--tz-dur-base)] ease-[var(--tz-ease-out)] hover:-translate-y-0.5 hover:border-line-strong hover:shadow-sm active:scale-[0.99] cursor-pointer ${
+      className={`flex w-full items-start gap-3 rounded-2xl border border-line bg-card p-3.5 text-left shadow-xs transition-[translate,scale,border-color,box-shadow] duration-[var(--tz-dur-base)] ease-[var(--tz-ease-out)] motion-safe:hover:-translate-y-0.5 hover:border-line-strong hover:shadow-sm active:scale-[0.99] cursor-pointer ${
         shop.isPaused ? 'opacity-70' : ''
       }`}
     >
