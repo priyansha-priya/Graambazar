@@ -37,7 +37,13 @@ export default defineConfig(() => {
       rolldownOptions: {
         output: {
           codeSplitting: {
-            groups: [{ name: 'initial', tags: ['$initial' as const], maxSize: 450 * 1024 }],
+            groups: [
+              // motion's packages extend each other's classes: split across two chunks that import
+              // each other, one ran before the other defined its base class (blank page, "Class
+              // extends value undefined"). Keep them in one chunk, ahead of the size split.
+              { name: 'motion', test: /node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/, priority: 20 },
+              { name: 'initial', tags: ['$initial' as const], maxSize: 450 * 1024, priority: 10 },
+            ],
           },
         },
       },
