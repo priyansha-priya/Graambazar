@@ -39,8 +39,9 @@ inside the shopping flow.
 ## Partner portal (`/partner/…`)
 Shop owners and their staff run their Tazgo store here: restaurants and dhabas, kirana and
 general stores, sweet shops; Tazgo's own dark stores use it too.
-- **Where:** on a phone at the counter or in the kitchen, often with one free hand, in a noisy
-  shop, interrupted all the time; mid- and low-end Android, patchy 4G. Some use a shop PC or tablet.
+- **Where:** mostly on a laptop or counter PC in the shop, in a noisy place, interrupted all the
+  time. Away from it, on a phone (mid- and low-end Android, patchy 4G) for quick jobs: accept an
+  order, pause the store, mark an item out of stock, check today's sales.
 - **Language:** English UI with Hindi labels next to the menu items; many owners read Hindi more
   easily. Not everyone is used to apps.
 - **What they come to do (most frequent first):**
@@ -56,8 +57,8 @@ general stores, sweet shops; Tazgo's own dark stores use it too.
 
 ## Admin portal (`/admin/…`)
 The Tazgo operations team: support, KYC reviewers, finance, catalog, super admins.
-- **Where:** on a laptop or desktop for hours, working through queues; sometimes a tablet or a
-  phone to check something on the move.
+- **Where:** on a laptop or desktop for hours, working through queues. On a phone only to check
+  and fix something quickly: what needs attention, an order, a store, a KYC decision, a support case.
 - **What they come to do:** review partner KYC applications and documents; follow orders and handle
   cancellations, returns and refunds; payouts and finance; keep the catalog and masters clean;
   support cases, reviews and audit checks.
