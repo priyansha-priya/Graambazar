@@ -401,7 +401,7 @@ export const AdminSupportView: React.FC = () => {
                 disabled={saving}
                 onClick={() => void handleUpdateStatus('RESOLVED')}
               >
-                Resolve and close
+                Mark resolved
               </Button>
             </div>
           ) : undefined
