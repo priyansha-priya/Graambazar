@@ -374,8 +374,11 @@ export const SellerAnalyticsView: React.FC = () => {
               )}
             </div>
 
-            {/* No orders: say so instead of drawing empty columns that read like data. */}
-            {!hasOrders ? (
+            {/* Loading: a chart-sized placeholder. No orders: say so instead of drawing empty columns
+                that read like data. */}
+            {!analytics ? (
+              <div className="mt-4 h-64 rounded-xl skeleton-shimmer" aria-hidden="true" />
+            ) : !hasOrders ? (
               <div className="mt-4 flex h-40 items-center justify-center rounded-xl border border-dashed border-line-strong text-sm text-ink-muted">
                 No orders to chart for these days yet.
               </div>

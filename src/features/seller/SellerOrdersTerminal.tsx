@@ -14,7 +14,7 @@ import { BecomePartnerButton } from '../partnerSignup/BecomePartnerButton';
 const TABS: Array<{ key: SellerOrderGroup; label: string }> = [
   { key: 'NEW', label: 'New' },
   { key: 'IN_PROGRESS', label: 'In progress' },
-  { key: 'READY', label: 'Ready' },
+  { key: 'READY', label: 'Ready / on the way' },
   { key: 'DONE', label: 'Completed' },
   { key: 'CANCELLED', label: 'Cancelled' },
 ];
@@ -22,21 +22,36 @@ const TABS: Array<{ key: SellerOrderGroup; label: string }> = [
 /** Live orders queue for the shop's real orders. Buttons come from the server (`nextActions`). */
 export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({ onRequireAuth }) => {
   const { authUser, authLoading } = useAuth();
-  const { storesLoading, store, orders, ordersLoading, error, lastUpdated, refresh } = useSellerOrders();
+  const { storesLoading, store, orders, ordersLoading, ordersStoreId, error, lastUpdated, refresh } = useSellerOrders();
   const [tab, setTab] = useState<SellerOrderGroup>('NEW');
   const [refreshing, setRefreshing] = useState(false);
 
-  // When each order was first seen on this screen. Orders already there on the first load count as
-  // old (0); one that arrives later while the screen is open slides in once. Reset per store.
-  const firstSeen = useRef<{ storeId: string; at: Map<string, number> } | null>(null);
-  if (store && !ordersLoading) {
-    if (firstSeen.current?.storeId !== store.id) {
-      firstSeen.current = { storeId: store.id, at: new Map(orders.map((o) => [o.id, 0])) };
-    } else {
-      for (const o of orders) if (!firstSeen.current.at.has(o.id)) firstSeen.current.at.set(o.id, Date.now());
+  // Orders in the store's first list are old; one that arrives later while the screen is open
+  // slides in once (its id stays in `arrived` for 2 s). Only a list loaded for the store on screen
+  // counts, so a reload, a failed first load or a store switch never animates the whole list.
+  const known = useRef<{ storeId: string; ids: Set<string> } | null>(null);
+  const arrivalTimers = useRef<number[]>([]);
+  const [arrived, setArrived] = useState<ReadonlySet<string>>(() => new Set());
+  useEffect(() => {
+    if (!store || ordersStoreId !== store.id) return;
+    if (known.current?.storeId !== store.id) {
+      known.current = { storeId: store.id, ids: new Set(orders.map((o) => o.id)) };
+      setArrived(new Set());
+      return;
     }
-  }
-  const justArrived = (id: string) => (firstSeen.current?.at.get(id) ?? 0) > Date.now() - 2000;
+    const seen = known.current.ids;
+    const fresh = orders.map((o) => o.id).filter((id) => !seen.has(id));
+    if (fresh.length === 0) return;
+    for (const id of fresh) seen.add(id);
+    setArrived((prev) => new Set([...prev, ...fresh]));
+    arrivalTimers.current.push(
+      window.setTimeout(() => setArrived((prev) => new Set([...prev].filter((id) => !fresh.includes(id)))), 2000),
+    );
+  }, [store, ordersStoreId, orders]);
+  useEffect(() => {
+    const timers = arrivalTimers.current;
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, []);
 
   const grouped = useMemo(() => {
     const groups: Record<SellerOrderGroup, SellerOrder[]> = { NEW: [], IN_PROGRESS: [], READY: [], DONE: [], CANCELLED: [] };
@@ -139,7 +154,7 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
           {shown.map((order) => (
-            <li key={order.id} className={justArrived(order.id) ? 'order-arrive' : undefined}>
+            <li key={order.id} className={arrived.has(order.id) ? 'order-arrive' : undefined}>
               <SellerOrderCard order={order} />
             </li>
           ))}

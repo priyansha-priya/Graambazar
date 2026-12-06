@@ -26,6 +26,7 @@ import { useSeller } from '../../contexts/SellerContext';
 import { useSellerOrders } from '../../contexts/SellerOrdersContext';
 import { sellerOrderGroup } from '../../types/sellerOrders';
 import { useSafety } from '../../contexts/SafetyContext';
+import { usePauseStore } from '../../features/seller/components/usePauseStore';
 
 export type SellerViewType =
   | 'DASHBOARD'
@@ -73,27 +74,13 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const { isBuzzerEnabled, toggleBuzzer } = useSeller();
-  const { orders: storeOrders, store, setPaused } = useSellerOrders();
+  const { orders: storeOrders } = useSellerOrders();
+  const { store, pausing, toggle: togglePause, error: pauseError, dialog: pauseDialog } = usePauseStore();
   const { getSellerMetrics } = useSafety();
-  const [pausing, setPausing] = useState(false);
-  const [pauseError, setPauseError] = useState('');
 
   // The signed-in user's real store (SellerOrdersContext); no store = nothing to switch.
   const isStoreOpen = Boolean(store && !store.isPaused);
   const safetyActionRequired = store ? getSellerMetrics(store.id).badgeLevel === 'ACTION_REQUIRED' : false;
-
-  const togglePause = async () => {
-    if (!store) return;
-    setPausing(true);
-    setPauseError('');
-    try {
-      await setPaused(!store.isPaused);
-    } catch (err) {
-      setPauseError(err instanceof Error ? err.message : 'Unable to change the store status.');
-    } finally {
-      setPausing(false);
-    }
-  };
 
   // The real store's new and in-progress orders.
   const pendingCount = storeOrders.filter((o) => ['NEW', 'IN_PROGRESS'].includes(sellerOrderGroup(o.status))).length;
@@ -174,132 +161,135 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
   ];
 
   return (
-    <PortalSidebarFrame
-      label="Partner menu"
-      collapsed={isCollapsed}
-      onToggleCollapsed={() => setIsCollapsed((c) => !c)}
-      isMobileOpen={isMobileOpen}
-      onMobileClose={onMobileClose}
-      header={({ collapsed }) => (
-        <>
-          <div className="w-9 h-9 rounded-xl bg-brand text-on-brand flex items-center justify-center shrink-0">
-            <Store className="w-5 h-5" />
-          </div>
-          {!collapsed && (
-            <div className="min-w-0 text-left">
-              <h2 className="font-bold text-ink text-sm truncate">{store ? store.name : 'No store yet'}</h2>
-              {store?.primaryVerticalName && (
-                <span className="text-xs font-medium text-ink-muted block truncate">{store.primaryVerticalName}</span>
-              )}
+    <>
+      <PortalSidebarFrame
+        label="Partner menu"
+        collapsed={isCollapsed}
+        onToggleCollapsed={() => setIsCollapsed((c) => !c)}
+        isMobileOpen={isMobileOpen}
+        onMobileClose={onMobileClose}
+        header={({ collapsed }) => (
+          <>
+            <div className="w-9 h-9 rounded-xl bg-brand text-on-brand flex items-center justify-center shrink-0">
+              <Store className="w-5 h-5" />
             </div>
-          )}
-        </>
-      )}
-      top={({ collapsed }) =>
-        collapsed ? null : (
-          <div className="px-3 py-3 border-b border-line space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <span
-                  aria-hidden
-                  className={`w-2.5 h-2.5 rounded-full shrink-0 ${isStoreOpen ? 'bg-success-fill' : 'bg-ink-subtle'}`}
-                />
-                <span className="text-sm font-semibold text-ink truncate">
-                  {!store ? 'No store linked' : isStoreOpen ? 'Accepting orders' : 'Store paused'}
-                </span>
+            {!collapsed && (
+              <div className="min-w-0 text-left">
+                <h2 className="font-bold text-ink text-sm truncate">{store ? store.name : 'No store yet'}</h2>
+                {store?.primaryVerticalName && (
+                  <span className="text-xs font-medium text-ink-muted block truncate">{store.primaryVerticalName}</span>
+                )}
               </div>
-              {store && (
+            )}
+          </>
+        )}
+        top={({ collapsed }) =>
+          collapsed ? null : (
+            <div className="px-3 py-3 border-b border-line space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    aria-hidden
+                    className={`w-2.5 h-2.5 rounded-full shrink-0 ${isStoreOpen ? 'bg-success-fill' : 'bg-ink-subtle'}`}
+                  />
+                  <span className="text-sm font-semibold text-ink truncate">
+                    {!store ? 'No store linked' : isStoreOpen ? 'Accepting orders' : 'Store paused'}
+                  </span>
+                </div>
+                {store && (
+                  <button
+                    type="button"
+                    onClick={togglePause}
+                    disabled={pausing}
+                    className="inline-flex items-center gap-1.5 h-9 pointer-coarse:h-11 px-3 rounded-full border border-line-strong text-xs font-semibold text-ink hover:bg-surface-muted transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                    aria-label={isStoreOpen ? 'Pause store' : 'Resume store'}
+                  >
+                    <Power className="w-3.5 h-3.5" />
+                    {isStoreOpen ? 'Pause' : 'Resume'}
+                  </button>
+                )}
+              </div>
+              {pauseError && (
+                <p role="alert" className="text-xs font-semibold text-error-ink">
+                  {pauseError}
+                </p>
+              )}
+              <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
+                <span>Order buzzer</span>
                 <button
                   type="button"
-                  onClick={() => void togglePause()}
-                  disabled={pausing}
-                  className="inline-flex items-center gap-1.5 h-9 pointer-coarse:h-11 px-3 rounded-full border border-line-strong text-xs font-semibold text-ink hover:bg-surface-muted transition-colors cursor-pointer disabled:opacity-50 shrink-0"
-                  aria-label={isStoreOpen ? 'Pause store' : 'Resume store'}
+                  onClick={toggleBuzzer}
+                  aria-pressed={isBuzzerEnabled}
+                  className="inline-flex items-center gap-1 h-9 pointer-coarse:h-11 px-2 -mr-2 rounded-full font-semibold hover:bg-surface-muted transition-colors cursor-pointer"
                 >
-                  <Power className="w-3.5 h-3.5" />
-                  {isStoreOpen ? 'Pause' : 'Resume'}
+                  {isBuzzerEnabled ? (
+                    <>
+                      <Volume2 className="w-3.5 h-3.5 text-success-ink" />
+                      <span className="text-success-ink">On</span>
+                    </>
+                  ) : (
+                    <>
+                      <VolumeX className="w-3.5 h-3.5 text-ink-subtle" />
+                      <span className="text-ink-subtle">Muted</span>
+                    </>
+                  )}
                 </button>
-              )}
+              </div>
             </div>
-            {pauseError && (
-              <p role="alert" className="text-xs font-semibold text-error-ink">
-                {pauseError}
-              </p>
-            )}
-            <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
-              <span>Order buzzer</span>
-              <button
-                type="button"
-                onClick={toggleBuzzer}
-                aria-pressed={isBuzzerEnabled}
-                className="inline-flex items-center gap-1 h-9 pointer-coarse:h-11 px-2 -mr-2 rounded-full font-semibold hover:bg-surface-muted transition-colors cursor-pointer"
-              >
-                {isBuzzerEnabled ? (
-                  <>
-                    <Volume2 className="w-3.5 h-3.5 text-success-ink" />
-                    <span className="text-success-ink">On</span>
-                  </>
-                ) : (
-                  <>
-                    <VolumeX className="w-3.5 h-3.5 text-ink-subtle" />
-                    <span className="text-ink-subtle">Muted</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        )
-      }
-      footer={({ collapsed }) => (
-        <>
-          {onSwitchPortal && (
-            <PortalViewSwitch
-              active="SELLER"
-              collapsed={collapsed}
-              onSelect={(role) => {
-                onMobileClose?.();
-                onSwitchPortal(role);
-              }}
-            />
-          )}
-          {onOpenAllSections && (
-            <SidebarItem
-              icon={<LayoutGrid className="w-4 h-4" />}
-              label="All Sections Menu"
-              active={false}
-              collapsed={collapsed}
-              onClick={() => {
-                onMobileClose?.();
-                onOpenAllSections();
-              }}
-            />
-          )}
-        </>
-      )}
-    >
-      {({ collapsed }) =>
-        menuGroups.map((group) => (
-          <div key={group.groupName} className="space-y-0.5">
-            <SidebarGroupLabel collapsed={collapsed}>{group.groupName}</SidebarGroupLabel>
-            {group.items.map((item) => (
-              <SidebarItem
-                key={item.id}
-                icon={item.icon}
-                label={item.label}
-                hindiLabel={item.hindiLabel}
-                active={currentView === item.id}
+          )
+        }
+        footer={({ collapsed }) => (
+          <>
+            {onSwitchPortal && (
+              <PortalViewSwitch
+                active="SELLER"
                 collapsed={collapsed}
-                badge={item.badge}
-                badgeTone={item.badgeVariant}
-                onClick={() => {
-                  onSelectView(item.id);
+                onSelect={(role) => {
                   onMobileClose?.();
+                  onSwitchPortal(role);
                 }}
               />
-            ))}
-          </div>
-        ))
-      }
-    </PortalSidebarFrame>
+            )}
+            {onOpenAllSections && (
+              <SidebarItem
+                icon={<LayoutGrid className="w-4 h-4" />}
+                label="All Sections Menu"
+                active={false}
+                collapsed={collapsed}
+                onClick={() => {
+                  onMobileClose?.();
+                  onOpenAllSections();
+                }}
+              />
+            )}
+          </>
+        )}
+      >
+        {({ collapsed }) =>
+          menuGroups.map((group) => (
+            <div key={group.groupName} className="space-y-0.5">
+              <SidebarGroupLabel collapsed={collapsed}>{group.groupName}</SidebarGroupLabel>
+              {group.items.map((item) => (
+                <SidebarItem
+                  key={item.id}
+                  icon={item.icon}
+                  label={item.label}
+                  hindiLabel={item.hindiLabel}
+                  active={currentView === item.id}
+                  collapsed={collapsed}
+                  badge={item.badge}
+                  badgeTone={item.badgeVariant}
+                  onClick={() => {
+                    onSelectView(item.id);
+                    onMobileClose?.();
+                  }}
+                />
+              ))}
+            </div>
+          ))
+        }
+      </PortalSidebarFrame>
+      {pauseDialog}
+    </>
   );
 };

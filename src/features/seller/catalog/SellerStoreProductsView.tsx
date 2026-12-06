@@ -24,7 +24,7 @@ const STOCK: Record<StockState, { label: string; tone: string }> = {
   IN: { label: 'In stock', tone: 'text-success-ink' },
   LOW: { label: 'Low stock', tone: 'text-warning' },
   OUT: { label: 'Out of stock', tone: 'text-error-ink' },
-  UNTRACKED: { label: 'Stock not tracked', tone: 'text-ink-muted' },
+  UNTRACKED: { label: 'Made to order', tone: 'text-ink-muted' },
 };
 
 /** Catalog listings count whole packs; other products use their unit (kg, plate, …). */
@@ -194,12 +194,16 @@ const FilterChip: React.FC<{ active: boolean; onClick: () => void; children: Rea
 );
 
 /** Product photo (catalog listings have one), else a calm neutral tile. */
-const ProductThumb: React.FC<{ product: StoreProduct }> = ({ product }) =>
-  product.listing?.imageUrl ? (
+const ProductThumb: React.FC<{ product: StoreProduct }> = ({ product }) => {
+  // A photo that fails to load falls back to the neutral tile instead of a broken-image icon.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const url = product.listing?.imageUrl;
+  return url && url !== failedUrl ? (
     <img
-      src={product.listing.imageUrl}
+      src={url}
       alt=""
       loading="lazy"
+      onError={() => setFailedUrl(url)}
       className="h-12 w-12 shrink-0 rounded-xl border border-line bg-surface-muted object-contain"
     />
   ) : (
@@ -207,6 +211,7 @@ const ProductThumb: React.FC<{ product: StoreProduct }> = ({ product }) =>
       <Package className="h-5 w-5" />
     </span>
   );
+};
 
 /** On / off switch for "customers can order this now". */
 const AvailabilitySwitch: React.FC<{ product: StoreProduct; onToggle: () => Promise<void> }> = ({ product, onToggle }) => {

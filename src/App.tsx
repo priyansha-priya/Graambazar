@@ -801,7 +801,7 @@ function MainMarketplaceApp() {
             ) : activePortalRole === 'SELLER' ? (
               /* Seller Portal Header Controls */
               <>
-                {/* New orders waiting to be accepted (hidden on phones; the Live Queue badge shows them) */}
+                {/* New orders waiting to be accepted (on phones the bottom bar's Orders tab shows the count) */}
                 <SellerOrderBell onOpenQueue={() => setSellerView('TERMINAL')} />
 
                 <button
@@ -1153,7 +1153,7 @@ function MainMarketplaceApp() {
 
       {/* Notification Toast */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-inverse text-white text-xs font-semibold rounded-full shadow-2xl animate-fade-in border border-slate-700">
+        <div className={`fixed ${activePortalRole === 'SELLER' ? 'bottom-24 md:bottom-6' : 'bottom-6'} right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-inverse text-white text-xs font-semibold rounded-full shadow-2xl animate-fade-in border border-slate-700`}>
           <CheckCircle2 className="w-4 h-4 text-green-300" />
           <span>{toastMessage}</span>
         </div>

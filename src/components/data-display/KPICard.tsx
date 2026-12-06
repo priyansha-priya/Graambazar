@@ -65,7 +65,7 @@ export const KPICard: React.FC<KPICardProps> = ({
             <span
               className={`${
                 isCompact ? 'text-xl' : 'text-2xl'
-              } font-bold tracking-tight text-ink tabular-nums truncate`}
+              } min-w-0 font-bold tracking-tight text-ink tabular-nums [overflow-wrap:anywhere]`}
             >
               {value}
             </span>

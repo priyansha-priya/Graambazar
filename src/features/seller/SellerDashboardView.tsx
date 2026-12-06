@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { ArrowRight, BarChart3, BellRing, Bike, Clock, IndianRupee, LogIn, MapPin, Power, RefreshCw, ShieldCheck, Store, Truck } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSeller } from '../../contexts/SellerContext';
@@ -11,6 +11,7 @@ import { OrderListSkeleton } from '../../components/feedback/Skeletons';
 import { StorePicker } from './StorePicker';
 import { sellerOrderGroup, type SellerOrder } from '../../types/sellerOrders';
 import { BecomePartnerButton } from '../partnerSignup/BecomePartnerButton';
+import { usePauseStore } from './components/usePauseStore';
 
 export interface SellerDashboardViewProps {
   onOpenTerminal: () => void;
@@ -56,9 +57,8 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
 }) => {
   const { authUser, authLoading } = useAuth();
   const { runners } = useSeller();
-  const { storesLoading, store, orders, ordersLoading, error, refresh, setPaused } = useSellerOrders();
-  const [pausing, setPausing] = useState(false);
-  const [pauseError, setPauseError] = useState('');
+  const { storesLoading, store, orders, ordersLoading, error, refresh } = useSellerOrders();
+  const { pausing, toggle: togglePause, error: pauseError, dialog: pauseDialog } = usePauseStore();
   const stats = useMemo(() => summarize(orders), [orders]);
 
   if (!authUser && !authLoading) {
@@ -89,18 +89,6 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
       </section>
     );
   }
-
-  const togglePause = async () => {
-    setPausing(true);
-    setPauseError('');
-    try {
-      await setPaused(!store.isPaused);
-    } catch (err) {
-      setPauseError(err instanceof Error ? err.message : 'Unable to change the store status.');
-    } finally {
-      setPausing(false);
-    }
-  };
 
   // The street line often already names the locality ("…, Bavdhan"): don't repeat it.
   const locality =
@@ -139,13 +127,13 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
           <Button
             variant={store.isPaused ? 'primary' : 'outline'}
             className="min-h-11"
-            onClick={() => void togglePause()}
+            onClick={togglePause}
             isLoading={pausing}
-            aria-pressed={store.isPaused}
             leftIcon={<Power className="w-4 h-4" aria-hidden="true" />}
           >
             {store.isPaused ? 'Resume store' : 'Pause store'}
           </Button>
+          {pauseDialog}
           {pauseError && (
             <p role="alert" className="text-xs font-semibold text-error-ink">
               {pauseError}
@@ -190,14 +178,19 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
           </span>
         </button>
       ) : (
-        !loadingFigures && (
+        !loadingFigures &&
+        !store.isPaused && (
           <p className="flex items-center gap-2 rounded-2xl border border-line bg-card px-4 py-3 text-sm text-ink-muted">
             <Clock className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden="true" />
-            {store.isPaused
-              ? 'Your store is paused: customers cannot order until you resume it.'
-              : 'No new orders right now. They appear here and on Live Orders as soon as they come in.'}
+            No new orders right now. They appear here and on Live Orders as soon as they come in.
           </p>
         )
+      )}
+      {store.isPaused && (
+        <p className="flex items-center gap-2 rounded-2xl border border-line bg-surface-muted px-4 py-3 text-sm text-ink">
+          <Power className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          Your store is paused: customers cannot order until you resume it.
+        </p>
       )}
 
       {/* Figures from the store's real orders */}
@@ -207,7 +200,6 @@ export const SellerDashboardView: React.FC<SellerDashboardViewProps> = ({
           title="Orders needing action"
           value={figure(`${stats.needingAction}`)}
           icon={<Clock className="w-5 h-5" />}
-          badgeText={stats.newOrders > 0 ? `${stats.newOrders} new` : undefined}
           helperText="New and in progress"
           onClick={onOpenTerminal}
           actionLabel="Open"
