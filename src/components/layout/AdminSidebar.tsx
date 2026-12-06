@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { lockBodyScroll } from '../../utils/scrollLock';
 import {
   LayoutDashboard,
@@ -47,8 +47,7 @@ import {
 import { PortalViewSwitch } from './PortalViewSwitch';
 import type { UserPortalRole } from '../../routing/routes';
 import { useAdmin } from '../../contexts/AdminContext';
-import { useSafety } from '../../contexts/SafetyContext';
-import { MOCK_SELLERS } from '../../constants/mockData';
+import { computeSellerSafetyMetrics, useSafety } from '../../contexts/SafetyContext';
 import { AdminModuleKey, AdminRole } from '../../types/admin';
 
 export type AdminViewType = AdminModuleKey;
@@ -121,11 +120,16 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     flaggedReviewsCount,
     hasPermission,
   } = useAdmin();
-  const { getSellerMetrics } = useSafety();
+  const { profiles: safetyProfiles } = useSafety();
 
-  const safetyActionCount = MOCK_SELLERS.filter(
-    (s) => getSellerMetrics(s.id).badgeLevel === 'ACTION_REQUIRED'
-  ).length;
+  // Server safety records (/api/safety/profiles) that need action.
+  const safetyActionCount = useMemo(
+    () =>
+      Object.values(safetyProfiles).filter(
+        (p) => computeSellerSafetyMetrics(p).badgeLevel === 'ACTION_REQUIRED'
+      ).length,
+    [safetyProfiles]
+  );
 
   const isAnyMasterActive = MASTER_VIEW_KEYS.includes(currentView);
 

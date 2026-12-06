@@ -33,12 +33,12 @@ function fullAddress(order: SellerOrder): string {
 }
 
 export const SellerDispatchView: React.FC = () => {
-  const { activeSeller, runners: loadedRunners, addRunner, toggleRunnerAvailability, deleteRunner, refreshSellerRunners } =
+  const { currentSeller, runners: loadedRunners, addRunner, toggleRunnerAvailability, deleteRunner, refreshSellerRunners } =
     useSeller();
   const { store, storesLoading, orders, ordersLoading, error, refresh } = useSellerOrders();
   // Runners follow SellerContext's store, which catches up a moment after a store switch: until
   // then they belong to the previous store, so none are offered.
-  const runners = store && activeSeller.id === store.id ? loadedRunners : [];
+  const runners = store && currentSeller?.id === store.id ? loadedRunners : [];
 
   const [showAddRunner, setShowAddRunner] = useState(false);
   const [runnerName, setRunnerName] = useState('');

@@ -79,7 +79,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
     if (!isMobileOpen) return;
     return lockBodyScroll();
   }, [isMobileOpen]);
-  const { activeSeller, isBuzzerEnabled, toggleBuzzer } = useSeller();
+  const { isBuzzerEnabled, toggleBuzzer } = useSeller();
   const { orders: storeOrders, store, setPaused } = useSellerOrders();
   const { getSellerMetrics } = useSafety();
   const [pausing, setPausing] = useState(false);
@@ -87,7 +87,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
 
   // The signed-in user's real store (SellerOrdersContext); no store = nothing to switch.
   const isStoreOpen = Boolean(store && !store.isPaused);
-  const safetyMetrics = getSellerMetrics(activeSeller.id);
+  const safetyActionRequired = store ? getSellerMetrics(store.id).badgeLevel === 'ACTION_REQUIRED' : false;
 
   const togglePause = async () => {
     if (!store) return;
@@ -173,7 +173,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
           label: 'Safety, Quality & Exam',
           hindiLabel: 'सुरक्षा, गुणवत्ता व परीक्षा',
           icon: <ShieldCheck className="w-4 h-4 shrink-0" />,
-          badge: safetyMetrics.badgeLevel === 'ACTION_REQUIRED' ? 1 : undefined,
+          badge: safetyActionRequired ? 1 : undefined,
           badgeVariant: 'danger',
         },
         {

@@ -57,9 +57,9 @@ import { AdminViewType } from './AdminSidebar';
 import { AuthScreenType } from '../../features/auth/types';
 import { useAdmin } from '../../contexts/AdminContext';
 import { useCart } from '../../contexts/CartContext';
-import { useOrders } from '../../contexts/OrderContext';
 import { useCustomerOrders } from '../../contexts/CustomerOrdersContext';
-import { useSeller } from '../../contexts/SellerContext';
+import { useSellerOrders } from '../../contexts/SellerOrdersContext';
+import { sellerOrderGroup } from '../../types/sellerOrders';
 import { useUdhari } from '../../contexts/UdhariContext';
 import { formatLocation, useLocation } from '../../contexts/LocationContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -148,9 +148,9 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
   const locationLabel = location ? formatLocation(location) : 'No delivery location selected';
   const { authUser } = useAuth();
   const { totalItemCount: cartItemCount } = useCart();
-  const { orders } = useOrders();
   const { orders: customerOrders, activeOrders } = useCustomerOrders();
-  const { activeSeller } = useSeller();
+  // The signed-in partner's real store and its orders (no store = nothing pending).
+  const { store: sellerStore, orders: sellerOrders } = useSellerOrders();
   const { getCustomerLedgersGrouped } = useUdhari();
   const {
     pendingApplicationsCount,
@@ -200,14 +200,10 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
     return () => controller.abort();
   }, [isOpen, showCustomer, location]);
   const sellerPendingCount = useMemo(
-    () =>
-      orders.filter(
-        (o) =>
-          o.sellerId === activeSeller.id &&
-          ['placed', 'pending', 'accepted', 'preparing'].includes(o.status)
-      ).length,
-    [orders, activeSeller.id]
+    () => sellerOrders.filter((o) => ['NEW', 'IN_PROGRESS'].includes(sellerOrderGroup(o.status))).length,
+    [sellerOrders]
   );
+  const sellerStoreName = sellerStore?.name ?? null;
 
   const customerLedgers = getCustomerLedgersGrouped('user_cust_1');
   const totalCustomerUdharOwed = customerLedgers.reduce(
@@ -336,7 +332,9 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
         id: 'seller_portal',
         category: 'SELLER',
         title: 'Partner Portal',
-        subtitle: `Managing ${activeSeller.publicName} — orders, catalog, bulk inventory, and compliance`,
+        subtitle: sellerStoreName
+          ? `Managing ${sellerStoreName} — orders, catalog, bulk inventory, and compliance`
+          : 'Set up your store — orders, catalog, bulk inventory, and compliance',
         items: [
           {
             id: 'seller_dashboard',
@@ -712,12 +710,11 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
     adminView,
     verticals,
     cartItemCount,
-    orders.length,
     customerOrders.length,
     activeOrders.length,
     totalCustomerUdharOwed,
     locationLabel,
-    activeSeller.publicName,
+    sellerStoreName,
     sellerPendingCount,
     pendingProductsCount,
     pendingApplicationsCount,
