@@ -7,7 +7,6 @@ import type { PublicShop, PublicVertical } from '../../types/verticals';
 import { Button } from '../../components/ui/Button';
 import { fetchVerticalShops, isAbort } from './verticalApi';
 import { DeliveryHeader } from './DeliveryHeader';
-import { useCart } from '../../contexts/CartContext';
 import { ShopMenuView } from './ShopMenuView';
 import { homePath, shopPath, type ReturnState } from '../../routing/routes';
 
@@ -36,11 +35,9 @@ interface VerticalShopListProps {
   shopSlug: string | null;
   location: LocationContextValue;
   onChooseLocation: () => void;
-  onOpenCart: () => void;
 }
 
-export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, shopSlug, location, onChooseLocation, onOpenCart }) => {
-  const { itemCount } = useCart();
+export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, shopSlug, location, onChooseLocation }) => {
   const navigate = useNavigate();
   const routerLocation = useRouterLocation();
   const listPath = homePath(vertical.id);
@@ -122,10 +119,10 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, sh
   return (
     <section id="vertical-panel" role="tabpanel" aria-labelledby={`vertical-tab-${vertical.id}`} className="space-y-4">
       <h1 className="sr-only">{vertical.name}</h1>
-      <DeliveryHeader location={location} onChooseLocation={onChooseLocation} cartCount={itemCount(vertical.id)} onOpenCart={onOpenCart} />
+      <DeliveryHeader location={location} onChooseLocation={onChooseLocation} />
 
       {!loading && !error && shops.length > 0 && (
-        <label className="flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-2.5">
+        <label className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-card px-3">
           <Search className="h-4 w-4 text-ink-muted" aria-hidden="true" />
           <input
             aria-label={`Search ${vertical.name} shops`}
@@ -135,7 +132,7 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, sh
             className="min-w-0 flex-1 bg-transparent text-sm outline-none"
           />
           {search && (
-            <button type="button" aria-label="Clear search" onClick={() => setSearch('')} className="cursor-pointer">
+            <button type="button" aria-label="Clear search" onClick={() => setSearch('')} className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center text-ink-muted cursor-pointer">
               <X className="h-4 w-4" />
             </button>
           )}
@@ -193,11 +190,13 @@ const ShopCard: React.FC<{ shop: PublicShop; onOpen: () => void }> = ({ shop, on
     <button
       type="button"
       onClick={onOpen}
-      className="flex w-full items-start gap-3 rounded-2xl border border-line bg-card p-3.5 text-left shadow-xs transition-colors hover:border-brand/50 cursor-pointer"
+      className={`flex w-full items-start gap-3 rounded-2xl border border-line bg-card p-3.5 text-left shadow-xs transition-[translate,scale,border-color,box-shadow] duration-[var(--tz-dur-base)] ease-[var(--tz-ease-out)] hover:-translate-y-0.5 hover:border-line-strong hover:shadow-sm active:scale-[0.99] cursor-pointer ${
+        shop.isPaused ? 'opacity-70' : ''
+      }`}
     >
       <span
         aria-hidden="true"
-        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-warning-soft text-base font-bold text-warning-ink"
+        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-base font-bold text-brand-ink"
       >
         {shop.logoInitials}
       </span>
@@ -215,11 +214,11 @@ const ShopCard: React.FC<{ shop: PublicShop; onOpen: () => void }> = ({ shop, on
         <span className="mt-0.5 block truncate text-xs text-ink-muted">
           {businessTypeLabel(shop.businessType)} · {[shop.locality, shop.city].filter(Boolean).join(', ')}
         </span>
-        <span className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+        <span className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-semibold">
           {shop.isPaused ? (
-            <span className="rounded-full bg-error-soft px-2 py-0.5 text-error-ink">Not taking orders now</span>
+            <span className="rounded-full bg-surface-muted px-2 py-0.5 text-ink-muted">Not taking orders now</span>
           ) : (
-            <span className="rounded-full bg-brand-soft px-2 py-0.5 text-brand-ink">Delivers to you</span>
+            <span className="rounded-full bg-success-soft px-2 py-0.5 text-success-ink">Delivers to you</span>
           )}
           {distance && (
             <span className="flex items-center gap-1 rounded-full bg-surface-muted px-2 py-0.5 text-ink-muted">

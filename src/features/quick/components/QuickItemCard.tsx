@@ -1,7 +1,7 @@
 import React from 'react';
 import { Minus, Package, Plus } from 'lucide-react';
 import { QuickItem } from '../../../types/quick';
-import { formatINR } from '../../../utils/currency';
+import { formatPrice } from '../../../utils/currency';
 
 export const QuickItemStockStatus: React.FC<{ item: QuickItem }> = ({ item }) => (
   <>
@@ -12,6 +12,9 @@ export const QuickItemStockStatus: React.FC<{ item: QuickItem }> = ({ item }) =>
     ) : null}
   </>
 );
+
+/** Add button and stepper share one 44 px box, so swapping them never moves the card. */
+const CONTROL = 'flex h-11 w-full items-center rounded-xl text-sm font-bold';
 
 export const QuickQuantityControl: React.FC<{
   item: QuickItem;
@@ -26,16 +29,21 @@ export const QuickQuantityControl: React.FC<{
       || (item.maxQtyPerOrder !== undefined && min > item.maxQtyPerOrder + 1e-9)
       || (item.lowStockCount !== undefined && min > item.lowStockCount + 1e-9);
     return (
-      <button
-        type="button"
-        onClick={onAdd}
-        disabled={cannotAdd}
-        className="mt-auto pt-2"
-      >
-        <span className={`block rounded-lg border px-3 py-2 text-sm font-bold ${item.inStock ? 'border-brand text-brand-ink hover:bg-brand-soft' : 'border-line text-ink-subtle'}`}>
-          {!item.inStock ? 'Out of stock' : cannotAdd ? 'Unavailable' : 'Add to cart'}
-        </span>
-      </button>
+      <div className="mt-auto pt-2">
+        <button
+          type="button"
+          onClick={onAdd}
+          disabled={cannotAdd}
+          aria-label={cannotAdd ? undefined : `Add ${item.name} to cart`}
+          className={`${CONTROL} justify-center border transition-[scale,background-color] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] enabled:active:scale-[0.97] ${
+            cannotAdd
+              ? 'border-line text-ink-subtle cursor-not-allowed'
+              : 'border-brand bg-card text-brand-ink hover:bg-brand-soft cursor-pointer'
+          }`}
+        >
+          {!item.inStock ? 'Out of stock' : cannotAdd ? 'Unavailable' : 'Add'}
+        </button>
+      </div>
     );
   }
 
@@ -46,17 +54,18 @@ export const QuickQuantityControl: React.FC<{
     || (item.lowStockCount !== undefined && quantity + step > item.lowStockCount + 1e-9);
   const atMax = max !== undefined && quantity + step > max + 1e-9 && item.inStock;
   const precision = item.quantityRules?.quantityPrecision ?? 0;
+  const stepButton = 'flex h-full w-11 shrink-0 items-center justify-center rounded-xl text-on-brand hover:bg-black/10 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40';
 
   return (
     <div className="mt-auto pt-2">
-      <div className="flex items-center justify-between rounded-lg border border-brand px-2 py-1.5">
-        <button type="button" onClick={onDecrease} aria-label={`Decrease ${item.name}`} className="rounded p-1 text-brand-ink hover:bg-brand-soft">
+      <div className={`${CONTROL} justify-between bg-brand text-on-brand`}>
+        <button type="button" onClick={onDecrease} aria-label={`Decrease ${item.name}`} className={stepButton}>
           <Minus className="h-4 w-4" />
         </button>
-        <span aria-live="polite" className="min-w-10 text-center text-sm font-bold">
+        <span aria-live="polite" className="min-w-0 flex-1 text-center tabular-nums">
           {quantity.toLocaleString('en-IN', { maximumFractionDigits: precision })}
         </span>
-        <button type="button" onClick={onIncrease} disabled={cannotIncrease} aria-label={`Increase ${item.name}`} className="rounded p-1 text-brand-ink hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-40">
+        <button type="button" onClick={onIncrease} disabled={cannotIncrease} aria-label={`Increase ${item.name}`} className={stepButton}>
           <Plus className="h-4 w-4" />
         </button>
       </div>
@@ -64,6 +73,29 @@ export const QuickQuantityControl: React.FC<{
     </div>
   );
 };
+
+/** Product photo in a square frame; a calm neutral tile when there is none. */
+export const QuickItemImage: React.FC<{ item: QuickItem }> = ({ item }) => (
+  <span className="relative block aspect-square overflow-hidden rounded-xl bg-surface-muted">
+    {item.imageUrls[0] ? (
+      <img
+        src={item.imageUrls[0]}
+        alt=""
+        loading="lazy"
+        className="h-full w-full object-contain p-2 transition-[scale] duration-[var(--tz-dur-base)] ease-[var(--tz-ease-out)] group-hover:scale-[1.03]"
+      />
+    ) : (
+      <span className="flex h-full w-full items-center justify-center text-ink-subtle">
+        <Package aria-hidden="true" className="h-9 w-9" strokeWidth={1.5} />
+      </span>
+    )}
+    {item.inStock && item.mrpPaise > item.pricePaise && item.discountPercent > 0 && (
+      <span className="absolute left-1.5 top-1.5 rounded-md bg-success-fill px-1.5 py-0.5 text-xs font-bold text-white">
+        {item.discountPercent}% off
+      </span>
+    )}
+  </span>
+);
 
 export const QuickItemCard: React.FC<{
   item: QuickItem;
@@ -73,25 +105,22 @@ export const QuickItemCard: React.FC<{
   onDecrease: () => void;
   onIncrease: () => void;
 }> = ({ item, quantity, onOpen, onAdd, onDecrease, onIncrease }) => (
-  <article className="rounded-2xl border border-line bg-card p-3 shadow-sm flex flex-col">
-    <button type="button" onClick={onOpen} className="text-left">
-      <div className="h-32 rounded-xl bg-surface-muted flex items-center justify-center overflow-hidden">
-        {item.imageUrls[0] ? (
-          <img src={item.imageUrls[0]} alt={item.name} className="h-full w-full object-contain" loading="lazy" />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-brand-soft to-accent-soft text-ink-subtle">
-            <Package aria-hidden="true" className="h-8 w-8 text-brand-ink/60" />
-            <span className="text-xs">Image coming soon</span>
-          </div>
-        )}
-      </div>
-      <p className="mt-2 text-sm font-semibold text-ink line-clamp-2">{item.name}</p>
-      <p className="text-xs text-ink-muted">{item.brand ? `${item.brand} · ` : ''}{item.packSize}</p>
+  // relative: keeps the sr-only labels inside the card, so a scrolling rail can't widen the page.
+  <article className={`relative flex w-full flex-col rounded-2xl border border-line bg-card p-2.5 shadow-xs ${item.inStock ? '' : 'opacity-70'}`}>
+    <button type="button" onClick={onOpen} className="group text-left cursor-pointer">
+      <QuickItemImage item={item} />
+      <span className="mt-2 block min-h-10 text-sm font-semibold leading-5 text-ink line-clamp-2">{item.name}</span>
+      <span className="block truncate text-xs text-ink-muted">{item.brand ? `${item.brand} · ` : ''}{item.packSize}</span>
     </button>
-    <div className="mt-2 flex items-baseline gap-2">
-      <span className="font-bold">{formatINR(item.pricePaise)}</span>
-      {item.mrpPaise > item.pricePaise && <><span className="text-xs text-ink-subtle line-through">{formatINR(item.mrpPaise)}</span><span className="text-xs text-success-ink">{item.discountPercent}% off</span></>}
-    </div>
+    <p className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5">
+      <span className="font-bold text-ink">{formatPrice(item.pricePaise)}</span>
+      {item.mrpPaise > item.pricePaise && (
+        <span className="text-xs text-ink-subtle line-through">
+          <span className="sr-only">MRP </span>
+          {formatPrice(item.mrpPaise)}
+        </span>
+      )}
+    </p>
     <QuickItemStockStatus item={item} />
     <QuickQuantityControl item={item} quantity={quantity} onAdd={onAdd} onDecrease={onDecrease} onIncrease={onIncrease} />
   </article>

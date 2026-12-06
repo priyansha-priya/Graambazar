@@ -18,6 +18,11 @@ export function formatINR(paise: number, includeDecimals = true): string {
 
 export const formatPaiseToINR = formatINR;
 
+/** Shopping-card price: "₹260" for whole rupees, "₹26.50" otherwise. Display only. */
+export function formatPrice(paise: number): string {
+  return formatINR(paise, Math.round(paise || 0) % 100 !== 0);
+}
+
 /**
  * Converts rupee decimal input (e.g. 12.50) into integer paise (1250)
  */

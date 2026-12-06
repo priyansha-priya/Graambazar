@@ -33,7 +33,9 @@ export const VerticalTabs: React.FC<VerticalTabsProps> = ({ verticals, activeId,
       ref={listRef}
       role="tablist"
       aria-label="Shop by section"
-      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      // Tabs share the row while they fit (two tabs on a 360 px phone sit side by side) and scroll
+      // sideways only when there are more than fit; on wide screens each tab stops at 240 px.
+      className="-mx-4 grid auto-cols-[minmax(8.5rem,1fr)] grid-flow-col gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:auto-cols-[minmax(9.5rem,15rem)] sm:justify-start [&::-webkit-scrollbar]:hidden"
     >
       {verticals.map((vertical) => {
         const Icon = verticalIcon(vertical);
@@ -48,25 +50,27 @@ export const VerticalTabs: React.FC<VerticalTabsProps> = ({ verticals, activeId,
             aria-selected={active}
             aria-controls="vertical-panel"
             onClick={() => onSelect(vertical.id)}
-            className={`flex min-h-[56px] min-w-[132px] max-w-[236px] shrink-0 items-center gap-2.5 rounded-2xl border px-3 py-2 text-left transition-colors cursor-pointer ${
+            className={`flex min-h-14 min-w-0 items-center gap-2.5 rounded-2xl border px-3 py-2 text-left transition-[background-color,border-color,color,scale] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] active:scale-[0.98] cursor-pointer ${
               active
                 ? 'border-brand bg-brand text-white shadow-sm'
                 : 'border-line bg-card text-ink hover:border-brand/50'
             } ${unavailable && !active ? 'opacity-60' : ''}`}
           >
             <span
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+              // No icon under 400 px: two tabs then share a 360 px phone and their names still fit.
+              className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg min-[400px]:flex ${
                 active ? 'bg-white/20' : 'bg-brand-soft text-brand-ink'
               }`}
             >
               <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
             </span>
-            <span className="min-w-0">
-              <span className="flex items-center gap-1.5">
-                <span className="truncate text-sm font-bold">{vertical.name}</span>
+            <span className="min-w-0 flex-1">
+              {/* Two lines for the name on narrow tabs, so "Instant Delivery" is never cut. */}
+              <span className="flex items-start gap-1.5">
+                <span className="min-w-0 text-sm font-bold leading-tight line-clamp-2">{vertical.name}</span>
                 {typeof vertical.shopCount === 'number' && vertical.kind === 'STORES' && (
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums ${
+                    className={`shrink-0 rounded-full px-1.5 py-0.5 text-xs font-bold leading-none tabular-nums ${
                       active ? 'bg-white/20 text-white' : 'bg-surface-muted text-ink-muted'
                     }`}
                     aria-label={`${vertical.shopCount} shops`}
@@ -76,7 +80,7 @@ export const VerticalTabs: React.FC<VerticalTabsProps> = ({ verticals, activeId,
                 )}
               </span>
               {vertical.hindiName && (
-                <span className={`block truncate text-[11px] ${active ? 'text-white/85' : 'text-ink-muted'}`}>
+                <span className={`mt-0.5 block truncate text-xs ${active ? 'text-white/85' : 'text-ink-muted'}`}>
                   {vertical.hindiName}
                 </span>
               )}

@@ -3,7 +3,7 @@ import { ArrowLeft, Clock, Minus, PauseCircle, Plus, Search, X } from 'lucide-re
 import { MenuSkeleton } from '../../components/feedback/Skeletons';
 import { useCart } from '../../contexts/CartContext';
 import type { MenuItem, PublicShop, PublicVertical, ShopMenu } from '../../types/verticals';
-import { formatINR } from '../../utils/currency';
+import { formatPrice } from '../../utils/currency';
 import { cartLineKey, type CartVertical, type NewCartLine } from '../cart/cartTypes';
 import { ItemOptionsSheet, type ItemChoice } from './ItemOptionsSheet';
 import { isAbort } from './verticalApi';
@@ -122,9 +122,9 @@ export const ShopMenuView: React.FC<{
   }, [menu, search]);
 
   return (
-    <section className="space-y-4 text-left" aria-label={`${shop.name} menu`}>
-      <header className="rounded-2xl border border-line bg-card p-4 shadow-sm">
-        <button type="button" onClick={onBack} className="flex min-h-[40px] items-center gap-1 text-sm font-semibold text-brand-ink cursor-pointer">
+    <section className="mx-auto max-w-3xl space-y-4 text-left" aria-label={`${shop.name} menu`}>
+      <header className="rounded-2xl border border-line bg-card p-4 shadow-xs">
+        <button type="button" onClick={onBack} className="-ml-1 flex min-h-11 items-center gap-1 px-1 text-sm font-semibold text-brand-ink cursor-pointer">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All {vertical.name.toLowerCase()} shops
         </button>
         <h1 className="mt-1 text-xl font-bold text-ink">{shop.name}</h1>
@@ -136,7 +136,7 @@ export const ShopMenuView: React.FC<{
             </span>
           )}
           {shop.minimumOrderPaise > 0 && (
-            <span className="rounded-full bg-surface-muted px-2 py-0.5 text-ink-muted">Min order {formatINR(shop.minimumOrderPaise)}</span>
+            <span className="rounded-full bg-surface-muted px-2 py-0.5 text-ink-muted">Min order {formatPrice(shop.minimumOrderPaise)}</span>
           )}
         </div>
         {paused && (
@@ -161,7 +161,7 @@ export const ShopMenuView: React.FC<{
 
       {!loading && !error && menu && menu.items.length > 0 && (
         <>
-          <label className="flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-2.5">
+          <label className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-card px-3">
             <Search className="h-4 w-4 text-ink-muted" aria-hidden="true" />
             <input
               aria-label={`Search ${shop.name}`}
@@ -171,19 +171,22 @@ export const ShopMenuView: React.FC<{
               className="min-w-0 flex-1 bg-transparent text-sm outline-none"
             />
             {search && (
-              <button type="button" aria-label="Clear search" onClick={() => setSearch('')} className="cursor-pointer">
+              <button type="button" aria-label="Clear search" onClick={() => setSearch('')} className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center text-ink-muted cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             )}
           </label>
 
           {sections.length > 1 && (
-            <nav aria-label="Menu categories" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+            <nav
+              aria-label="Menu categories"
+              className="sticky top-16 z-20 -mx-4 flex gap-2 overflow-x-auto bg-page px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
               {sections.map(([id, section]) => (
                 <a
                   key={id}
                   href={`#menu-${id}`}
-                  className="shrink-0 rounded-full border border-line bg-card px-3 py-1.5 text-sm font-medium text-ink hover:border-brand/50"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-card px-4 text-sm font-medium text-ink hover:border-brand/50"
                 >
                   {section.name} <span className="text-ink-muted">{section.items.length}</span>
                 </a>
@@ -194,7 +197,7 @@ export const ShopMenuView: React.FC<{
           {sections.length === 0 && <p className="rounded-2xl bg-card p-5 text-sm text-ink-muted">No items match “{search.trim()}”.</p>}
 
           {sections.map(([id, section]) => (
-            <section key={id} id={`menu-${id}`} className="scroll-mt-24" aria-label={section.name}>
+            <section key={id} id={`menu-${id}`} className="scroll-mt-32" aria-label={section.name}>
               <h2 className="text-lg font-bold text-ink">
                 {section.name}
                 {section.hindiName && <span className="ml-2 text-sm font-medium text-ink-muted">{section.hindiName}</span>}
@@ -207,48 +210,53 @@ export const ShopMenuView: React.FC<{
                   const choices = hasChoices(item);
                   const canBuy = item.inStock && !paused;
                   return (
-                    <li key={item.productId} className="flex items-start justify-between gap-3 p-3.5">
-                      <div className="min-w-0">
-                        <p className="flex items-center gap-1.5 font-semibold text-ink">
-                          <DietMark diet={item.dietType} />
+                    <li key={item.productId} className={`flex items-start justify-between gap-3 p-4 ${item.inStock ? '' : 'opacity-70'}`}>
+                      <div className="min-w-0 flex-1">
+                        <p className="flex items-start gap-1.5 font-semibold leading-snug text-ink">
+                          <span className="mt-0.5"><DietMark diet={item.dietType} /></span>
                           <span className="min-w-0">{item.name}</span>
                         </p>
                         {item.hindiName && <p className="text-xs text-ink-muted">{item.hindiName}</p>}
                         <p className="mt-1 text-sm">
-                          <span className="font-bold tabular-nums">{formatINR(item.pricePaise)}</span>
+                          <span className="font-bold tabular-nums">{formatPrice(item.pricePaise)}</span>
                           {item.mrpPaise > item.pricePaise && (
-                            <span className="ml-1.5 text-xs text-ink-subtle line-through tabular-nums">{formatINR(item.mrpPaise)}</span>
+                            <span className="ml-1.5 text-xs text-ink-subtle line-through tabular-nums">
+                              <span className="sr-only">MRP </span>
+                              {formatPrice(item.mrpPaise)}
+                            </span>
                           )}
-                          <span className="ml-1.5 text-xs text-ink-muted">/ {item.unitLabel}</span>
+                          <span className="ml-1 text-xs text-ink-muted">/ {item.unitLabel}</span>
                         </p>
-                        {item.description && <p className="mt-1 line-clamp-2 text-xs text-ink-muted">{item.description}</p>}
-                        <p className="mt-1 flex flex-wrap gap-x-2 text-[11px] font-semibold">
+                        {item.description && <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-muted">{item.description}</p>}
+                        <p className="mt-1.5 flex flex-wrap gap-x-2 text-xs font-medium">
                           {item.prepTimeMinutes && <span className="text-ink-muted">{item.prepTimeMinutes} min</span>}
                           {item.onlyLeft && <span className="text-warning-ink">Only {item.onlyLeft} left</span>}
                           {item.quantityRules.maxQtyPerOrder && <span className="text-ink-muted">Max {item.quantityRules.maxQtyPerOrder} per order</span>}
-                          {choices && <span className="text-ink-muted">Customisable</span>}
                         </p>
                       </div>
-                      <div className="flex shrink-0 flex-col items-end gap-1">
+                      <div className="flex w-28 shrink-0 flex-col items-stretch gap-1.5">
+                        {item.imageUrl && (
+                          <img src={item.imageUrl} alt="" loading="lazy" className="aspect-square w-full rounded-xl bg-surface-muted object-cover" />
+                        )}
                         {!item.inStock ? (
-                          <span className="rounded-lg border border-line px-3 py-2 text-xs font-bold text-ink-subtle">Out of stock</span>
+                          <span className="flex h-11 items-center justify-center rounded-xl border border-line text-xs font-bold text-ink-subtle">Out of stock</span>
                         ) : !choices && simpleLine ? (
-                          <div className="flex items-center rounded-lg border border-brand text-brand-ink">
+                          <div className="flex h-11 items-center justify-between rounded-xl bg-brand text-on-brand">
                             <button
                               type="button"
                               aria-label={`Decrease ${item.name}`}
                               onClick={() => setQuantity(vertical.id, simpleLine.key, simpleLine.quantity - simpleLine.rules.step)}
-                              className="flex h-9 w-9 items-center justify-center cursor-pointer"
+                              className="flex h-full w-10 items-center justify-center rounded-xl hover:bg-black/10 cursor-pointer"
                             >
                               <Minus className="h-4 w-4" />
                             </button>
-                            <span className="min-w-7 text-center text-sm font-bold tabular-nums">{simpleLine.quantity}</span>
+                            <span aria-live="polite" className="min-w-0 flex-1 text-center text-sm font-bold tabular-nums">{simpleLine.quantity}</span>
                             <button
                               type="button"
                               aria-label={`Increase ${item.name}`}
                               disabled={simpleLine.rules.max !== undefined && simpleLine.quantity >= simpleLine.rules.max - 1e-9}
                               onClick={() => setQuantity(vertical.id, simpleLine.key, simpleLine.quantity + simpleLine.rules.step)}
-                              className="flex h-9 w-9 items-center justify-center cursor-pointer disabled:opacity-40"
+                              className="flex h-full w-10 items-center justify-center rounded-xl hover:bg-black/10 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               <Plus className="h-4 w-4" />
                             </button>
@@ -257,15 +265,20 @@ export const ShopMenuView: React.FC<{
                           <button
                             type="button"
                             disabled={!canBuy}
+                            aria-label={choices ? `Add ${item.name}, choose options` : `Add ${item.name}`}
                             onClick={() =>
                               choices ? setPicking(item) : add(item, { optionItemIds: [], quantity: item.quantityRules.minQuantity })
                             }
-                            className="min-h-[40px] rounded-lg border border-brand px-4 text-sm font-bold text-brand-ink hover:bg-brand-soft cursor-pointer disabled:cursor-not-allowed disabled:border-line disabled:text-ink-subtle"
+                            className="h-11 rounded-xl border border-brand bg-card text-sm font-bold text-brand-ink transition-[scale,background-color] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] hover:bg-brand-soft enabled:active:scale-[0.97] cursor-pointer disabled:cursor-not-allowed disabled:border-line disabled:text-ink-subtle"
                           >
-                            Add{choices ? ' +' : ''}
+                            Add
                           </button>
                         )}
-                        {choices && inCart > 0 && <span className="text-[11px] font-semibold text-brand-ink">{inCart} in cart</span>}
+                        {choices && item.inStock && (
+                          <span className="text-center text-xs font-medium text-ink-muted">
+                            {inCart > 0 ? <span className="font-semibold text-brand-ink">{inCart} in cart</span> : 'Customisable'}
+                          </span>
+                        )}
                       </div>
                     </li>
                   );
@@ -278,7 +291,7 @@ export const ShopMenuView: React.FC<{
 
       {picking && <ItemOptionsSheet item={picking} disabled={paused} onClose={() => setPicking(null)} onAdd={(choice) => add(picking, choice)} />}
       {notice && (
-        <p role="status" className="fixed bottom-24 left-4 right-4 z-40 mx-auto max-w-md rounded-xl bg-inverse p-3 text-center text-sm text-white">
+        <p role="status" className="animate-fade-in fixed bottom-24 left-4 right-4 z-40 mx-auto max-w-md rounded-xl bg-inverse p-3 text-center text-sm text-on-inverse shadow-lg">
           {notice}
         </p>
       )}
