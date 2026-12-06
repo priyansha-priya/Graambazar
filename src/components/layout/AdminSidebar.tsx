@@ -361,8 +361,10 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         group.items.length > 0 || (group.hasMastersSubmenu && masterSubItems.length > 0)
     );
 
-  const handleMastersHeaderClick = () => {
-    if (isCollapsed) {
+  // `collapsed` is the state of the menu being clicked: the laptop column can be collapsed while
+  // the phone drawer never is.
+  const handleMastersHeaderClick = (collapsed: boolean) => {
+    if (collapsed) {
       setIsCollapsed(false);
       setIsMastersOpen(true);
       if (!isAnyMasterActive && masterSubItems.length > 0) {
@@ -429,7 +431,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               <div className="space-y-0.5">
                 <button
                   type="button"
-                  onClick={handleMastersHeaderClick}
+                  onClick={() => handleMastersHeaderClick(collapsed)}
                   aria-expanded={!collapsed && isMastersOpen}
                   title={collapsed ? 'Masters' : undefined}
                   aria-label={collapsed ? 'Masters' : undefined}

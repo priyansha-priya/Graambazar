@@ -102,7 +102,7 @@ broadcasts, safety and quality management, runners, partner KYC documents upload
   action on the right (below the title on phones). The store or record name appears once.
 - Order on a page: what needs action → figures → the list or table → secondary detail. A dashboard
   leads with its attention list, not with charts.
-- Figure tiles (`StatTile`): label, value in tabular digits, one supporting line, optional link to the
+- Figure tiles (`components/data-display/KPICard`): label, value in tabular digits, one supporting line, optional link to the
   list it counts. The skeleton has the tile's exact size. Don't repeat the same counts as tiles and as
   filter chips: pick one.
 
@@ -130,6 +130,12 @@ broadcasts, safety and quality management, runners, partner KYC documents upload
 - One mapping per status family (order, payment, KYC, payout, moderation), shared by every screen.
   Success = done or approved, warning = waiting on someone, error = failed or rejected, neutral =
   cancelled, closed or not applicable. Progress bars use brand or success, never error.
+
+### Shared portal parts
+- `layout/PortalSidebarFrame` (`SidebarItem`, `SidebarGroupLabel`): the partner and admin side menus.
+- `data-display/MasterDataTable` (masters), `data-display/Pagination` (`inCard` for the bottom row of a
+  table card), `data-display/KPICard`, `ui/Drawer`, `ui/Badge`.
+- `.scroll-shadow-x` on a table's `overflow-x-auto` box; `.popover-in` on header popovers.
 
 ### Navigation
 - Sidebars use the same semantic tokens as the rest of the app and follow light and dark mode.

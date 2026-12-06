@@ -96,17 +96,37 @@ const FrameContent: React.FC<
 export const PortalSidebarFrame: React.FC<PortalSidebarFrameProps> = (props) => {
   const { collapsed, isMobileOpen, onMobileClose } = props;
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onMobileClose);
   onCloseRef.current = onMobileClose;
 
-  // Phone drawer open: lock the page, focus the close button, Escape closes, focus goes back.
+  // Phone drawer open: lock the page, focus the close button, Escape closes, Tab stays inside the
+  // drawer, focus goes back to the menu button when it closes.
   useEffect(() => {
     if (!isMobileOpen) return;
     const previous = document.activeElement as HTMLElement | null;
     const unlock = lockBodyScroll();
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCloseRef.current?.();
+      if (e.key === 'Escape') {
+        onCloseRef.current?.();
+        return;
+      }
+      if (e.key !== 'Tab' || !panelRef.current) return;
+      const focusable = Array.from(
+        panelRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], select, input, [tabindex]:not([tabindex="-1"])')
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const inside = panelRef.current.contains(document.activeElement);
+      if (e.shiftKey && (document.activeElement === first || !inside)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !inside)) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => {
@@ -130,6 +150,7 @@ export const PortalSidebarFrame: React.FC<PortalSidebarFrameProps> = (props) => 
         onClick={onMobileClose}
       />
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={props.label}
@@ -199,7 +220,7 @@ export const SidebarItem: React.FC<SidebarItemProps> = ({
     type="button"
     onClick={onClick}
     title={collapsed ? label : undefined}
-    aria-label={collapsed ? label : undefined}
+    aria-label={collapsed ? (badge ? `${label}, ${badge}` : label) : undefined}
     aria-current={active ? 'page' : undefined}
     className={`relative w-full flex items-center gap-3 rounded-xl text-left min-h-10 pointer-coarse:min-h-11 transition-colors cursor-pointer ${
       collapsed ? 'justify-center px-2' : nested ? 'px-2.5 py-1.5' : 'px-3 py-1.5'

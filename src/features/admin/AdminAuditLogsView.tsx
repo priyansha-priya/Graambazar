@@ -285,7 +285,7 @@ export const AdminAuditLogsView: React.FC = () => {
         ) : null}
         {filteredLogs.length > 0 && filteredLogs.length > PAGE_SIZE && (
           <Pagination
-            className="rounded-none border-0 border-t"
+            inCard
             currentPage={currentPage}
             totalPages={totalPages}
             totalRecords={filteredLogs.length}
