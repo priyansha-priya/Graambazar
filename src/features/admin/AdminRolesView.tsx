@@ -5,7 +5,6 @@
 
 import React, { useState } from 'react';
 import {
-  ShieldCheck,
   Users,
   Plus,
   CheckCircle2,
@@ -21,6 +20,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 const ROLE_LABELS: Record<AdminRole, string> = {
   SUPER_ADMIN: 'Super Admin',
@@ -198,22 +198,17 @@ export const AdminRolesView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-ink flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-brand-ink" />
-            Admin Users & Role Permissions (RBAC)
-          </h2>
-          <p className="text-sm text-ink-muted mt-0.5">
-            Manage platform operator accounts, assigned locations, and module-level View / Manage / Approve / Export privileges.
-          </p>
-        </div>
-
-        <Button variant="primary" size="md" onClick={() => openModal()} leftIcon={<Plus className="w-4 h-4" />}>
-          Add Admin User
-        </Button>
-      </div>
+      <PageHeader
+        title="Admin users & roles"
+        description="Admin accounts, their locations and View / Manage / Approve / Export rights per module."
+        actions={
+          <>
+            <Button variant="primary" size="sm" onClick={() => openModal()} leftIcon={<Plus className="w-4 h-4" />}>
+              Add Admin User
+            </Button>
+          </>
+        }
+      />
 
       {toastMsg && (
         <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
@@ -326,7 +321,7 @@ export const AdminRolesView: React.FC = () => {
                   onClick={() => setSelectedRole(role)}
                   className={`px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                     selectedRole === role
-                      ? 'bg-brand text-white shadow-xs'
+                      ? 'bg-brand text-on-brand shadow-xs'
                       : 'bg-surface-muted text-ink-muted hover:bg-line'
                   }`}
                 >
@@ -448,7 +443,7 @@ export const AdminRolesView: React.FC = () => {
                   value={form.areasText}
                   onChange={(e) => setForm({ ...form, areasText: e.target.value })}
                   placeholder={'Madhya Pradesh / Mandla\nUttar Pradesh'}
-                  className="w-full rounded-xl border border-line bg-page px-3 py-2 text-sm text-ink placeholder-ink-subtle focus:outline-none focus:border-brand"
+                  className="w-full rounded-xl border border-line bg-page px-3 py-2 text-base sm:text-sm text-ink placeholder-ink-subtle focus:outline-none focus:border-brand"
                 />
               </div>
             )}

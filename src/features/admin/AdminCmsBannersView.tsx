@@ -20,6 +20,7 @@ import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { VerticalBadge } from './components/VerticalBadge';
 import { brandScales } from '../../config/theme';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 /** Banner fill when none is chosen: Tangerine 700 keeps white banner text at WCAG AA. */
 const DEFAULT_BANNER_COLOR: string = brandScales.tangerine[700];
@@ -152,29 +153,24 @@ export const AdminCmsBannersView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in text-left">
-      {/* Header */}
-      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-ink">Home Banners, Featured Shops &amp; CMS</h1>
-            <Badge variant="primary">Storefront Merchandising</Badge>
-          </div>
-          <p className="text-xs text-ink-muted">
-            Manage customer home banners, location-based promotions, featured store spotlights, and legal policy pages.
-          </p>
-        </div>
-
-        {canManage && activeTab === 'BANNERS' && (
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => openBannerModal()}
-            leftIcon={<Plus className="w-3.5 h-3.5" />}
-          >
-            Add Banner
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Banners & featured shops"
+        description="Customer home banners, local promotions, featured shops and policy pages."
+        actions={
+          <>
+            {canManage && activeTab === 'BANNERS' && (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => openBannerModal()}
+                leftIcon={<Plus className="w-3.5 h-3.5" />}
+              >
+                Add Banner
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {toastMsg && (
         <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
@@ -503,7 +499,7 @@ export const AdminCmsBannersView: React.FC = () => {
               rows={6}
               value={policyDraft.content}
               onChange={(e) => setPolicyDraft({ ...policyDraft, content: e.target.value })}
-              className="w-full p-3 text-xs border border-line rounded-xl focus:outline-none focus:border-brand"
+              className="w-full p-3 text-base sm:text-xs border border-line rounded-xl focus:outline-none focus:border-brand"
               required
             />
           </div>

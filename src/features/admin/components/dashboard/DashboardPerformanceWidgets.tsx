@@ -554,7 +554,7 @@ export const ServiceAreaSalesOverviewWidget: React.FC<ServiceAreaSalesOverviewWi
       {topArea && topArea.totalSalesPaise > 0 && (
         <div className="p-3.5 rounded-xl bg-brand-soft/60 border border-brand/25 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-brand text-on-brand flex items-center justify-center shrink-0">
               <Award className="w-4 h-4" />
             </div>
             <div>

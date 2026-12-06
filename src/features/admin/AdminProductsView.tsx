@@ -13,6 +13,8 @@ import {
   AlertTriangle,
   Download,
   Edit3,
+  Eye,
+  EyeOff,
   Layers,
   Clock,
   Boxes,
@@ -38,6 +40,7 @@ import { Select } from '../../components/ui/Select';
 import { Pagination } from '../../components/data-display/Pagination';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { VerticalBadge } from './components/VerticalBadge';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 type ProductTab = 'CATALOG' | 'MODERATION' | 'INVENTORY';
 
@@ -65,14 +68,16 @@ export const AdminProductsView: React.FC = () => {
     updateProduct,
     moderateProduct,
     updateProductInventory,
-    toggleProductAvailability,
     hasPermission,
+    lastApiError,
   } = useAdmin();
 
   const canManage = hasPermission('PRODUCTS', 'manage');
   const canApprove = hasPermission('PRODUCTS', 'approve');
 
   const [activeTab, setActiveTab] = useState<ProductTab>('CATALOG');
+  const [visibilitySavingId, setVisibilitySavingId] = useState<string | null>(null);
+  const [visibilityError, setVisibilityError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [verticalFilter, setVerticalFilter] = useState('ALL');
   const [sellerFilter, setSellerFilter] = useState('ALL');
@@ -370,37 +375,135 @@ export const AdminProductsView: React.FC = () => {
   };
 
   const getModerationBadge = (status: ProductModerationStatus) => {
-    if (status === 'APPROVED') return <Badge variant="success" dot>Approved</Badge>;
-    if (status === 'PENDING_REVIEW') return <Badge variant="warning" dot>Pending Review</Badge>;
-    if (status === 'CHANGES_REQUESTED') return <Badge variant="info" dot>Changes Requested</Badge>;
-    return <Badge variant="error" dot>Rejected</Badge>;
+    if (status === 'APPROVED') return <Badge variant="success" size="sm" dot>Approved</Badge>;
+    if (status === 'PENDING_REVIEW') return <Badge variant="warning" size="sm" dot>Pending review</Badge>;
+    if (status === 'CHANGES_REQUESTED') return <Badge variant="warning" size="sm" dot>Changes requested</Badge>;
+    return <Badge variant="error" size="sm" dot>Rejected</Badge>;
   };
+
+  // Hide sets isActive (customer menus filter on it and partners cannot change it); isAvailable is the partner's stock switch.
+  const setProductHidden = async (prod: UniversalProductRecord, hidden: boolean) => {
+    if (visibilitySavingId) return;
+    setVisibilitySavingId(prod.id);
+    setVisibilityError(null);
+    const ok = await updateProduct(prod.id, { isActive: !hidden });
+    setVisibilitySavingId(null);
+    if (!ok) setVisibilityError(`"${prod.name}" could not be ${hidden ? 'hidden' : 'shown'}. Please try again.`);
+  };
+
+  const renderVisibility = (prod: UniversalProductRecord) => {
+    const [text, tone] = !prod.isActive
+      ? ['Hidden by admin', 'text-error-ink']
+      : prod.moderationStatus !== 'APPROVED'
+        ? ['Not shown until approved', 'text-ink-muted']
+        : !prod.isAvailable
+          ? ['Shown as out of stock', 'text-warning-ink']
+          : ['Shown to customers', 'text-success-ink'];
+    return <span className={`text-xs font-semibold ${tone}`}>{text}</span>;
+  };
+
+  const renderPrice = (prod: UniversalProductRecord) => {
+    const discountPct =
+      prod.mrpPaise > prod.pricePaise ? Math.round(((prod.mrpPaise - prod.pricePaise) / prod.mrpPaise) * 100) : 0;
+    return (
+      <>
+        <p className="font-bold text-ink">{formatPaiseToINR(prod.pricePaise)}</p>
+        {discountPct > 0 && (
+          <p className="text-xs text-ink-muted">
+            <span className="line-through">{formatPaiseToINR(prod.mrpPaise)}</span>{' '}
+            <span className="text-success-ink font-bold">{discountPct}% off</span>
+          </p>
+        )}
+      </>
+    );
+  };
+
+  const renderStock = (prod: UniversalProductRecord) => {
+    if (prod.inventoryMode === 'PREPARED_FOOD') {
+      return (
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink-muted">
+          <Clock className="w-3.5 h-3.5" /> Prep {prod.prepTimeMinutes || 20} min
+        </span>
+      );
+    }
+    if (prod.inventoryMode === 'MADE_TO_ORDER') {
+      return (
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink-muted">
+          <Clock className="w-3.5 h-3.5" /> Made in {prod.leadTimeDays || 3} days
+        </span>
+      );
+    }
+    const isLowStock =
+      prod.stockQuantity !== undefined && prod.stockQuantity <= (prod.lowStockThreshold ?? 5);
+    return (
+      <span className={`text-xs font-bold ${isLowStock ? 'text-warning-ink' : 'text-ink'}`}>
+        {prod.stockQuantity === undefined ? 'Stock not tracked' : `${prod.stockQuantity} in stock`}
+        {isLowStock && ' · low'}
+      </span>
+    );
+  };
+
+  /** Row actions; on phones (`md`) they are full-size buttons, hiding a product is a phone task. */
+  const renderActions = (prod: UniversalProductRecord, size: 'sm' | 'md' = 'sm') => (
+    <>
+      {canManage && (
+        <Button
+          variant="secondary"
+          size={size}
+          onClick={() => void setProductHidden(prod, prod.isActive)}
+          disabled={visibilitySavingId !== null}
+          isLoading={visibilitySavingId === prod.id}
+          aria-label={`${prod.isActive ? 'Hide' : 'Show'} ${prod.name}`}
+          leftIcon={prod.isActive ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+        >
+          {prod.isActive ? 'Hide' : 'Show'}
+        </Button>
+      )}
+      {activeTab === 'INVENTORY' && canManage && prod.inventoryMode !== 'PREPARED_FOOD' && prod.inventoryMode !== 'MADE_TO_ORDER' && (
+        <Button variant="secondary" size={size} onClick={() => openStockModal(prod)}>
+          Update stock
+        </Button>
+      )}
+      {canApprove && (prod.moderationStatus === 'PENDING_REVIEW' || prod.moderationStatus === 'CHANGES_REQUESTED') && (
+        <Button
+          variant="primary"
+          size={size}
+          onClick={() => {
+            setModModalProduct(prod);
+            setModNotes(prod.moderationNotes || '');
+          }}
+        >
+          Review
+        </Button>
+      )}
+      {canManage && (
+        <Button variant="ghost" size={size} onClick={() => openProductDrawer(prod)} aria-label={`Edit ${prod.name}`}>
+          <Edit3 className="w-3.5 h-3.5" />
+        </Button>
+      )}
+    </>
+  );
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-ink flex items-center gap-2">
-            <Package className="w-6 h-6 text-brand-ink" />
-            Universal Product, Moderation & Inventory Master
-          </h2>
-          <p className="text-sm text-ink-muted mt-0.5">
-            Manage multi-vertical partner listings, dynamic specifications, SKU variant matrices, moderation approvals, and live stock modes.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <Button variant="secondary" size="md" onClick={handleExportCsv} leftIcon={<Download className="w-4 h-4" />}>
-            Export CSV
-          </Button>
-          {canManage && (
-            <Button variant="primary" size="md" onClick={() => openProductDrawer()} leftIcon={<Plus className="w-4 h-4" />}>
-              Add Universal Product
-            </Button>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        title="Products"
+        description="Partner listings across sections: details, sizes, moderation and stock."
+        actions={
+          <>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <Button variant="secondary" size="sm" onClick={handleExportCsv} leftIcon={<Download className="w-4 h-4" />}>
+                Export CSV
+              </Button>
+              {canManage && (
+                <Button variant="primary" size="sm" onClick={() => openProductDrawer()} leftIcon={<Plus className="w-4 h-4" />}>
+                  Add Universal Product
+                </Button>
+              )}
+            </div>
+          </>
+        }
+      />
 
       {toastMsg && (
         <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
@@ -436,7 +539,7 @@ export const AdminProductsView: React.FC = () => {
                 setCurrentPage(1);
               }}
               placeholder="Search name, SKU, partner..."
-              className="w-full h-10 pl-10 pr-4 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand focus:bg-card"
+              className="w-full h-10 pl-10 pr-4 text-base sm:text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand focus:bg-card"
             />
           </div>
           <select
@@ -445,7 +548,7 @@ export const AdminProductsView: React.FC = () => {
               setVerticalFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="h-10 px-3 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer"
+            className="h-10 px-3 text-base sm:text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer"
           >
             <option value="ALL">All Verticals</option>
             {verticalConfigs.map((v) => (
@@ -458,7 +561,7 @@ export const AdminProductsView: React.FC = () => {
               setSellerFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="h-10 px-3 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer"
+            className="h-10 px-3 text-base sm:text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer"
           >
             <option value="ALL">All Partners</option>
             {sellers.map((s) => (
@@ -471,7 +574,7 @@ export const AdminProductsView: React.FC = () => {
               setModerationFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="h-10 px-3 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer"
+            className="h-10 px-3 text-base sm:text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer"
           >
             <option value="ALL">All Approval States</option>
             <option value="APPROVED">Approved</option>
@@ -482,153 +585,98 @@ export const AdminProductsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Product Table */}
       {paginatedProducts.length === 0 ? (
         <EmptyState
           icon={<Package className="w-7 h-7" />}
           title="No products match your filters"
-          description="Try clearing search filters or add a new universal product listing across Food, Grocery, Hardware, Electronics, Clothing, Agriculture, or Furniture."
+          description="Clear the search or filters, or add a product."
           actionText={canManage ? 'Add Universal Product' : undefined}
           onAction={canManage ? () => openProductDrawer() : undefined}
         />
       ) : (
-        <div className="space-y-4">
-          <div className="bg-card rounded-2xl border border-line overflow-hidden shadow-xs">
-            <div className="overflow-x-auto scroll-shadow-x">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-page border-b border-line text-xs font-bold uppercase tracking-wider text-ink-muted">
-                    <th className="py-3.5 px-5">Product & SKU</th>
-                    <th className="py-3.5 px-5">Vertical & Partner</th>
-                    <th className="py-3.5 px-5">Pricing (MRP / Offer)</th>
-                    <th className="py-3.5 px-5">Inventory Mode & Stock</th>
-                    <th className="py-3.5 px-5">Moderation</th>
-                    <th className="py-3.5 px-5 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line text-sm">
-                  {paginatedProducts.map((prod) => {
-                    const discountPct =
-                      prod.mrpPaise > prod.pricePaise
-                        ? Math.round(((prod.mrpPaise - prod.pricePaise) / prod.mrpPaise) * 100)
-                        : 0;
-                    const isLowStock =
-                      (prod.inventoryMode === 'QUANTITY_STOCK' ||
-                        prod.inventoryMode === 'WEIGHT_STOCK' ||
-                        prod.inventoryMode === 'VARIANT_STOCK') &&
-                      prod.stockQuantity !== undefined &&
-                      prod.stockQuantity <= (prod.lowStockThreshold ?? 5);
-
-                    return (
-                      <tr key={prod.id} className="hover:bg-page transition-colors">
-                        <td className="py-3.5 px-5">
-                          <div className="flex items-start gap-2">
-                            <div>
-                              <p className="font-bold text-ink">{prod.name}</p>
-                              <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                                <span className="font-mono text-xs text-ink-muted">{prod.sku}</span>
-                                {prod.variants.length > 0 && (
-                                  <span className="inline-flex items-center gap-1 text-xs font-semibold bg-info-soft text-info px-1.5 py-0.5 rounded">
-                                    <Layers className="w-3 h-3" /> {prod.variants.length} SKUs
-                                  </span>
-                                )}
-                                {prod.optionGroupIds.length > 0 && (
-                                  <span className="inline-flex items-center gap-1 text-xs font-semibold bg-warning-soft text-warning px-1.5 py-0.5 rounded">
-                                    <Sparkles className="w-3 h-3" /> {prod.optionGroupIds.length} Add-on Groups
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-5">
-                          <VerticalBadge vertical={prod.vertical} />
-                          <p className="text-xs font-medium text-ink-muted mt-1">{prod.sellerName}</p>
-                        </td>
-                        <td className="py-3.5 px-5">
-                          <div className="font-bold text-ink">{formatPaiseToINR(prod.pricePaise)}</div>
-                          {discountPct > 0 && (
-                            <div className="text-xs text-ink-muted flex items-center gap-1.5">
-                              <span className="line-through">{formatPaiseToINR(prod.mrpPaise)}</span>
-                              <span className="text-success font-bold">{discountPct}% off</span>
-                            </div>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-5">
-                          <p className="text-xs font-semibold text-ink-muted">
-                            {INVENTORY_MODE_LABELS[prod.inventoryMode]}
-                          </p>
-                          <div className="mt-1">
-                            {prod.inventoryMode === 'PREPARED_FOOD' ? (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-success">
-                                <Clock className="w-3.5 h-3.5" /> Prep: {prod.prepTimeMinutes || 20} mins
-                              </span>
-                            ) : prod.inventoryMode === 'MADE_TO_ORDER' ? (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-orange-800 dark:text-orange-300">
-                                <Clock className="w-3.5 h-3.5" /> Lead Time: {prod.leadTimeDays || 3} days
-                              </span>
-                            ) : (
-                              <span
-                                className={`text-xs font-bold ${
-                                  isLowStock ? 'text-error' : 'text-ink'
-                                }`}
-                              >
-                                {prod.stockQuantity === undefined ? 'Stock not tracked' : `${prod.stockQuantity} in stock`}
-                                {isLowStock && ' (Low Stock)'}
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-5">
-                          <div className="flex flex-col gap-1 items-start">
-                            {getModerationBadge(prod.moderationStatus)}
-                            <button
-                              type="button"
-                              disabled={!canManage}
-                              onClick={() => toggleProductAvailability(prod.id)}
-                              className={`text-xs font-semibold cursor-pointer ${
-                                prod.isAvailable ? 'text-success' : 'text-error'
-                              }`}
-                            >
-                              {prod.isAvailable ? '● Live for Buyers' : '○ Marked Unavailable'}
-                            </button>
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-5 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center gap-1.5">
-                            {activeTab === 'INVENTORY' && canManage && prod.inventoryMode !== 'PREPARED_FOOD' && prod.inventoryMode !== 'MADE_TO_ORDER' && (
-                              <Button variant="secondary" size="sm" onClick={() => openStockModal(prod)}>
-                                Update Stock
-                              </Button>
-                            )}
-                            {canApprove && (prod.moderationStatus === 'PENDING_REVIEW' || prod.moderationStatus === 'CHANGES_REQUESTED') && (
-                              <Button
-                                variant="primary"
-                                size="sm"
-                                onClick={() => {
-                                  setModModalProduct(prod);
-                                  setModNotes(prod.moderationNotes || '');
-                                }}
-                              >
-                                Review
-                              </Button>
-                            )}
-                            {canManage && (
-                              <Button variant="ghost" size="sm" onClick={() => openProductDrawer(prod)}>
-                                <Edit3 className="w-3.5 h-3.5" />
-                              </Button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+        <div className="bg-card rounded-2xl border border-line overflow-hidden shadow-xs">
+          {visibilityError && (
+            <div role="alert" className="px-4 py-3 text-sm font-semibold text-error-ink bg-error-soft border-b border-error-line">
+              {lastApiError || visibilityError}
             </div>
+          )}
+          <div className="hidden md:block overflow-x-auto scroll-shadow-x">
+            <table className="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr className="bg-page border-b border-line text-xs font-bold uppercase tracking-wider text-ink-muted">
+                  <th className="py-2.5 px-3">Product &amp; SKU</th>
+                  <th className="py-2.5 px-3">Vertical &amp; partner</th>
+                  <th className="py-2.5 px-3 text-right">Price</th>
+                  <th className="py-2.5 px-3">Stock</th>
+                  <th className="py-2.5 px-3">Status</th>
+                  <th className="py-2.5 px-3 text-right"><span className="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {paginatedProducts.map((prod) => (
+                  <tr key={prod.id} className="hover:bg-page">
+                    <td className="py-2.5 px-3 max-w-[260px]">
+                      <p className="font-bold text-ink [overflow-wrap:anywhere]">{prod.name}</p>
+                      <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                        <span className="font-mono text-xs text-ink-muted">{prod.sku}</span>
+                        {prod.variants.length > 0 && (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold bg-info-soft text-info-ink px-1.5 py-0.5 rounded">
+                            <Layers className="w-3 h-3" /> {prod.variants.length} SKUs
+                          </span>
+                        )}
+                        {prod.optionGroupIds.length > 0 && (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold bg-surface-muted text-ink-muted px-1.5 py-0.5 rounded">
+                            <Sparkles className="w-3 h-3" /> {prod.optionGroupIds.length} add-on groups
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="py-2.5 px-3 max-w-[180px]">
+                      <VerticalBadge vertical={prod.vertical} />
+                      <p className="text-xs font-medium text-ink-muted mt-1 truncate" title={prod.sellerName}>{prod.sellerName}</p>
+                    </td>
+                    <td className="py-2.5 px-3 text-right whitespace-nowrap tabular-nums">{renderPrice(prod)}</td>
+                    <td className="py-2.5 px-3">{renderStock(prod)}</td>
+                    <td className="py-2.5 px-3">
+                      <div className="flex flex-col gap-1 items-start">
+                        {getModerationBadge(prod.moderationStatus)}
+                        {renderVisibility(prod)}
+                      </div>
+                    </td>
+                    <td className="py-2.5 pl-3 pr-2 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1.5">{renderActions(prod)}</div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
 
+          <ul className="md:hidden divide-y divide-line">
+            {paginatedProducts.map((prod) => (
+              <li key={prod.id} className="p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-ink [overflow-wrap:anywhere]">{prod.name}</p>
+                    <p className="text-xs text-ink-muted [overflow-wrap:anywhere]">{prod.sellerName}</p>
+                  </div>
+                  <div className="text-right shrink-0 tabular-nums">{renderPrice(prod)}</div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {getModerationBadge(prod.moderationStatus)}
+                  <VerticalBadge vertical={prod.vertical} />
+                  {renderStock(prod)}
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  {renderVisibility(prod)}
+                  <div className="flex flex-wrap items-center justify-end gap-2 ml-auto">{renderActions(prod, 'md')}</div>
+                </div>
+              </li>
+            ))}
+          </ul>
+
           <Pagination
+            inCard
             currentPage={currentPage}
             totalPages={totalPages}
             totalRecords={filteredProducts.length}
@@ -877,21 +925,21 @@ export const AdminProductsView: React.FC = () => {
                   placeholder="Variant (e.g., L / White)"
                   value={newVariantLabel}
                   onChange={(e) => setNewVariantLabel(e.target.value)}
-                  className="sm:col-span-2 h-10 px-3 text-sm bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
+                  className="sm:col-span-2 h-10 px-3 text-base sm:text-sm bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
                 />
                 <input
                   type="number"
                   placeholder="Price ₹"
                   value={newVariantPriceRs}
                   onChange={(e) => setNewVariantPriceRs(e.target.value)}
-                  className="h-10 px-3 text-sm bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
+                  className="h-10 px-3 text-base sm:text-sm bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
                 />
                 <input
                   type="number"
                   placeholder="Stock"
                   value={newVariantStock}
                   onChange={(e) => setNewVariantStock(e.target.value)}
-                  className="h-10 px-3 text-sm bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
+                  className="h-10 px-3 text-base sm:text-sm bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
                 />
               </div>
               <Button variant="secondary" size="sm" onClick={handleAddVariant} leftIcon={<Plus className="w-3.5 h-3.5" />}>
@@ -951,7 +999,7 @@ export const AdminProductsView: React.FC = () => {
                       }
                       className={`px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
                         selected
-                          ? 'bg-brand text-white border-brand'
+                          ? 'bg-brand text-on-brand border-brand'
                           : 'bg-card text-ink-muted border-line hover:bg-page'
                       }`}
                     >
@@ -1036,7 +1084,7 @@ export const AdminProductsView: React.FC = () => {
                 value={modNotes}
                 onChange={(e) => setModNotes(e.target.value)}
                 placeholder="Add approval note or correction checklist for partner..."
-                className="w-full p-3 text-sm border border-line rounded-xl focus:outline-none focus:border-brand"
+                className="w-full p-3 text-base sm:text-sm border border-line rounded-xl focus:outline-none focus:border-brand"
               />
             </div>
           </div>
@@ -1075,7 +1123,7 @@ export const AdminProductsView: React.FC = () => {
                       onChange={(e) =>
                         setVariantStockMap({ ...variantStockMap, [v.id]: Math.max(0, parseInt(e.target.value, 10) || 0) })
                       }
-                      className="w-24 h-10 px-3 text-sm font-bold text-right bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
+                      className="w-24 h-10 px-3 text-base sm:text-sm font-bold text-right bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
                     />
                   </div>
                 ))}

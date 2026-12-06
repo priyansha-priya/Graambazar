@@ -248,9 +248,8 @@ export const BrandMasterView: React.FC = () => {
   return (
     <>
       <MasterPageShell
-        icon={<Award className="w-5 h-5" />}
-        title="Brand Master"
-        subtitle="Manage verified packaged FMCG, dairy, kirana, local artisan kitchen, and multi-vertical brands with verification governance."
+        title="Brands"
+        subtitle="Packaged, dairy, local and artisan brands, and whether each is verified."
         totalCount={brands.length}
         activeCount={brands.filter((b) => b.isActive).length}
         addButtonLabel="Add New Brand"
@@ -417,7 +416,7 @@ export const BrandMasterView: React.FC = () => {
                     onClick={() => toggleVertical(v.id)}
                     className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                       selected
-                        ? 'bg-brand text-white'
+                        ? 'bg-brand text-on-brand'
                         : 'bg-card text-ink-muted border border-line hover:border-brand'
                     }`}
                   >
@@ -437,7 +436,7 @@ export const BrandMasterView: React.FC = () => {
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               placeholder="Short summary of product lines offered under this brand..."
-              className="w-full p-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand"
+              className="w-full p-3 bg-page border border-line rounded-xl text-base sm:text-xs text-ink outline-none focus:border-brand"
             />
           </div>
 

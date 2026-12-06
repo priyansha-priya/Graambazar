@@ -16,6 +16,7 @@ import { Badge } from '../../components/ui/Badge';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { VerticalBadge } from './components/VerticalBadge';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 export const AdminReviewsView: React.FC = () => {
   const { reviews, moderateReview, deleteReview, hasPermission } = useAdmin();
@@ -57,18 +58,10 @@ export const AdminReviewsView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in text-left">
-      {/* Header */}
-      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-ink">Reviews &amp; Ratings Moderation</h1>
-            <Badge variant="primary">Quality &amp; Trust</Badge>
-          </div>
-          <p className="text-xs text-ink-muted">
-            Moderate customer ratings, filter spam or abusive comments, and catch low-rating alerts early.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Reviews & ratings"
+        description="Moderate customer ratings, hide spam or abusive comments and catch low ratings early."
+      />
 
       {toastMsg && (
         <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
@@ -118,13 +111,13 @@ export const AdminReviewsView: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by buyer, shop name, order ID, or review text..."
-            className="w-full h-10 pl-10 pr-4 text-xs border border-line rounded-xl focus:outline-none focus:border-brand"
+            className="w-full h-10 pl-10 pr-4 text-base sm:text-xs border border-line rounded-xl focus:outline-none focus:border-brand"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as 'ALL' | CustomerReviewRecord['status'])}
-          className="h-10 px-3 text-xs font-semibold text-ink bg-card border border-line rounded-xl"
+          className="h-10 px-3 text-base sm:text-xs font-semibold text-ink bg-card border border-line rounded-xl"
         >
           <option value="ALL">All Statuses</option>
           <option value="PUBLISHED">Published</option>
@@ -134,7 +127,7 @@ export const AdminReviewsView: React.FC = () => {
         <select
           value={ratingFilter}
           onChange={(e) => setRatingFilter(e.target.value as 'ALL' | 'LOW' | 'HIGH')}
-          className="h-10 px-3 text-xs font-semibold text-ink bg-card border border-line rounded-xl"
+          className="h-10 px-3 text-base sm:text-xs font-semibold text-ink bg-card border border-line rounded-xl"
         >
           <option value="ALL">All Ratings</option>
           <option value="LOW">Low (1–2 ★)</option>

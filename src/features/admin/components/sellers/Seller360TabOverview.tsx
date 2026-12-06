@@ -496,7 +496,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
                       }
                       className={`px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
                         active
-                          ? 'bg-brand text-white border-brand'
+                          ? 'bg-brand text-on-brand border-brand'
                           : 'bg-card text-ink-muted border-line'
                       }`}
                     >
@@ -528,7 +528,7 @@ export const Seller360TabOverview: React.FC<Seller360TabOverviewProps> = ({
                       }
                       className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
                         active
-                          ? 'bg-brand text-white border-brand'
+                          ? 'bg-brand text-on-brand border-brand'
                           : 'bg-card text-ink-muted border-line'
                       }`}
                     >

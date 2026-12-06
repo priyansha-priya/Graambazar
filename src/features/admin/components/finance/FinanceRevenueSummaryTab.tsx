@@ -128,7 +128,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
                 onClick={() => onDatePresetChange(opt.id)}
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   datePreset === opt.id
-                    ? 'bg-brand text-white'
+                    ? 'bg-brand text-on-brand'
                     : 'bg-page text-ink-muted border border-line hover:bg-surface-muted'
                 }`}
               >
@@ -158,7 +158,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
                 type="date"
                 value={customFrom}
                 onChange={(e) => onCustomFromChange(e.target.value)}
-                className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs text-ink"
+                className="h-8 px-2.5 bg-card border border-line rounded-xl text-base sm:text-xs text-ink"
               />
             </div>
             <div className="flex items-center gap-2">
@@ -167,7 +167,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
                 type="date"
                 value={customTo}
                 onChange={(e) => onCustomToChange(e.target.value)}
-                className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs text-ink"
+                className="h-8 px-2.5 bg-card border border-line rounded-xl text-base sm:text-xs text-ink"
               />
             </div>
           </div>

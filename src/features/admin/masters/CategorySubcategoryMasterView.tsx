@@ -142,7 +142,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
           const parent = cat.parentId ? categoryMap.get(cat.parentId) : undefined;
           const subCount = childCountOf(cat.id);
           return parent ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-muted text-ink-muted text-xs font-semibold">
               Sub of {parent.name}
             </span>
           ) : (
@@ -258,9 +258,8 @@ export const CategorySubcategoryMasterView: React.FC = () => {
   return (
     <>
       <MasterPageShell
-        icon={<Layers className="w-5 h-5" />}
-        title="Category & Subcategory Master"
-        subtitle="Define hierarchical categories and subcategories across Food, Grocery, and expansion verticals with linked product attributes and measurement units."
+        title="Categories & subcategories"
+        subtitle="Categories and subcategories for each section, with their attributes and units."
         totalCount={categories.length}
         activeCount={categories.filter((c) => c.isActive).length}
         addButtonLabel="Add New Category"
@@ -444,7 +443,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
                     parentId: '',
                   })
                 }
-                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 {verticalConfigs.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -461,7 +460,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
               <select
                 value={form.parentId}
                 onChange={(e) => setForm({ ...form, parentId: e.target.value })}
-                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 <option value="">None (Root Category)</option>
                 {parentCandidates.map((p) => (
@@ -504,7 +503,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
                       }
                       className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                         selected
-                          ? 'bg-brand text-white'
+                          ? 'bg-brand text-on-brand'
                           : 'bg-card text-ink-muted border border-line hover:border-brand'
                       }`}
                     >
@@ -538,7 +537,7 @@ export const CategorySubcategoryMasterView: React.FC = () => {
                     }
                     className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                       selected
-                        ? 'bg-brand text-white'
+                        ? 'bg-brand text-on-brand'
                         : 'bg-card text-ink-muted border border-line hover:border-brand'
                     }`}
                   >
