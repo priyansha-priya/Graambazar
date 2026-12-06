@@ -135,6 +135,81 @@ h3,
   animation: slideUp 0.2s ease-out both;
 }
 
+/* A table wider than its card scrolls sideways inside it: a soft shadow shows on the side that has
+   more columns, and disappears once you reach that edge (the cover gradients scroll with the
+   content). Put it on the overflow-x-auto box; the box needs the card colour behind it. */
+.scroll-shadow-x {
+  background:
+    linear-gradient(to right, var(--color-card) 30%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--color-card) 30%, transparent) right / 2.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.14), transparent) left / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.14), transparent) right / 0.75rem 100% no-repeat scroll;
+}
+
+/* Header popovers (order bell, admin bell) grow out of their button in the top-right corner. */
+@keyframes popoverIn {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.popover-in {
+  transform-origin: top right;
+  animation: popoverIn 150ms var(--tz-ease-out) both;
+}
+
+/* A new order that arrives while Live Orders is open slides in once (never on the first load). */
+@keyframes orderArrive {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.order-arrive {
+  animation: orderArrive var(--tz-dur-base) var(--tz-ease-out) both;
+}
+
+/* Record drawers (order, partner, customer, finance) slide in from the right edge; on phones the
+   drawer is a full-screen sheet and slides up. Translate is safe here: nothing inside a drawer is
+   position: fixed. */
+@keyframes drawerInRight {
+  from {
+    translate: 100% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes drawerInUp {
+  from {
+    translate: 0 100%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+.drawer-panel {
+  animation: drawerInUp var(--tz-dur-sheet) var(--tz-ease-out) both;
+}
+
+@media (min-width: 640px) {
+  .drawer-panel {
+    animation-name: drawerInRight;
+  }
+}
+
 /* Shimmer loader: a soft light band sweeping across a grey placeholder block. */
 @keyframes shimmer {
   from {
@@ -189,6 +264,9 @@ h3,
   .animate-slide-right,
   .animate-slide-up,
   .sheet-panel,
+  .popover-in,
+  .drawer-panel,
+  .order-arrive,
   .skeleton-shimmer,
   .animate-pulse,
   .animate-ping {

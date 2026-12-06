@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Bike, Clock, LogIn, MapPin, Phone, RefreshCw, Store } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSellerOrders } from '../../contexts/SellerOrdersContext';
@@ -22,9 +22,36 @@ const TABS: Array<{ key: SellerOrderGroup; label: string }> = [
 /** Live orders queue for the shop's real orders. Buttons come from the server (`nextActions`). */
 export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({ onRequireAuth }) => {
   const { authUser, authLoading } = useAuth();
-  const { storesLoading, store, orders, ordersLoading, error, lastUpdated, refresh } = useSellerOrders();
+  const { storesLoading, store, orders, ordersLoading, ordersStoreId, error, lastUpdated, refresh } = useSellerOrders();
   const [tab, setTab] = useState<SellerOrderGroup>('NEW');
   const [refreshing, setRefreshing] = useState(false);
+
+  // Orders in the store's first list are old; one that arrives later while the screen is open
+  // slides in once (its id stays in `arrived` for 2 s). Only a list loaded for the store on screen
+  // counts, so a reload, a failed first load or a store switch never animates the whole list.
+  const known = useRef<{ storeId: string; ids: Set<string> } | null>(null);
+  const arrivalTimers = useRef<number[]>([]);
+  const [arrived, setArrived] = useState<ReadonlySet<string>>(() => new Set());
+  useEffect(() => {
+    if (!store || ordersStoreId !== store.id) return;
+    if (known.current?.storeId !== store.id) {
+      known.current = { storeId: store.id, ids: new Set(orders.map((o) => o.id)) };
+      setArrived(new Set());
+      return;
+    }
+    const seen = known.current.ids;
+    const fresh = orders.map((o) => o.id).filter((id) => !seen.has(id));
+    if (fresh.length === 0) return;
+    for (const id of fresh) seen.add(id);
+    setArrived((prev) => new Set([...prev, ...fresh]));
+    arrivalTimers.current.push(
+      window.setTimeout(() => setArrived((prev) => new Set([...prev].filter((id) => !fresh.includes(id)))), 2000),
+    );
+  }, [store, ordersStoreId, orders]);
+  useEffect(() => {
+    const timers = arrivalTimers.current;
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, []);
 
   const grouped = useMemo(() => {
     const groups: Record<SellerOrderGroup, SellerOrder[]> = { NEW: [], IN_PROGRESS: [], READY: [], DONE: [], CANCELLED: [] };
@@ -80,7 +107,7 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
             type="button"
             onClick={() => void reload()}
             disabled={refreshing}
-            className="flex min-h-[40px] items-center gap-1 rounded-lg px-2 font-semibold text-brand-ink cursor-pointer disabled:opacity-50"
+            className="flex min-h-[40px] items-center gap-1 rounded-xl px-2 font-semibold text-brand-ink cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" /> Refresh
           </button>
@@ -95,13 +122,13 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
             role="tab"
             aria-selected={tab === key}
             onClick={() => setTab(key)}
-            className={`flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border px-3 text-sm font-bold cursor-pointer ${
-              tab === key ? 'border-brand bg-brand text-white' : 'border-line bg-card text-ink'
+            className={`flex min-h-10 pointer-coarse:min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition-colors cursor-pointer ${
+              tab === key ? 'border-brand bg-brand text-white' : 'border-line bg-card text-ink hover:bg-surface-muted'
             }`}
           >
             {label}
             <span
-              className={`rounded-full px-1.5 text-[11px] tabular-nums ${
+              className={`min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums ${
                 key === 'NEW' && grouped.NEW.length && tab !== key ? 'bg-error-fill text-white' : tab === key ? 'bg-white/25' : 'bg-surface-muted'
               }`}
             >
@@ -125,9 +152,9 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
           {tab === 'NEW' ? 'No new orders right now. New orders appear here automatically.' : 'Nothing here yet.'}
         </p>
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2">
+        <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
           {shown.map((order) => (
-            <li key={order.id}>
+            <li key={order.id} className={arrived.has(order.id) ? 'order-arrive' : undefined}>
               <SellerOrderCard order={order} />
             </li>
           ))}
@@ -172,7 +199,7 @@ const SellerOrderCard: React.FC<{ order: SellerOrder }> = ({ order }) => {
             {order.fulfilmentMode === 'PICKUP' ? 'Pickup' : 'Delivery'}
           </p>
         </div>
-        <span className="shrink-0 rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-bold text-ink-muted">{order.statusLabel}</span>
+        <span className="shrink-0 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-bold text-ink-muted">{order.statusLabel}</span>
       </div>
 
       <AcceptTimer order={order} />
@@ -201,7 +228,7 @@ const SellerOrderCard: React.FC<{ order: SellerOrder }> = ({ order }) => {
             <Store className="h-4 w-4 text-brand-ink" aria-hidden="true" /> Customer picks up from the shop
           </p>
         )}
-        {order.deliveryNote && <p className="rounded-lg bg-warning-soft px-2.5 py-1.5 text-xs text-warning-ink">Note: {order.deliveryNote}</p>}
+        {order.deliveryNote && <p className="rounded-xl bg-warning-soft px-2.5 py-1.5 text-xs text-warning-ink">Note: {order.deliveryNote}</p>}
       </div>
 
       <ul className="mt-3 divide-y divide-line border-y border-line text-sm">
@@ -226,7 +253,7 @@ const SellerOrderCard: React.FC<{ order: SellerOrder }> = ({ order }) => {
       </p>
 
       {stopped && (
-        <p className="mt-2 rounded-lg bg-error-soft p-2 text-xs text-error-ink">
+        <p className="mt-2 rounded-xl bg-error-soft p-2 text-xs text-error-ink">
           {order.cancellation?.cancelledBy === 'CUSTOMER' ? 'Cancelled by the customer' : stopped.label}
           {stopped.reason ? ` · “${stopped.reason}”` : ''}
         </p>
@@ -238,13 +265,14 @@ const SellerOrderCard: React.FC<{ order: SellerOrder }> = ({ order }) => {
         </p>
       )}
 
+      {/* The main step full width (it is what the partner taps most); reject / cancel below it. */}
       {(primary.length > 0 || danger.length > 0) && (
-        <div className="mt-auto flex flex-wrap gap-2 pt-3">
+        <div className="mt-auto space-y-2 pt-3">
           {primary.map((action) => (
             <Button
               key={action.status}
               variant="primary"
-              className="min-h-[44px] flex-1"
+              className="min-h-11 w-full"
               isLoading={busy === action.status}
               disabled={Boolean(busy)}
               onClick={() => void run(action)}
@@ -252,17 +280,21 @@ const SellerOrderCard: React.FC<{ order: SellerOrder }> = ({ order }) => {
               {action.label}
             </Button>
           ))}
-          {danger.map((action) => (
-            <Button
-              key={action.status}
-              variant="outline"
-              className="min-h-[44px] border-error-line text-error-ink"
-              disabled={Boolean(busy)}
-              onClick={() => setAsking(action)}
-            >
-              {action.label}
-            </Button>
-          ))}
+          {danger.length > 0 && (
+            <div className="flex gap-2">
+              {danger.map((action) => (
+                <Button
+                  key={action.status}
+                  variant="outline"
+                  className="min-h-11 flex-1 border-error-line text-error-ink"
+                  disabled={Boolean(busy)}
+                  onClick={() => setAsking(action)}
+                >
+                  {action.label}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -294,7 +326,7 @@ const AcceptTimer: React.FC<{ order: SellerOrder }> = ({ order }) => {
   const urgent = left < 60_000;
   return (
     <p
-      className={`mt-2 flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold ${
+      className={`mt-2 flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-sm font-semibold ${
         urgent ? 'bg-error-soft text-error-ink' : 'bg-warning-soft text-warning-ink'
       }`}
     >
@@ -324,6 +356,7 @@ export const ReasonDialog: React.FC<{
       onClose={() => !busy && onCancel()}
       title={`${action.label}: ${orderNumber}`}
       size="sm"
+      mobileSheet
       footer={
         <div className="flex justify-end gap-2">
           <Button variant="secondary" size="sm" disabled={busy} onClick={onCancel}>
@@ -349,7 +382,7 @@ export const ReasonDialog: React.FC<{
           onChange={(event) => setReason(event.target.value)}
           maxLength={250}
           rows={3}
-          className="mt-1 w-full rounded-lg border border-line px-3 py-2"
+          className="mt-1 w-full rounded-xl border border-line px-3 py-2"
           placeholder="e.g. Item out of stock"
         />
       </label>

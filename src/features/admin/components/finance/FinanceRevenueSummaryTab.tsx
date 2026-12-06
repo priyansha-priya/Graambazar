@@ -153,21 +153,21 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
         {datePreset === 'CUSTOM' && (
           <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-page border border-line text-xs">
             <div className="flex items-center gap-2">
-              <label className="text-[11px] font-semibold text-ink-muted">From</label>
+              <label className="text-xs font-semibold text-ink-muted">From</label>
               <input
                 type="date"
                 value={customFrom}
                 onChange={(e) => onCustomFromChange(e.target.value)}
-                className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs text-ink"
+                className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs text-ink"
               />
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-[11px] font-semibold text-ink-muted">To</label>
+              <label className="text-xs font-semibold text-ink-muted">To</label>
               <input
                 type="date"
                 value={customTo}
                 onChange={(e) => onCustomToChange(e.target.value)}
-                className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs text-ink"
+                className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs text-ink"
               />
             </div>
           </div>
@@ -210,7 +210,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
               <p className="text-2xl font-black text-ink mt-2">
                 {formatINR(metrics.gmvPaise)}
               </p>
-              <p className="text-[11px] text-ink-muted mt-1">
+              <p className="text-xs text-ink-muted mt-1">
                 Total order value across {scopedPayouts.reduce((s, p) => s + p.ordersCount, 0)} settled/queued orders
               </p>
             </div>
@@ -227,7 +227,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
               <p className="text-2xl font-black text-info mt-2">
                 {formatINR(metrics.totalCommissionPaise)}
               </p>
-              <p className="text-[11px] text-ink-muted mt-1">
+              <p className="text-xs text-ink-muted mt-1">
                 Avg take rate:{' '}
                 <strong>
                   {metrics.gmvPaise > 0
@@ -250,7 +250,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
               <p className="text-2xl font-black text-ink mt-2">
                 {formatINR(metrics.platformFeesPaise + metrics.otherPlatformIncomePaise)}
               </p>
-              <p className="text-[11px] text-ink-muted mt-1">
+              <p className="text-xs text-ink-muted mt-1">
                 Fees: {formatINR(metrics.platformFeesPaise)} • Other:{' '}
                 {formatINR(metrics.otherPlatformIncomePaise)}
               </p>
@@ -268,7 +268,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
               <p className="text-2xl font-black text-ink mt-2">
                 {formatINR(metrics.totalSellerPayablePaise)}
               </p>
-              <p className="text-[11px] text-ink-muted mt-1">
+              <p className="text-xs text-ink-muted mt-1">
                 Settled: {formatINR(metrics.totalSettledPayoutsPaise)} • Pending:{' '}
                 {formatINR(metrics.pendingSellerSettlementsPaise)}
               </p>
@@ -286,7 +286,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
               <p className="text-2xl font-black text-error mt-2">
                 {formatINR(metrics.totalRefundAmountPaise)}
               </p>
-              <p className="text-[11px] text-ink-muted mt-1">
+              <p className="text-xs text-ink-muted mt-1">
                 Est. platform commission reversal: -{formatINR(metrics.estimatedCommissionReversalPaise)}
               </p>
             </div>
@@ -303,7 +303,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
               <p className="text-2xl font-black text-brand-ink mt-2">
                 {formatINR(metrics.netPlatformEarningsPaise)}
               </p>
-              <p className="text-[11px] text-brand-ink mt-1">
+              <p className="text-xs text-brand-ink mt-1">
                 Gross Platform Rev ({formatINR(metrics.platformRevenuePaise)}) − Refund Comm. Impact
               </p>
             </div>
@@ -319,7 +319,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
                     <TrendingUp className="w-4 h-4 text-brand-ink" />
                     Platform Revenue Trend
                   </h3>
-                  <p className="text-[11px] text-ink-muted">
+                  <p className="text-xs text-ink-muted">
                     Gross Platform Revenue (Commission + Fees) per settlement cycle
                   </p>
                 </div>
@@ -337,7 +337,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
                         <span className="font-semibold text-ink">{pt.periodLabel}</span>
                         <span className="font-bold text-brand-ink">
                           {formatINR(pt.platformRevenuePaise)}{' '}
-                          <span className="text-[10px] font-normal text-ink-muted">
+                          <span className="text-xs font-normal text-ink-muted">
                             (GMV {formatINR(pt.gmvPaise)})
                           </span>
                         </span>
@@ -362,7 +362,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
                     <IndianRupee className="w-4 h-4 text-info" />
                     Commission Earnings Trend
                   </h3>
-                  <p className="text-[11px] text-ink-muted">
+                  <p className="text-xs text-ink-muted">
                     Earned marketplace commission across cycles (excl. GMV)
                   </p>
                 </div>
@@ -381,11 +381,11 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-semibold text-ink">
                           {pt.periodLabel}{' '}
-                          <span className="text-[10px] text-ink-muted">({pt.ordersCount} orders)</span>
+                          <span className="text-xs text-ink-muted">({pt.ordersCount} orders)</span>
                         </span>
                         <span className="font-bold text-info">
                           {formatINR(pt.commissionPaise)}{' '}
-                          <span className="text-[10px] font-normal text-ink-muted">
+                          <span className="text-xs font-normal text-ink-muted">
                             ({ratePct}%)
                           </span>
                         </span>
@@ -433,7 +433,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
                         </span>
                         <div>
                           <p className="text-xs font-bold text-ink">{row.label}</p>
-                          <p className="text-[11px] text-ink-muted">{row.ordersCount} orders</p>
+                          <p className="text-xs text-ink-muted">{row.ordersCount} orders</p>
                         </div>
                       </div>
                       <Badge variant={isFood ? 'warning' : 'primary'} size="sm">
@@ -442,15 +442,15 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
                     </div>
                     <div className="grid grid-cols-3 gap-2 pt-2 border-t border-line text-xs">
                       <div>
-                        <p className="text-[10px] text-ink-muted">GMV</p>
+                        <p className="text-xs text-ink-muted">GMV</p>
                         <p className="font-bold text-ink">{formatINR(row.gmvPaise)}</p>
                       </div>
                       <div>
-                        <p className="text-[10px] text-ink-muted">Commission</p>
+                        <p className="text-xs text-ink-muted">Commission</p>
                         <p className="font-bold text-info">{formatINR(row.commissionPaise)}</p>
                       </div>
                       <div>
-                        <p className="text-[10px] text-ink-muted">Partner Payable</p>
+                        <p className="text-xs text-ink-muted">Partner Payable</p>
                         <p className="font-bold text-brand-ink">
                           {formatINR(row.sellerPayablePaise)}
                         </p>
@@ -470,9 +470,9 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
                 <h3 className="text-xs font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-brand-ink" /> City-wise Breakdown
                 </h3>
-                <span className="text-[11px] text-ink-muted">{cityRows.length} Cities</span>
+                <span className="text-xs text-ink-muted">{cityRows.length} Cities</span>
               </div>
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto scroll-shadow-x">
                 <table className="w-full text-xs text-left">
                   <thead className="bg-page text-ink-muted border-b border-line">
                     <tr>
@@ -510,9 +510,9 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
                 <h3 className="text-xs font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
                   <Store className="w-3.5 h-3.5 text-brand-ink" /> Partner-wise Breakdown
                 </h3>
-                <span className="text-[11px] text-ink-muted">{sellerRows.length} Partners</span>
+                <span className="text-xs text-ink-muted">{sellerRows.length} Partners</span>
               </div>
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto scroll-shadow-x">
                 <table className="w-full text-xs text-left">
                   <thead className="bg-page text-ink-muted border-b border-line">
                     <tr>
@@ -527,7 +527,7 @@ export const FinanceRevenueSummaryTab: React.FC<FinanceRevenueSummaryTabProps> =
                       <tr key={s.key} className="hover:bg-page/80">
                         <td className="py-2.5 px-4">
                           <p className="font-bold text-ink">{s.label}</p>
-                          <p className="text-[10px] text-ink-muted">
+                          <p className="text-xs text-ink-muted">
                             {s.sublabel} • {s.ordersCount} orders
                           </p>
                         </td>

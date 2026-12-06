@@ -345,7 +345,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
               >
                 {customer.status === 'ACTIVE' ? 'Active Account' : 'Blocked Account'}
               </Badge>
-              <span className="text-[11px] text-ink-muted hidden sm:inline">
+              <span className="text-xs text-ink-muted hidden sm:inline">
                 Registered {formatShortDate(customer.joinedAt)}
               </span>
             </div>
@@ -393,7 +393,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                   >
                     {customer.status}
                   </Badge>
-                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-card border border-line text-ink-muted">
+                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-card border border-line text-ink-muted">
                     {customer.id}
                   </span>
                 </div>
@@ -415,7 +415,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
             </div>
 
             <div className="flex sm:flex-col items-end justify-between gap-1 shrink-0 text-right border-t sm:border-t-0 pt-2 sm:pt-0 border-line">
-              <span className="text-[11px] text-ink-muted">Lifetime Spend</span>
+              <span className="text-xs text-ink-muted">Lifetime Spend</span>
               <span className="text-xl font-black text-brand-ink tabular-nums">
                 {formatINR(summary.totalSpendingPaise)}
               </span>
@@ -438,55 +438,55 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
               {/* 6 Key Business Metrics */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div className="p-3.5 rounded-xl bg-card border border-line">
-                  <p className="text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
+                  <p className="text-xs font-semibold text-ink-muted flex items-center gap-1.5">
                     <ShoppingBag className="w-3.5 h-3.5 text-info" />
                     Total Orders
                   </p>
                   <p className="text-xl font-black text-ink mt-1 tabular-nums">
                     {summary.totalOrders}
                   </p>
-                  <p className="text-[10px] text-ink-muted mt-0.5">
+                  <p className="text-xs text-ink-muted mt-0.5">
                     {summary.trackedOrdersCount} detailed record(s) linked
                   </p>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-card border border-line">
-                  <p className="text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
+                  <p className="text-xs font-semibold text-ink-muted flex items-center gap-1.5">
                     <IndianRupee className="w-3.5 h-3.5 text-brand-ink" />
                     Total Spending
                   </p>
                   <p className="text-xl font-black text-brand-ink mt-1 tabular-nums">
                     {formatINR(summary.totalSpendingPaise)}
                   </p>
-                  <p className="text-[10px] text-ink-muted mt-0.5">Verified buyer spend</p>
+                  <p className="text-xs text-ink-muted mt-0.5">Verified buyer spend</p>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-card border border-line">
-                  <p className="text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
+                  <p className="text-xs font-semibold text-ink-muted flex items-center gap-1.5">
                     <Receipt className="w-3.5 h-3.5 text-ink-muted" />
                     Average Order Value
                   </p>
                   <p className="text-xl font-black text-ink mt-1 tabular-nums">
                     {formatINR(summary.averageOrderValuePaise)}
                   </p>
-                  <p className="text-[10px] text-ink-muted mt-0.5">Spend / Total Orders</p>
+                  <p className="text-xs text-ink-muted mt-0.5">Spend / Total Orders</p>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-card border border-line">
-                  <p className="text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
+                  <p className="text-xs font-semibold text-ink-muted flex items-center gap-1.5">
                     <RotateCcw className="w-3.5 h-3.5 text-error" />
                     Total Refunds
                   </p>
                   <p className="text-xl font-black text-ink mt-1 tabular-nums">
                     {formatINR(summary.totalRefundsPaise)}
                   </p>
-                  <p className="text-[10px] text-ink-muted mt-0.5">
+                  <p className="text-xs text-ink-muted mt-0.5">
                     {summary.refundCount} committed refund(s)
                   </p>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-card border border-line">
-                  <p className="text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
+                  <p className="text-xs font-semibold text-ink-muted flex items-center gap-1.5">
                     <BookOpen className="w-3.5 h-3.5 text-warning" />
                     Udhari Balance
                   </p>
@@ -497,7 +497,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                   >
                     {formatINR(summary.udhariBalancePaise)}
                   </p>
-                  <p className="text-[10px] text-ink-muted mt-0.5">
+                  <p className="text-xs text-ink-muted mt-0.5">
                     {summary.activeKhataCount > 0
                       ? `${summary.activeKhataCount} active shop khata(s)`
                       : 'Village credit balance'}
@@ -505,14 +505,14 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-card border border-line">
-                  <p className="text-[11px] font-semibold text-ink-muted flex items-center gap-1.5">
+                  <p className="text-xs font-semibold text-ink-muted flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-brand-ink" />
                     Last Order Date
                   </p>
                   <p className="text-base font-black text-ink mt-1.5">
                     {formatShortDate(summary.lastOrderDate)}
                   </p>
-                  <p className="text-[10px] text-ink-muted mt-0.5">
+                  <p className="text-xs text-ink-muted mt-0.5">
                     Joined {formatShortDate(customer.joinedAt)}
                   </p>
                 </div>
@@ -532,7 +532,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
               {/* Customer Contact, Registration & Complete Address Details */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-4 rounded-xl bg-page border border-line space-y-2.5 text-xs">
-                  <h4 className="font-bold text-ink uppercase tracking-wider text-[11px]">
+                  <h4 className="font-bold text-ink uppercase tracking-wider text-xs">
                     Account &amp; Contact Information
                   </h4>
                   <div className="flex justify-between gap-2">
@@ -572,7 +572,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                 </div>
 
                 <div className="p-4 rounded-xl bg-page border border-line space-y-2.5 text-xs">
-                  <h4 className="font-bold text-ink uppercase tracking-wider text-[11px]">
+                  <h4 className="font-bold text-ink uppercase tracking-wider text-xs">
                     Location &amp; Udhari Overview
                   </h4>
                   <div className="flex justify-between gap-2">
@@ -679,7 +679,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                 </select>
               </div>
 
-              <div className="text-[11px] text-ink-muted flex items-center justify-between flex-wrap gap-2">
+              <div className="text-xs text-ink-muted flex items-center justify-between flex-wrap gap-2">
                 <span>
                   Showing <strong className="text-ink">{filteredOrders.length}</strong> detailed order record(s) (Historical lifetime total: <strong className="text-ink">{summary.totalOrders}</strong>)
                 </span>
@@ -694,7 +694,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                 <>
                   {/* Desktop Table */}
                   <div className="hidden md:block border border-line rounded-xl overflow-hidden">
-                    <div className="overflow-x-auto">
+                    <div className="overflow-x-auto scroll-shadow-x">
                       <table className="w-full text-xs text-left">
                         <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                           <tr>
@@ -719,7 +719,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                                 <p className="font-mono font-bold text-ink group-hover:text-brand-ink">
                                   {ord.orderNumber}
                                 </p>
-                                <span className="text-[10px] text-ink-muted">
+                                <span className="text-xs text-ink-muted">
                                   {ord.source === 'LIVE_ORDER'
                                     ? 'Live Order'
                                     : ord.source === 'PAYMENT_LEDGER'
@@ -736,7 +736,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                               <td className="py-3 px-3 max-w-[180px]">
                                 <p className="text-ink truncate">{ord.productsSummary}</p>
                                 {ord.itemCount !== null && (
-                                  <p className="text-[10px] text-ink-muted">
+                                  <p className="text-xs text-ink-muted">
                                     {ord.itemCount} item unit(s)
                                   </p>
                                 )}
@@ -745,7 +745,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                                 {formatINR(ord.amountPaise)}
                               </td>
                               <td className="py-3 px-3 whitespace-nowrap">
-                                <p className="text-[11px] font-semibold text-ink-muted">
+                                <p className="text-xs font-semibold text-ink-muted">
                                   {ord.paymentMethodLabel}
                                 </p>
                                 <Badge variant={ord.paymentStatusVariant} size="sm">
@@ -795,7 +795,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                           </span>
                         </div>
                         <p className="text-xs font-semibold text-ink">{ord.sellerName}</p>
-                        <p className="text-[11px] text-ink-muted">{ord.productsSummary}</p>
+                        <p className="text-xs text-ink-muted">{ord.productsSummary}</p>
                         <div className="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-line">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <Badge variant={ord.orderStatusVariant} size="sm" dot>
@@ -805,7 +805,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                               {ord.paymentMethodLabel} • {ord.paymentStatusLabel}
                             </Badge>
                           </div>
-                          <span className="text-[10px] text-ink-muted">
+                          <span className="text-xs text-ink-muted">
                             {formatShortDate(ord.orderDate)}
                           </span>
                         </div>
@@ -868,19 +868,19 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                         </div>
                         <div className="grid grid-cols-3 gap-2 pt-1">
                           <div>
-                            <p className="text-[10px] text-ink-muted">Limit</p>
+                            <p className="text-xs text-ink-muted">Limit</p>
                             <p className="font-bold text-ink">
                               {formatINR(prof.creditLimitPaise)}
                             </p>
                           </div>
                           <div>
-                            <p className="text-[10px] text-ink-muted">Due</p>
+                            <p className="text-xs text-ink-muted">Due</p>
                             <p className="font-bold text-warning">
                               {formatINR(prof.outstandingBalancePaise)}
                             </p>
                           </div>
                           <div>
-                            <p className="text-[10px] text-ink-muted">Available</p>
+                            <p className="text-xs text-ink-muted">Available</p>
                             <p className="font-bold text-success">
                               {formatINR(prof.availableCreditPaise)}
                             </p>
@@ -926,7 +926,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                                 {stMeta.label}
                               </Badge>
                             </div>
-                            <p className="text-[11px] text-ink-muted mt-0.5 truncate">
+                            <p className="text-xs text-ink-muted mt-0.5 truncate">
                               {txn.sellerName} • Ref: {txn.gatewayRef}
                             </p>
                           </div>
@@ -934,7 +934,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                             <p className="font-black text-ink tabular-nums">
                               {formatINR(txn.amountPaise)}
                             </p>
-                            <p className="text-[10px] text-ink-muted">
+                            <p className="text-xs text-ink-muted">
                               {formatShortDate(txn.createdAt)}
                             </p>
                           </div>
@@ -974,11 +974,11 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                               <Badge variant={rMeta.variant} size="sm" dot>
                                 {rMeta.label}
                               </Badge>
-                              <span className="text-[10px] text-ink-muted">
+                              <span className="text-xs text-ink-muted">
                                 {REFUND_CHANNEL_LABELS[ref.refundChannel]}
                               </span>
                             </div>
-                            <p className="text-[11px] text-ink-muted mt-0.5 truncate">
+                            <p className="text-xs text-ink-muted mt-0.5 truncate">
                               {ref.reason}
                             </p>
                           </div>
@@ -986,7 +986,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                             <p className="font-black text-error tabular-nums">
                               {formatINR(ref.amountPaise)}
                             </p>
-                            <p className="text-[10px] text-ink-muted">
+                            <p className="text-xs text-ink-muted">
                               {formatShortDate(ref.processedAt || ref.requestedAt)}
                             </p>
                           </div>
@@ -1024,7 +1024,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-ink">{rev.sellerName}</span>
-                            <span className="inline-flex items-center gap-0.5 font-bold text-ink bg-warning-soft border border-warning-line px-2 py-0.5 rounded-full text-[11px]">
+                            <span className="inline-flex items-center gap-0.5 font-bold text-ink bg-warning-soft border border-warning-line px-2 py-0.5 rounded-full text-xs">
                               <Star className="w-3 h-3 fill-accent text-accent-ink" />
                               {rev.rating}
                             </span>
@@ -1041,7 +1041,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                               {rev.status}
                             </Badge>
                           </div>
-                          <span className="text-[10px] text-ink-muted">
+                          <span className="text-xs text-ink-muted">
                             {formatShortDate(rev.createdAt)}
                           </span>
                         </div>
@@ -1115,7 +1115,7 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                           </span>
                         </div>
                         <p className="text-ink-muted">{sc.description}</p>
-                        <p className="text-[10px] text-ink-muted">
+                        <p className="text-xs text-ink-muted">
                           {sc.sellerName} • {formatShortDate(sc.createdAt)}
                         </p>
                       </div>
@@ -1146,18 +1146,18 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                         >
                           <div className="flex items-start gap-2.5 min-w-0">
                             <div
-                              className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${style.bg}`}
+                              className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${style.bg}`}
                             >
                               <Icon className="w-3.5 h-3.5" />
                             </div>
                             <div className="min-w-0">
                               <p className="font-bold text-ink">{ev.title}</p>
-                              <p className="text-[11px] text-ink-muted mt-0.5">
+                              <p className="text-xs text-ink-muted mt-0.5">
                                 {ev.description}
                               </p>
                             </div>
                           </div>
-                          <span className="text-[10px] text-ink-muted whitespace-nowrap shrink-0">
+                          <span className="text-xs text-ink-muted whitespace-nowrap shrink-0">
                             {formatShortDate(ev.timestamp)}
                           </span>
                         </div>

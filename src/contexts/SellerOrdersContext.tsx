@@ -22,6 +22,8 @@ interface SellerOrdersContextType {
   orders: SellerOrder[];
   /** True until the chosen store's first order list arrives. */
   ordersLoading: boolean;
+  /** The store the current `orders` were loaded for (null until its first list arrives). */
+  ordersStoreId: string | null;
   error: string;
   lastUpdated: Date | null;
   /** Orders waiting for the shop to accept. */
@@ -30,6 +32,8 @@ interface SellerOrdersContextType {
   act: (orderNumber: string, status: string, reason?: string) => Promise<void>;
   /** Pauses or resumes the chosen store (`PATCH /api/seller/:sellerCode/pause`). */
   setPaused: (paused: boolean) => Promise<void>;
+  /** True while a pause / resume request is in flight (every pause control waits for it). */
+  pausing: boolean;
 }
 
 const SellerOrdersContext = createContext<SellerOrdersContextType | undefined>(undefined);
@@ -57,7 +61,7 @@ function playNewOrderSound() {
 
 export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { authUser, authLoading } = useAuth();
-  const { isBuzzerEnabled, followStore, clearStore, activeSeller } = useSeller();
+  const { isBuzzerEnabled, followStore, clearStore, currentSeller } = useSeller();
   const userId = authUser?.uid ?? null;
 
   const [stores, setStores] = useState<ManagedStore[]>([]);
@@ -75,6 +79,8 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
   });
   const [orders, setOrders] = useState<SellerOrder[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersStoreId, setOrdersStoreId] = useState<string | null>(null);
+  const [pausing, setPausing] = useState(false);
   const [error, setError] = useState('');
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const requestId = useRef(0);
@@ -124,13 +130,13 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
   useEffect(() => {
     if (authLoading || storesLoading) return;
     if (store) {
-      if (activeSeller.id !== store.id || activeSeller.isPaused !== store.isPaused || activeSeller.publicName !== store.name) {
+      if (currentSeller?.id !== store.id || currentSeller.isPaused !== store.isPaused || currentSeller.publicName !== store.name) {
         followStore(store);
       }
     } else {
       clearStore();
     }
-  }, [store, authLoading, storesLoading, activeSeller.id, activeSeller.isPaused, activeSeller.publicName, followStore, clearStore]);
+  }, [store, authLoading, storesLoading, currentSeller?.id, currentSeller?.isPaused, currentSeller?.publicName, followStore, clearStore]);
 
   const selectStore = useCallback((id: string) => {
     setStoreId(id);
@@ -155,6 +161,7 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (seenNew.current && buzzerRef.current && newNumbers.some((n) => !seenNew.current!.has(n))) playNewOrderSound();
       seenNew.current = new Set([...(seenNew.current ?? []), ...newNumbers]);
       setOrders(next);
+      setOrdersStoreId(current.id);
       setError('');
       setLastUpdated(new Date());
     } catch (err) {
@@ -169,6 +176,7 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
     requestId.current += 1;
     seenNew.current = null;
     setOrders([]);
+    setOrdersStoreId(null);
     setError('');
     setLastUpdated(null);
     if (!currentStoreId) return;
@@ -204,15 +212,20 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
     async (paused: boolean) => {
       const current = storeRef.current;
       if (!current) return;
-      const response = await fetch(`/api/seller/${encodeURIComponent(current.id)}/pause`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ isPaused: paused }),
-      });
-      const data = (await response.json().catch(() => ({}))) as { status?: { isPaused: boolean }; error?: string };
-      if (!response.ok || !data.status) throw new Error(data.error || 'Unable to change the store status.');
-      const isPaused = data.status.isPaused;
-      setStores((prev) => prev.map((s) => (s.id === current.id ? { ...s, isPaused } : s)));
+      setPausing(true);
+      try {
+        const response = await fetch(`/api/seller/${encodeURIComponent(current.id)}/pause`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ isPaused: paused }),
+        });
+        const data = (await response.json().catch(() => ({}))) as { status?: { isPaused: boolean }; error?: string };
+        if (!response.ok || !data.status) throw new Error(data.error || 'Unable to change the store status.');
+        const isPaused = data.status.isPaused;
+        setStores((prev) => prev.map((s) => (s.id === current.id ? { ...s, isPaused } : s)));
+      } finally {
+        setPausing(false);
+      }
     },
     []
   );
@@ -226,14 +239,16 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
       selectStore,
       orders,
       ordersLoading,
+      ordersStoreId,
       error,
       lastUpdated,
       newOrderCount: orders.filter((o) => sellerOrderGroup(o.status) === 'NEW').length,
       refresh,
       act,
       setPaused,
+      pausing,
     }),
-    [stores, storesLoading, storesFor, userId, reloadStores, store, selectStore, orders, ordersLoading, error, lastUpdated, refresh, act, setPaused]
+    [stores, storesLoading, storesFor, userId, reloadStores, store, selectStore, orders, ordersLoading, ordersStoreId, error, lastUpdated, refresh, act, setPaused, pausing]
   );
 
   return <SellerOrdersContext.Provider value={value}>{children}</SellerOrdersContext.Provider>;

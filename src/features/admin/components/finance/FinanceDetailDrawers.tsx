@@ -97,7 +97,7 @@ export const TransactionDetailDrawer: React.FC<TransactionDetailDrawerProps> = (
         <div className="p-4 bg-page border border-line rounded-2xl space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-[11px] text-ink-muted">Transaction Amount</p>
+              <p className="text-xs text-ink-muted">Transaction Amount</p>
               <p className="text-2xl font-black text-ink">
                 {formatINR(transaction.amountPaise)}
               </p>
@@ -114,19 +114,19 @@ export const TransactionDetailDrawer: React.FC<TransactionDetailDrawerProps> = (
 
           <div className="grid grid-cols-2 gap-3 pt-3 border-t border-line">
             <div>
-              <p className="text-[11px] text-ink-muted">Transaction ID</p>
+              <p className="text-xs text-ink-muted">Transaction ID</p>
               <p className="font-mono font-bold text-ink">{transaction.id}</p>
             </div>
             <div>
-              <p className="text-[11px] text-ink-muted">Order ID</p>
+              <p className="text-xs text-ink-muted">Order ID</p>
               <p className="font-mono font-bold text-brand-ink">{transaction.orderId}</p>
             </div>
             <div>
-              <p className="text-[11px] text-ink-muted">Gateway Ref / UTR</p>
+              <p className="text-xs text-ink-muted">Gateway Ref / UTR</p>
               <p className="font-mono font-semibold text-ink">{transaction.gatewayRef}</p>
             </div>
             <div>
-              <p className="text-[11px] text-ink-muted">Date &amp; Time</p>
+              <p className="text-xs text-ink-muted">Date &amp; Time</p>
               <p className="font-semibold text-ink">{formatDateTime(transaction.createdAt)}</p>
             </div>
           </div>
@@ -171,7 +171,7 @@ export const TransactionDetailDrawer: React.FC<TransactionDetailDrawerProps> = (
             </div>
             <p className="font-bold text-ink">{transaction.sellerName}</p>
             {transaction.sellerId && (
-              <p className="font-mono text-[11px] text-ink-muted">ID: {transaction.sellerId}</p>
+              <p className="font-mono text-xs text-ink-muted">ID: {transaction.sellerId}</p>
             )}
             <p className="text-ink-muted">
               Vertical: <strong className="text-ink">{transaction.vertical || 'GROCERY'}</strong>
@@ -194,20 +194,20 @@ export const TransactionDetailDrawer: React.FC<TransactionDetailDrawerProps> = (
             </div>
             <div className="grid grid-cols-2 gap-2 pt-1">
               <div>
-                <p className="text-[11px] text-warning-ink/80">Refund ID</p>
+                <p className="text-xs text-warning-ink/80">Refund ID</p>
                 <p className="font-mono font-bold text-ink">
                   {relatedRefund?.id || transaction.refundId}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-warning-ink/80">Refund Amount</p>
+                <p className="text-xs text-warning-ink/80">Refund Amount</p>
                 <p className="font-black text-error">
                   {formatINR(relatedRefund?.amountPaise || transaction.refundAmountPaise || 0)}
                 </p>
               </div>
             </div>
             {relatedRefund?.reason && (
-              <p className="text-[11px] text-ink-muted pt-1">{relatedRefund.reason}</p>
+              <p className="text-xs text-ink-muted pt-1">{relatedRefund.reason}</p>
             )}
           </div>
         )}
@@ -316,21 +316,21 @@ export const SettlementDetailDrawer: React.FC<SettlementDetailDrawerProps> = ({
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-line">
             <div>
-              <p className="text-[11px] text-ink-muted">Settlement ID</p>
+              <p className="text-xs text-ink-muted">Settlement ID</p>
               <p className="font-mono font-bold text-ink">{payout.id}</p>
             </div>
             <div>
-              <p className="text-[11px] text-ink-muted">Cycle Period</p>
+              <p className="text-xs text-ink-muted">Cycle Period</p>
               <p className="font-semibold text-ink">{payout.periodLabel}</p>
             </div>
             <div>
-              <p className="text-[11px] text-ink-muted">Transfer Mode</p>
+              <p className="text-xs text-ink-muted">Transfer Mode</p>
               <p className="font-semibold text-ink">
                 {payout.paymentMode.replace(/_/g, ' / ')}
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-ink-muted">UTR / Reference</p>
+              <p className="text-xs text-ink-muted">UTR / Reference</p>
               <p className="font-mono font-bold text-brand-ink">
                 {payout.utrNumber || 'Not Recorded'}
               </p>
@@ -370,7 +370,7 @@ export const SettlementDetailDrawer: React.FC<SettlementDetailDrawerProps> = ({
             <div>
               <p className="text-sm font-black text-ink">Net Payable to Partner</p>
               {payout.settledAt && (
-                <p className="text-[11px] text-ink-muted">
+                <p className="text-xs text-ink-muted">
                   Settled on {formatDateTime(payout.settledAt)}
                 </p>
               )}
@@ -397,13 +397,13 @@ export const SettlementDetailDrawer: React.FC<SettlementDetailDrawerProps> = ({
                 {payout.includedOrderIds.map((oid) => (
                   <span
                     key={oid}
-                    className="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-page border border-line text-ink"
+                    className="font-mono text-xs font-semibold px-2.5 py-1 rounded-xl bg-page border border-line text-ink"
                   >
                     {oid}
                   </span>
                 ))}
                 {payout.ordersCount > payout.includedOrderIds.length && (
-                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-surface-muted text-ink-muted">
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-xl bg-surface-muted text-ink-muted">
                     +{payout.ordersCount - payout.includedOrderIds.length} more orders in cycle
                   </span>
                 )}
@@ -427,7 +427,7 @@ export const SettlementDetailDrawer: React.FC<SettlementDetailDrawerProps> = ({
             <span className="flex items-center gap-1.5">
               <Clock className="w-4 h-4 text-brand-ink" /> Settlement History
             </span>
-            <span className="text-[11px] text-ink-muted">
+            <span className="text-xs text-ink-muted">
               {(payout.history || []).length} event(s)
             </span>
           </div>
@@ -445,7 +445,7 @@ export const SettlementDetailDrawer: React.FC<SettlementDetailDrawerProps> = ({
                         </Badge>
                         <span className="font-semibold text-ink">{h.actor}</span>
                       </div>
-                      <span className="font-mono text-[11px] text-ink-muted">
+                      <span className="font-mono text-xs text-ink-muted">
                         {formatDateTime(h.timestamp)}
                       </span>
                     </div>
@@ -534,12 +534,12 @@ export const RefundDetailDrawer: React.FC<RefundDetailDrawerProps> = ({
         <div className="p-4 bg-page border border-line rounded-2xl space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-[11px] text-ink-muted">Refund Amount</p>
+              <p className="text-xs text-ink-muted">Refund Amount</p>
               <p className="text-2xl font-black text-error">
                 {formatINR(refund.amountPaise)}
               </p>
               {refund.originalAmountPaise && (
-                <p className="text-[11px] text-ink-muted mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   Original Payment: <strong className="text-ink">{formatINR(refund.originalAmountPaise)}</strong>{' '}
                   ({refund.amountPaise >= refund.originalAmountPaise ? 'Full Refund' : 'Partial Refund'})
                 </p>
@@ -552,23 +552,23 @@ export const RefundDetailDrawer: React.FC<RefundDetailDrawerProps> = ({
 
           <div className="grid grid-cols-2 gap-3 pt-3 border-t border-line">
             <div>
-              <p className="text-[11px] text-ink-muted">Order ID</p>
+              <p className="text-xs text-ink-muted">Order ID</p>
               <p className="font-mono font-bold text-ink">{refund.orderId}</p>
             </div>
             <div>
-              <p className="text-[11px] text-ink-muted">Refund Method</p>
+              <p className="text-xs text-ink-muted">Refund Method</p>
               <p className="font-semibold text-ink">
                 {REFUND_CHANNEL_LABELS[refund.refundChannel]}
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-ink-muted">Original Transaction</p>
+              <p className="text-xs text-ink-muted">Original Transaction</p>
               <p className="font-mono font-semibold text-ink">
                 {refund.originalTransactionId || relatedTransaction?.id || 'Linked via Order'}
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-ink-muted">Original Payment Method</p>
+              <p className="text-xs text-ink-muted">Original Payment Method</p>
               <p className="font-semibold text-ink">
                 {refund.originalPaymentMethod || relatedTransaction?.method || 'UPI'}
               </p>
@@ -584,7 +584,7 @@ export const RefundDetailDrawer: React.FC<RefundDetailDrawerProps> = ({
           </div>
           <p className="text-ink leading-relaxed">{refund.reason}</p>
           {refund.supportCaseId && (
-            <p className="text-[11px] text-ink-muted">
+            <p className="text-xs text-ink-muted">
               Support Case Reference: <span className="font-mono font-semibold">{refund.supportCaseId}</span>
             </p>
           )}
@@ -624,7 +624,7 @@ export const RefundDetailDrawer: React.FC<RefundDetailDrawerProps> = ({
           <div className="p-3.5 bg-brand-soft/40 border border-brand-soft-line rounded-2xl flex items-center justify-between gap-2">
             <div>
               <p className="font-bold text-brand-ink">Connected to Order Management</p>
-              <p className="text-[11px] text-ink mt-0.5">
+              <p className="text-xs text-ink mt-0.5">
                 Order {relatedOrder.orderNumber} • Order Status:{' '}
                 <strong className="capitalize">{relatedOrder.status.replace(/_/g, ' ')}</strong>
               </p>
@@ -654,7 +654,7 @@ export const RefundDetailDrawer: React.FC<RefundDetailDrawerProps> = ({
                         </Badge>
                         <span className="font-semibold text-ink">{h.actor}</span>
                       </div>
-                      <span className="font-mono text-[11px] text-ink-muted">
+                      <span className="font-mono text-xs text-ink-muted">
                         {formatDateTime(h.timestamp)}
                       </span>
                     </div>
@@ -710,29 +710,29 @@ export const RelatedOrderSnapshotModal: React.FC<RelatedOrderSnapshotModalProps>
           <>
             <div className="p-3.5 bg-page border border-line rounded-xl grid grid-cols-2 gap-3">
               <div>
-                <p className="text-[11px] text-ink-muted">Order Number</p>
+                <p className="text-xs text-ink-muted">Order Number</p>
                 <p className="font-mono font-bold text-ink">{order.orderNumber}</p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Order Status</p>
+                <p className="text-xs text-ink-muted">Order Status</p>
                 <Badge variant="info" size="sm">
                   {order.status.replace(/_/g, ' ')}
                 </Badge>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Customer</p>
+                <p className="text-xs text-ink-muted">Customer</p>
                 <p className="font-bold text-ink">{order.customerName}</p>
-                <p className="text-[11px] text-ink-muted">{order.customerPhone}</p>
+                <p className="text-xs text-ink-muted">{order.customerPhone}</p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Partner</p>
+                <p className="text-xs text-ink-muted">Partner</p>
                 <p className="font-bold text-ink">{order.sellerName}</p>
-                <p className="text-[11px] text-ink-muted">{order.sellerPhone}</p>
+                <p className="text-xs text-ink-muted">{order.sellerPhone}</p>
               </div>
             </div>
 
             <div className="border border-line rounded-xl overflow-hidden">
-              <div className="px-3.5 py-2 bg-page border-b border-line font-bold text-ink-muted uppercase text-[11px]">
+              <div className="px-3.5 py-2 bg-page border-b border-line font-bold text-ink-muted uppercase text-xs">
                 Ordered Items ({order.items.length})
               </div>
               <div className="divide-y divide-line">
@@ -740,7 +740,7 @@ export const RelatedOrderSnapshotModal: React.FC<RelatedOrderSnapshotModalProps>
                   <div key={item.id} className="p-3 flex items-center justify-between gap-2">
                     <div>
                       <p className="font-bold text-ink">{item.productName}</p>
-                      <p className="text-[11px] text-ink-muted">
+                      <p className="text-xs text-ink-muted">
                         {item.requestedQuantity} × {item.requestedUnitLabel}
                       </p>
                     </div>

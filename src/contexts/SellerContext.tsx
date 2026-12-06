@@ -1,7 +1,6 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, ReactNode } from 'react';
 import { Seller } from '../types/merchant';
 import type { ManagedStore } from '../types/sellerOrders';
-import { MOCK_SELLERS } from '../constants/mockData';
 import { useAuth } from './AuthContext';
 
 export interface InHouseRunner {
@@ -25,12 +24,19 @@ export interface SellerProfileUpdatePayload {
 }
 
 interface SellerContextType {
+  /** The real store chosen in SellerOrdersContext (my-stores); null while loading or with no store. */
+  currentSeller: Seller | null;
+  /**
+   * Udhari only (its files are not to be edited and expect a store object): `currentSeller`, or a
+   * blank record with an empty id and name when there is no store. Never a demo store. New code
+   * uses `currentSeller`.
+   */
   activeSeller: Seller;
+  /** The followed store alone (empty with no store). */
   allSellers: Seller[];
-  setActiveSellerId: (sellerId: string) => void;
-  /** Makes the real store chosen in SellerOrdersContext the active seller (name, address, pause). */
+  /** Makes the real store chosen in SellerOrdersContext the current seller (name, address, pause). */
   followStore: (store: ManagedStore) => void;
-  /** Forgets the real store (signed out, or no store): back to the demo default. */
+  /** Forgets the real store (signed out, or no store). */
   clearStore: () => void;
   updateSellerProfile: (
     patch: SellerProfileUpdatePayload
@@ -51,67 +57,49 @@ interface SellerContextType {
 
 const SellerContext = createContext<SellerContextType | undefined>(undefined);
 
-
+/** What `activeSeller` holds with no store, for Udhari only: blank, never a demo store. */
+const NO_STORE: Seller = {
+  id: '',
+  ownerUserId: '',
+  publicName: '',
+  sellerType: 'KIRANA',
+  primaryVertical: 'GROCERY',
+  contactPhone: '',
+  villageId: '',
+  villageName: '',
+  serviceableVillageIds: [],
+  addressLine: '',
+  status: 'APPROVED',
+  isOpenNow: false,
+  isPaused: true,
+  fulfilmentModes: [],
+  deliveryRadiusKm: 0,
+  minimumOrderPaise: 0,
+  packagingFeePaise: 0,
+  deliveryFeePaise: 0,
+  operatingHours: { openingTime: '', closingTime: '', closedDays: [] },
+  rating: 0,
+  reviewCount: 0,
+  createdAt: '',
+};
 
 export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { authUser, getAuthHeaders } = useAuth();
 
-  const [activeSellerId, setActiveSellerId] = useState<string>(() => {
-    return localStorage.getItem('grambazaar_active_seller_id') || 'seller_gupta_kirana';
-  });
-
-  // Base seller metadata hydrated with live operational profiles from PostgreSQL
-  const [sellers, setSellers] = useState<Seller[]>(MOCK_SELLERS);
+  // The real store chosen from GET /api/seller/my-stores (followStore); null until then and with
+  // no store. Only this store's private routes are ever called.
+  const [currentSeller, setCurrentSeller] = useState<Seller | null>(null);
+  const currentSellerId = currentSeller?.id ?? null;
   const [isBuzzerEnabled, setIsBuzzerEnabled] = useState<boolean>(true);
   const [runners, setRunners] = useState<InHouseRunner[]>([]);
-  // The real store chosen from GET /api/seller/my-stores (followStore); null until then. The
-  // remembered or demo store id alone is no reason to call the store's private routes.
-  const [managedStoreId, setManagedStoreId] = useState<string | null>(null);
 
-  const hydrateSellerProfiles = useCallback(async () => {
+  // The store choice used to be remembered here (demo default included); SellerOrdersContext
+  // remembers it now.
+  useEffect(() => {
     try {
-      const res = await fetch('/api/catalog/seller-profiles');
-      if (!res.ok) return;
-      const data = (await res.json()) as {
-        profiles?: Array<{
-          id: string;
-          publicName: string;
-          contactPhone: string;
-          upiId: string;
-          deliveryRadiusKm: number;
-          openingHours: string;
-          isOpenNow: boolean;
-          isPaused: boolean;
-          minimumOrderPaise: number;
-          packagingFeePaise: number;
-          deliveryFeePaise: number;
-        }>;
-      };
-      if (!Array.isArray(data.profiles) || data.profiles.length === 0) return;
-
-      const profileMap = new Map(data.profiles.map((p) => [p.id, p]));
-      setSellers((prev) =>
-        prev.map((seller) => {
-          const dbProf = profileMap.get(seller.id);
-          return dbProf
-            ? {
-                ...seller,
-                publicName: dbProf.publicName || seller.publicName,
-                contactPhone: dbProf.contactPhone || seller.contactPhone,
-                upiId: dbProf.upiId,
-                deliveryRadiusKm: dbProf.deliveryRadiusKm,
-                openingHoursText: dbProf.openingHours,
-                isOpenNow: dbProf.isOpenNow,
-                isPaused: dbProf.isPaused,
-                minimumOrderPaise: dbProf.minimumOrderPaise,
-                packagingFeePaise: dbProf.packagingFeePaise,
-                deliveryFeePaise: dbProf.deliveryFeePaise,
-              }
-            : seller;
-        })
-      );
-    } catch (error) {
-      console.error('Failed to hydrate partner profiles from PostgreSQL:', error);
+      localStorage.removeItem('grambazaar_active_seller_id');
+    } catch {
+      // Storage may be unavailable; the key is unused either way.
     }
   }, []);
 
@@ -121,15 +109,15 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     // Only the latest request may set the list (a slow reply for the previous store is ignored).
     const requestId = ++runnersRequest.current;
     // A reload for the same store keeps the list on screen; another store or user starts empty.
-    const key = authUser && managedStoreId === activeSellerId ? `${authUser.uid}:${activeSellerId}` : null;
+    const key = authUser && currentSellerId ? `${authUser.uid}:${currentSellerId}` : null;
     if (runnersFor.current !== key) setRunners([]);
     runnersFor.current = key;
-    if (!key) return;
+    if (!key || !currentSellerId) return;
     try {
       const headers = await getAuthHeaders();
       if (!headers) return;
       const res = await fetch(
-        `/api/seller/${encodeURIComponent(activeSellerId)}/runners`,
+        `/api/seller/${encodeURIComponent(currentSellerId)}/runners`,
         { headers }
       );
       if (!res.ok || requestId !== runnersRequest.current) return;
@@ -140,29 +128,20 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     } catch (error) {
       console.error('Failed to load partner runners from PostgreSQL:', error);
     }
-  }, [activeSellerId, managedStoreId, authUser, getAuthHeaders]);
-
-  useEffect(() => {
-    void hydrateSellerProfiles();
-  }, [hydrateSellerProfiles]);
+  }, [currentSellerId, authUser, getAuthHeaders]);
 
   useEffect(() => {
     void refreshSellerRunners();
   }, [refreshSellerRunners]);
 
-  useEffect(() => {
-    localStorage.setItem('grambazaar_active_seller_id', activeSellerId);
-  }, [activeSellerId]);
-
-  const activeSeller =
-    sellers.find((s) => s.id === activeSellerId) || sellers[0];
+  const activeSeller = currentSeller ?? NO_STORE;
+  const allSellers = useMemo(() => (currentSeller ? [currentSeller] : []), [currentSeller]);
 
   const followStore = useCallback((store: ManagedStore) => {
     const villageName = store.locality || store.city;
     const primaryVertical: Seller['primaryVertical'] = store.verticals[0] === 'FOOD' ? 'FOOD' : 'GROCERY';
-    setSellers((prev) => {
-      const current = prev.find((s) => s.id === store.id);
-      if (current) {
+    setCurrentSeller((current) => {
+      if (current && current.id === store.id) {
         const unchanged =
           current.publicName === store.name &&
           current.contactPhone === store.contactPhone &&
@@ -170,23 +149,19 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
           current.villageName === villageName &&
           current.primaryVertical === primaryVertical &&
           current.isPaused === store.isPaused;
-        // Same values: keep the same array, so screens keyed on activeSeller don't reset.
-        if (unchanged) return prev;
-        return prev.map((s) =>
-          s.id === store.id
-            ? {
-                ...s,
-                publicName: store.name,
-                contactPhone: store.contactPhone,
-                addressLine: store.addressLine,
-                villageName,
-                primaryVertical,
-                isPaused: store.isPaused,
-              }
-            : s
-        );
+        // Same values: keep the same object, so screens keyed on the store don't reset.
+        if (unchanged) return current;
+        return {
+          ...current,
+          publicName: store.name,
+          contactPhone: store.contactPhone,
+          addressLine: store.addressLine,
+          villageName,
+          primaryVertical,
+          isPaused: store.isPaused,
+        };
       }
-      // A real store the demo list doesn't have: only the fields the screens show are real.
+      // Built from my-stores: only the fields the screens show are real (Settings loads the rest).
       const seller: Seller = {
         id: store.id,
         ownerUserId: '',
@@ -214,23 +189,21 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         reviewCount: 0,
         createdAt: '',
       };
-      return [...prev, seller];
+      return seller;
     });
-    setActiveSellerId(store.id);
-    setManagedStoreId(store.id);
   }, []);
 
   const clearStore = useCallback(() => {
-    setManagedStoreId(null);
-    const demoIds = new Set(MOCK_SELLERS.map((s) => s.id));
-    setSellers((prev) => (prev.every((s) => demoIds.has(s.id)) ? prev : prev.filter((s) => demoIds.has(s.id))));
-    setActiveSellerId((prev) => (demoIds.has(prev) ? prev : MOCK_SELLERS[0].id));
+    setCurrentSeller(null);
   }, []);
 
   const updateSellerProfile = async (
     patch: SellerProfileUpdatePayload
   ): Promise<{ success: boolean; message: string }> => {
-    const targetId = activeSeller.id;
+    const targetId = currentSellerId;
+    if (!targetId) {
+      return { success: false, message: 'You have no store yet.' };
+    }
     const headers = await getAuthHeaders();
     if (!headers) {
       return {
@@ -266,22 +239,21 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         };
       }
 
-      setSellers((prev) =>
-        prev.map((s) =>
-          s.id === targetId
-            ? {
-                ...s,
-                publicName: data.profile!.publicName,
-                contactPhone: data.profile!.contactPhone,
-                upiId: data.profile!.upiId,
-                deliveryRadiusKm: data.profile!.deliveryRadiusKm,
-                openingHoursText: data.profile!.openingHours,
-                minimumOrderPaise: data.profile!.minimumOrderPaise,
-                packagingFeePaise: data.profile!.packagingFeePaise,
-                deliveryFeePaise: data.profile!.deliveryFeePaise,
-              }
-            : s
-        )
+      const saved = data.profile;
+      setCurrentSeller((s) =>
+        s && s.id === targetId
+          ? {
+              ...s,
+              publicName: saved.publicName,
+              contactPhone: saved.contactPhone,
+              upiId: saved.upiId,
+              deliveryRadiusKm: saved.deliveryRadiusKm,
+              openingHoursText: saved.openingHours,
+              minimumOrderPaise: saved.minimumOrderPaise,
+              packagingFeePaise: saved.packagingFeePaise,
+              deliveryFeePaise: saved.deliveryFeePaise,
+            }
+          : s
       );
 
       return { success: true, message: 'Store profile saved to database.' };
@@ -296,13 +268,17 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     phone: string;
     role: InHouseRunner['role'];
   }): Promise<{ success: boolean; message: string }> => {
+    const storeId = currentSellerId;
+    if (!storeId) {
+      return { success: false, message: 'You have no store yet.' };
+    }
     const headers = await getAuthHeaders();
     if (!headers) {
       return { success: false, message: 'Please sign in first to add a delivery runner.' };
     }
     try {
       const res = await fetch(
-        `/api/seller/${encodeURIComponent(activeSeller.id)}/runners`,
+        `/api/seller/${encodeURIComponent(storeId)}/runners`,
         {
           method: 'POST',
           headers,
@@ -322,8 +298,9 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   };
 
   const toggleRunnerAvailability = (runnerId: string) => {
+    const storeId = currentSellerId;
     const target = runners.find((r) => r.id === runnerId);
-    if (!target) return;
+    if (!storeId || !target) return;
     const nextAvailable = !target.isAvailable;
 
     setRunners((prev) =>
@@ -338,7 +315,7 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
           return;
         }
         const res = await fetch(
-          `/api/seller/${encodeURIComponent(activeSeller.id)}/runners/${encodeURIComponent(runnerId)}`,
+          `/api/seller/${encodeURIComponent(storeId)}/runners/${encodeURIComponent(runnerId)}`,
           {
             method: 'PATCH',
             headers,
@@ -355,6 +332,8 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   };
 
   const deleteRunner = (runnerId: string) => {
+    const storeId = currentSellerId;
+    if (!storeId) return;
     setRunners((prev) => prev.filter((r) => r.id !== runnerId));
     void (async () => {
       try {
@@ -364,7 +343,7 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
           return;
         }
         const res = await fetch(
-          `/api/seller/${encodeURIComponent(activeSeller.id)}/runners/${encodeURIComponent(runnerId)}`,
+          `/api/seller/${encodeURIComponent(storeId)}/runners/${encodeURIComponent(runnerId)}`,
           {
             method: 'DELETE',
             headers,
@@ -384,6 +363,8 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   };
 
   const assignRunnerToOrder = (orderNumberOrId: string, runnerId: string) => {
+    const storeId = currentSellerId;
+    if (!storeId) return;
     setRunners((prev) =>
       prev.map((r) =>
         r.id === runnerId
@@ -397,7 +378,7 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         const headers = await getAuthHeaders();
         if (!headers) return;
         const res = await fetch(
-          `/api/seller/${encodeURIComponent(activeSeller.id)}/orders/${encodeURIComponent(orderNumberOrId)}/assign-runner`,
+          `/api/seller/${encodeURIComponent(storeId)}/orders/${encodeURIComponent(orderNumberOrId)}/assign-runner`,
           {
             method: 'POST',
             headers,
@@ -421,9 +402,9 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   return (
     <SellerContext.Provider
       value={{
+        currentSeller,
         activeSeller,
-        allSellers: sellers,
-        setActiveSellerId,
+        allSellers,
         followStore,
         clearStore,
         updateSellerProfile,

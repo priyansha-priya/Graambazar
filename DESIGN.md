@@ -1,8 +1,9 @@
-# Tazgo – design system (customer app)
+# Tazgo – design system
 
 How the customer screens look and behave after the 2026-12 UI refresh. Tokens live in
 `src/styles/tokens.css`, global rules in `src/index.css`. Product context: `PRODUCT.md`.
-Partner and admin portals share the tokens but were not part of the refresh.
+The partner and admin portals use the same tokens and rules, plus the "Portals" section at the end
+(being applied by the portal refresh, `plans/partner-admin-ui-refresh.md`).
 
 ## Colour
 Three layers (see the comment at the top of `tokens.css`):
@@ -69,3 +70,84 @@ Three layers (see the comment at the top of `tokens.css`):
 - Product image frame: square, `bg-surface-muted`, `object-contain`; no photo = a calm neutral tile
   with an icon, never a gradient or "Image coming soon".
 - Card: `rounded-2xl border border-line bg-card shadow-xs`. Never a card inside a card.
+
+## Portals (partner and admin)
+Everything above applies. These rules add what working screens need.
+
+### Laptop first, a few phone tasks
+Both portals are designed for a laptop or desktop (1280 px and wider); most of the work happens
+there. Only the quick "check and act" tasks below get a designed phone layout. Every other screen
+must still work on a phone (no sideways scroll, nothing cut off, 12 px floor) but is not tuned
+for it.
+
+| Portal | Phone tasks (designed for 360–767 px) |
+|---|---|
+| Partner | Live Orders (accept / reject before the countdown, mark ready, hand over; buzzer); pause or resume the store; mark an item out of stock / back in stock; today at a glance (orders, sales, cash on delivery to collect) |
+| Admin | "Needs attention" counts on the dashboard; find an order (TZ- code or customer phone) and act on it (cancel, refund, call); find a partner store and pause / resume or call it; KYC decision (approve / request changes, documents full screen); support cases (reply, close); find a customer by phone (recent orders, block); hide a product |
+
+Laptop only (basic on a phone): analytics and charts, adding and editing products, stock bulk edits,
+masters, coverage, settings, audit logs, payouts and finance (view only on a phone, no approvals),
+broadcasts, safety and quality management, runners, partner KYC documents upload, full profiles.
+
+### Density
+- Laptop: table rows 40 px with a fine pointer (`@media (pointer: fine)`), controls 36–40 px; 12 px
+  is the smallest text anywhere, table captions and meta lines included (no `text-[10px]` /
+  `text-[11px]`).
+- Phone tasks: 44 px controls, the main action full width, two figure tiles per row.
+- Touch screens (`pointer: coarse`) get 44 px rows and controls on every screen.
+- Hindi labels stay; in sidebars they are 12 px under the English label.
+
+### Page structure
+- One breadcrumb trail per page, then `PageHeader`: title, optional Hindi subtitle, one primary
+  action on the right (below the title on phones). The store or record name appears once.
+- Order on a page: what needs action → figures → the list or table → secondary detail. A dashboard
+  leads with its attention list, not with charts.
+- Figure tiles (`components/data-display/KPICard`): label, value in tabular digits, one supporting line, optional link to the
+  list it counts. The skeleton has the tile's exact size. Don't repeat the same counts as tiles and as
+  filter chips: pick one.
+
+### Lists and tables
+- Admin tables fit a 1280 px laptop without a sideways scroll: the actions column is never cut off.
+  Numbers right-aligned, status as a `Badge`, row actions as one "⋯" menu or a labelled button
+  (icon-only buttons carry an `aria-label` and a tooltip).
+- Under 768 px, the tables of the phone tasks (orders, partners, customers, support, KYC) become
+  stacked cards (one card per row, the key fields first). Other tables keep scrolling sideways
+  inside their card, with a visible edge fade.
+- Filters: search plus the two most used filters inline; the rest in a "Filters" panel (a sheet on
+  phones), with a count of active filters and "Clear". On phones the results come before any filter
+  beyond search.
+- Long lists page (25 rows by default). Empty, loading and error states are rows inside the table
+  area, with a retry.
+
+### Records and actions
+- Record panels (order, partner, customer, finance) open in the shared `Drawer`: sticky header with
+  the record's code and status, sticky footer with the actions, full-screen sheet on phones.
+- Actions come from the server where it decides them (`nextActions`, permissions); never show a
+  button the server would refuse. Destructive actions ask for confirmation with the reason field
+  when the server needs one.
+
+### Status colour
+- One mapping per status family (order, payment, KYC, payout, moderation), shared by every screen.
+  Success = done or approved, warning = waiting on someone, error = failed or rejected, neutral =
+  cancelled, closed or not applicable. Progress bars use brand or success, never error.
+
+### Shared portal parts
+- `layout/PortalSidebarFrame` (`SidebarItem`, `SidebarGroupLabel`): the partner and admin side menus.
+- `data-display/MasterDataTable` (masters), `data-display/Pagination` (`inCard` for the bottom row of a
+  table card), `data-display/KPICard`, `ui/Drawer`, `ui/Badge`.
+- `.scroll-shadow-x` on a table's `overflow-x-auto` box; `.popover-in` on header popovers.
+
+### Navigation
+- Sidebars use the same semantic tokens as the rest of the app and follow light and dark mode.
+  On phones they open as a portal drawer with a visible close button.
+- Partner phones get a small bottom bar for the phone tasks: Orders (with the new-order count),
+  Stock, Today, and a store open / paused switch; everything else stays in the menu. Desktop keeps
+  the sidebar.
+- Admin phones: the dashboard opens on the "Needs attention" counts and a search for order,
+  partner or customer; no bottom bar.
+
+### Motion in the portals
+- Drawers and phone sidebars slide from their edge with a transition (not a keyframe), 280 ms
+  `var(--tz-ease-out)`; popovers scale from their trigger, 150 ms; buttons press at 0.97.
+- A new order arriving while Live Orders is open may slide in once (200 ms). Nothing else moves:
+  no motion on tables, filters, sorting, tabs, charts or keyboard actions, no endless bounce or pulse.

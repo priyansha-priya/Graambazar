@@ -51,9 +51,10 @@ export const Drawer: React.FC<DrawerProps> = ({
         onClick={onClose}
       />
 
-      <div className="fixed inset-y-0 right-0 max-w-full h-full flex pl-6 sm:pl-10 pointer-events-none">
+      {/* Phones: a full-screen sheet that slides up. From 640 px: a panel that slides in from the right. */}
+      <div className="fixed inset-y-0 right-0 max-w-full h-full flex sm:pl-10 pointer-events-none">
         <div
-          className={`pointer-events-auto w-screen ${width} h-full max-h-[100dvh] bg-card shadow-2xl flex flex-col overflow-hidden border-l border-line`}
+          className={`drawer-panel pointer-events-auto w-screen ${width} max-sm:max-w-none h-full max-h-[100dvh] bg-card shadow-lg flex flex-col overflow-hidden sm:border-l border-line`}
         >
           {/* Drawer Header */}
           <div className="shrink-0 px-5 sm:px-6 py-4 sm:py-5 border-b border-line bg-page flex items-center justify-between gap-3">
@@ -80,7 +81,7 @@ export const Drawer: React.FC<DrawerProps> = ({
 
           {/* Drawer Footer */}
           {footer && (
-            <div className="shrink-0 p-4 sm:p-5 border-t border-line bg-page flex flex-wrap items-center justify-end gap-3">
+            <div className="shrink-0 p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-line bg-page flex flex-wrap items-center justify-end gap-3">
               {footer}
             </div>
           )}

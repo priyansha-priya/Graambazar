@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   History,
   Search,
@@ -23,6 +23,9 @@ import { EmptyState } from '../../components/feedback/EmptyState';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { exportToCsv } from '../../utils/exportCsv';
 import { partnerLabel } from '../../utils/partnerLabel';
+import { Pagination } from '../../components/data-display/Pagination';
+
+const PAGE_SIZE = 25;
 
 export const AdminAuditLogsView: React.FC = () => {
   const { auditLogs, clearAuditLogs, hasPermission } = useAdmin();
@@ -66,6 +69,16 @@ export const AdminAuditLogsView: React.FC = () => {
     });
   }, [auditLogs, searchQuery, roleFilter, entityFilter]);
 
+  // 25 rows a page: the trail can hold thousands of events, and drawing them all at once froze the
+  // screen. Any filter change goes back to page 1.
+  const [page, setPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(filteredLogs.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageLogs = filteredLogs.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  useEffect(() => {
+    setPage(1);
+  }, [searchQuery, roleFilter, entityFilter]);
+
   const hasActiveFilters =
     searchQuery.trim() !== '' || roleFilter !== 'ALL' || entityFilter !== 'ALL';
 
@@ -107,7 +120,7 @@ export const AdminAuditLogsView: React.FC = () => {
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
             <h1 className="text-xl font-black text-ink">
-              Immutable Security & Operations Audit Trail
+              Audit Log
             </h1>
             <Badge variant="primary">
               <span className="flex items-center gap-1">
@@ -160,7 +173,7 @@ export const AdminAuditLogsView: React.FC = () => {
       <div className="bg-card rounded-2xl border border-line p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold text-ink-muted">Actor Role:</span>
+            <span className="text-xs font-bold text-ink-muted">Actor Role:</span>
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
@@ -176,7 +189,7 @@ export const AdminAuditLogsView: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold text-ink-muted">Target Entity:</span>
+            <span className="text-xs font-bold text-ink-muted">Target Entity:</span>
             <select
               value={entityFilter}
               onChange={(e) => setEntityFilter(e.target.value)}
@@ -213,48 +226,48 @@ export const AdminAuditLogsView: React.FC = () => {
       {/* Audit Log Table */}
       <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
         {filteredLogs.length > 0 ? (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto scroll-shadow-x">
             <table className="w-full text-xs text-left">
               <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                 <tr>
-                  <th className="py-3.5 px-4">Timestamp</th>
-                  <th className="py-3.5 px-4">Actor & Role</th>
-                  <th className="py-3.5 px-4">Action Event</th>
-                  <th className="py-3.5 px-4">Target Entity</th>
-                  <th className="py-3.5 px-4">Audit Details</th>
-                  <th className="py-3.5 px-4 text-right">Details</th>
+                  <th className="py-2.5 pointer-coarse:py-3 px-4">Timestamp</th>
+                  <th className="py-2.5 pointer-coarse:py-3 px-4">Actor & Role</th>
+                  <th className="py-2.5 pointer-coarse:py-3 px-4">Action Event</th>
+                  <th className="py-2.5 pointer-coarse:py-3 px-4">Target Entity</th>
+                  <th className="py-2.5 pointer-coarse:py-3 px-4">Audit Details</th>
+                  <th className="py-2.5 pointer-coarse:py-3 px-4 text-right">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {filteredLogs.map((log) => (
+                {pageLogs.map((log) => (
                   <tr key={log.id} className="hover:bg-page/80 transition-colors">
-                    <td className="py-3.5 px-4 font-mono text-ink-muted whitespace-nowrap">
+                    <td className="py-2.5 pointer-coarse:py-3 px-4 font-mono text-ink-muted whitespace-nowrap">
                       {new Date(log.timestamp).toLocaleString()}
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-2.5 pointer-coarse:py-3 px-4">
                       <p className="font-bold text-ink">{log.actor}</p>
-                      <span className="text-[10px] text-brand-ink font-semibold">
+                      <span className="text-xs text-brand-ink font-semibold">
                         {partnerLabel(log.actorRole)}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-mono font-bold text-ink">
+                    <td className="py-2.5 pointer-coarse:py-3 px-4 font-mono font-bold text-ink">
                       <span className="px-2 py-0.5 rounded-md bg-surface-muted text-ink">
                         {partnerLabel(log.actionType)}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-2.5 pointer-coarse:py-3 px-4">
                       <span className="font-mono text-ink-muted">{partnerLabel(log.targetEntity)}</span>
-                      <span className="text-[10px] text-ink-subtle block font-mono">
+                      <span className="text-xs text-ink-subtle block font-mono">
                         #{log.targetId}
                       </span>
                     </td>
                     <td
-                      className="py-3.5 px-4 text-ink max-w-xs truncate"
+                      className="py-2.5 pointer-coarse:py-3 px-4 text-ink max-w-xs truncate"
                       title={log.details}
                     >
                       {log.details}
                     </td>
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-2.5 pointer-coarse:py-3 px-4 text-right">
                       <Button
                         variant="secondary"
                         size="sm"
@@ -269,7 +282,18 @@ export const AdminAuditLogsView: React.FC = () => {
               </tbody>
             </table>
           </div>
-        ) : (
+        ) : null}
+        {filteredLogs.length > 0 && filteredLogs.length > PAGE_SIZE && (
+          <Pagination
+            inCard
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalRecords={filteredLogs.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setPage}
+          />
+        )}
+        {filteredLogs.length === 0 && (
           <div className="p-8">
             <EmptyState
               icon={<History className="w-6 h-6" />}
@@ -365,7 +389,7 @@ export const AdminAuditLogsView: React.FC = () => {
                   <Code2 className="w-3.5 h-3.5" />
                   <span>Structured Event Payload (Metadata)</span>
                 </span>
-                <pre className="p-3.5 bg-slate-900 text-emerald-300 rounded-xl text-[11px] font-mono overflow-x-auto leading-relaxed">
+                <pre className="p-3.5 bg-surface-muted text-ink border border-line rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
                   {JSON.stringify(selectedLog.metadata, null, 2)}
                 </pre>
               </div>

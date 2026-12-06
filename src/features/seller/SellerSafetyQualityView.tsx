@@ -25,20 +25,52 @@ import {
   Check,
   XCircle,
   Lightbulb,
+  Loader2,
 } from 'lucide-react';
 import { useSeller } from '../../contexts/SellerContext';
 import { useSellerOrders } from '../../contexts/SellerOrdersContext';
 import { useSafety } from '../../contexts/SafetyContext';
 import { getTrainingModulesForTrack } from '../../constants/safetyData';
 import { SafetyExamAttempt } from '../../types/safety';
+import type { Seller } from '../../types/merchant';
 import { formatDateTime } from '../../utils/dates';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
+import { BecomePartnerButton } from '../partnerSignup/BecomePartnerButton';
 
 type SafetyTab = 'OVERVIEW' | 'TRAINING' | 'CHECKLIST' | 'EXAM';
 
+/**
+ * Safety & Quality for the signed-in partner's real store only. While the stores load, and until
+ * SellerContext has followed the chosen store, nothing can be read or submitted.
+ */
 export const SellerSafetyQualityView: React.FC = () => {
-  const { activeSeller } = useSeller();
+  const { currentSeller } = useSeller();
+  const { store, storesLoading } = useSellerOrders();
+
+  if (!store && !storesLoading) {
+    return (
+      <div className="bg-card rounded-2xl border border-line p-8 text-center space-y-2">
+        <Store className="w-8 h-8 mx-auto text-ink-subtle" />
+        <p className="text-sm font-bold text-ink">No store yet</p>
+        <p className="text-xs text-ink-muted">Safety training, daily checklists and the certificate appear here once you have a Tazgo store.</p>
+        <BecomePartnerButton className="mt-3" />
+      </div>
+    );
+  }
+
+  if (!store || !currentSeller || currentSeller.id !== store.id) {
+    return (
+      <div className="flex items-center justify-center gap-2 py-20 text-sm text-ink-muted" role="status">
+        <Loader2 className="w-4 h-4 animate-spin" /> Loading your store…
+      </div>
+    );
+  }
+
+  return <SafetyBody seller={currentSeller} />;
+};
+
+const SafetyBody: React.FC<{ seller: Seller }> = ({ seller: activeSeller }) => {
   // The real stores this user manages (the same choice as the other seller screens).
   const { stores, store, selectStore } = useSellerOrders();
   const {
@@ -359,7 +391,7 @@ export const SellerSafetyQualityView: React.FC = () => {
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(tab.key)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 isActive
                   ? 'bg-brand text-white'
                   : 'text-ink-muted hover:bg-page hover:text-ink'
@@ -387,7 +419,7 @@ export const SellerSafetyQualityView: React.FC = () => {
               <p className="text-2xl font-extrabold text-ink tabular-nums">
                 {metrics.overallComplianceScore}%
               </p>
-              <div className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border text-[11px] font-bold ${tierColors}`}>
+              <div className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border text-xs font-bold ${tierColors}`}>
                 <span>{metrics.badgeLabel}</span>
               </div>
             </div>
@@ -406,7 +438,7 @@ export const SellerSafetyQualityView: React.FC = () => {
                   style={{ width: `${metrics.trainingProgressPercent}%` }}
                 />
               </div>
-              <p className="text-[11px] text-ink-muted tabular-nums">
+              <p className="text-xs text-ink-muted tabular-nums">
                 {metrics.trainingProgressPercent}% mandatory lessons completed
               </p>
             </div>
@@ -419,7 +451,7 @@ export const SellerSafetyQualityView: React.FC = () => {
               <p className="text-2xl font-extrabold text-ink tabular-nums">
                 {metrics.latestChecklistScore !== null ? `${metrics.latestChecklistScore}%` : 'Pending'}
               </p>
-              <p className="text-[11px] text-ink-muted">
+              <p className="text-xs text-ink-muted">
                 {metrics.completedTodayChecklist
                   ? 'Submitted today · Ready for service'
                   : 'Today’s opening self-audit is due'}
@@ -434,7 +466,7 @@ export const SellerSafetyQualityView: React.FC = () => {
               <p className="text-2xl font-extrabold text-ink tabular-nums">
                 {metrics.bestExamScore !== null ? `${metrics.bestExamScore}%` : 'Not Taken'}
               </p>
-              <p className="text-[11px] text-ink-muted">
+              <p className="text-xs text-ink-muted">
                 {metrics.hasPassedExam
                   ? `Passed (Threshold ${passingScorePercent ?? '—'}%)`
                   : `Pass mark: ${passingScorePercent ?? '—'}% (${examQuestions.length} MCQs)`}
@@ -504,7 +536,7 @@ export const SellerSafetyQualityView: React.FC = () => {
                     <p className="text-xs text-ink-muted">
                       {metrics.hasPassedExam
                         ? `Certified (${profile.certificateNumber || 'Active'}) · Best score ${metrics.bestExamScore}%`
-                        : '10 scenario-based questions covering real village shop & delivery standards'}
+                        : '10 scenario-based questions covering real shop & delivery standards'}
                     </p>
                   </div>
                   <Button
@@ -533,8 +565,8 @@ export const SellerSafetyQualityView: React.FC = () => {
                 <div className="py-8 text-center space-y-2 border border-dashed border-line rounded-xl">
                   <FileCheck2 className="w-7 h-7 text-ink-subtle mx-auto" />
                   <p className="text-xs font-bold text-ink">No Spot Inspection Logged Yet</p>
-                  <p className="text-[11px] text-ink-muted max-w-xs mx-auto">
-                    Complete your training modules and exam to stay audit-ready for Block Quality Officer visits.
+                  <p className="text-xs text-ink-muted max-w-xs mx-auto">
+                    Complete your training modules and exam to stay ready for quality inspection visits.
                   </p>
                 </div>
               ) : (
@@ -561,14 +593,14 @@ export const SellerSafetyQualityView: React.FC = () => {
                       {insp.findings.length > 0 && (
                         <ul className="space-y-1 pt-1">
                           {insp.findings.map((f, i) => (
-                            <li key={i} className="text-[11px] text-ink-muted flex items-start gap-1.5">
+                            <li key={i} className="text-xs text-ink-muted flex items-start gap-1.5">
                               <span className="text-brand-ink font-bold">•</span>
                               <span>{f}</span>
                             </li>
                           ))}
                         </ul>
                       )}
-                      <p className="text-[11px] text-ink-subtle">
+                      <p className="text-xs text-ink-subtle">
                         Inspected on {formatDateTime(insp.inspectedAt)}
                       </p>
                     </div>
@@ -592,7 +624,7 @@ export const SellerSafetyQualityView: React.FC = () => {
                 <h2 className="text-sm font-bold text-ink">
                   {isFood ? 'Food Partner Curriculum' : 'Grocery Partner Curriculum'}
                 </h2>
-                <p className="text-[11px] text-ink-muted tabular-nums mt-0.5">
+                <p className="text-xs text-ink-muted tabular-nums mt-0.5">
                   {metrics.completedModulesCount} of {metrics.totalModulesCount} lessons completed
                 </p>
               </div>
@@ -615,7 +647,7 @@ export const SellerSafetyQualityView: React.FC = () => {
                     }`}
                   >
                     <span
-                      className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold ${
+                      className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
                         isDone
                           ? 'bg-success-fill text-white'
                           : isSelected
@@ -633,10 +665,10 @@ export const SellerSafetyQualityView: React.FC = () => {
                       >
                         {mod.title}
                       </p>
-                      <p className="text-[11px] text-ink-muted truncate mt-0.5">
+                      <p className="text-xs text-ink-muted truncate mt-0.5">
                         {mod.hindiTitle}
                       </p>
-                      <p className="text-[10px] text-ink-subtle mt-1 tabular-nums">
+                      <p className="text-xs text-ink-subtle mt-1 tabular-nums">
                         {mod.durationMinutes} min · {isDone ? 'Completed' : 'Mandatory'}
                       </p>
                     </div>
@@ -735,7 +767,7 @@ export const SellerSafetyQualityView: React.FC = () => {
               </div>
             </div>
 
-            {/* Critical Control Point & Village Practical Tip */}
+            {/* Critical Control Point & Practical Tip */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-line">
               <div className="p-3.5 rounded-xl bg-warning-soft/60 border border-warning-line space-y-1">
                 <p className="text-xs font-bold text-warning-ink flex items-center gap-1.5">
@@ -750,7 +782,7 @@ export const SellerSafetyQualityView: React.FC = () => {
               <div className="p-3.5 rounded-xl bg-brand-soft/70 border border-brand-soft-line space-y-1">
                 <p className="text-xs font-bold text-brand-ink flex items-center gap-1.5">
                   <Lightbulb className="w-3.5 h-3.5 text-brand-ink" />
-                  <span>Village Shop Practical Tip</span>
+                  <span>Practical tip for your shop</span>
                 </p>
                 <p className="text-xs text-ink leading-relaxed">
                   {selectedModule.villagePracticalTip}
@@ -816,7 +848,7 @@ export const SellerSafetyQualityView: React.FC = () => {
                   Daily {isFood ? 'Food Hygiene & Kitchen' : 'Grocery Quality & Storage'} Checklist
                 </h2>
                 <p className="text-xs text-ink-muted mt-0.5">
-                  Verify each control before starting daily village orders. Critical checks are required for certification.
+                  Verify each control before taking the day's orders. Critical checks are required for certification.
                 </p>
               </div>
               <div className="text-left sm:text-right shrink-0">
@@ -853,15 +885,15 @@ export const SellerSafetyQualityView: React.FC = () => {
                             <p className="text-xs sm:text-sm font-semibold text-ink leading-snug">
                               {item.title}
                             </p>
-                            <p className="text-[11px] text-ink-muted mt-0.5">{item.hindiTitle}</p>
+                            <p className="text-xs text-ink-muted mt-0.5">{item.hindiTitle}</p>
                           </div>
-                          <div className="text-right shrink-0 text-[11px] tabular-nums">
+                          <div className="text-right shrink-0 text-xs tabular-nums">
                             {item.critical ? (
                               <span className="font-bold text-error">Critical</span>
                             ) : (
                               <span className="text-ink-muted">Standard</span>
                             )}
-                            <span className="block text-[10px] text-ink-subtle">
+                            <span className="block text-xs text-ink-subtle">
                               {item.weight} pts
                             </span>
                           </div>
@@ -950,12 +982,12 @@ export const SellerSafetyQualityView: React.FC = () => {
                         {sub.scorePercent}%
                       </span>
                     </div>
-                    <p className="text-[11px] text-ink-muted tabular-nums">
+                    <p className="text-xs text-ink-muted tabular-nums">
                       Critical checks: {sub.completedCriticalCount}/{sub.totalCriticalCount} ·{' '}
                       {sub.checkedItemIds.length}/{checklistItems.length} verified
                     </p>
                     {sub.notes && (
-                      <p className="text-[11px] text-ink-muted leading-snug">{sub.notes}</p>
+                      <p className="text-xs text-ink-muted leading-snug">{sub.notes}</p>
                     )}
                   </div>
                 ))}
@@ -984,7 +1016,7 @@ export const SellerSafetyQualityView: React.FC = () => {
                   <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
                     Answer {examQuestions.length} practical scenario questions tailored to{' '}
                     {isFood
-                      ? 'village kitchens, dhabas, food handling, and delivery safety'
+                      ? 'restaurant kitchens, dhabas, food handling, and delivery safety'
                       : 'kirana stores, expiry audits, FIFO/FEFO rotation, and contamination prevention'}
                     . Score at least <strong>{passingScorePercent ?? '—'}%</strong> to earn your Tazgo Certified Safe Partner badge.
                   </p>
@@ -992,19 +1024,19 @@ export const SellerSafetyQualityView: React.FC = () => {
 
                 <div className="grid grid-cols-3 gap-3 py-3 border-y border-line text-center">
                   <div>
-                    <p className="text-[11px] text-ink-muted">Questions</p>
+                    <p className="text-xs text-ink-muted">Questions</p>
                     <p className="text-base font-extrabold text-ink tabular-nums">
                       {examQuestions.length} MCQs
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] text-ink-muted">Passing Mark</p>
+                    <p className="text-xs text-ink-muted">Passing Mark</p>
                     <p className="text-base font-extrabold text-brand-ink tabular-nums">
                       {passingScorePercent ?? '—'}%
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] text-ink-muted">Best Score</p>
+                    <p className="text-xs text-ink-muted">Best Score</p>
                     <p className="text-base font-extrabold text-ink tabular-nums">
                       {metrics.bestExamScore !== null ? `${metrics.bestExamScore}%` : '—'}
                     </p>
@@ -1074,17 +1106,17 @@ export const SellerSafetyQualityView: React.FC = () => {
                                   {idx + 1}. {q.question}
                                 </p>
                                 <span
-                                  className={`text-[11px] font-bold shrink-0 ${
+                                  className={`text-xs font-bold shrink-0 ${
                                     isCorrect ? 'text-success' : 'text-error'
                                   }`}
                                 >
                                   {isCorrect ? 'Correct' : 'Incorrect'}
                                 </span>
                               </div>
-                              <p className="text-[11px] text-brand-ink">
+                              <p className="text-xs text-brand-ink">
                                 <strong>Correct Answer:</strong> {item.correctAnswer}
                               </p>
-                              <p className="text-[11px] text-ink-muted leading-relaxed">
+                              <p className="text-xs text-ink-muted leading-relaxed">
                                 {item.explanation}
                               </p>
                             </div>
@@ -1119,12 +1151,12 @@ export const SellerSafetyQualityView: React.FC = () => {
                             {att.scorePercent}% · {att.passed ? 'PASSED' : 'FAILED'}
                           </span>
                         </div>
-                        <p className="text-[11px] text-ink-muted tabular-nums">
+                        <p className="text-xs text-ink-muted tabular-nums">
                           {att.correctCount}/{att.totalQuestions} correct · Duration{' '}
                           {formatElapsed(att.timeTakenSeconds)} · {formatDateTime(att.submittedAt)}
                         </p>
                         {att.weakTopics.length > 0 && (
-                          <p className="text-[11px] text-warning">
+                          <p className="text-xs text-warning">
                             Focus areas: {att.weakTopics.join(', ')}
                           </p>
                         )}
@@ -1143,13 +1175,13 @@ export const SellerSafetyQualityView: React.FC = () => {
                     Question {currentQuestionIdx + 1} of {examQuestions.length} ·{' '}
                     {examQuestions[currentQuestionIdx].topic}
                   </p>
-                  <p className="text-[11px] text-ink-muted mt-0.5 tabular-nums">
+                  <p className="text-xs text-ink-muted mt-0.5 tabular-nums">
                     Answered: {answeredCount} / {examQuestions.length}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-ink bg-page border border-line px-3 py-1.5 rounded-lg tabular-nums">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-ink bg-page border border-line px-3 py-1.5 rounded-xl tabular-nums">
                     <Clock className="w-3.5 h-3.5 text-brand-ink" />
                     {formatElapsed(examSecondsElapsed)}
                   </span>
@@ -1173,7 +1205,7 @@ export const SellerSafetyQualityView: React.FC = () => {
                       key={q.id}
                       type="button"
                       onClick={() => setCurrentQuestionIdx(idx)}
-                      className={`w-8 h-8 rounded-lg text-xs font-bold tabular-nums transition-colors cursor-pointer ${
+                      className={`w-8 h-8 rounded-xl text-xs font-bold tabular-nums transition-colors cursor-pointer ${
                         isCurrent
                           ? 'bg-brand text-white'
                           : isAnswered
@@ -1303,7 +1335,7 @@ export const SellerSafetyQualityView: React.FC = () => {
           </div>
           <div className="space-y-1">
             <p className="text-xs font-bold uppercase tracking-widest text-brand-ink">
-              Tazgo Village Marketplace · Quality Assurance Council
+              Tazgo · Quality Assurance
             </p>
             <h3 className="text-2xl font-extrabold text-ink">
               Certificate of {isFood ? 'Food Safety & Hygiene' : 'Grocery Quality & Storage'} Compliance

@@ -8,7 +8,6 @@ import {
   AlertTriangle,
   BarChart3,
   CheckCircle2,
-  ChevronRight,
   Clock,
   CreditCard,
   Download,
@@ -553,19 +552,8 @@ export const AdminPayoutsView: React.FC = () => {
   // ── Render ─────────────────────────────────────────────────────────────
   return (
     <div className="space-y-6 animate-fade-in text-left">
-      {/* Breadcrumb & Page Header */}
+      {/* Page Header */}
       <div className="bg-card rounded-2xl border border-line p-5 shadow-xs space-y-3">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex items-center gap-1.5 text-[11px] font-medium text-ink-muted flex-wrap"
-        >
-          <span>Admin Panel</span>
-          <ChevronRight className="w-3 h-3" />
-          <span>Finance &amp; Growth</span>
-          <ChevronRight className="w-3 h-3" />
-          <span className="font-semibold text-ink">Payments &amp; Finance</span>
-        </nav>
-
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -608,7 +596,7 @@ export const AdminPayoutsView: React.FC = () => {
             <h2 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
               Customer Payment &amp; Refund Flows
             </h2>
-            <span className="text-[11px] text-ink-muted flex items-center gap-1">
+            <span className="text-xs text-ink-muted flex items-center gap-1">
               <Info className="w-3.5 h-3.5 text-info" />
               From recorded payments and refunds
             </span>
@@ -671,7 +659,7 @@ export const AdminPayoutsView: React.FC = () => {
             <h2 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
               Partner Settlements &amp; Platform Earnings (Distinct from GMV)
             </h2>
-            <span className="text-[11px] font-semibold text-brand-ink">
+            <span className="text-xs font-semibold text-brand-ink">
               GMV Tracked: {formatINR(overviewMetrics.gmvPaise)} (Partner Sales, Not Platform Revenue)
             </span>
           </div>
@@ -854,7 +842,7 @@ export const AdminPayoutsView: React.FC = () => {
             {payoutDatePreset === 'CUSTOM' && (
               <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-page border border-line text-xs">
                 <div className="flex items-center gap-2">
-                  <label className="text-[11px] font-semibold text-ink-muted">From</label>
+                  <label className="text-xs font-semibold text-ink-muted">From</label>
                   <input
                     type="date"
                     value={payoutCustomFrom}
@@ -862,11 +850,11 @@ export const AdminPayoutsView: React.FC = () => {
                       setPayoutCustomFrom(e.target.value);
                       setPayoutPage(1);
                     }}
-                    className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs"
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <label className="text-[11px] font-semibold text-ink-muted">To</label>
+                  <label className="text-xs font-semibold text-ink-muted">To</label>
                   <input
                     type="date"
                     value={payoutCustomTo}
@@ -874,7 +862,7 @@ export const AdminPayoutsView: React.FC = () => {
                       setPayoutCustomTo(e.target.value);
                       setPayoutPage(1);
                     }}
-                    className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs"
                   />
                 </div>
               </div>
@@ -910,9 +898,9 @@ export const AdminPayoutsView: React.FC = () => {
             <>
               {/* Desktop 12-Column Settlements Table */}
               <div className="hidden lg:block bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto scroll-shadow-x">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-[11px]">
+                    <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-xs">
                       <tr>
                         <th className="py-3.5 px-3">Settlement ID</th>
                         <th className="py-3.5 px-3">Partner Name</th>
@@ -949,11 +937,11 @@ export const AdminPayoutsView: React.FC = () => {
                             </td>
                             <td className="py-3 px-3">
                               <p className="font-bold text-ink whitespace-nowrap">{p.sellerName}</p>
-                              <p className="text-[11px] text-ink-muted whitespace-nowrap">
+                              <p className="text-xs text-ink-muted whitespace-nowrap">
                                 {p.villageName} • {p.periodLabel}
                               </p>
                             </td>
-                            <td className="py-3 px-3 font-mono text-[11px] text-ink-muted whitespace-nowrap">
+                            <td className="py-3 px-3 font-mono text-xs text-ink-muted whitespace-nowrap">
                               {p.sellerId}
                             </td>
                             <td className="py-3 px-3 text-right font-semibold text-ink">
@@ -987,10 +975,10 @@ export const AdminPayoutsView: React.FC = () => {
                                 {meta.label}
                               </Badge>
                             </td>
-                            <td className="py-3 px-3 text-[11px] text-ink-muted whitespace-nowrap">
+                            <td className="py-3 px-3 text-xs text-ink-muted whitespace-nowrap">
                               {displayDate ? formatDateTime(displayDate).split(',')[0] : p.periodLabel}
                             </td>
-                            <td className="py-3 px-3 font-mono text-[11px] text-ink-muted whitespace-nowrap">
+                            <td className="py-3 px-3 font-mono text-xs text-ink-muted whitespace-nowrap">
                               {p.utrNumber || '—'}
                             </td>
                             <td className="py-3 px-3 text-right whitespace-nowrap">
@@ -1049,12 +1037,12 @@ export const AdminPayoutsView: React.FC = () => {
                             </Badge>
                           </div>
                           <p className="font-bold text-sm text-ink mt-1">{p.sellerName}</p>
-                          <p className="text-[11px] text-ink-muted">
+                          <p className="text-xs text-ink-muted">
                             {p.sellerId} • {p.villageName} • {p.periodLabel} ({p.ordersCount} orders)
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-[10px] text-ink-muted">Net Payable</p>
+                          <p className="text-xs text-ink-muted">Net Payable</p>
                           <p className="text-base font-black text-brand-ink">
                             {formatINR(p.netPayablePaise)}
                           </p>
@@ -1063,21 +1051,21 @@ export const AdminPayoutsView: React.FC = () => {
 
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-xl bg-page border border-line">
                         <div>
-                          <p className="text-[10px] text-ink-muted">Gross Sales</p>
+                          <p className="text-xs text-ink-muted">Gross Sales</p>
                           <p className="font-semibold text-ink">{formatINR(p.grossAmountPaise)}</p>
                         </div>
                         <div>
-                          <p className="text-[10px] text-ink-muted">Commission</p>
+                          <p className="text-xs text-ink-muted">Commission</p>
                           <p className="font-semibold text-error">-{formatINR(p.commissionPaise)}</p>
                         </div>
                         <div>
-                          <p className="text-[10px] text-ink-muted">Refunds / Other</p>
+                          <p className="text-xs text-ink-muted">Refunds / Other</p>
                           <p className="font-semibold text-error">
                             -{formatINR(p.refundDeductionsPaise + (p.otherDeductionsPaise || 0))}
                           </p>
                         </div>
                         <div>
-                          <p className="text-[10px] text-ink-muted">UTR</p>
+                          <p className="text-xs text-ink-muted">UTR</p>
                           <p className="font-mono font-semibold text-ink truncate">
                             {p.utrNumber || 'Not Recorded'}
                           </p>
@@ -1223,7 +1211,7 @@ export const AdminPayoutsView: React.FC = () => {
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-semibold text-ink-muted">Date Range:</span>
+                <span className="text-xs font-semibold text-ink-muted">Date Range:</span>
                 {DATE_PRESET_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
@@ -1232,7 +1220,7 @@ export const AdminPayoutsView: React.FC = () => {
                       setTxnDatePreset(opt.value);
                       setTxnPage(1);
                     }}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                       txnDatePreset === opt.value
                         ? 'bg-brand text-white'
                         : 'bg-page text-ink-muted border border-line hover:bg-surface-muted'
@@ -1263,7 +1251,7 @@ export const AdminPayoutsView: React.FC = () => {
             {txnDatePreset === 'CUSTOM' && (
               <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-page border border-line text-xs">
                 <div className="flex items-center gap-2">
-                  <label className="text-[11px] font-semibold text-ink-muted">From</label>
+                  <label className="text-xs font-semibold text-ink-muted">From</label>
                   <input
                     type="date"
                     value={txnCustomFrom}
@@ -1271,11 +1259,11 @@ export const AdminPayoutsView: React.FC = () => {
                       setTxnCustomFrom(e.target.value);
                       setTxnPage(1);
                     }}
-                    className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs"
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <label className="text-[11px] font-semibold text-ink-muted">To</label>
+                  <label className="text-xs font-semibold text-ink-muted">To</label>
                   <input
                     type="date"
                     value={txnCustomTo}
@@ -1283,7 +1271,7 @@ export const AdminPayoutsView: React.FC = () => {
                       setTxnCustomTo(e.target.value);
                       setTxnPage(1);
                     }}
-                    className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs"
                   />
                 </div>
               </div>
@@ -1302,9 +1290,9 @@ export const AdminPayoutsView: React.FC = () => {
             <>
               {/* Desktop Transactions Table */}
               <div className="hidden md:block bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto scroll-shadow-x">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-[11px]">
+                    <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-xs">
                       <tr>
                         <th className="py-3.5 px-4">Txn ID &amp; Order</th>
                         <th className="py-3.5 px-4">Customer &amp; Mobile</th>
@@ -1329,28 +1317,28 @@ export const AdminPayoutsView: React.FC = () => {
                           >
                             <td className="py-3.5 px-4 whitespace-nowrap">
                               <p className="font-mono font-bold text-ink">{t.id}</p>
-                              <p className="font-mono text-[11px] text-brand-ink">{t.orderId}</p>
+                              <p className="font-mono text-xs text-brand-ink">{t.orderId}</p>
                             </td>
                             <td className="py-3.5 px-4">
                               <p className="font-semibold text-ink">{t.customerName}</p>
-                              <p className="text-[11px] text-ink-muted">{t.customerPhone || '—'}</p>
+                              <p className="text-xs text-ink-muted">{t.customerPhone || '—'}</p>
                             </td>
                             <td className="py-3.5 px-4">
                               <p className="font-semibold text-ink">{t.sellerName}</p>
-                              <p className="text-[11px] text-ink-muted">{t.villageName}</p>
+                              <p className="text-xs text-ink-muted">{t.villageName}</p>
                             </td>
                             <td className="py-3.5 px-4 whitespace-nowrap">
                               <Badge variant={methodMeta.variant} size="sm">
                                 {methodMeta.label}
                               </Badge>
                             </td>
-                            <td className="py-3.5 px-4 font-mono text-[11px] text-ink-muted whitespace-nowrap">
+                            <td className="py-3.5 px-4 font-mono text-xs text-ink-muted whitespace-nowrap">
                               {t.gatewayRef}
                             </td>
                             <td className="py-3.5 px-4 text-right font-bold text-ink whitespace-nowrap">
                               {formatINR(t.amountPaise)}
                             </td>
-                            <td className="py-3.5 px-4 text-[11px] text-ink-muted whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-xs text-ink-muted whitespace-nowrap">
                               {formatDateTime(t.createdAt)}
                             </td>
                             <td className="py-3.5 px-4 whitespace-nowrap">
@@ -1393,7 +1381,7 @@ export const AdminPayoutsView: React.FC = () => {
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <p className="font-mono font-bold text-ink">{t.id}</p>
-                          <p className="font-mono text-[11px] text-brand-ink">{t.orderId}</p>
+                          <p className="font-mono text-xs text-brand-ink">{t.orderId}</p>
                         </div>
                         <p className="text-base font-black text-ink">
                           {formatINR(t.amountPaise)}
@@ -1412,7 +1400,7 @@ export const AdminPayoutsView: React.FC = () => {
                           <strong className="text-ink">{t.customerName}</strong>{' '}
                           {t.customerPhone ? `(${t.customerPhone})` : ''}
                         </p>
-                        <p className="text-[11px] text-ink-muted">
+                        <p className="text-xs text-ink-muted">
                           {t.sellerName} • {t.villageName} • {formatDateTime(t.createdAt)}
                         </p>
                       </div>
@@ -1537,7 +1525,7 @@ export const AdminPayoutsView: React.FC = () => {
             {failedDatePreset === 'CUSTOM' && (
               <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-page border border-line text-xs">
                 <div className="flex items-center gap-2">
-                  <label className="text-[11px] font-semibold text-ink-muted">From</label>
+                  <label className="text-xs font-semibold text-ink-muted">From</label>
                   <input
                     type="date"
                     value={failedCustomFrom}
@@ -1545,11 +1533,11 @@ export const AdminPayoutsView: React.FC = () => {
                       setFailedCustomFrom(e.target.value);
                       setFailedPage(1);
                     }}
-                    className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs"
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <label className="text-[11px] font-semibold text-ink-muted">To</label>
+                  <label className="text-xs font-semibold text-ink-muted">To</label>
                   <input
                     type="date"
                     value={failedCustomTo}
@@ -1557,7 +1545,7 @@ export const AdminPayoutsView: React.FC = () => {
                       setFailedCustomTo(e.target.value);
                       setFailedPage(1);
                     }}
-                    className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs"
                   />
                 </div>
               </div>
@@ -1595,9 +1583,9 @@ export const AdminPayoutsView: React.FC = () => {
             <>
               {/* Desktop Failed Payments Table */}
               <div className="hidden md:block bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto scroll-shadow-x">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-error-soft/60 text-error-ink uppercase tracking-wider font-semibold border-b border-error-line text-[11px]">
+                    <thead className="bg-error-soft/60 text-error-ink uppercase tracking-wider font-semibold border-b border-error-line text-xs">
                       <tr>
                         <th className="py-3.5 px-4">Txn &amp; Order ID</th>
                         <th className="py-3.5 px-4">Customer</th>
@@ -1615,15 +1603,15 @@ export const AdminPayoutsView: React.FC = () => {
                           <tr key={t.id} className="hover:bg-error-soft/30 transition-colors">
                             <td className="py-3.5 px-4 whitespace-nowrap">
                               <p className="font-mono font-bold text-ink">{t.id}</p>
-                              <p className="font-mono text-[11px] text-error">{t.orderId}</p>
+                              <p className="font-mono text-xs text-error">{t.orderId}</p>
                             </td>
                             <td className="py-3.5 px-4">
                               <p className="font-semibold text-ink">{t.customerName}</p>
-                              <p className="text-[11px] text-ink-muted">{t.customerPhone || '—'}</p>
+                              <p className="text-xs text-ink-muted">{t.customerPhone || '—'}</p>
                             </td>
                             <td className="py-3.5 px-4">
                               <p className="font-semibold text-ink">{t.sellerName}</p>
-                              <p className="text-[11px] text-ink-muted">{t.villageName}</p>
+                              <p className="text-xs text-ink-muted">{t.villageName}</p>
                             </td>
                             <td className="py-3.5 px-4 whitespace-nowrap">
                               <p className="font-black text-ink">{formatINR(t.amountPaise)}</p>
@@ -1632,11 +1620,11 @@ export const AdminPayoutsView: React.FC = () => {
                               </Badge>
                             </td>
                             <td className="py-3.5 px-4 max-w-[260px]">
-                              <div className="p-2 rounded-lg bg-error-soft border border-error-line text-error-ink font-medium leading-snug">
+                              <div className="p-2 rounded-xl bg-error-soft border border-error-line text-error-ink font-medium leading-snug">
                                 {t.failureReason || 'Gateway authorization declined'}
                               </div>
                             </td>
-                            <td className="py-3.5 px-4 text-[11px] text-ink-muted whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-xs text-ink-muted whitespace-nowrap">
                               {formatDateTime(t.createdAt)}
                             </td>
                             <td className="py-3.5 px-4 text-right whitespace-nowrap">
@@ -1681,7 +1669,7 @@ export const AdminPayoutsView: React.FC = () => {
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <p className="font-mono font-bold text-ink">{t.id}</p>
-                          <p className="font-mono text-[11px] text-error">{t.orderId}</p>
+                          <p className="font-mono text-xs text-error">{t.orderId}</p>
                         </div>
                         <div className="text-right">
                           <p className="text-base font-black text-ink">
@@ -1695,7 +1683,7 @@ export const AdminPayoutsView: React.FC = () => {
                       <div className="p-2.5 rounded-xl bg-error-soft border border-error-line text-error-ink font-medium">
                         {t.failureReason || 'Gateway authorization declined'}
                       </div>
-                      <p className="text-[11px] text-ink-muted">
+                      <p className="text-xs text-ink-muted">
                         <strong className="text-ink">{t.customerName}</strong> • {t.sellerName} ({t.villageName}) • {formatDateTime(t.createdAt)}
                       </p>
                       <div className="flex flex-wrap justify-end gap-2">
@@ -1817,7 +1805,7 @@ export const AdminPayoutsView: React.FC = () => {
             {refundDatePreset === 'CUSTOM' && (
               <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-page border border-line text-xs">
                 <div className="flex items-center gap-2">
-                  <label className="text-[11px] font-semibold text-ink-muted">From</label>
+                  <label className="text-xs font-semibold text-ink-muted">From</label>
                   <input
                     type="date"
                     value={refundCustomFrom}
@@ -1825,11 +1813,11 @@ export const AdminPayoutsView: React.FC = () => {
                       setRefundCustomFrom(e.target.value);
                       setRefundPage(1);
                     }}
-                    className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs"
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <label className="text-[11px] font-semibold text-ink-muted">To</label>
+                  <label className="text-xs font-semibold text-ink-muted">To</label>
                   <input
                     type="date"
                     value={refundCustomTo}
@@ -1837,7 +1825,7 @@ export const AdminPayoutsView: React.FC = () => {
                       setRefundCustomTo(e.target.value);
                       setRefundPage(1);
                     }}
-                    className="h-8 px-2.5 bg-card border border-line rounded-lg text-xs"
+                    className="h-8 px-2.5 bg-card border border-line rounded-xl text-xs"
                   />
                 </div>
               </div>
@@ -1872,9 +1860,9 @@ export const AdminPayoutsView: React.FC = () => {
             <>
               {/* Desktop Refunds Table */}
               <div className="hidden lg:block bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto scroll-shadow-x">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-[11px]">
+                    <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line text-xs">
                       <tr>
                         <th className="py-3.5 px-3">Refund &amp; Order ID</th>
                         <th className="py-3.5 px-3">Customer</th>
@@ -1902,11 +1890,11 @@ export const AdminPayoutsView: React.FC = () => {
                               >
                                 {r.id}
                               </button>
-                              <p className="font-mono text-[11px] text-ink-muted">{r.orderId}</p>
+                              <p className="font-mono text-xs text-ink-muted">{r.orderId}</p>
                             </td>
                             <td className="py-3.5 px-3">
                               <p className="font-semibold text-ink">{r.customerName}</p>
-                              <p className="text-[11px] text-ink-muted">{r.villageName || r.customerPhone || '—'}</p>
+                              <p className="text-xs text-ink-muted">{r.villageName || r.customerPhone || '—'}</p>
                             </td>
                             <td className="py-3.5 px-3 font-medium text-ink">
                               {r.sellerName}
@@ -1928,7 +1916,7 @@ export const AdminPayoutsView: React.FC = () => {
                                 {meta.label}
                               </Badge>
                             </td>
-                            <td className="py-3.5 px-3 text-[11px] text-ink-muted whitespace-nowrap">
+                            <td className="py-3.5 px-3 text-xs text-ink-muted whitespace-nowrap">
                               {formatDateTime(r.requestedAt)}
                             </td>
                             <td className="py-3.5 px-3 text-right whitespace-nowrap">
@@ -1991,20 +1979,20 @@ export const AdminPayoutsView: React.FC = () => {
                               {meta.label}
                             </Badge>
                           </div>
-                          <p className="font-mono text-[11px] text-ink-muted mt-0.5">{r.orderId}</p>
+                          <p className="font-mono text-xs text-ink-muted mt-0.5">{r.orderId}</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-[10px] text-ink-muted">Refund Amount</p>
+                          <p className="text-xs text-ink-muted">Refund Amount</p>
                           <p className="text-base font-black text-error">
                             {formatINR(r.amountPaise)}
                           </p>
-                          <p className="text-[10px] text-ink-muted">
+                          <p className="text-xs text-ink-muted">
                             Orig: {formatINR(r.originalAmountPaise || r.amountPaise)}
                           </p>
                         </div>
                       </div>
                       <p className="text-ink-muted">{r.reason}</p>
-                      <div className="text-[11px] text-ink-muted space-y-0.5">
+                      <div className="text-xs text-ink-muted space-y-0.5">
                         <p>
                           <strong className="text-ink">{r.customerName}</strong> • {r.sellerName}
                         </p>

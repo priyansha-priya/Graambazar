@@ -83,7 +83,7 @@ export const Seller360TabKyc: React.FC<Seller360TabKycProps> = ({
         </div>
 
         <div className="w-full sm:w-48">
-          <div className="flex justify-between text-[11px] font-semibold text-ink-muted mb-1">
+          <div className="flex justify-between text-xs font-semibold text-ink-muted mb-1">
             <span>Verification Progress</span>
             <span>{docs.length > 0 ? Math.round((approvedCount / docs.length) * 100) : 0}%</span>
           </div>
@@ -134,7 +134,7 @@ export const Seller360TabKyc: React.FC<Seller360TabKycProps> = ({
                           {meta.label}
                         </Badge>
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-muted">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
                         <span>
                           Document No:{' '}
                           <strong className="font-mono text-ink">
@@ -209,7 +209,7 @@ export const Seller360TabKyc: React.FC<Seller360TabKycProps> = ({
 
                 {/* Verification History */}
                 <div className="pt-2.5 border-t border-line space-y-2">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted flex items-center gap-1">
+                  <p className="text-xs font-bold uppercase tracking-wider text-ink-muted flex items-center gap-1">
                     <History className="w-3.5 h-3.5" /> Verification History ({doc.history.length})
                   </p>
                   <div className="space-y-1.5">
@@ -219,7 +219,7 @@ export const Seller360TabKyc: React.FC<Seller360TabKycProps> = ({
                       .map((ev, idx) => (
                         <div
                           key={`${ev.timestamp}-${idx}`}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] bg-page px-3 py-2 rounded-lg border border-line"
+                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs bg-page px-3 py-2 rounded-xl border border-line"
                         >
                           <div className="flex items-center gap-2 flex-wrap">
                             <Badge variant={DOC_STATUS_META[ev.status].variant} size="sm">
@@ -228,7 +228,7 @@ export const Seller360TabKyc: React.FC<Seller360TabKycProps> = ({
                             <span className="font-semibold text-ink">{ev.actor}:</span>
                             <span className="text-ink-muted">{ev.note}</span>
                           </div>
-                          <span className="font-mono text-[10px] text-ink-muted shrink-0">
+                          <span className="font-mono text-xs text-ink-muted shrink-0">
                             {formatDateTime(ev.timestamp)}
                           </span>
                         </div>

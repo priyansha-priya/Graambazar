@@ -104,12 +104,12 @@ export const UnitMeasurementMasterView: React.FC = () => {
         sortValue: (u) => u.name,
         render: (unit) => (
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-lg bg-brand-soft text-brand-ink font-mono font-bold text-[11px]">
+            <span className="px-2 py-0.5 rounded-xl bg-brand-soft text-brand-ink font-mono font-bold text-xs">
               {unit.symbol}
             </span>
             <div>
               <p className="font-bold text-ink">{unit.name}</p>
-              <p className="text-[11px] text-ink-muted">{unit.hindiName}</p>
+              <p className="text-xs text-ink-muted">{unit.hindiName}</p>
             </div>
           </div>
         ),
@@ -128,7 +128,7 @@ export const UnitMeasurementMasterView: React.FC = () => {
       {
         key: 'conversion',
         header: 'Base Conversion',
-        cellClassName: 'font-mono text-[11px] text-ink',
+        cellClassName: 'font-mono text-xs text-ink',
         render: (unit) =>
           unit.baseUnit && unit.conversionFactor ? (
             <span className="font-semibold">
@@ -141,12 +141,12 @@ export const UnitMeasurementMasterView: React.FC = () => {
       {
         key: 'rules',
         header: 'Rules',
-        cellClassName: 'text-[11px] text-ink-muted space-y-0.5',
+        cellClassName: 'text-xs text-ink-muted space-y-0.5',
         render: (unit) => (
           <>
             <div>{unit.allowDecimal ? 'Decimals allowed' : 'Whole numbers only'}</div>
             {unit.allowSellerLocalOverride && (
-              <span className="text-[10px] font-semibold text-brand-ink">
+              <span className="text-xs font-semibold text-brand-ink">
                 Local partner label enabled
               </span>
             )}
@@ -332,13 +332,13 @@ export const UnitMeasurementMasterView: React.FC = () => {
           <div className="space-y-5 text-xs text-left">
             <div className="p-4 bg-page rounded-xl border border-line grid grid-cols-2 gap-3">
               <div>
-                <p className="text-[11px] text-ink-muted">Measurement Family</p>
+                <p className="text-xs text-ink-muted">Measurement Family</p>
                 <p className="font-bold text-ink mt-0.5">
                   {viewingUnit.family.replace(/_/g, ' ')}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Base Equivalence</p>
+                <p className="text-xs text-ink-muted">Base Equivalence</p>
                 <p className="font-mono font-bold text-brand-ink mt-0.5">
                   {viewingUnit.baseUnit && viewingUnit.conversionFactor
                     ? `1 ${viewingUnit.symbol} = ${viewingUnit.conversionFactor} ${viewingUnit.baseUnit}`
@@ -346,13 +346,13 @@ export const UnitMeasurementMasterView: React.FC = () => {
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Decimal Quantities</p>
+                <p className="text-xs text-ink-muted">Decimal Quantities</p>
                 <p className="font-semibold text-ink mt-0.5">
                   {viewingUnit.allowDecimal ? 'Permitted (e.g., 1.5)' : 'Integer Only'}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-ink-muted">Local Rural Override</p>
+                <p className="text-xs text-ink-muted">Local Rural Override</p>
                 <p className="font-semibold text-ink mt-0.5">
                   {viewingUnit.allowSellerLocalOverride ? 'Enabled' : 'Standard Only'}
                 </p>
@@ -372,7 +372,7 @@ export const UnitMeasurementMasterView: React.FC = () => {
                     step="0.5"
                     value={convQty}
                     onChange={(e) => setConvQty(e.target.value)}
-                    className="w-24 h-9 px-3 bg-card border border-success-line rounded-lg font-bold text-ink"
+                    className="w-24 h-9 px-3 bg-card border border-success-line rounded-xl font-bold text-ink"
                   />
                   <span className="font-bold text-ink">{viewingUnit.symbol}</span>
                   <span className="text-ink-muted">=</span>
@@ -386,7 +386,7 @@ export const UnitMeasurementMasterView: React.FC = () => {
                   <div className="pt-2 border-t border-success-line/70 space-y-1">
                     {getCompatibleConversions(viewingUnit, Number(convQty) || 0).map(
                       ({ other, convertedValue }) => (
-                        <div key={other.id} className="flex justify-between text-[11px]">
+                        <div key={other.id} className="flex justify-between text-xs">
                           <span className="text-ink-muted">{other.name}:</span>
                           <span className="font-mono font-bold text-ink">
                             {Number.isInteger(convertedValue)
@@ -403,7 +403,7 @@ export const UnitMeasurementMasterView: React.FC = () => {
             )}
 
             <div className="space-y-1.5">
-              <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                 Applicable Verticals
               </h4>
               <div className="flex flex-wrap gap-1.5">
@@ -527,7 +527,7 @@ export const UnitMeasurementMasterView: React.FC = () => {
                     type="button"
                     key={v.id}
                     onClick={() => toggleVertical(v.id)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
+                    className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                       selected
                         ? 'bg-brand text-white'
                         : 'bg-card text-ink-muted border border-line hover:border-brand'

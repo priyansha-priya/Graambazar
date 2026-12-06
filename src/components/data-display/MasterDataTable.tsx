@@ -366,7 +366,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
         </div>
 
         {/* Subtle Result Meta & Rows-Per-Page Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-line/70 text-[11px] text-ink-muted">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-line/70 text-xs text-ink-muted">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="w-3.5 h-3.5 text-brand-ink" />
             <span>
@@ -377,7 +377,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
           </div>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="master-table-page-size" className="text-[11px] text-ink-muted">
+            <label htmlFor="master-table-page-size" className="text-xs text-ink-muted">
               Rows per page:
             </label>
             <select
@@ -387,7 +387,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                 setPageSize(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="h-7 px-2 bg-page border border-line rounded-lg text-[11px] font-semibold text-ink outline-none focus:border-brand cursor-pointer"
+              className="h-7 px-2 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand cursor-pointer"
             >
               {pageSizeOptions.map((size) => (
                 <option key={size} value={size}>
@@ -417,7 +417,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
       ) : (
         <div className="space-y-3">
           <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto scroll-shadow-x">
               <table className="w-full text-xs text-left border-collapse">
                 <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                   <tr>
@@ -428,7 +428,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                         <th
                           key={col.key}
                           style={col.width ? { width: col.width } : undefined}
-                          className={`py-3.5 px-4 whitespace-nowrap select-none ${alignClass}`}
+                          className={`py-2.5 pointer-coarse:py-3 px-4 whitespace-nowrap select-none ${alignClass}`}
                         >
                           {col.sortable && col.sortValue ? (
                             <button
@@ -457,11 +457,11 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                     })}
 
                     {showStatusColumn && (
-                      <th className="py-3.5 px-4 whitespace-nowrap select-none">Status</th>
+                      <th className="py-2.5 pointer-coarse:py-3 px-4 whitespace-nowrap select-none">Status</th>
                     )}
 
                     {hasActionsColumn && (
-                      <th className="py-3.5 px-4 text-right whitespace-nowrap select-none">
+                      <th className="py-2.5 pointer-coarse:py-3 px-4 text-right whitespace-nowrap select-none">
                         Actions
                       </th>
                     )}
@@ -483,7 +483,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                         {columns.map((col) => (
                           <td
                             key={col.key}
-                            className={`py-3.5 px-4 ${ALIGN_CLASSES[col.align || 'left']} ${
+                            className={`py-2.5 pointer-coarse:py-3 px-4 ${ALIGN_CLASSES[col.align || 'left']} ${
                               col.cellClassName || ''
                             }`}
                           >
@@ -492,7 +492,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                         ))}
 
                         {showStatusColumn && (
-                          <td className="py-3.5 px-4 whitespace-nowrap">
+                          <td className="py-2.5 pointer-coarse:py-3 px-4 whitespace-nowrap">
                             <Badge variant={isRowActive ? 'success' : 'neutral'} size="sm" dot>
                               {isRowActive ? 'Active' : 'Inactive'}
                             </Badge>
@@ -500,7 +500,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                         )}
 
                         {hasActionsColumn && actions && (
-                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          <td className="py-2.5 pointer-coarse:py-3 px-4 text-right whitespace-nowrap">
                             <div className="inline-flex items-center justify-end gap-1.5">
                               {actions.extraActions?.map((extra) => {
                                 if (extra.visible && !extra.visible(row)) return null;

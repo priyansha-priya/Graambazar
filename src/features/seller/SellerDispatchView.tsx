@@ -33,12 +33,12 @@ function fullAddress(order: SellerOrder): string {
 }
 
 export const SellerDispatchView: React.FC = () => {
-  const { activeSeller, runners: loadedRunners, addRunner, toggleRunnerAvailability, deleteRunner, refreshSellerRunners } =
+  const { currentSeller, runners: loadedRunners, addRunner, toggleRunnerAvailability, deleteRunner, refreshSellerRunners } =
     useSeller();
   const { store, storesLoading, orders, ordersLoading, error, refresh } = useSellerOrders();
   // Runners follow SellerContext's store, which catches up a moment after a store switch: until
   // then they belong to the previous store, so none are offered.
-  const runners = store && activeSeller.id === store.id ? loadedRunners : [];
+  const runners = store && currentSeller?.id === store.id ? loadedRunners : [];
 
   const [showAddRunner, setShowAddRunner] = useState(false);
   const [runnerName, setRunnerName] = useState('');
@@ -122,7 +122,7 @@ export const SellerDispatchView: React.FC = () => {
           className="bg-card rounded-2xl border border-line p-4 shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
         >
           <div>
-            <label htmlFor="runner-name" className="block text-[11px] font-semibold text-ink mb-1">
+            <label htmlFor="runner-name" className="block text-xs font-semibold text-ink mb-1">
               Runner Name
             </label>
             <input
@@ -136,7 +136,7 @@ export const SellerDispatchView: React.FC = () => {
             />
           </div>
           <div>
-            <label htmlFor="runner-phone" className="block text-[11px] font-semibold text-ink mb-1">
+            <label htmlFor="runner-phone" className="block text-xs font-semibold text-ink mb-1">
               Mobile Number
             </label>
             <input
@@ -151,7 +151,7 @@ export const SellerDispatchView: React.FC = () => {
             />
           </div>
           <div>
-            <label htmlFor="runner-role" className="block text-[11px] font-semibold text-ink mb-1">
+            <label htmlFor="runner-role" className="block text-xs font-semibold text-ink mb-1">
               Staff Role
             </label>
             <select
@@ -193,8 +193,8 @@ export const SellerDispatchView: React.FC = () => {
                   </div>
                   <div className="min-w-0">
                     <p className="font-bold text-sm text-ink truncate">{runner.name}</p>
-                    <p className="text-[11px] text-ink-muted">{runner.role}</p>
-                    <a href={`tel:+91${runner.phone}`} className="text-[11px] font-semibold text-brand-ink">
+                    <p className="text-xs text-ink-muted">{runner.role}</p>
+                    <a href={`tel:+91${runner.phone}`} className="text-xs font-semibold text-brand-ink">
                       +91 {runner.phone}
                     </a>
                   </div>
@@ -210,7 +210,7 @@ export const SellerDispatchView: React.FC = () => {
                   type="button"
                   onClick={() => toggleRunnerAvailability(runner.id)}
                   aria-pressed={runner.isAvailable}
-                  className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer ${
                     runner.isAvailable
                       ? 'bg-success-soft text-success hover:bg-success-line/40'
                       : 'bg-surface-muted text-ink-muted hover:bg-line'
@@ -224,7 +224,7 @@ export const SellerDispatchView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => deleteRunner(runner.id)}
-                    className="p-2 text-ink-subtle hover:text-error rounded-lg transition-colors cursor-pointer"
+                    className="p-2 text-ink-subtle hover:text-error rounded-xl transition-colors cursor-pointer"
                     title="Remove runner"
                     aria-label={`Remove ${runner.name}`}
                   >
@@ -376,7 +376,7 @@ const DispatchCard: React.FC<{ order: SellerOrder; runners: InHouseRunner[]; onA
             value={order.assignedRunnerId ?? ''}
             disabled={Boolean(busy) || choices.length === 0}
             onChange={(e) => void assign(e.target.value)}
-            className="min-w-[10rem] px-2.5 py-2 text-xs rounded-lg border border-line-strong bg-card text-ink outline-none focus:border-brand disabled:opacity-60"
+            className="min-w-[10rem] px-2.5 py-2 text-xs rounded-xl border border-line-strong bg-card text-ink outline-none focus:border-brand disabled:opacity-60"
           >
             <option value="" disabled>
               {runners.length === 0 ? 'Add a runner first' : choices.length === 0 ? 'No runner on duty' : 'Choose a runner'}

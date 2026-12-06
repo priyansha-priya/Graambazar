@@ -6,16 +6,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Ban,
-  Building2,
   Calendar,
   CheckCircle,
   CheckCircle2,
+  ChevronRight,
   Clock,
   Download,
-  Eye,
   FileWarning,
-  Filter,
-  MapPin,
   PauseCircle,
   Phone,
   Play,
@@ -23,7 +20,7 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
-  Star,
+  SlidersHorizontal,
   Store,
   UserCheck,
   XCircle,
@@ -34,7 +31,7 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { Pagination } from '../../components/data-display/Pagination';
-import { Breadcrumbs } from '../../components/layout/Breadcrumbs';
+import { PageHeader } from '../../components/layout/PageHeader';
 import { VerticalBadge } from './components/VerticalBadge';
 import { formatINR } from '../../utils/currency';
 import { exportToCsv } from '../../utils/exportCsv';
@@ -80,7 +77,7 @@ type KycFilterValue =
 
 type PerformanceFilterValue = 'ALL' | 'TOP_RATED' | 'HIGH_GMV' | 'NEEDS_ATTENTION';
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 25;
 
 const formatShortDate = (iso?: string): string => {
   if (!iso) return '—';
@@ -119,6 +116,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
   const [customTo, setCustomTo] = useState('');
   const [performanceFilter, setPerformanceFilter] = useState<PerformanceFilterValue>('ALL');
   const [pendingDocsOnly, setPendingDocsOnly] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
 
   // Active drawer, governance modal, and toast feedback
@@ -389,10 +387,12 @@ export const AdminSellerDirectoryView: React.FC = () => {
   ]);
 
   const totalPages = Math.max(1, Math.ceil(filteredSellers.length / PAGE_SIZE));
+  // An action or reload can shorten the list; never show a page past the end.
+  const safePage = Math.min(currentPage, totalPages);
   const paginatedSellers = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
+    const start = (safePage - 1) * PAGE_SIZE;
     return filteredSellers.slice(start, start + PAGE_SIZE);
-  }, [filteredSellers, currentPage]);
+  }, [filteredSellers, safePage]);
 
   // Governance modal submission
   const handleConfirmGovernance = (
@@ -481,7 +481,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
   };
 
   // Determine the most relevant primary governance button for a row based on current status
-  const renderPrimaryRowAction = (seller: MasterSellerRecord) => {
+  const renderPrimaryRowAction = (seller: MasterSellerRecord, size: 'sm' | 'md' = 'sm') => {
     if (!canManage) return null;
 
     if (
@@ -492,7 +492,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
       return (
         <Button
           variant="primary"
-          size="sm"
+          size={size}
           onClick={() => openGovernanceModal(seller, 'APPROVE')}
           leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
         >
@@ -505,7 +505,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
       return (
         <Button
           variant="secondary"
-          size="sm"
+          size={size}
           onClick={() => openGovernanceModal(seller, 'ACTIVATE')}
           leftIcon={<Play className="w-3.5 h-3.5" />}
         >
@@ -518,7 +518,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
       return (
         <Button
           variant="secondary"
-          size="sm"
+          size={size}
           onClick={() => openGovernanceModal(seller, 'UNSUSPEND')}
           leftIcon={<RefreshCcw className="w-3.5 h-3.5" />}
         >
@@ -531,7 +531,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
       return (
         <Button
           variant="destructive"
-          size="sm"
+          size={size}
           onClick={() => openGovernanceModal(seller, 'SUSPEND')}
           leftIcon={<Ban className="w-3.5 h-3.5" />}
         >
@@ -544,7 +544,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
     return (
       <Button
         variant="secondary"
-        size="sm"
+        size={size}
         onClick={() => openGovernanceModal(seller, 'APPROVE')}
         leftIcon={<UserCheck className="w-3.5 h-3.5" />}
       >
@@ -615,153 +615,58 @@ export const AdminSellerDirectoryView: React.FC = () => {
       value: kpiStats.withPendingDocs,
       sub: 'Docs needing review',
       icon: FileWarning,
-      iconBg: 'bg-orange-50 dark:bg-orange-500/15 text-warning',
+      iconBg: 'bg-warning-soft text-warning',
       active: pendingDocsOnly,
     },
   ];
 
-  const quickStatusSegments: {
-    label: string;
-    count: number;
-    active: boolean;
-    onClick: () => void;
-  }[] = [
-    {
-      label: 'All Partners',
-      count: kpiStats.total,
-      active: statusFilter === 'ALL' && kycFilter === 'ALL' && !pendingDocsOnly,
-      onClick: () => applyKpiFilter('TOTAL'),
-    },
-    {
-      label: 'Active',
-      count: kpiStats.active,
-      active: statusFilter === 'ACTIVE',
-      onClick: () => {
-        setKycFilter('ALL');
-        setPendingDocsOnly(false);
-        setStatusFilter('ACTIVE');
-      },
-    },
-    {
-      label: 'Pending Approval',
-      count: kpiStats.pendingApproval,
-      active: statusFilter === 'PENDING_APPROVAL',
-      onClick: () => {
-        setKycFilter('ALL');
-        setPendingDocsOnly(false);
-        setStatusFilter('PENDING_APPROVAL');
-      },
-    },
-    {
-      label: 'KYC Under Review',
-      count: kpiStats.kycUnderReviewStatus,
-      active: statusFilter === 'KYC_UNDER_REVIEW',
-      onClick: () => {
-        setKycFilter('ALL');
-        setPendingDocsOnly(false);
-        setStatusFilter('KYC_UNDER_REVIEW');
-      },
-    },
-    {
-      label: 'Inactive',
-      count: kpiStats.inactiveOnly,
-      active: statusFilter === 'INACTIVE',
-      onClick: () => {
-        setKycFilter('ALL');
-        setPendingDocsOnly(false);
-        setStatusFilter('INACTIVE');
-      },
-    },
-    {
-      label: 'Suspended',
-      count: kpiStats.suspendedOnly,
-      active: statusFilter === 'SUSPENDED',
-      onClick: () => {
-        setKycFilter('ALL');
-        setPendingDocsOnly(false);
-        setStatusFilter('SUSPENDED');
-      },
-    },
-    {
-      label: 'Rejected',
-      count: kpiStats.rejected,
-      active: statusFilter === 'REJECTED',
-      onClick: () => {
-        setKycFilter('ALL');
-        setPendingDocsOnly(false);
-        setStatusFilter('REJECTED');
-      },
-    },
-    {
-      label: 'Pending Docs',
-      count: kpiStats.withPendingDocs,
-      active: pendingDocsOnly,
-      onClick: () => {
-        setStatusFilter('ALL');
-        setKycFilter('ALL');
-        setPendingDocsOnly((prev) => !prev);
-      },
-    },
-  ];
+  const advancedFilterCount =
+    [pincodeFilter, verticalFilter, kycFilter, statusFilter, datePreset, performanceFilter].filter(
+      (v) => v !== 'ALL'
+    ).length + (pendingDocsOnly ? 1 : 0);
+
+  const selectClass =
+    'w-full h-10 px-3 bg-page border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand cursor-pointer';
+
+  const initialsOf = (seller: MasterSellerRecord) =>
+    seller.logoInitials ||
+    seller.name
+      .split(' ')
+      .map((w) => w[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
 
   return (
     <div className="space-y-5 animate-fade-in text-left">
-      {/* Breadcrumb + Header */}
-      <div className="space-y-2">
-        <Breadcrumbs
-          items={[
-            { label: 'Admin Panel' },
-            { label: 'Operations' },
-            { label: 'Partner Management', active: true },
-          ]}
-        />
-
-        <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2.5 mb-1 flex-wrap">
-              <h1 className="text-xl font-black text-ink">
-                Partner Management (Partner 360°)
-              </h1>
-              <Badge variant="primary" size="sm">
-                {sellers.length} Registered Partners
-              </Badge>
-              {kpiStats.withPendingDocs > 0 && (
-                <Badge variant="warning" size="sm" dot>
-                  {kpiStats.withPendingDocs} Pending Docs
-                </Badge>
-              )}
-            </div>
-            <p className="text-xs text-ink-muted">
-              Monitor partner stores, verify KYC documents, inspect Partner 360° profiles, and govern store lifecycle statuses.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0 flex-wrap">
-            {hasActiveFilters && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={clearAllFilters}
-                leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
-              >
-                Reset Filters
-              </Button>
-            )}
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleExportSellersCsv}
-              leftIcon={<Download className="w-3.5 h-3.5" />}
-            >
-              Export CSV ({filteredSellers.length})
-            </Button>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title="Partners"
+        description="Every partner store. Open one for its Partner 360° profile, or act on it from the row."
+        badge={
+          kpiStats.withPendingDocs > 0 ? (
+            <Badge variant="warning" size="sm" dot>
+              {kpiStats.withPendingDocs} with documents to check
+            </Badge>
+          ) : undefined
+        }
+        actions={
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={handleExportSellersCsv}
+            leftIcon={<Download className="w-3.5 h-3.5" />}
+          >
+            Export CSV
+          </Button>
+        }
+      />
 
       {/* Feedback Banner */}
       {feedback && (
-        <div className="p-3.5 bg-success-soft border border-success-line text-success-ink text-xs font-semibold rounded-xl flex items-center justify-between gap-2">
+        <div
+          role="status"
+          className="px-4 py-3 bg-success-soft border border-success-line text-success-ink text-xs font-semibold rounded-xl flex items-center justify-between gap-2"
+        >
           <div className="flex items-center gap-2">
             <CheckCircle className="w-4 h-4 text-success shrink-0" />
             <span>{feedback}</span>
@@ -769,274 +674,189 @@ export const AdminSellerDirectoryView: React.FC = () => {
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="text-success hover:text-success-ink text-[11px] font-bold cursor-pointer"
+            className="min-h-10 px-2 text-success-ink text-xs font-bold cursor-pointer"
           >
             Dismiss
           </button>
         </div>
       )}
 
-      {/* SECTION 1 — Seller Management Dashboard (7 Clickable KPIs + Status Overview) */}
-      <div className="space-y-3">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-7 gap-3">
-          {kpiCards.map((card) => {
-            const Icon = card.icon;
-            return (
-              <button
-                key={card.key}
-                type="button"
-                onClick={() => applyKpiFilter(card.key)}
-                className={`text-left bg-card rounded-2xl border p-4 shadow-xs transition-all cursor-pointer flex flex-col justify-between gap-2 hover:border-brand/60 ${
-                  card.active
-                    ? 'border-brand ring-2 ring-brand/15 bg-brand-soft/20'
-                    : 'border-line'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-ink-muted leading-tight">
-                    {card.label}
-                  </span>
-                  <div
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${card.iconBg}`}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </div>
+      {/* Figure tiles double as the status filters (laptop; phones search first) */}
+      <div className="hidden md:grid grid-cols-3 lg:grid-cols-4 2xl:grid-cols-7 gap-3">
+        {kpiCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <button
+              key={card.key}
+              type="button"
+              aria-pressed={card.active}
+              onClick={() => applyKpiFilter(card.key)}
+              className={`text-left bg-card rounded-2xl border p-4 shadow-xs transition-colors cursor-pointer flex flex-col justify-between gap-2 hover:border-brand/60 ${
+                card.active ? 'border-brand ring-2 ring-brand/15' : 'border-line'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-ink-muted leading-tight">{card.label}</span>
+                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${card.iconBg}`}>
+                  <Icon className="w-4 h-4" />
                 </div>
-                <div>
-                  <p className="text-2xl font-black text-ink leading-none">
-                    {card.value}
-                  </p>
-                  <p className="text-[10px] text-ink-muted mt-1.5 truncate">{card.sub}</p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Actionable Status Overview Bar */}
-        <div className="bg-card rounded-2xl border border-line px-4 py-3 shadow-xs flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-ink-muted mr-1 flex items-center gap-1">
-              <Filter className="w-3.5 h-3.5 text-brand-ink" />
-              Quick Views:
-            </span>
-            {quickStatusSegments.map((seg) => (
-              <button
-                key={seg.label}
-                type="button"
-                onClick={seg.onClick}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-                  seg.active
-                    ? 'bg-brand text-white border-brand'
-                    : 'bg-page text-ink-muted border-line hover:border-brand/50 hover:text-ink'
-                }`}
-              >
-                <span>{seg.label}</span>
-                <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                    seg.active ? 'bg-white/20 text-white' : 'bg-card text-ink-muted'
-                  }`}
-                >
-                  {seg.count}
-                </span>
-              </button>
-            ))}
-          </div>
-          <span className="text-[11px] text-ink-muted">
-            Showing <strong className="text-ink">{filteredSellers.length}</strong> of{' '}
-            <strong className="text-ink">{sellers.length}</strong> partners
-          </span>
-        </div>
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-ink leading-none tabular-nums">{card.value}</p>
+                <p className="text-xs text-ink-muted mt-1.5 truncate">{card.sub}</p>
+              </div>
+            </button>
+          );
+        })}
       </div>
 
-      {/* SECTION 2 — Filters & Search Panel */}
-      <div className="bg-card rounded-2xl border border-line p-4 shadow-xs space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-3">
-          {/* Search */}
-          <div className="relative sm:col-span-2 lg:col-span-2">
-            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search shop name, owner, mobile, Partner ID..."
-              className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand focus:bg-card transition-colors"
-            />
-          </div>
-
-          {/* Shop pincode filter */}
-          <select
-            aria-label="Filter by shop pincode"
-            value={pincodeFilter}
-            onChange={(e) => setPincodeFilter(e.target.value)}
-            className="h-10 px-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand cursor-pointer"
-          >
-            <option value="ALL">All pincodes</option>
-            {serviceAreas.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name}
-              </option>
-            ))}
-          </select>
-
-          {/* Vertical / Category Filter */}
-          <select
-            aria-label="Filter by business category or vertical"
-            value={verticalFilter}
-            onChange={(e) => setVerticalFilter(e.target.value)}
-            className="h-10 px-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand cursor-pointer"
-          >
-            <option value="ALL">All Verticals</option>
-            {verticalConfigs.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name}
-              </option>
-            ))}
-          </select>
-
-          {/* KYC Status Filter */}
-          <select
-            aria-label="Filter by KYC status"
-            value={kycFilter}
-            onChange={(e) => setKycFilter(e.target.value as KycFilterValue)}
-            className="h-10 px-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand cursor-pointer"
-          >
-            <option value="ALL">All KYC Statuses</option>
-            <option value="PENDING_ALL">All Pending KYC</option>
-            <option value="PENDING">KYC Pending</option>
-            <option value="UNDER_REVIEW">KYC Under Review</option>
-            <option value="CHANGES_REQUESTED">Requires Changes</option>
-            <option value="APPROVED">KYC Approved</option>
-            <option value="REJECTED">KYC Rejected</option>
-          </select>
-
-          {/* Store Status Filter */}
-          <select
-            aria-label="Filter by store status"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as StoreStatusFilterValue)}
-            className="h-10 px-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand cursor-pointer"
-          >
-            <option value="ALL">All Store Statuses</option>
-            <option value="ACTIVE">Active</option>
-            <option value="INACTIVE_SUSPENDED">Inactive / Suspended</option>
-            <option value="PENDING_APPROVAL">Pending Approval</option>
-            <option value="KYC_PENDING">KYC Pending</option>
-            <option value="KYC_UNDER_REVIEW">KYC Under Review</option>
-            <option value="APPROVED">Approved</option>
-            <option value="INACTIVE">Inactive / Paused</option>
-            <option value="SUSPENDED">Suspended</option>
-            <option value="REJECTED">Rejected</option>
-          </select>
-        </div>
-
-        {/* Secondary filter row: Registration Date, Performance, Pending Docs Toggle */}
-        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-line">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-3.5 h-3.5 text-ink-muted shrink-0" />
-            <select
-              aria-label="Filter by registration date"
-              value={datePreset}
-              onChange={(e) => setDatePreset(e.target.value as SellerDatePreset)}
-              className="h-9 px-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand cursor-pointer"
-            >
-              <option value="ALL">Registration: All Time</option>
-              <option value="7D">Joined Last 7 Days</option>
-              <option value="30D">Joined Last 30 Days</option>
-              <option value="90D">Joined Last 90 Days</option>
-              <option value="CUSTOM">Custom Date Range</option>
-            </select>
-          </div>
-
-          {datePreset === 'CUSTOM' && (
-            <div className="flex items-center gap-2 flex-wrap">
+      <div className="bg-card rounded-2xl border border-line shadow-xs">
+        <div className="p-4 space-y-3 border-b border-line">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 min-w-[220px]">
+              <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
-                type="date"
-                aria-label="Registration start date"
-                value={customFrom}
-                onChange={(e) => setCustomFrom(e.target.value)}
-                className="h-9 px-2.5 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand"
-              />
-              <span className="text-xs text-ink-muted">to</span>
-              <input
-                type="date"
-                aria-label="Registration end date"
-                value={customTo}
-                onChange={(e) => setCustomTo(e.target.value)}
-                className="h-9 px-2.5 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search partners"
+                placeholder="Shop name, owner, mobile or partner ID…"
+                className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-xl text-base sm:text-xs text-ink outline-none focus:border-brand focus:bg-card"
               />
             </div>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setShowFilters((v) => !v)}
+              aria-expanded={showFilters}
+              leftIcon={<SlidersHorizontal className="w-3.5 h-3.5" />}
+            >
+              Filters{advancedFilterCount > 0 ? ` (${advancedFilterCount})` : ''}
+            </Button>
+            {hasActiveFilters && (
+              <Button variant="ghost" size="sm" onClick={clearAllFilters} leftIcon={<RotateCcw className="w-3.5 h-3.5" />}>
+                Clear
+              </Button>
+            )}
+            <span className="text-xs text-ink-muted ml-auto tabular-nums">
+              {filteredSellers.length} of {sellers.length}
+            </span>
+          </div>
+
+          {showFilters && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+              <select aria-label="Filter by store status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StoreStatusFilterValue)} className={selectClass}>
+                <option value="ALL">All store statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE_SUSPENDED">Inactive / Suspended</option>
+                <option value="PENDING_APPROVAL">Pending Approval</option>
+                <option value="KYC_PENDING">KYC Pending</option>
+                <option value="KYC_UNDER_REVIEW">KYC Under Review</option>
+                <option value="APPROVED">Approved</option>
+                <option value="INACTIVE">Inactive / Paused</option>
+                <option value="SUSPENDED">Suspended</option>
+                <option value="REJECTED">Rejected</option>
+              </select>
+              <select aria-label="Filter by KYC status" value={kycFilter} onChange={(e) => setKycFilter(e.target.value as KycFilterValue)} className={selectClass}>
+                <option value="ALL">All KYC statuses</option>
+                <option value="PENDING_ALL">All pending KYC</option>
+                <option value="PENDING">KYC Pending</option>
+                <option value="UNDER_REVIEW">KYC Under Review</option>
+                <option value="CHANGES_REQUESTED">Requires Changes</option>
+                <option value="APPROVED">KYC Approved</option>
+                <option value="REJECTED">KYC Rejected</option>
+              </select>
+              <select aria-label="Filter by shop pincode" value={pincodeFilter} onChange={(e) => setPincodeFilter(e.target.value)} className={selectClass}>
+                <option value="ALL">All pincodes</option>
+                {serviceAreas.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name}
+                  </option>
+                ))}
+              </select>
+              <select aria-label="Filter by vertical" value={verticalFilter} onChange={(e) => setVerticalFilter(e.target.value)} className={selectClass}>
+                <option value="ALL">All verticals</option>
+                {verticalConfigs.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name}
+                  </option>
+                ))}
+              </select>
+              <select aria-label="Filter by registration date" value={datePreset} onChange={(e) => setDatePreset(e.target.value as SellerDatePreset)} className={selectClass}>
+                <option value="ALL">Joined: any time</option>
+                <option value="7D">Joined last 7 days</option>
+                <option value="30D">Joined last 30 days</option>
+                <option value="90D">Joined last 90 days</option>
+                <option value="CUSTOM">Custom date range</option>
+              </select>
+              <select aria-label="Filter by partner performance" value={performanceFilter} onChange={(e) => setPerformanceFilter(e.target.value as PerformanceFilterValue)} className={selectClass}>
+                <option value="ALL">Performance: all partners</option>
+                <option value="TOP_RATED">Top rated (4.7★+)</option>
+                <option value="HIGH_GMV">High sales (₹25,000+)</option>
+                <option value="NEEDS_ATTENTION">Needs attention</option>
+              </select>
+              <label className="inline-flex items-center gap-2 px-3 h-10 rounded-xl border border-line bg-page text-xs font-semibold text-ink cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={pendingDocsOnly}
+                  onChange={(e) => setPendingDocsOnly(e.target.checked)}
+                  className="w-4 h-4 accent-brand cursor-pointer"
+                />
+                Documents to check only
+              </label>
+              {datePreset === 'CUSTOM' && (
+                <div className="flex items-center gap-2 flex-wrap text-xs text-ink-muted">
+                  <Calendar className="w-3.5 h-3.5 shrink-0" />
+                  <input type="date" aria-label="Joined from" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="h-10 px-2.5 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand" />
+                  to
+                  <input type="date" aria-label="Joined to" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="h-10 px-2.5 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand" />
+                </div>
+              )}
+            </div>
           )}
-
-          <select
-            aria-label="Filter by partner performance"
-            value={performanceFilter}
-            onChange={(e) => setPerformanceFilter(e.target.value as PerformanceFilterValue)}
-            className="h-9 px-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand cursor-pointer"
-          >
-            <option value="ALL">Performance: All Partners</option>
-            <option value="TOP_RATED">Top Rated (4.7★+)</option>
-            <option value="HIGH_GMV">High Sales (₹25,000+)</option>
-            <option value="NEEDS_ATTENTION">Needs Attention</option>
-          </select>
-
-          <label className="inline-flex items-center gap-2 px-3 h-9 rounded-xl border border-line bg-page text-xs font-medium text-ink cursor-pointer select-none hover:border-brand/50">
-            <input
-              type="checkbox"
-              checked={pendingDocsOnly}
-              onChange={(e) => setPendingDocsOnly(e.target.checked)}
-              className="w-3.5 h-3.5 accent-brand rounded cursor-pointer"
-            />
-            <span>Pending Documents Only</span>
-          </label>
         </div>
-      </div>
 
-      {/* SECTION 2 — Seller Directory Table (Desktop) & Card List (Mobile/Tablet) */}
-      {filteredSellers.length === 0 ? (
-        <EmptyState
-          icon={<Store className="w-7 h-7" />}
-          title="No partners match your filters"
-          description="Try broadening your search, KYC status, pincode, registration date, or performance filters."
-          actionText="Reset All Filters"
-          onAction={clearAllFilters}
-        />
-      ) : (
-        <>
-          {/* Desktop Table (xl and above) */}
-          <div className="hidden xl:block bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
+        {filteredSellers.length === 0 ? (
+          <div className="p-8">
+            <EmptyState
+              icon={<Store className="w-7 h-7" />}
+              title={sellers.length === 0 ? 'No partners yet' : 'No partners match'}
+              description={
+                sellers.length === 0
+                  ? 'Approved partner registrations appear here.'
+                  : 'Try another search or clear the filters.'
+              }
+              actionText={hasActiveFilters ? 'Clear filters' : undefined}
+              onAction={hasActiveFilters ? clearAllFilters : undefined}
+            />
+          </div>
+        ) : (
+          <>
+            {/* Laptop table: fits 1280 px with the sidebar open */}
+            <div className="hidden md:block overflow-x-auto scroll-shadow-x">
               <table className="w-full text-xs text-left">
                 <thead className="bg-page text-ink-muted uppercase tracking-wider font-semibold border-b border-line">
                   <tr>
-                    <th className="py-3.5 px-4">Shop / Partner</th>
-                    <th className="py-3.5 px-3">Owner</th>
-                    <th className="py-3.5 px-3">Phone</th>
-                    <th className="py-3.5 px-3">Location</th>
-                    <th className="py-3.5 px-3">Vertical / Category</th>
-                    <th className="py-3.5 px-3">Registered</th>
-                    <th className="py-3.5 px-3">KYC Status</th>
-                    <th className="py-3.5 px-3">Store Status</th>
-                    <th className="py-3.5 px-3 text-right">Orders</th>
-                    <th className="py-3.5 px-3 text-right">Total Sales</th>
-                    <th className="py-3.5 px-3 text-right">Pending Payout</th>
-                    <th className="py-3.5 px-3 text-center">Rating</th>
-                    <th className="py-3.5 px-4 text-right">Actions</th>
+                    <th className="py-3 px-4">Partner</th>
+                    <th className="py-3 px-3">Owner</th>
+                    <th className="py-3 px-3">Location</th>
+                    <th className="py-3 px-3">Status</th>
+                    <th className="py-3 px-3 text-right">Orders</th>
+                    <th className="py-3 px-3 text-right">Sales</th>
+                    <th className="py-3 pl-1 pr-3">
+                      <span className="sr-only">Actions</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
                   {paginatedSellers.map((seller) => {
                     const m = sellerMetricsMap.get(seller.id);
-                    const kycStatus = m?.kycStatus || getResolvedKycStatus(seller);
-                    const kycMeta = KYC_STATUS_META[kycStatus];
+                    const kycMeta = KYC_STATUS_META[m?.kycStatus || getResolvedKycStatus(seller)];
                     const statusMeta = SELLER_STATUS_META[seller.status] || {
                       label: seller.status,
                       variant: 'neutral' as const,
                     };
-                    const verts = seller.supportedVerticals?.length
-                      ? seller.supportedVerticals
-                      : [seller.vertical];
-                    const pendingPayoutPaise = m?.pendingSettlementPaise ?? 0;
+                    const verts = seller.supportedVerticals?.length ? seller.supportedVerticals : [seller.vertical];
                     const pendingDocsCount = m?.pendingDocsCount ?? 0;
 
                     return (
@@ -1045,142 +865,69 @@ export const AdminSellerDirectoryView: React.FC = () => {
                         onClick={() => setSelectedSellerId(seller.id)}
                         className="hover:bg-page transition-colors cursor-pointer group"
                       >
-                        {/* Shop / Seller Name */}
-                        <td className="py-3.5 px-4">
-                          <div className="flex items-center gap-2.5">
-                            <div
-                              className="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-black shrink-0 bg-brand-soft text-brand-ink"
-                            >
-                              {seller.logoInitials ||
-                                seller.name
-                                  .split(' ')
-                                  .map((w) => w[0])
-                                  .join('')
-                                  .slice(0, 2)
-                                  .toUpperCase()}
+                        <td className="py-2.5 px-4 max-w-[210px]">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 bg-brand-soft text-brand-ink">
+                              {initialsOf(seller)}
                             </div>
                             <div className="min-w-0">
-                              <p className="font-bold text-ink group-hover:text-brand-ink transition-colors truncate max-w-[180px]">
+                              <p className="font-bold text-ink group-hover:text-brand-ink transition-colors truncate" title={seller.name}>
                                 {seller.name}
                               </p>
-                              <div className="flex items-center gap-1.5 mt-0.5">
-                                <span className="text-[10px] font-mono text-ink-muted">
-                                  {seller.id}
-                                </span>
-                                {seller.businessType && (
-                                  <span className="text-[10px] font-semibold uppercase px-1.5 py-0.2 rounded bg-surface-muted text-ink-muted">
-                                    {seller.businessType.replace(/_/g, ' ')}
-                                  </span>
-                                )}
+                              <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
+                                <VerticalBadge vertical={verts[0]} />
+                                {verts.length > 1 && <span className="text-xs text-ink-muted">+{verts.length - 1}</span>}
+                                <span className="text-xs font-mono text-ink-muted truncate">{seller.id}</span>
                               </div>
                             </div>
                           </div>
                         </td>
-
-                        {/* Owner Name */}
-                        <td className="py-3.5 px-3 font-medium text-ink whitespace-nowrap">
-                          {seller.ownerName}
+                        <td className="py-2.5 px-3 max-w-[160px]">
+                          <p className="font-medium text-ink truncate" title={seller.ownerName}>
+                            {seller.ownerName}
+                          </p>
+                          <p className="text-xs text-ink-muted tabular-nums truncate">{seller.phone}</p>
                         </td>
-
-                        {/* Phone */}
-                        <td className="py-3.5 px-3 text-ink-muted font-mono text-[11px] whitespace-nowrap">
-                          {seller.phone}
+                        <td className="py-2.5 px-3 max-w-[140px]">
+                          <p className="font-semibold text-ink truncate">{seller.villageName}</p>
+                          <p className="text-xs text-ink-muted tabular-nums">{seller.pinCode}</p>
                         </td>
-
-                        {/* City / Pincode */}
-                        <td className="py-3.5 px-3 whitespace-nowrap">
-                          <p className="font-semibold text-ink">{seller.villageName}</p>
-                          <p className="text-[10px] text-ink-muted font-mono">{seller.pinCode}</p>
-                        </td>
-
-                        {/* Vertical / Category */}
-                        <td className="py-3.5 px-3">
-                          <div className="flex flex-wrap gap-1 max-w-[160px]">
-                            {verts.slice(0, 2).map((v) => (
-                              <VerticalBadge key={v} vertical={v} />
-                            ))}
-                            {verts.length > 2 && (
-                              <Badge variant="neutral" size="sm">
-                                +{verts.length - 2}
-                              </Badge>
-                            )}
-                          </div>
-                        </td>
-
-                        {/* Registration Date */}
-                        <td className="py-3.5 px-3 text-ink-muted whitespace-nowrap">
-                          {formatShortDate(seller.joinedAt)}
-                        </td>
-
-                        {/* KYC Status */}
-                        <td className="py-3.5 px-3 whitespace-nowrap">
-                          <div className="flex flex-col items-start gap-1">
-                            <Badge variant={kycMeta.variant} size="sm">
-                              {kycMeta.label}
-                            </Badge>
-                            {pendingDocsCount > 0 && (
-                              <span className="text-[10px] font-semibold text-warning">
-                                {pendingDocsCount} doc{pendingDocsCount > 1 ? 's' : ''} pending
-                              </span>
-                            )}
-                          </div>
-                        </td>
-
-                        {/* Store Status */}
-                        <td className="py-3.5 px-3 whitespace-nowrap">
-                          <Badge variant={statusMeta.variant} size="sm" dot>
+                        <td className="py-2.5 px-3 w-[170px]">
+                          <Badge variant={statusMeta.variant} size="sm" dot className="whitespace-nowrap">
                             {statusMeta.label}
                           </Badge>
+                          <p
+                            className={`text-xs mt-1 ${
+                              pendingDocsCount > 0 || kycMeta.variant === 'warning'
+                                ? 'font-semibold text-warning-ink'
+                                : kycMeta.variant === 'error'
+                                ? 'font-semibold text-error-ink'
+                                : 'text-ink-muted'
+                            }`}
+                          >
+                            {kycMeta.label}
+                            {pendingDocsCount > 0 &&
+                              ` · ${pendingDocsCount} doc${pendingDocsCount > 1 ? 's' : ''} to check`}
+                          </p>
                         </td>
-
-                        {/* Total Orders */}
-                        <td className="py-3.5 px-3 text-right font-bold text-ink tabular-nums">
+                        <td className="py-2.5 px-3 text-right font-bold text-ink tabular-nums">
                           {m?.displayOrders ?? seller.totalOrders}
                         </td>
-
-                        {/* Total Sales */}
-                        <td className="py-3.5 px-3 text-right font-bold text-ink tabular-nums whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-right font-bold text-ink tabular-nums whitespace-nowrap">
                           {formatINR(m?.totalSalesPaise ?? seller.gmvPaise)}
                         </td>
-
-                        {/* Pending Settlement */}
-                        <td className="py-3.5 px-3 text-right tabular-nums whitespace-nowrap">
-                          {pendingPayoutPaise > 0 ? (
-                            <span className="font-bold text-warning">
-                              {formatINR(pendingPayoutPaise)}
-                            </span>
-                          ) : (
-                            <span className="text-ink-muted font-medium">₹0</span>
-                          )}
-                        </td>
-
-                        {/* Rating */}
-                        <td className="py-3.5 px-3 text-center whitespace-nowrap">
-                          {seller.rating > 0 ? (
-                            <span className="inline-flex items-center gap-1 font-bold text-ink bg-warning-soft border border-warning-line/70 px-2 py-0.5 rounded-full text-[11px]">
-                              <Star className="w-3 h-3 fill-accent text-accent-ink" />
-                              {seller.rating.toFixed(1)}
-                            </span>
-                          ) : (
-                            <span className="text-[11px] text-ink-muted font-medium">New</span>
-                          )}
-                        </td>
-
-                        {/* Actions */}
-                        <td
-                          className="py-3.5 px-4 text-right whitespace-nowrap"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <div className="inline-flex items-center gap-1.5">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setSelectedSellerId(seller.id)}
-                              leftIcon={<Eye className="w-3.5 h-3.5" />}
-                            >
-                              360°
-                            </Button>
+                        <td className="py-2.5 pl-1 pr-3 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                          <div className="inline-flex items-center gap-1">
                             {renderPrimaryRowAction(seller)}
+                            <button
+                              type="button"
+                              onClick={() => setSelectedSellerId(seller.id)}
+                              aria-label={`Open Partner 360° for ${seller.name}`}
+                              title="Open Partner 360°"
+                              className="inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink cursor-pointer"
+                            >
+                              <ChevronRight className="w-4 h-4" />
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -1189,153 +936,88 @@ export const AdminSellerDirectoryView: React.FC = () => {
                 </tbody>
               </table>
             </div>
-          </div>
 
-          {/* Mobile & Tablet Card Grid (< xl) */}
-          <div className="xl:hidden grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {paginatedSellers.map((seller) => {
-              const m = sellerMetricsMap.get(seller.id);
-              const kycStatus = m?.kycStatus || getResolvedKycStatus(seller);
-              const kycMeta = KYC_STATUS_META[kycStatus];
-              const statusMeta = SELLER_STATUS_META[seller.status] || {
-                label: seller.status,
-                variant: 'neutral' as const,
-              };
-              const verts = seller.supportedVerticals?.length
-                ? seller.supportedVerticals
-                : [seller.vertical];
-              const pendingPayoutPaise = m?.pendingSettlementPaise ?? 0;
+            {/* Phone cards: store and status first, then owner (with Call) and the row action */}
+            <ul className="md:hidden divide-y divide-line">
+              {paginatedSellers.map((seller) => {
+                const m = sellerMetricsMap.get(seller.id);
+                const kycMeta = KYC_STATUS_META[m?.kycStatus || getResolvedKycStatus(seller)];
+                const statusMeta = SELLER_STATUS_META[seller.status] || {
+                  label: seller.status,
+                  variant: 'neutral' as const,
+                };
+                const rowAction = renderPrimaryRowAction(seller, 'md');
 
-              return (
-                <div
-                  key={seller.id}
-                  onClick={() => setSelectedSellerId(seller.id)}
-                  className="bg-card rounded-2xl border border-line p-4 shadow-xs space-y-3 cursor-pointer hover:border-brand/60 transition-colors"
-                >
-                  {/* Card Top Identity */}
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div
-                        className="w-10 h-10 rounded-xl flex items-center justify-center text-xs font-black shrink-0 bg-brand-soft text-brand-ink"
-                      >
-                        {seller.logoInitials ||
-                          seller.name
-                            .split(' ')
-                            .map((w) => w[0])
-                            .join('')
-                            .slice(0, 2)
-                            .toUpperCase()}
-                      </div>
-                      <div className="min-w-0">
-                        <h3 className="text-sm font-bold text-ink truncate">
-                          {seller.name}
-                        </h3>
-                        <p className="text-xs text-ink-muted truncate">
-                          {seller.ownerName} • <span className="font-mono">{seller.id}</span>
-                        </p>
-                      </div>
-                    </div>
-                    <Badge variant={statusMeta.variant} size="sm" dot>
-                      {statusMeta.label}
-                    </Badge>
-                  </div>
+                return (
+                  <li key={seller.id} className="p-4 space-y-3">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSellerId(seller.id)}
+                      className="w-full flex items-start justify-between gap-2 text-left cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <span className="w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 bg-brand-soft text-brand-ink">
+                          {initialsOf(seller)}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-sm font-bold text-ink [overflow-wrap:anywhere]">{seller.name}</span>
+                          <span className="block text-xs text-ink-muted truncate">
+                            {seller.ownerName} · {seller.villageName} {seller.pinCode}
+                          </span>
+                        </span>
+                      </span>
+                      <span className="shrink-0">
+                        <Badge variant={statusMeta.variant} size="sm" dot>
+                          {statusMeta.label}
+                        </Badge>
+                      </span>
+                    </button>
 
-                  {/* Contact, Location, Verticals, Registration */}
-                  <div className="grid grid-cols-2 gap-2 text-[11px] text-ink-muted bg-page rounded-xl p-2.5 border border-line">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <Phone className="w-3.5 h-3.5 text-ink-muted shrink-0" />
-                      <span className="truncate font-mono">{seller.phone}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <MapPin className="w-3.5 h-3.5 text-ink-muted shrink-0" />
-                      <span className="truncate">{seller.villageName}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <Calendar className="w-3.5 h-3.5 text-ink-muted shrink-0" />
-                      <span className="truncate">Joined {formatShortDate(seller.joinedAt)}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <Building2 className="w-3.5 h-3.5 text-ink-muted shrink-0" />
-                      <span className="truncate">
-                        {(seller.businessType || 'STORE').replace(/_/g, ' ')}
+                    <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
+                      <Badge variant={kycMeta.variant} size="sm">
+                        {kycMeta.label}
+                      </Badge>
+                      <span className="tabular-nums">
+                        {m?.displayOrders ?? seller.totalOrders} orders · {formatINR(m?.totalSalesPaise ?? seller.gmvPaise)}
                       </span>
                     </div>
-                  </div>
 
-                  {/* Verticals & KYC Badge */}
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex flex-wrap gap-1">
-                      {verts.map((v) => (
-                        <VerticalBadge key={v} vertical={v} />
-                      ))}
+                    <div className="grid grid-cols-2 gap-2">
+                      {seller.phone ? (
+                        <a
+                          href={`tel:${seller.phone}`}
+                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-card text-sm font-semibold text-ink active:scale-[0.97] transition-[scale] duration-[var(--tz-dur-fast)]"
+                        >
+                          <Phone className="w-4 h-4" />
+                          Call partner
+                        </a>
+                      ) : (
+                        <span />
+                      )}
+                      {rowAction ? (
+                        <div className="grid">{rowAction}</div>
+                      ) : (
+                        <Button variant="secondary" onClick={() => setSelectedSellerId(seller.id)}>
+                          Open
+                        </Button>
+                      )}
                     </div>
-                    <Badge variant={kycMeta.variant} size="sm">
-                      {kycMeta.label}
-                    </Badge>
-                  </div>
+                  </li>
+                );
+              })}
+            </ul>
 
-                  {/* Key Metrics */}
-                  <div className="grid grid-cols-4 gap-2 pt-2 border-t border-line text-center">
-                    <div>
-                      <p className="text-[10px] text-ink-muted">Orders</p>
-                      <p className="text-xs font-bold text-ink">
-                        {m?.displayOrders ?? seller.totalOrders}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] text-ink-muted">Sales</p>
-                      <p className="text-xs font-bold text-ink">
-                        {formatINR(m?.totalSalesPaise ?? seller.gmvPaise)}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] text-ink-muted">Pending</p>
-                      <p
-                        className={`text-xs font-bold ${
-                          pendingPayoutPaise > 0 ? 'text-warning' : 'text-ink-muted'
-                        }`}
-                      >
-                        {formatINR(pendingPayoutPaise)}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] text-ink-muted">Rating</p>
-                      <p className="text-xs font-bold text-ink">
-                        {seller.rating > 0 ? `★ ${seller.rating.toFixed(1)}` : 'New'}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Actions */}
-                  <div
-                    className="flex items-center justify-end gap-2 pt-2 border-t border-line"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setSelectedSellerId(seller.id)}
-                      leftIcon={<Eye className="w-3.5 h-3.5" />}
-                    >
-                      View Partner 360°
-                    </Button>
-                    {renderPrimaryRowAction(seller)}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Pagination */}
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            totalRecords={filteredSellers.length}
-            pageSize={PAGE_SIZE}
-            onPageChange={setCurrentPage}
-          />
-        </>
-      )}
+            <Pagination
+              inCard
+              currentPage={safePage}
+              totalPages={totalPages}
+              totalRecords={filteredSellers.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={setCurrentPage}
+            />
+          </>
+        )}
+      </div>
 
       {/* SECTION 3 — Seller 360° Profile Drawer (8 Tabs) */}
       <Seller360Drawer

@@ -79,12 +79,12 @@ export const Seller360TabReviews: React.FC<Seller360TabReviewsProps> = ({
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-bold text-ink">{rev.customerName}</span>
-                      <span className="font-mono text-[11px] text-brand-ink">{rev.orderId}</span>
-                      <span className="inline-flex items-center gap-0.5 font-bold text-warning bg-warning-soft px-2 py-0.5 rounded-full text-[11px]">
+                      <span className="font-mono text-xs text-brand-ink">{rev.orderId}</span>
+                      <span className="inline-flex items-center gap-0.5 font-bold text-warning bg-warning-soft px-2 py-0.5 rounded-full text-xs">
                         ★ {rev.rating}.0
                       </span>
                     </div>
-                    <p className="text-[11px] text-ink-muted mt-0.5">
+                    <p className="text-xs text-ink-muted mt-0.5">
                       {rev.villageName} • {formatDateTime(rev.createdAt)}
                     </p>
                   </div>
@@ -107,7 +107,7 @@ export const Seller360TabReviews: React.FC<Seller360TabReviewsProps> = ({
                 <p className="text-ink leading-relaxed">{rev.comment}</p>
 
                 {rev.flagReason && (
-                  <p className="text-[11px] text-warning-ink bg-warning-soft/60 px-3 py-1.5 rounded-lg border border-warning-line">
+                  <p className="text-xs text-warning-ink bg-warning-soft/60 px-3 py-1.5 rounded-xl border border-warning-line">
                     <strong>Flagged Reason:</strong> {rev.flagReason}
                   </p>
                 )}
@@ -183,12 +183,12 @@ export const Seller360TabReviews: React.FC<Seller360TabReviewsProps> = ({
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-mono font-bold text-ink">{c.id}</span>
-                      <span className="font-mono text-[11px] text-brand-ink">{c.orderId}</span>
+                      <span className="font-mono text-xs text-brand-ink">{c.orderId}</span>
                       <Badge variant="error" size="sm">
                         {c.issueType.replace(/_/g, ' ')}
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-ink-muted mt-0.5">
+                    <p className="text-xs text-ink-muted mt-0.5">
                       Customer: <strong className="text-ink">{c.customerName}</strong> ({c.customerPhone}) •{' '}
                       {formatDateTime(c.createdAt)}
                     </p>
@@ -212,7 +212,7 @@ export const Seller360TabReviews: React.FC<Seller360TabReviewsProps> = ({
                 </div>
                 <p className="text-ink-muted leading-relaxed">{c.description}</p>
                 {c.resolutionNotes && (
-                  <p className="text-[11px] text-brand-ink bg-brand-soft/60 px-3 py-1.5 rounded-lg border border-brand-soft-line">
+                  <p className="text-xs text-brand-ink bg-brand-soft/60 px-3 py-1.5 rounded-xl border border-brand-soft-line">
                     <strong>Resolution:</strong> {c.resolutionNotes}
                   </p>
                 )}
@@ -297,17 +297,17 @@ export const Seller360TabTimeline: React.FC<Seller360TabTimelineProps> = ({ even
               <div className="ml-4 bg-card rounded-2xl border border-line p-3.5 shadow-2xs space-y-1">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <p className="font-bold text-ink">{ev.title}</p>
-                  <span className="font-mono text-[10px] text-ink-muted">
+                  <span className="font-mono text-xs text-ink-muted">
                     {formatDateTime(ev.timestamp)}
                   </span>
                 </div>
                 <p className="text-ink-muted leading-relaxed">{ev.description}</p>
                 {ev.reason && (
-                  <p className="text-[11px] font-semibold text-warning-ink bg-warning-soft/50 px-2.5 py-1 rounded-lg inline-block mt-1">
+                  <p className="text-xs font-semibold text-warning-ink bg-warning-soft/50 px-2.5 py-1 rounded-xl inline-block mt-1">
                     Reason: {ev.reason}
                   </p>
                 )}
-                <p className="text-[10px] text-ink-muted pt-0.5">
+                <p className="text-xs text-ink-muted pt-0.5">
                   Actor: <strong className="text-ink-muted">{ev.actor}</strong>
                 </p>
               </div>

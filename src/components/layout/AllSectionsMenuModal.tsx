@@ -57,9 +57,9 @@ import { AdminViewType } from './AdminSidebar';
 import { AuthScreenType } from '../../features/auth/types';
 import { useAdmin } from '../../contexts/AdminContext';
 import { useCart } from '../../contexts/CartContext';
-import { useOrders } from '../../contexts/OrderContext';
 import { useCustomerOrders } from '../../contexts/CustomerOrdersContext';
-import { useSeller } from '../../contexts/SellerContext';
+import { useSellerOrders } from '../../contexts/SellerOrdersContext';
+import { sellerOrderGroup } from '../../types/sellerOrders';
 import { useUdhari } from '../../contexts/UdhariContext';
 import { formatLocation, useLocation } from '../../contexts/LocationContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -148,9 +148,9 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
   const locationLabel = location ? formatLocation(location) : 'No delivery location selected';
   const { authUser } = useAuth();
   const { totalItemCount: cartItemCount } = useCart();
-  const { orders } = useOrders();
   const { orders: customerOrders, activeOrders } = useCustomerOrders();
-  const { activeSeller } = useSeller();
+  // The signed-in partner's real store and its orders (no store = nothing pending).
+  const { store: sellerStore, orders: sellerOrders } = useSellerOrders();
   const { getCustomerLedgersGrouped } = useUdhari();
   const {
     pendingApplicationsCount,
@@ -200,14 +200,10 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
     return () => controller.abort();
   }, [isOpen, showCustomer, location]);
   const sellerPendingCount = useMemo(
-    () =>
-      orders.filter(
-        (o) =>
-          o.sellerId === activeSeller.id &&
-          ['placed', 'pending', 'accepted', 'preparing'].includes(o.status)
-      ).length,
-    [orders, activeSeller.id]
+    () => sellerOrders.filter((o) => ['NEW', 'IN_PROGRESS'].includes(sellerOrderGroup(o.status))).length,
+    [sellerOrders]
   );
+  const sellerStoreName = sellerStore?.name ?? null;
 
   const customerLedgers = getCustomerLedgersGrouped('user_cust_1');
   const totalCustomerUdharOwed = customerLedgers.reduce(
@@ -336,7 +332,9 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
         id: 'seller_portal',
         category: 'SELLER',
         title: 'Partner Portal',
-        subtitle: `Managing ${activeSeller.publicName} — orders, catalog, bulk inventory, and compliance`,
+        subtitle: sellerStoreName
+          ? `Managing ${sellerStoreName} — orders, catalog, bulk inventory, and compliance`
+          : 'Set up your store — orders, catalog, bulk inventory, and compliance',
         items: [
           {
             id: 'seller_dashboard',
@@ -393,15 +391,6 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             metaText: 'Bulk edit',
             isActive: activePortalRole === 'SELLER' && sellerView === 'INVENTORY',
             onSelect: () => runAndClose(() => onNavigateSeller('INVENTORY')),
-          },
-          {
-            id: 'seller_udhari',
-            label: 'Customer Udhari Khata',
-            description: 'Approve customer credit limits and record repayments',
-            keywords: 'partner seller udhari khata credit ledger customers due',
-            icon: <BookOpen className="w-4 h-4 text-warning" />,
-            isActive: activePortalRole === 'SELLER' && sellerView === 'UDHARI',
-            onSelect: () => runAndClose(() => onNavigateSeller('UDHARI')),
           },
           {
             id: 'seller_safety',
@@ -633,13 +622,6 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             <Receipt className="w-4 h-4 text-ink-muted" />
           ),
           makeAdminItem(
-            'UDHARI',
-            'Udhari Credit Oversight',
-            'Platform-wide credit exposure & overdue flags',
-            'admin udhari credit oversight ledger risk',
-            <BookOpen className="w-4 h-4 text-warning" />
-          ),
-          makeAdminItem(
             'ROLES',
             'Admin Users & Roles',
             'Role-based access control matrix & team invites',
@@ -655,7 +637,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
           ),
           makeAdminItem(
             'AUDIT_LOGS',
-            'Immutable Audit Trail',
+            'Audit Log',
             'Chronological security and administrative action logs',
             'admin audit logs security trail history',
             <History className="w-4 h-4 text-ink" />
@@ -712,12 +694,11 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
     adminView,
     verticals,
     cartItemCount,
-    orders.length,
     customerOrders.length,
     activeOrders.length,
     totalCustomerUdharOwed,
     locationLabel,
-    activeSeller.publicName,
+    sellerStoreName,
     sellerPendingCount,
     pendingProductsCount,
     pendingApplicationsCount,
@@ -904,7 +885,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`tabular-nums text-[11px] ${
+                    className={`tabular-nums text-xs ${
                       isSelected ? 'text-white/85' : 'text-ink-muted'
                     }`}
                   >
@@ -1000,12 +981,12 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
                           )}
                         </div>
 
-                        <p className="text-[11px] text-ink-muted line-clamp-1 mt-0.5">
+                        <p className="text-xs text-ink-muted line-clamp-1 mt-0.5">
                           {item.disabled ? item.disabledReason : item.description}
                         </p>
 
                         {(item.metaText || item.isActive) && !item.disabled && (
-                          <div className="flex items-center gap-1.5 mt-1 text-[11px] tabular-nums">
+                          <div className="flex items-center gap-1.5 mt-1 text-xs tabular-nums">
                             {item.isActive && (
                               <span className="font-semibold text-brand-ink">Current view</span>
                             )}

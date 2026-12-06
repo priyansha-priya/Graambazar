@@ -32,7 +32,7 @@ export const VerticalBadge: React.FC<VerticalBadgeProps> = ({
     VERTICAL_STYLES[key] || 'bg-surface-muted text-ink-muted border-line';
   const sizeClass =
     size === 'sm'
-      ? 'text-[10px] px-2 py-0.5 font-bold'
+      ? 'text-xs px-2 py-0.5 font-bold'
       : 'text-xs px-2.5 py-1 font-semibold';
 
   return (

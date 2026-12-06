@@ -206,13 +206,13 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
             {/* Original Payment Context */}
             <div className="p-3.5 bg-page border border-line rounded-xl grid grid-cols-2 gap-3 text-xs">
               <div>
-                <p className="text-[11px] text-ink-muted">Original Payment</p>
+                <p className="text-xs text-ink-muted">Original Payment</p>
                 <p className="font-bold text-ink">
                   {PAYMENT_METHOD_LABELS[order.paymentMethod]}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-[11px] text-ink-muted">Maximum Refundable</p>
+                <p className="text-xs text-ink-muted">Maximum Refundable</p>
                 <p className="font-black text-brand-ink">{formatINR(maxRefundPaise)}</p>
               </div>
             </div>
@@ -314,7 +314,7 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
                 <span className="text-ink-muted">Refund Amount</span>
                 <span className="font-black text-sm text-brand-ink">
                   {formatINR(parsedAmountPaise)}{' '}
-                  <span className="text-[11px] font-semibold text-ink-muted">
+                  <span className="text-xs font-semibold text-ink-muted">
                     ({parsedAmountPaise >= maxRefundPaise ? 'Full' : 'Partial'})
                   </span>
                 </span>
@@ -450,7 +450,7 @@ export const AdminCancelOrderModal: React.FC<AdminCancelOrderModalProps> = ({
           </div>
         )}
 
-        <p className="text-[11px] text-ink-muted bg-page border border-line rounded-xl px-3 py-2">
+        <p className="text-xs text-ink-muted bg-page border border-line rounded-xl px-3 py-2">
           Recorded as an admin cancellation. The server decides refund eligibility from the payment
           status ({PAYMENT_METHOD_LABELS[order.paymentMethod]}, {order.paymentStatus.replace(/_/g, ' ')}): a refund
           is due only when payment was collected.
@@ -469,7 +469,7 @@ export const AdminCancelOrderModal: React.FC<AdminCancelOrderModalProps> = ({
                   setReason(preset);
                   setErrorMsg('');
                 }}
-                className="text-[11px] px-2.5 py-1 rounded-full bg-page border border-line text-ink-muted hover:border-brand hover:text-brand-ink transition-colors cursor-pointer"
+                className="text-xs px-2.5 py-1 rounded-full bg-page border border-line text-ink-muted hover:border-brand hover:text-brand-ink transition-colors cursor-pointer"
               >
                 {preset}
               </button>
@@ -627,7 +627,7 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
             ]}
           />
           <div className="p-3 bg-page border border-line rounded-xl flex flex-col justify-center">
-            <span className="text-[11px] text-ink-muted">Estimated Returned Item Value</span>
+            <span className="text-xs text-ink-muted">Estimated Returned Item Value</span>
             <span className="text-base font-black text-brand-ink">
               {formatINR(estimatedReturnValue)}
             </span>
@@ -648,12 +648,12 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
                 >
                   <div>
                     <p className="font-bold text-ink">{item.productName}</p>
-                    <p className="text-[11px] text-ink-muted">
+                    <p className="text-xs text-ink-muted">
                       Ordered: {item.requestedQuantity} × {item.requestedUnitLabel} ({formatINR(item.lineTotalPaise)})
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[11px] text-ink-muted">Return Qty:</span>
+                    <span className="text-xs text-ink-muted">Return Qty:</span>
                     <input
                       type="number"
                       min={0}
@@ -667,7 +667,7 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
                         setItemQuantities((prev) => ({ ...prev, [item.id]: val }));
                         setErrorMsg('');
                       }}
-                      className="w-20 h-9 px-2.5 text-xs font-bold text-right bg-page border border-line rounded-lg focus:outline-none focus:border-brand"
+                      className="w-20 h-9 px-2.5 text-xs font-bold text-right bg-page border border-line rounded-xl focus:outline-none focus:border-brand"
                     />
                   </div>
                 </div>

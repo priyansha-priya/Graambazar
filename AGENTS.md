@@ -73,8 +73,11 @@ town or village. This repo is the React app; the API lives in the separate `back
   `store`, its `orders`, `act(orderNumber, status, reason)`, `newOrderCount`,
   `setPaused(paused)` → `PATCH /api/seller/:sellerCode/pause`). Show only the
   server's `nextActions` as buttons; never hard-code seller transitions. `SellerContext` follows the
-  chosen store (`followStore`), so the screens still on demo data use the same store id; the
-  dashboard, sidebar store card and seller account menu read the real store and the signed-in user.
+  chosen store (`followStore`) and holds no demo store: `currentSeller` is that store or `null`
+  (loading, signed out, no store), and `allSellers` is just it. Screens wait for `store` and for
+  `currentSeller.id === store.id` before reading store data. `activeSeller` is kept only for Udhari
+  (never a demo store; a blank record with an empty id when there is none): new code uses
+  `currentSeller` or `useSellerOrders().store`.
 - **Profile & settings** (`src/features/profile/`, opened from the account menu in every portal):
   `GET /api/profile` (`profile` + `features.emailChange` / `features.avatarUpload`), name through
   `authClient.updateUser`, email through `authClient.changeEmail` (link to the new address, back to
@@ -163,7 +166,11 @@ town or village. This repo is the React app; the API lives in the separate `back
       Dispatch lists the store's DELIVERY orders from `SellerOrdersContext` ("Ready to send" =
       `ready_for_delivery`, "Out for delivery"), assigns a runner with `POST …/orders/:orderNumber/assign-runner`
       and shows only `nextActions`. Training lessons are static content; checklist submissions,
-      exam scoring, certification and Safety profiles use the real API records
+      exam scoring, certification and Safety profiles use the real API records. No demo store is
+      left: `SellerContext` starts empty, Safety & Quality has the loading / "No store yet" guard, the
+      Safety track comes from the store's section (then the server profile, then grocery), the admin
+      sidebar Safety badge counts the server's safety profiles, and the All Sections menu counts the
+      real store's pending orders ("Set up your store" without one)
 - [x] **Seller stock & menu**: Menu &
       Products and Inventory & Stock on `/api/seller/:sellerCode/products` (+ `catalog-listings` for
       quick stores) via `useStoreProducts`; edit price / MRP / stock / prep time / max per order,

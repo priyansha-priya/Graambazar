@@ -272,9 +272,9 @@ export const AdminSellerCoverageView: React.FC = () => {
         />
       ) : (
         <div className="bg-card rounded-2xl border border-line shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto scroll-shadow-x">
             <table className="w-full text-sm">
-              <thead className="bg-page text-[11px] uppercase tracking-wider text-ink-muted">
+              <thead className="bg-page text-xs uppercase tracking-wider text-ink-muted">
                 <tr>
                   <th className="py-3 px-4 text-left">Shop</th>
                   <th className="py-3 px-4 text-left">Shop pincode</th>
@@ -289,7 +289,7 @@ export const AdminSellerCoverageView: React.FC = () => {
                   <tr key={shop.id} className="hover:bg-page/80 transition-colors">
                     <td className="py-3 px-4">
                       <p className="font-bold text-ink">{shop.name}</p>
-                      <p className="text-[11px] text-ink-subtle font-mono">{shop.id}</p>
+                      <p className="text-xs text-ink-subtle font-mono">{shop.id}</p>
                     </td>
                     <td className="py-3 px-4 font-mono text-ink">{shop.pincode}</td>
                     <td className="py-3 px-4 text-ink">
@@ -301,12 +301,12 @@ export const AdminSellerCoverageView: React.FC = () => {
                       ) : (
                         <div className="flex flex-wrap gap-1 max-w-xs">
                           {shop.servicePincodes.slice(0, 6).map((p) => (
-                            <span key={p} className="text-[10px] font-mono bg-surface-muted text-ink-muted px-2 py-0.5 rounded-md">
+                            <span key={p} className="text-xs font-mono bg-surface-muted text-ink-muted px-2 py-0.5 rounded-md">
                               {p}
                             </span>
                           ))}
                           {shop.servicePincodes.length > 6 && (
-                            <span className="text-[10px] text-ink-subtle">+{shop.servicePincodes.length - 6} more</span>
+                            <span className="text-xs text-ink-subtle">+{shop.servicePincodes.length - 6} more</span>
                           )}
                         </div>
                       )}
@@ -377,12 +377,12 @@ export const AdminSellerCoverageView: React.FC = () => {
               placeholder="209801, 209802"
               className="w-full rounded-xl border border-line bg-page px-3 py-2 text-sm text-ink placeholder-ink-subtle focus:outline-none focus:border-brand font-mono"
             />
-            <p className="text-[11px] text-ink-muted mt-1">
+            <p className="text-xs text-ink-muted mt-1">
               Comma or space separated, up to {MAX_SERVICE_PINCODES}. Leave empty for no pincode limit. A list
               replaces the shop's own pincode, so include it if the shop should keep delivering there.
             </p>
             {editing && missesOwnPincode && (
-              <p className="text-[11px] mt-1 bg-warning-soft border border-warning-line text-warning-ink rounded-lg px-2 py-1">
+              <p className="text-xs mt-1 bg-warning-soft border border-warning-line text-warning-ink rounded-xl px-2 py-1">
                 The list does not include the shop's own pincode {editing.pincode}: the shop would stop delivering there.
               </p>
             )}

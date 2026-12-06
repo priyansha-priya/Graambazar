@@ -32,7 +32,7 @@ export const KPICard: React.FC<KPICardProps> = ({
   actionLabel,
 }) => {
   const isCompact = size === 'sm';
-  const baseClasses = `w-full h-full text-left bg-card rounded-xl border border-line shadow-xs transition-all flex flex-col justify-between ${
+  const baseClasses = `w-full h-full text-left bg-card rounded-2xl border border-line shadow-xs transition-[border-color,box-shadow] duration-[var(--tz-dur-fast)] flex flex-col justify-between ${
     isCompact ? 'p-4' : 'p-5'
   } ${
     onClick
@@ -45,14 +45,14 @@ export const KPICard: React.FC<KPICardProps> = ({
       <div className="flex items-start justify-between gap-2.5">
         <p
           className={`font-semibold uppercase tracking-wider text-ink-muted leading-snug ${
-            isCompact ? 'text-[11px]' : 'text-xs'
+            isCompact ? 'text-xs' : 'text-xs'
           }`}
         >
           {title}
         </p>
         <div
           className={`${
-            isCompact ? 'w-9 h-9 rounded-lg' : 'w-10 h-10 rounded-xl'
+            isCompact ? 'w-9 h-9 rounded-xl' : 'w-10 h-10 rounded-xl'
           } flex items-center justify-center shrink-0 ${iconBgClass}`}
         >
           {icon}
@@ -65,18 +65,18 @@ export const KPICard: React.FC<KPICardProps> = ({
             <span
               className={`${
                 isCompact ? 'text-xl' : 'text-2xl'
-              } font-bold tracking-tight text-ink tabular-nums truncate`}
+              } min-w-0 font-bold tracking-tight text-ink tabular-nums [overflow-wrap:anywhere]`}
             >
               {value}
             </span>
             {badgeText && (
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-muted text-ink-muted shrink-0">
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-surface-muted text-ink-muted shrink-0">
                 {badgeText}
               </span>
             )}
           </div>
           {onClick && (
-            <ArrowUpRight className="w-3.5 h-3.5 text-ink-subtle group-hover:text-brand-ink group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-ink-subtle group-hover:text-brand-ink group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-[translate,color] shrink-0" />
           )}
         </div>
 
@@ -99,7 +99,7 @@ export const KPICard: React.FC<KPICardProps> = ({
             {helperText && (
               <span
                 className={`${
-                  isCompact ? 'text-[11px]' : 'text-xs'
+                  isCompact ? 'text-xs' : 'text-xs'
                 } text-ink-muted truncate`}
               >
                 {helperText}
@@ -107,7 +107,7 @@ export const KPICard: React.FC<KPICardProps> = ({
             )}
           </div>
           {onClick && actionLabel && (
-            <span className="text-[10px] font-semibold text-brand-ink opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+            <span className="text-xs font-semibold text-brand-ink opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100 transition-opacity shrink-0">
               {actionLabel}
             </span>
           )}

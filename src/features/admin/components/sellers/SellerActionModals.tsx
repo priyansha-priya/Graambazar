@@ -250,7 +250,7 @@ export const SellerGovernanceModal: React.FC<SellerGovernanceModalProps> = ({
                     setReason(preset);
                     setErrorMsg('');
                   }}
-                  className="text-[11px] px-2.5 py-1 rounded-full bg-page border border-line text-ink-muted hover:border-brand hover:text-brand-ink transition-colors cursor-pointer"
+                  className="text-xs px-2.5 py-1 rounded-full bg-page border border-line text-ink-muted hover:border-brand hover:text-brand-ink transition-colors cursor-pointer"
                 >
                   {preset}
                 </button>
@@ -361,7 +361,7 @@ export const DocumentReviewModal: React.FC<DocumentReviewModalProps> = ({
       <div className="space-y-4 text-left text-xs">
         <div className="p-3 bg-page border border-line rounded-xl space-y-1">
           <p className="font-bold text-ink">{document.label}</p>
-          <p className="font-mono text-[11px] text-ink-muted">
+          <p className="font-mono text-xs text-ink-muted">
             File: {document.fileName} • Number: {document.documentNumberMasked}
           </p>
         </div>
@@ -453,18 +453,18 @@ export const SellerKycDocPreviewModal: React.FC<SellerKycDocPreviewModalProps> =
       aria-modal="true"
     >
       <div
-        className="bg-card w-full max-w-3xl max-h-[calc(100dvh-1.5rem)] sm:max-h-[90dvh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-700"
+        className="bg-card w-full max-w-3xl max-h-[calc(100dvh-1.5rem)] sm:max-h-[90dvh] rounded-2xl shadow-lg flex flex-col overflow-hidden border border-slate-700"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Bar */}
         <div className="shrink-0 bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-brand flex items-center justify-center">
               <ShieldCheck className="w-4 h-4 text-white" />
             </div>
             <div>
               <h3 className="text-sm font-bold">{document.label}</h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs text-slate-400">
                 {seller.name} • {document.fileName}
               </p>
             </div>
@@ -472,7 +472,7 @@ export const SellerKycDocPreviewModal: React.FC<SellerKycDocPreviewModalProps> =
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -561,26 +561,26 @@ export const SellerKycDocPreviewModal: React.FC<SellerKycDocPreviewModalProps> =
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 rounded-xl bg-page border border-line">
-                <p className="text-[10px] uppercase text-ink-muted">Masked Number</p>
+                <p className="text-xs uppercase text-ink-muted">Masked Number</p>
                 <p className="font-mono font-black text-sm text-ink mt-0.5">
                   {document.documentNumberMasked}
                 </p>
               </div>
               <div className="p-3 rounded-xl bg-page border border-line">
-                <p className="text-[10px] uppercase text-ink-muted">File Name</p>
-                <p className="font-mono text-[11px] font-semibold text-ink mt-0.5 truncate">
+                <p className="text-xs uppercase text-ink-muted">File Name</p>
+                <p className="font-mono text-xs font-semibold text-ink mt-0.5 truncate">
                   {document.fileName}
                 </p>
               </div>
               <div className="p-3 rounded-xl bg-page border border-line">
-                <p className="text-[10px] uppercase text-ink-muted">Business / Proprietor</p>
+                <p className="text-xs uppercase text-ink-muted">Business / Proprietor</p>
                 <p className="font-bold text-ink mt-0.5">{seller.name}</p>
-                <p className="text-[11px] text-ink-muted">{seller.ownerName}</p>
+                <p className="text-xs text-ink-muted">{seller.ownerName}</p>
               </div>
               <div className="p-3 rounded-xl bg-page border border-line">
-                <p className="text-[10px] uppercase text-ink-muted">Registered Location</p>
+                <p className="text-xs uppercase text-ink-muted">Registered Location</p>
                 <p className="font-bold text-ink mt-0.5">{seller.villageName} · {seller.pinCode}</p>
-                <p className="text-[11px] text-ink-muted">
+                <p className="text-xs text-ink-muted">
                   {seller.district || 'Unnao'}, {seller.state || 'UP'} {seller.pinCode || ''}
                 </p>
               </div>

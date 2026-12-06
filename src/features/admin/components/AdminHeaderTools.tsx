@@ -213,7 +213,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
       >
         <Search className="w-3.5 h-3.5 text-brand-ink" />
         <span className="hidden lg:inline">Quick Search...</span>
-        <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-semibold bg-card border border-line rounded text-ink-muted">
+        <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-xs font-semibold bg-card border border-line rounded text-ink-muted">
           ⌘K
         </kbd>
       </button>
@@ -228,20 +228,20 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
         >
           <Bell className="w-4 h-4" />
           {totalAlerts > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-error-fill text-white text-[10px] font-bold flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-error-fill text-white text-xs font-bold flex items-center justify-center">
               {totalAlerts}
             </span>
           )}
         </button>
 
         {isBellOpen && (
-          <div className="absolute right-0 mt-2 w-80 bg-card border border-line rounded-2xl shadow-xl overflow-hidden z-50 animate-fade-in text-left">
+          <div className="popover-in absolute right-0 mt-2 w-80 bg-card border border-line rounded-2xl shadow-lg overflow-hidden z-50 text-left">
             <div className="px-4 py-3 bg-page border-b border-line flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-warning" />
                 <span className="text-xs font-bold text-ink">Admin Action Queue</span>
               </div>
-              <span className="text-[11px] font-semibold text-ink-muted">{totalAlerts} pending</span>
+              <span className="text-xs font-semibold text-ink-muted">{totalAlerts} pending</span>
             </div>
 
             <div className="p-2 max-h-80 overflow-y-auto divide-y divide-line">
@@ -260,12 +260,12 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
                     }}
                     className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-page transition-colors cursor-pointer text-left"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-page border border-line flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-xl bg-page border border-line flex items-center justify-center shrink-0">
                       {alert.icon}
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold text-ink">{alert.title}</p>
-                      <p className="text-[11px] text-ink-muted">{alert.subtitle}</p>
+                      <p className="text-xs text-ink-muted">{alert.subtitle}</p>
                     </div>
                     <ArrowRight className="w-3.5 h-3.5 text-ink-subtle mt-1 shrink-0" />
                   </button>
@@ -288,7 +288,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
             aria-label="Global Admin Search"
           >
             <div
-              className="w-full max-w-lg max-h-[calc(100dvh-5.5rem)] bg-card rounded-2xl border border-line shadow-2xl flex flex-col overflow-hidden text-left"
+              className="w-full max-w-lg max-h-[calc(100dvh-5.5rem)] bg-card rounded-2xl border border-line shadow-lg flex flex-col overflow-hidden text-left"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="shrink-0 flex items-center gap-2.5 px-4 py-3 border-b border-line">
@@ -304,7 +304,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
                 <button
                   type="button"
                   onClick={() => setIsSearchOpen(false)}
-                  className="p-1 text-ink-muted hover:text-ink rounded-lg cursor-pointer"
+                  className="p-1 text-ink-muted hover:text-ink rounded-xl cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -328,7 +328,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
                       className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-page transition-colors cursor-pointer text-left"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-7 h-7 rounded-lg bg-brand-soft text-brand-ink flex items-center justify-center shrink-0">
+                        <span className="w-7 h-7 rounded-xl bg-brand-soft text-brand-ink flex items-center justify-center shrink-0">
                           {res.category === 'Seller' ? (
                             <Store className="w-3.5 h-3.5" />
                           ) : res.category === 'Customer' ? (
@@ -339,10 +339,10 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
                         </span>
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-ink truncate">{res.title}</p>
-                          <p className="text-[11px] text-ink-muted truncate">{res.subtitle}</p>
+                          <p className="text-xs text-ink-muted truncate">{res.subtitle}</p>
                         </div>
                       </div>
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted shrink-0">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted shrink-0">
                         {res.category === 'Seller' ? 'Partner' : res.category}
                       </span>
                     </button>

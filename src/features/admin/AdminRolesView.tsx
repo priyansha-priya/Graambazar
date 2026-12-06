@@ -259,7 +259,7 @@ export const AdminRolesView: React.FC = () => {
 
       {activeTab === 'USERS' && (
         <div className="bg-card rounded-2xl border border-line overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto scroll-shadow-x">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-page border-b border-line text-xs font-bold uppercase tracking-wider text-ink-muted">
@@ -341,7 +341,7 @@ export const AdminRolesView: React.FC = () => {
             )}
           </div>
 
-          <div className="overflow-x-auto border border-line rounded-xl">
+          <div className="overflow-x-auto scroll-shadow-x border border-line rounded-xl">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-page border-b border-line text-xs font-bold uppercase tracking-wider text-ink-muted">
