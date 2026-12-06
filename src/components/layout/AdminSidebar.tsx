@@ -119,16 +119,19 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     pendingPayoutsCount,
     flaggedReviewsCount,
     hasPermission,
+    sellers,
   } = useAdmin();
   const { profiles: safetyProfiles } = useSafety();
 
-  // Server safety records (/api/safety/profiles) that need action.
+  // Server safety records (/api/safety/profiles) that need action. The server also lists each
+  // profile again under old seller ids (legacySellerAliases.ts), so count real store slugs only.
   const safetyActionCount = useMemo(
     () =>
-      Object.values(safetyProfiles).filter(
-        (p) => computeSellerSafetyMetrics(p).badgeLevel === 'ACTION_REQUIRED'
-      ).length,
-    [safetyProfiles]
+      sellers.filter((s) => {
+        const profile = safetyProfiles[s.id];
+        return profile ? computeSellerSafetyMetrics(profile).badgeLevel === 'ACTION_REQUIRED' : false;
+      }).length,
+    [sellers, safetyProfiles]
   );
 
   const isAnyMasterActive = MASTER_VIEW_KEYS.includes(currentView);

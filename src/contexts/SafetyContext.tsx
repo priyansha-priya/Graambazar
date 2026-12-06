@@ -37,13 +37,12 @@ type SafetyAssessment = {
 type ExamReview = { id: string; pickedIndex: number; correctIndex: number; correctAnswer: string; explanation: string; isCorrect: boolean }[];
 
 /**
- * Food or grocery track: the followed real store's section (`allSellers`), else the server
- * profile's track, else grocery.
+ * Track for a store without a server safety profile yet (callers use the profile's own track
+ * when there is one): the followed real store's section (`allSellers`), else grocery.
  */
-function resolveSellerTrack(sellerId: string, sellers: Seller[], profile?: SellerSafetyProfile): SellerSafetyTrack {
+function resolveSellerTrack(sellerId: string, sellers: Seller[]): SellerSafetyTrack {
   const found = sellers.find((s) => s.id === sellerId);
-  if (found) return found.primaryVertical === 'FOOD' ? 'FOOD' : 'GROCERY';
-  return profile?.track ?? 'GROCERY';
+  return found?.primaryVertical === 'FOOD' ? 'FOOD' : 'GROCERY';
 }
 
 export function computeSellerSafetyMetrics(profile: SellerSafetyProfile): ComputedSellerSafetyMetrics {
