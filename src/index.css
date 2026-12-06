@@ -10,11 +10,30 @@
 }
 
 /* Tabular digits app-wide: ₹ prices, ETAs, timers and counts keep the same width, so values
-   don't jump as they update. */
+   don't jump as they update. No grey flash on tap: every control has its own pressed state. */
 body {
   background-color: var(--tz-background);
   color: var(--tz-text-primary);
   font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Phones zoom the page into any field under 16 px; keep fields at 16 px there. */
+@media (max-width: 639px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* Tapping buttons and links never starts a text selection. */
+button,
+[role='button'],
+[role='tab'] {
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
 }
 
 /* Headings and brand display text use Plus Jakarta Sans; body and UI text use Inter. */

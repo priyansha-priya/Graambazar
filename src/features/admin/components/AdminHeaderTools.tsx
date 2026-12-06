@@ -299,7 +299,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search partners, customers, order IDs, products, cities, or pincodes..."
-                  className="flex-1 text-sm text-ink placeholder-ink-subtle outline-none bg-transparent"
+                  className="min-w-0 flex-1 text-sm text-ink placeholder-ink-subtle outline-none bg-transparent"
                 />
                 <button
                   type="button"

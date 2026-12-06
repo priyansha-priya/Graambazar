@@ -195,7 +195,7 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
                   maxLength={6}
                   placeholder="6-digit pincode"
                   autoComplete="postal-code"
-                  className="flex-1 h-11 rounded-xl border border-line bg-page px-3 text-sm placeholder-ink-subtle focus:outline-none focus:border-brand"
+                  className="min-w-0 flex-1 h-11 rounded-xl border border-line bg-page px-3 text-sm placeholder-ink-subtle focus:outline-none focus:border-brand"
                 />
                 <Button type="submit" variant="primary" disabled={busy}>
                   {checking && workingId === null && !locating ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Check'}
