@@ -1,7 +1,10 @@
-import React, { ReactNode, useEffect, useRef } from 'react';
+import React, { ReactNode, useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { lockBodyScroll } from '../../utils/scrollLock';
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -27,20 +30,47 @@ export const Modal: React.FC<ModalProps> = ({
 }) => {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
 
+  // Like Sheet: focus moves into the dialog, Tab stays inside it, and focus goes back to the
+  // control that opened it. Keys are handled only while this is the top dialog.
   useEffect(() => {
     if (!isOpen) return;
 
+    const opener = document.activeElement as HTMLElement | null;
     const unlockScroll = lockBodyScroll();
+    panelRef.current?.focus();
     const handleKeyDown = (e: KeyboardEvent) => {
+      const modals = document.querySelectorAll('[aria-modal="true"]');
+      if (modals[modals.length - 1] !== dialogRef.current) return;
       if (e.key === 'Escape') {
         onCloseRef.current();
+        return;
+      }
+      const panel = panelRef.current;
+      if (e.key !== 'Tab' || !panel) return;
+      const items = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)];
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!panel.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       unlockScroll();
       window.removeEventListener('keydown', handleKeyDown);
+      if (opener?.isConnected) opener.focus();
     };
   }, [isOpen]);
 
@@ -58,8 +88,10 @@ export const Modal: React.FC<ModalProps> = ({
       className={`fixed inset-0 z-50 flex justify-center overflow-hidden sm:items-center sm:p-6 ${
         mobileSheet ? 'items-end' : 'items-center p-3'
       }`}
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
+      aria-labelledby={titleId}
     >
       {/* Backdrop */}
       <div
@@ -69,14 +101,16 @@ export const Modal: React.FC<ModalProps> = ({
 
       {/* Modal Dialog Card */}
       <div
-        className={`relative w-full ${sizeClasses[size]} bg-card shadow-2xl border-line overflow-hidden z-10 flex flex-col sm:rounded-2xl sm:border sm:max-h-[90dvh] ${
+        ref={panelRef}
+        tabIndex={-1}
+        className={`relative w-full ${sizeClasses[size]} bg-card shadow-2xl border-line overflow-hidden z-10 flex flex-col outline-none sm:rounded-2xl sm:border sm:max-h-[90dvh] ${
           mobileSheet ? 'sheet-panel rounded-t-2xl border-t max-h-[92dvh]' : 'rounded-2xl border max-h-[calc(100dvh-1.5rem)]'
         }`}
       >
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-line bg-page">
           <div className="min-w-0 text-left">
-            <h3 className="text-base sm:text-lg font-bold text-ink leading-6 truncate">
+            <h3 id={titleId} className="text-base sm:text-lg font-bold text-ink leading-6 truncate">
               {title}
             </h3>
             {description && (

@@ -180,7 +180,7 @@ export const CartView: React.FC<CartViewProps> = ({
       </div>
       <OtherCarts carts={otherCarts} onOpen={onSwitchVertical} />
 
-      <PayBar quote={quote} loading={loading} className="lg:hidden">
+      <PayBar quote={quote} loading={loading} cardFromSm className="lg:hidden">
         <Button variant="primary" className="min-w-0 flex-1" disabled={!canCheckout} onClick={onProceedToCheckout}>
           Checkout
         </Button>
@@ -211,7 +211,8 @@ export const PayBar: React.FC<{
     <div className="min-w-0 shrink-0" aria-live="polite">
       <p className="text-xs font-semibold text-ink-muted">To pay</p>
       <p className={`text-lg font-bold leading-tight text-ink tabular-nums transition-opacity ${loading ? 'opacity-50' : ''}`}>
-        {quote ? formatINR(quote.totalPaise) : loading ? <InlineSkeleton /> : '—'}
+        {/* Only a total the server priced: an unserved address has none (its reason shows above). */}
+        {quote?.serviceable ? formatINR(quote.totalPaise) : loading && !quote ? <InlineSkeleton /> : '—'}
       </p>
     </div>
     {children}
@@ -289,7 +290,7 @@ export const QuoteSummary: React.FC<{
   if (!quote) return <BillSkeleton />;
   // Display only: how far the items are towards the server's free-delivery amount.
   const remaining = quote.freeDeliveryRemainingPaise;
-  const progress = remaining > 0 ? quote.itemSubtotalPaise / (quote.itemSubtotalPaise + remaining) : 0;
+  const progress = remaining > 0 && quote.serviceable ? quote.itemSubtotalPaise / (quote.itemSubtotalPaise + remaining) : 0;
   return (
     <div className={`transition-opacity duration-[var(--tz-dur-base)] ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
       {quote.cartProblems.map((problem) => (
@@ -298,6 +299,8 @@ export const QuoteSummary: React.FC<{
           {problem}
         </p>
       ))}
+      {/* An unserved address gets no bill from the server: only its reason above, never ₹0. */}
+      {quote.serviceable && (
       <dl className="mt-3 space-y-2 text-sm text-ink">
         <div className="flex justify-between gap-3">
           <dt className="text-ink-muted">Items</dt>
@@ -316,6 +319,7 @@ export const QuoteSummary: React.FC<{
           <dd className="tabular-nums">{formatINR(quote.totalPaise)}</dd>
         </div>
       </dl>
+      )}
       {(remaining > 0 || quote.nudges.length > 0) && (
         <div className="mt-3 space-y-2 rounded-xl bg-brand-soft p-3 text-sm font-medium text-brand-ink">
           {remaining > 0 && (

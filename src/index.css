@@ -31,12 +31,15 @@ body {
 }
 
 /* Tapping buttons and tabs never starts a text selection. Not [role='button']: those are rows and
-   cards (admin orders, store cards) whose text people copy. */
-button,
-[role='tab'] {
-  -webkit-user-select: none;
-  user-select: none;
-  touch-action: manipulation;
+   cards (admin orders, store cards) whose text people copy. In the base layer, so a card that is a
+   real <button> can opt back in with the `select-text` utility (e.g. order cards). */
+@layer base {
+  button,
+  [role='tab'] {
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
 }
 
 /* Headings and brand display text use Plus Jakarta Sans; body and UI text use Inter. */
