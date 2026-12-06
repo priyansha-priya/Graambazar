@@ -215,6 +215,12 @@ town or village. This repo is the React app; the API lives in the separate `back
       account's area, else its home (Google sign-in keeps it in sessionStorage `tazgo_landing`).
       `authLoading` and `storesLoading` stay true until the new account's profile and stores arrive.
       A partner who wants to shop uses a separate customer account (different email and mobile)
+- [x] **Customer UI refresh** (refinement, same tokens and API; rules in `DESIGN.md`): portal `Sheet`
+      and `Modal mobileSheet` with focus handling, 44 px targets, motion tokens and reduced motion;
+      browse (two-up tabs, quick category grid and rails, square product cards, sticky menu chips,
+      `CartBar`); cart and checkout (`PayBar` with the server total, free-delivery progress, address
+      picker as a bottom sheet); My Orders, tracking (server status band, current step) and the
+      customer drawer (server labels, 12 px minimum text); worst-case long names hold at 360 px
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt
