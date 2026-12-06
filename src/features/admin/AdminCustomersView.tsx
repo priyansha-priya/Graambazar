@@ -92,10 +92,12 @@ export const AdminCustomersView: React.FC = () => {
   }, [searchQuery, cityFilter, statusFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredCustomers.length / PAGE_SIZE));
+  // An action or reload can shorten the list; never show a page past the end.
+  const safePage = Math.min(currentPage, totalPages);
   const paginatedCustomers = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
+    const start = (safePage - 1) * PAGE_SIZE;
     return filteredCustomers.slice(start, start + PAGE_SIZE);
-  }, [filteredCustomers, currentPage]);
+  }, [filteredCustomers, safePage]);
 
   const totalSpendPaise = customers.reduce((sum, c) => sum + c.totalSpendPaise, 0);
   const activeCount = customers.filter((c) => c.status === 'ACTIVE').length;
@@ -435,7 +437,7 @@ export const AdminCustomersView: React.FC = () => {
 
             <Pagination
               inCard
-              currentPage={currentPage}
+              currentPage={safePage}
               totalPages={totalPages}
               totalRecords={filteredCustomers.length}
               pageSize={PAGE_SIZE}

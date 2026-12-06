@@ -387,10 +387,12 @@ export const AdminSellerDirectoryView: React.FC = () => {
   ]);
 
   const totalPages = Math.max(1, Math.ceil(filteredSellers.length / PAGE_SIZE));
+  // An action or reload can shorten the list; never show a page past the end.
+  const safePage = Math.min(currentPage, totalPages);
   const paginatedSellers = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
+    const start = (safePage - 1) * PAGE_SIZE;
     return filteredSellers.slice(start, start + PAGE_SIZE);
-  }, [filteredSellers, currentPage]);
+  }, [filteredSellers, safePage]);
 
   // Governance modal submission
   const handleConfirmGovernance = (
@@ -1007,7 +1009,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
 
             <Pagination
               inCard
-              currentPage={currentPage}
+              currentPage={safePage}
               totalPages={totalPages}
               totalRecords={filteredSellers.length}
               pageSize={PAGE_SIZE}
