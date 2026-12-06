@@ -38,6 +38,8 @@ export interface ProfileNotice {
 export interface ProfileScreenProps {
   /** Message to show on arrival (e.g. back from the email change link). */
   notice?: ProfileNotice | null;
+  /** Return to partner registration after adding its required mobile number. */
+  onPhoneSaved?: () => void;
   onBack: () => void;
   /** Called when nobody is signed in (e.g. the session ended). */
   onRequireLogin: () => void;
@@ -90,7 +92,7 @@ const Notice: React.FC<{ tone: 'success' | 'error' | 'info'; children: React.Rea
 type Status = { tone: 'success' | 'error' | 'info'; text: string } | null;
 
 /** Profile & account settings: name, photo, email, mobile number and password. */
-export const ProfileScreen: React.FC<ProfileScreenProps> = ({ notice, onBack, onRequireLogin }) => {
+export const ProfileScreen: React.FC<ProfileScreenProps> = ({ notice, onPhoneSaved, onBack, onRequireLogin }) => {
   const { authUser, authLoading, reloadAccount } = useAuth();
   const [profile, setProfile] = useState<ProfileSummary | null>(null);
   const [features, setFeatures] = useState<ProfileFeatures | null>(null);
@@ -185,7 +187,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ notice, onBack, on
             )}
             <PhotoSection profile={profile} features={features} onChanged={refreshAll} />
             <NameSection profile={profile} onChanged={refreshAll} />
-            <PhoneSection profile={profile} phoneOtp={features.phoneOtp} onChanged={refreshAll} onReload={load} />
+            <PhoneSection
+              profile={profile}
+              phoneOtp={features.phoneOtp}
+              onChanged={refreshAll}
+              onReload={load}
+              onPhoneSaved={onPhoneSaved}
+            />
             <EmailSection profile={profile} features={features} />
             <PasswordSection profile={profile} phoneOtp={features.phoneOtp} onChanged={refreshAll} />
           </>
@@ -348,7 +356,9 @@ const PhoneSection: React.FC<{
   onChanged: () => Promise<void>;
   /** After a save without OTP (the account is already reloaded): reload this page only. */
   onReload: () => Promise<void>;
-}> = ({ profile, phoneOtp, onChanged, onReload }) => {
+  /** Resume the page that sent the user here after a successful save. */
+  onPhoneSaved?: () => void;
+}> = ({ profile, phoneOtp, onChanged, onReload, onPhoneSaved }) => {
   const { savePhoneNumber } = useAuth();
   const [editing, setEditing] = useState(false);
   const [status, setStatus] = useState<Status>(null);
@@ -376,6 +386,7 @@ const PhoneSection: React.FC<{
       setEditing(false);
       setMobile('');
       setStatus({ tone: 'success', text: 'Mobile number saved.' });
+      onPhoneSaved?.();
     } catch (e) {
       setMobileError(errorText(e, 'Unable to save your mobile number right now.'));
     } finally {
@@ -428,10 +439,11 @@ const PhoneSection: React.FC<{
             mobileLabel={profile.phoneNumber ? 'New mobile number' : 'Mobile number'}
             currentMobile={profile.phoneNumber}
             verifyLabel="Verify & save"
-            onVerified={() => {
+            onVerified={async () => {
               setEditing(false);
               setStatus({ tone: 'success', text: 'Mobile number updated.' });
-              void onChanged();
+              await onChanged();
+              onPhoneSaved?.();
             }}
           />
           <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
