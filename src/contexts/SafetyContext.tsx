@@ -4,7 +4,6 @@
  */
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { MOCK_SELLERS } from '../constants/mockData';
 import { getTrainingModulesForTrack } from '../constants/safetyData';
 import {
   AdminInspectionAudit,
@@ -37,9 +36,12 @@ type SafetyAssessment = {
 };
 type ExamReview = { id: string; pickedIndex: number; correctIndex: number; correctAnswer: string; explanation: string; isCorrect: boolean }[];
 
-/** Food or grocery track, from the seller list (which includes the real store being followed). */
-function resolveSellerTrack(sellerId: string, sellers: Seller[] = MOCK_SELLERS): SellerSafetyTrack {
-  const found = sellers.find((s) => s.id === sellerId) ?? MOCK_SELLERS.find((s) => s.id === sellerId);
+/**
+ * Track for a store without a server safety profile yet (callers use the profile's own track
+ * when there is one): the followed real store's section (`allSellers`), else grocery.
+ */
+function resolveSellerTrack(sellerId: string, sellers: Seller[]): SellerSafetyTrack {
+  const found = sellers.find((s) => s.id === sellerId);
   return found?.primaryVertical === 'FOOD' ? 'FOOD' : 'GROCERY';
 }
 

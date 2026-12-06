@@ -57,7 +57,7 @@ function playNewOrderSound() {
 
 export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { authUser, authLoading } = useAuth();
-  const { isBuzzerEnabled, followStore, clearStore, activeSeller } = useSeller();
+  const { isBuzzerEnabled, followStore, clearStore, currentSeller } = useSeller();
   const userId = authUser?.uid ?? null;
 
   const [stores, setStores] = useState<ManagedStore[]>([]);
@@ -124,13 +124,13 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
   useEffect(() => {
     if (authLoading || storesLoading) return;
     if (store) {
-      if (activeSeller.id !== store.id || activeSeller.isPaused !== store.isPaused || activeSeller.publicName !== store.name) {
+      if (currentSeller?.id !== store.id || currentSeller.isPaused !== store.isPaused || currentSeller.publicName !== store.name) {
         followStore(store);
       }
     } else {
       clearStore();
     }
-  }, [store, authLoading, storesLoading, activeSeller.id, activeSeller.isPaused, activeSeller.publicName, followStore, clearStore]);
+  }, [store, authLoading, storesLoading, currentSeller?.id, currentSeller?.isPaused, currentSeller?.publicName, followStore, clearStore]);
 
   const selectStore = useCallback((id: string) => {
     setStoreId(id);

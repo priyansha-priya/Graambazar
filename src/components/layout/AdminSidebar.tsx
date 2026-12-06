@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { lockBodyScroll } from '../../utils/scrollLock';
 import {
   LayoutDashboard,
@@ -47,8 +47,7 @@ import {
 import { PortalViewSwitch } from './PortalViewSwitch';
 import type { UserPortalRole } from '../../routing/routes';
 import { useAdmin } from '../../contexts/AdminContext';
-import { useSafety } from '../../contexts/SafetyContext';
-import { MOCK_SELLERS } from '../../constants/mockData';
+import { computeSellerSafetyMetrics, useSafety } from '../../contexts/SafetyContext';
 import { AdminModuleKey, AdminRole } from '../../types/admin';
 
 export type AdminViewType = AdminModuleKey;
@@ -120,12 +119,20 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     pendingPayoutsCount,
     flaggedReviewsCount,
     hasPermission,
+    sellers,
   } = useAdmin();
-  const { getSellerMetrics } = useSafety();
+  const { profiles: safetyProfiles } = useSafety();
 
-  const safetyActionCount = MOCK_SELLERS.filter(
-    (s) => getSellerMetrics(s.id).badgeLevel === 'ACTION_REQUIRED'
-  ).length;
+  // Server safety records (/api/safety/profiles) that need action. The server also lists each
+  // profile again under old seller ids (legacySellerAliases.ts), so count real store slugs only.
+  const safetyActionCount = useMemo(
+    () =>
+      sellers.filter((s) => {
+        const profile = safetyProfiles[s.id];
+        return profile ? computeSellerSafetyMetrics(profile).badgeLevel === 'ACTION_REQUIRED' : false;
+      }).length,
+    [sellers, safetyProfiles]
+  );
 
   const isAnyMasterActive = MASTER_VIEW_KEYS.includes(currentView);
 

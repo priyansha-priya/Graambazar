@@ -25,20 +25,52 @@ import {
   Check,
   XCircle,
   Lightbulb,
+  Loader2,
 } from 'lucide-react';
 import { useSeller } from '../../contexts/SellerContext';
 import { useSellerOrders } from '../../contexts/SellerOrdersContext';
 import { useSafety } from '../../contexts/SafetyContext';
 import { getTrainingModulesForTrack } from '../../constants/safetyData';
 import { SafetyExamAttempt } from '../../types/safety';
+import type { Seller } from '../../types/merchant';
 import { formatDateTime } from '../../utils/dates';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
+import { BecomePartnerButton } from '../partnerSignup/BecomePartnerButton';
 
 type SafetyTab = 'OVERVIEW' | 'TRAINING' | 'CHECKLIST' | 'EXAM';
 
+/**
+ * Safety & Quality for the signed-in partner's real store only. While the stores load, and until
+ * SellerContext has followed the chosen store, nothing can be read or submitted.
+ */
 export const SellerSafetyQualityView: React.FC = () => {
-  const { activeSeller } = useSeller();
+  const { currentSeller } = useSeller();
+  const { store, storesLoading } = useSellerOrders();
+
+  if (!store && !storesLoading) {
+    return (
+      <div className="bg-card rounded-2xl border border-line p-8 text-center space-y-2">
+        <Store className="w-8 h-8 mx-auto text-ink-subtle" />
+        <p className="text-sm font-bold text-ink">No store yet</p>
+        <p className="text-xs text-ink-muted">Safety training, daily checklists and the certificate appear here once you have a Tazgo store.</p>
+        <BecomePartnerButton className="mt-3" />
+      </div>
+    );
+  }
+
+  if (!store || !currentSeller || currentSeller.id !== store.id) {
+    return (
+      <div className="flex items-center justify-center gap-2 py-20 text-sm text-ink-muted" role="status">
+        <Loader2 className="w-4 h-4 animate-spin" /> Loading your store…
+      </div>
+    );
+  }
+
+  return <SafetyBody seller={currentSeller} />;
+};
+
+const SafetyBody: React.FC<{ seller: Seller }> = ({ seller: activeSeller }) => {
   // The real stores this user manages (the same choice as the other seller screens).
   const { stores, store, selectStore } = useSellerOrders();
   const {
