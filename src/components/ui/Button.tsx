@@ -44,7 +44,7 @@ export const Button: React.FC<ButtonProps> = ({
     secondary:
       'bg-card hover:bg-page active:bg-surface-muted text-ink border border-line',
     outline:
-      'bg-transparent hover:bg-brand-soft text-brand-ink border-1.5 border-brand',
+      'bg-transparent hover:bg-brand-soft text-brand-ink border-[1.5px] border-brand',
     destructive:
       'bg-error-fill hover:brightness-90 active:brightness-[0.8] text-white shadow-sm',
     ghost:

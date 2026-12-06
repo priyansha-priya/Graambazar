@@ -70,9 +70,11 @@ export const Sheet: React.FC<SheetProps> = ({ onClose, label, className = '', ch
         aria-label={label}
         tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
-        className={`sheet-panel w-full max-w-lg rounded-t-2xl bg-card text-left shadow-lg outline-none pb-[env(safe-area-inset-bottom)] sm:rounded-2xl sm:pb-0 ${className}`}
+        className={`sheet-panel w-full max-w-lg rounded-t-2xl bg-card text-left shadow-lg outline-none sm:rounded-2xl ${className}`}
       >
         {children}
+        {/* Room for the home indicator on notched phones, added to the caller's own padding. */}
+        <div aria-hidden="true" className="h-[env(safe-area-inset-bottom)] shrink-0 sm:hidden" />
       </section>
     </div>,
     document.body,

@@ -130,6 +130,23 @@ export const AddressForm: React.FC<AddressFormProps> = ({ address, defaultPincod
 
   return (
     <form onSubmit={(event) => void submit(event)} className="space-y-3 text-sm text-ink" noValidate>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          fullWidth
+          onClick={() => void useGps()}
+          disabled={locating || busy}
+          leftIcon={locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Navigation className="w-4 h-4" />}
+        >
+          {coordinates.latitude !== undefined ? 'Update from my location' : 'Use my current location'}
+        </Button>
+        {coordinates.latitude !== undefined && (
+          <span className="inline-flex items-center gap-1 text-xs text-ink-muted">
+            <MapPin className="w-3 h-3 text-brand-ink" /> GPS position added (helps shops that deliver by distance)
+          </span>
+        )}
+      </div>
       <div role="radiogroup" aria-label="Address type" className="flex gap-2">
         {LABELS.map((label) => (
           <button
@@ -138,7 +155,7 @@ export const AddressForm: React.FC<AddressFormProps> = ({ address, defaultPincod
             role="radio"
             aria-checked={form.addressLabel === label}
             onClick={() => setForm((current) => ({ ...current, addressLabel: label }))}
-            className={`h-9 px-4 rounded-full border text-xs font-semibold cursor-pointer ${
+            className={`h-11 px-4 rounded-full border text-sm font-semibold cursor-pointer transition-colors duration-[var(--tz-dur-fast)] ${
               form.addressLabel === label ? 'bg-brand text-on-brand border-brand' : 'bg-card text-ink-muted border-line hover:border-brand'
             }`}
           >
@@ -192,23 +209,6 @@ export const AddressForm: React.FC<AddressFormProps> = ({ address, defaultPincod
           State
           <input value={form.state} onChange={set('state')} maxLength={100} autoComplete="address-level1" className={inputClass} />
         </label>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => void useGps()}
-          disabled={locating || busy}
-          leftIcon={locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Navigation className="w-4 h-4" />}
-        >
-          {coordinates.latitude !== undefined ? 'Update from my location' : 'Use my current location'}
-        </Button>
-        {coordinates.latitude !== undefined && (
-          <span className="inline-flex items-center gap-1 text-xs text-ink-muted">
-            <MapPin className="w-3 h-3 text-brand-ink" /> GPS position added (helps shops that deliver by distance)
-          </span>
-        )}
       </div>
       {/* Always mounted so screen readers announce the note. */}
       <p role="status" className={gpsNote ? 'text-xs text-ink-muted' : 'sr-only'}>{gpsNote}</p>

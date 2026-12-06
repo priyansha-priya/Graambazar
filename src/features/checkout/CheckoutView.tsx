@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ArrowLeft, Banknote, CreditCard, MapPin, Store } from 'lucide-react';
+import { AlertCircle, Banknote, Check, CreditCard, MapPin, Store } from 'lucide-react';
 import { useCart } from '../../contexts/CartContext';
 import { useLocation } from '../../contexts/LocationContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -8,7 +8,7 @@ import { formatINR } from '../../utils/currency';
 import { AddressSkeleton, InlineSkeleton } from '../../components/feedback/Skeletons';
 import { placeCartOrder } from '../cart/cartApi';
 import { useCartQuote } from '../cart/useCartQuote';
-import { QuoteSummary } from '../cart/CartView';
+import { BackLink, PayBar, QuoteSummary, StoreChangedNotice } from '../cart/CartView';
 
 export interface CheckoutViewProps {
   /** The vertical (home tab) whose cart is checked out. */
@@ -18,6 +18,8 @@ export interface CheckoutViewProps {
   onChooseLocation: () => void;
   onRequireAuth: (verifyPhone?: boolean) => void;
 }
+
+const CARD = 'mt-4 rounded-2xl border border-line bg-card p-4 shadow-xs sm:p-5';
 
 /** Checkout for one vertical's cart: address or pickup, cash on delivery, server total. */
 export const CheckoutView: React.FC<CheckoutViewProps> = ({
@@ -39,7 +41,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
 
   if (!cart) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-10 text-center">
+      <div className="mx-auto max-w-xl py-10 text-center">
         <h1 className="text-xl font-bold text-ink">Your cart is empty</h1>
         <Button variant="primary" className="mt-4" onClick={onBackToCart}>
           Back to cart
@@ -105,48 +107,39 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
     }
   };
 
-  return (
-    <div className="mx-auto max-w-3xl px-4 py-5 pb-28 text-left">
-      <Button variant="secondary" size="sm" leftIcon={<ArrowLeft className="h-4 w-4" />} onClick={onBackToCart}>
-        Back to cart
+  const prompt = (text: string, action: string, onClick: () => void) => (
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning-line bg-warning-soft p-4 text-sm text-warning-ink">
+      <span className="min-w-0 flex-1">{text}</span>
+      <Button variant="outline" size="sm" onClick={onClick}>
+        {action}
       </Button>
-      <h1 className="mt-4 text-2xl font-bold text-ink">Checkout</h1>
-      <p className="text-sm text-ink-muted">
-        {cart.vertical.name} order from <strong>{cart.shop.name}</strong>
+    </div>
+  );
+
+  return (
+    <div className="mx-auto max-w-2xl text-left">
+      <BackLink onClick={onBackToCart}>Back to cart</BackLink>
+      <h1 className="mt-2 text-2xl font-bold text-ink">Checkout</h1>
+      <p className="mt-0.5 break-words text-sm text-ink-muted">
+        {cart.vertical.name} order from <strong className="font-semibold text-ink">{cart.shop.name}</strong>
       </p>
 
-      {!authUser && !authLoading && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-warning-soft p-4 text-sm text-warning-ink">
-          Sign in to place your order. Your cart will be kept.
-          <Button variant="outline" size="sm" onClick={() => onRequireAuth()}>
-            Sign in
-          </Button>
-        </div>
-      )}
-      {authUser && needsPhoneVerification && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-warning-soft p-4 text-sm text-warning-ink">
-          Verify your mobile number to place this order.
-          <Button variant="outline" size="sm" onClick={() => onRequireAuth(true)}>
-            Verify phone
-          </Button>
-        </div>
-      )}
-      {authUser && !needsPhoneVerification && needsPickupPhone && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-warning-soft p-4 text-sm text-warning-ink">
-          Add your mobile number so the shop can reach you about this pickup.
-          <Button variant="outline" size="sm" onClick={() => onRequireAuth(true)}>
-            Add mobile number
-          </Button>
-        </div>
-      )}
+      {!authUser && !authLoading && prompt('Sign in to place your order. Your cart will be kept.', 'Sign in', () => onRequireAuth())}
+      {authUser && needsPhoneVerification && prompt('Verify your mobile number to place this order.', 'Verify phone', () => onRequireAuth(true))}
+      {authUser &&
+        !needsPhoneVerification &&
+        needsPickupPhone &&
+        prompt('Add your mobile number so the shop can reach you about this pickup.', 'Add mobile number', () => onRequireAuth(true))}
 
-      <section className="mt-4 rounded-2xl border border-line bg-card p-4 sm:p-5">
+      <section className={CARD} aria-labelledby="checkout-where">
         {delivery ? (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-bold text-ink">Delivery address</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="checkout-where" className="font-bold text-ink">
+                Delivery address
+              </h2>
               {selectedAddress && (
-                <Button variant="outline" size="sm" leftIcon={<MapPin className="h-4 w-4" />} onClick={onChooseLocation}>
+                <Button variant="ghost" size="sm" leftIcon={<MapPin className="h-4 w-4" />} onClick={onChooseLocation}>
                   Change
                 </Button>
               )}
@@ -158,17 +151,20 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                 {addressError}
               </p>
             ) : selectedAddress ? (
-              <div className="mt-3 rounded-xl border border-brand bg-brand-soft p-3 text-sm">
-                <p className="font-semibold">
-                  {selectedAddress.recipientName} · {selectedAddress.addressLabel}
-                </p>
-                <p>
-                  {selectedAddress.addressLine}, {selectedAddress.city} {selectedAddress.pincode}
-                </p>
-                <p className="text-xs text-ink-muted">+91 {selectedAddress.recipientPhone}</p>
+              <div className="mt-3 flex gap-3 rounded-xl border border-brand bg-brand-soft p-3 text-sm text-ink">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" aria-hidden="true" />
+                <div className="min-w-0 break-words">
+                  <p className="font-semibold">
+                    {selectedAddress.addressLabel} · {selectedAddress.recipientName}
+                  </p>
+                  <p className="mt-0.5">
+                    {selectedAddress.addressLine}, {selectedAddress.city} {selectedAddress.pincode}
+                  </p>
+                  <p className="mt-0.5 text-xs text-ink-muted tabular-nums">+91 {selectedAddress.recipientPhone}</p>
+                </div>
               </div>
             ) : (
-              <div className="mt-3 rounded-xl bg-warning-soft border border-warning-line p-3 text-sm text-warning-ink space-y-2">
+              <div className="mt-3 space-y-3 rounded-xl border border-warning-line bg-warning-soft p-3 text-sm text-warning-ink">
                 <p>
                   {!authUser
                     ? 'Sign in to choose a delivery address.'
@@ -189,51 +185,65 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
           </>
         ) : (
           <>
-            <h2 className="flex items-center gap-1.5 font-bold text-ink">
+            <h2 id="checkout-where" className="flex items-center gap-1.5 font-bold text-ink">
               <Store className="h-4 w-4 text-brand-ink" aria-hidden="true" /> Pickup from the shop
             </h2>
-            <p className="mt-1 text-sm text-ink-muted">Collect your order from {cart.shop.name} when it is ready.</p>
+            <p className="mt-1 break-words text-sm text-ink-muted">Collect your order from {cart.shop.name} when it is ready.</p>
           </>
         )}
-        <label className="mt-4 block text-sm font-medium text-ink">
-          {delivery ? 'Delivery note (optional)' : 'Note for the shop (optional)'}
-          <input
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            maxLength={250}
-            className="mt-1 w-full rounded-lg border border-line px-3 py-2"
-            placeholder={delivery ? 'e.g. Call on arrival' : 'e.g. Less spicy please'}
-          />
+        <label htmlFor="checkout-note" className="mt-4 block text-sm font-semibold text-ink">
+          {delivery ? 'Delivery note' : 'Note for the shop'} <span className="font-normal text-ink-subtle">(optional)</span>
         </label>
+        <input
+          id="checkout-note"
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          maxLength={250}
+          className="mt-1.5 h-11 w-full min-w-0 rounded-xl border border-line bg-page px-3 text-sm text-ink placeholder-ink-subtle focus:border-brand focus:outline-none"
+          placeholder={delivery ? 'e.g. Call on arrival' : 'e.g. Less spicy please'}
+        />
       </section>
 
-      <section className="mt-4 rounded-2xl border border-line bg-card p-4 sm:p-5" aria-label="Payment">
-        <h2 className="font-bold text-ink">Payment</h2>
-        <div className="mt-3 space-y-2" role="radiogroup" aria-label="Payment method">
-          <div role="radio" aria-checked="true" className="flex items-center gap-3 rounded-xl border border-brand bg-brand-soft p-3">
-            <Banknote className="h-5 w-5 text-brand-ink" aria-hidden="true" />
-            <span className="text-sm font-semibold">Cash on {delivery ? 'delivery' : 'pickup'}</span>
+      <section className={CARD} aria-labelledby="checkout-payment">
+        <h2 id="checkout-payment" className="font-bold text-ink">
+          Payment
+        </h2>
+        <div className="mt-3 space-y-2" role="radiogroup" aria-labelledby="checkout-payment">
+          <div role="radio" aria-checked="true" className="flex min-h-14 items-center gap-3 rounded-xl border-2 border-brand bg-brand-soft px-3">
+            <Banknote className="h-5 w-5 shrink-0 text-brand-ink" aria-hidden="true" />
+            <span className="min-w-0 flex-1 text-sm font-semibold text-ink">Cash on {delivery ? 'delivery' : 'pickup'}</span>
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand">
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
           </div>
-          <div role="radio" aria-checked="false" aria-disabled="true" className="flex items-center gap-3 rounded-xl border border-line p-3 opacity-60">
-            <CreditCard className="h-5 w-5 text-ink-muted" aria-hidden="true" />
-            <span className="text-sm font-semibold">Pay online (UPI, cards)</span>
-            <span className="ml-auto rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-bold text-ink-muted">Coming soon</span>
+          <div
+            role="radio"
+            aria-checked="false"
+            aria-disabled="true"
+            className="flex min-h-14 items-center gap-3 rounded-xl border border-line px-3 text-ink-muted"
+          >
+            <CreditCard className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 flex-1 text-sm font-semibold">Pay online (UPI, cards)</span>
+            <span className="shrink-0 rounded-full bg-surface-muted px-2 py-0.5 text-xs font-bold">Coming soon</span>
           </div>
         </div>
       </section>
 
-      <section className="mt-4 rounded-2xl border border-line bg-card p-4 sm:p-5" aria-label="Bill details">
-        <h2 className="font-bold text-ink">Bill details</h2>
-        <ul className="mt-2 divide-y divide-line text-sm">
+      <section className={CARD} aria-labelledby="checkout-bill">
+        <h2 id="checkout-bill" className="font-bold text-ink">
+          Bill details
+        </h2>
+        <ul className="mt-2 divide-y divide-line text-sm text-ink">
           {cart.lines.map((line) => {
             const priced = quote?.lines[line.key];
             return (
-              <li key={line.key} className="flex justify-between gap-3 py-2">
-                <span className="min-w-0">
-                  {line.name} × {line.quantity}
+              <li key={line.key} className="flex justify-between gap-3 py-2.5">
+                <span className="min-w-0 break-words">
+                  {line.name} <span className="text-ink-muted tabular-nums">× {line.quantity}</span>
                   {line.detail && <span className="block text-xs text-ink-muted">{line.detail}</span>}
                   {priced?.problems.map((p) => (
-                    <span key={p} className="block text-xs text-error-ink">
+                    <span key={p} className="mt-1 flex items-start gap-1 text-xs font-semibold text-error-ink">
+                      <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       {p}
                     </span>
                   ))}
@@ -254,23 +264,21 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
           onChooseLocation={onChooseLocation}
         />
         {quote?.storeChanged && (
-          <div className="mt-3 rounded-lg bg-warning-soft p-3 text-sm text-warning-ink">
-            Your address is now served by <strong>{quote.storeChanged.name}</strong>.
-            <Button variant="outline" size="sm" className="mt-2 w-full" onClick={() => setShop(verticalId, quote.storeChanged!)}>
-              Use {quote.storeChanged.name}
-            </Button>
-          </div>
+          <StoreChangedNotice name={quote.storeChanged.name} onUse={() => setShop(verticalId, quote.storeChanged!)} />
         )}
       </section>
 
       {submitError && (
-        <p role="alert" className="mt-4 rounded-lg bg-error-soft p-3 text-sm text-error-ink">
+        <p role="alert" className="mt-4 flex items-start gap-1.5 rounded-xl bg-error-soft p-3 text-sm font-medium text-error-ink">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           {submitError}
         </p>
       )}
-      <Button variant="primary" fullWidth className="mt-4" isLoading={submitting} disabled={!ready || submitting} onClick={() => void placeOrder()}>
-        {quote ? `Place order · ${formatINR(quote.totalPaise)}` : 'Place order'}
-      </Button>
+      <PayBar quote={quote} loading={loading} cardFromSm>
+        <Button variant="primary" className="min-w-0 flex-1" isLoading={submitting} disabled={!ready || submitting} onClick={() => void placeOrder()}>
+          Place order
+        </Button>
+      </PayBar>
     </div>
   );
 };

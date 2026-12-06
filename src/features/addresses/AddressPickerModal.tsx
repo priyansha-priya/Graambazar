@@ -158,6 +158,7 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
       title={view.mode === 'form' ? (view.address ? 'Edit address' : 'Add a delivery address') : copy.title}
       description={view.mode === 'form' ? 'Used for delivery and shared only with the shop delivering your order.' : copy.description}
       size="lg"
+      mobileSheet
     >
       {view.mode === 'form' ? (
         <AddressForm
@@ -182,6 +183,20 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
         <div className="space-y-5 text-sm text-ink">
           {showPincode && (
             <form onSubmit={(event) => void checkPincode(event)} className="space-y-2">
+              {/* The quickest way first: one tap, no typing. */}
+              <Button
+                type="button"
+                variant="outline"
+                fullWidth
+                onClick={() => void useCurrentLocation()}
+                disabled={busy}
+                leftIcon={locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Navigation className="w-4 h-4" />}
+              >
+                {locating ? 'Finding your location…' : 'Use my current location'}
+              </Button>
+              <p className="flex items-center gap-3 py-1 text-xs font-semibold text-ink-subtle" aria-hidden="true">
+                <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
+              </p>
               <label htmlFor="picker-pincode" className="block font-semibold">
                 {purpose === 'signin' ? 'Or check another pincode' : 'Deliver to a pincode'}
               </label>
@@ -201,16 +216,6 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
                   {checking && workingId === null && !locating ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Check'}
                 </Button>
               </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => void useCurrentLocation()}
-                disabled={busy}
-                leftIcon={locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Navigation className="w-4 h-4" />}
-              >
-                {locating ? 'Finding your location…' : 'Use my current location'}
-              </Button>
               {signedIn && (
                 <p className="text-xs text-ink-muted">You will be asked for a full address when you check out.</p>
               )}
@@ -240,18 +245,23 @@ export const AddressPickerModal: React.FC<AddressPickerModalProps> = ({ isOpen, 
                     const selected = location?.savedAddressId === address.id;
                     const otherPincode = purpose === 'checkout' && location?.pincode && location.pincode !== address.pincode;
                     return (
-                      <li key={address.id} className={`rounded-xl border p-3 ${selected ? 'border-brand bg-brand-soft' : 'border-line bg-card'}`}>
+                      <li
+                        key={address.id}
+                        className={`rounded-xl border p-3 transition-colors duration-[var(--tz-dur-fast)] ${
+                          selected ? 'border-brand bg-brand-soft' : 'border-line bg-card hover:border-brand/50'
+                        }`}
+                      >
                         <button
                           type="button"
                           onClick={() => void chooseAddress(address)}
                           disabled={busy}
-                          className="w-full text-left cursor-pointer disabled:cursor-default"
+                          className="min-h-11 w-full text-left cursor-pointer disabled:cursor-default"
                           aria-pressed={selected}
                         >
                           <span className="flex items-center gap-2 font-semibold">
                             <MapPin className="w-4 h-4 text-brand-ink shrink-0" />
                             {address.addressLabel}
-                            {address.isDefault && <span className="text-[10px] font-bold uppercase text-ink-muted">Default</span>}
+                            {address.isDefault && <span className="rounded-full bg-surface-muted px-1.5 py-0.5 text-xs font-semibold text-ink-muted">Default</span>}
                             {selected && <Check className="w-4 h-4 text-brand-ink ml-auto" aria-label="Selected" />}
                             {workingId === address.id && <Loader2 className="w-4 h-4 animate-spin ml-auto" />}
                           </span>

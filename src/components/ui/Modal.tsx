@@ -11,6 +11,8 @@ export interface ModalProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   children: ReactNode;
   footer?: ReactNode;
+  /** Slides up from the bottom edge on phones (centred dialog from 640 px). */
+  mobileSheet?: boolean;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -21,6 +23,7 @@ export const Modal: React.FC<ModalProps> = ({
   size = 'md',
   children,
   footer,
+  mobileSheet = false,
 }) => {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -52,7 +55,9 @@ export const Modal: React.FC<ModalProps> = ({
 
   const modalMarkup = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-hidden"
+      className={`fixed inset-0 z-50 flex justify-center overflow-hidden sm:items-center sm:p-6 ${
+        mobileSheet ? 'items-end' : 'items-center p-3'
+      }`}
       role="dialog"
       aria-modal="true"
     >
@@ -64,7 +69,9 @@ export const Modal: React.FC<ModalProps> = ({
 
       {/* Modal Dialog Card */}
       <div
-        className={`relative w-full ${sizeClasses[size]} bg-card rounded-2xl shadow-2xl border border-line overflow-hidden z-10 flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[90dvh]`}
+        className={`relative w-full ${sizeClasses[size]} bg-card shadow-2xl border-line overflow-hidden z-10 flex flex-col sm:rounded-2xl sm:border sm:max-h-[90dvh] ${
+          mobileSheet ? 'sheet-panel rounded-t-2xl border-t max-h-[92dvh]' : 'rounded-2xl border max-h-[calc(100dvh-1.5rem)]'
+        }`}
       >
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-line bg-page">
@@ -97,6 +104,7 @@ export const Modal: React.FC<ModalProps> = ({
             {footer}
           </div>
         )}
+        {mobileSheet && <div aria-hidden="true" className="h-[env(safe-area-inset-bottom)] shrink-0 sm:hidden" />}
       </div>
     </div>
   );
