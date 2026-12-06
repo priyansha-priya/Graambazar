@@ -26,6 +26,7 @@ import { Select } from '../../components/ui/Select';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { VerticalBadge } from './components/VerticalBadge';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 export const AdminOffersView: React.FC = () => {
   const {
@@ -185,23 +186,19 @@ export const AdminOffersView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-ink flex items-center gap-2">
-            <Tag className="w-6 h-6 text-brand-ink" />
-            Offers, Coupons & Promotions Master
-          </h2>
-          <p className="text-sm text-ink-muted mt-0.5">
-            Create pincode-scoped or vertical-scoped promotional codes with platform or partner funding controls.
-          </p>
-        </div>
-
-        {canManage && (
-          <Button variant="primary" size="md" onClick={() => openModal()} leftIcon={<Plus className="w-4 h-4" />}>
-            Create Coupon
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Offers & coupons"
+        description="Coupon codes for a pincode or a section, funded by the platform or the partner."
+        actions={
+          <>
+            {canManage && (
+              <Button variant="primary" size="sm" onClick={() => openModal()} leftIcon={<Plus className="w-4 h-4" />}>
+                Create Coupon
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {toastMsg && (
         <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
@@ -219,13 +216,13 @@ export const AdminOffersView: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search coupon code or campaign title..."
-            className="w-full h-10 pl-10 pr-4 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand focus:bg-card"
+            className="w-full h-10 pl-10 pr-4 text-base sm:text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand focus:bg-card"
           />
         </div>
         <select
           value={verticalFilter}
           onChange={(e) => setVerticalFilter(e.target.value)}
-          className="h-10 px-3 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer sm:w-56"
+          className="h-10 px-3 text-base sm:text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer sm:w-56"
         >
           <option value="ALL">All Verticals</option>
           {verticalConfigs.map((v) => (

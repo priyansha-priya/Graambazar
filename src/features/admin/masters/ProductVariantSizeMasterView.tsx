@@ -411,7 +411,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
                     productId: '',
                   });
                 }}
-                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 {verticalConfigs.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -430,7 +430,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
                 onChange={(e) =>
                   setForm({ ...form, categoryId: e.target.value, productId: '' })
                 }
-                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 <option value="">Select category...</option>
                 {modalCategories.map((c) => (
@@ -459,7 +459,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
               <select
                 value={form.unitId}
                 onChange={(e) => setForm({ ...form, unitId: e.target.value })}
-                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 {units.map((u) => (
                   <option key={u.id} value={u.id}>

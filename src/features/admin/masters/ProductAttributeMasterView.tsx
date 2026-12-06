@@ -484,7 +484,7 @@ export const ProductAttributeMasterView: React.FC = () => {
                 onChange={(e) =>
                   setForm({ ...form, dataType: e.target.value as AttributeDataType })
                 }
-                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 {DATA_TYPES.map((t) => (
                   <option key={t.value} value={t.value}>

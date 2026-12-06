@@ -27,6 +27,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Drawer } from '../../components/ui/Drawer';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 const WORKFLOW_OPTIONS: { label: string; value: VerticalWorkflowType }[] = [
   { label: 'Food Kitchen Prep (Prep Timers)', value: 'FOOD_KITCHEN' },
@@ -181,24 +182,20 @@ export const AdminVerticalsView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in text-left">
-      {/* Header */}
-      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-ink">Multi-Vertical Scalability Engine</h1>
-            <Badge variant="primary">{verticalConfigs.filter((v) => v.isEnabled).length} / {verticalConfigs.length} Active</Badge>
-          </div>
-          <p className="text-xs text-ink-muted">
-            Add and configure any marketplace vertical (Food, Grocery, Hardware, Electronics, Apparel, Furniture, Agriculture, or future categories) with custom fulfillment workflows and KYC requirements.
-          </p>
-        </div>
-
-        {canManage && (
-          <Button variant="primary" size="sm" onClick={() => setAddOpen(true)} leftIcon={<Plus className="w-4 h-4" />}>
-            Create New Vertical
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Verticals"
+        description="Add and set up marketplace sections (food, grocery, hardware, apparel and more) with their fulfilment steps and KYC needs."
+        badge={<Badge variant="neutral" size="sm">{verticalConfigs.filter((v) => v.isEnabled).length} / {verticalConfigs.length} active</Badge>}
+        actions={
+          <>
+            {canManage && (
+              <Button variant="primary" size="sm" onClick={() => setAddOpen(true)} leftIcon={<Plus className="w-4 h-4" />}>
+                Create New Vertical
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {toastMsg && (
         <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
@@ -425,7 +422,7 @@ export const AdminVerticalsView: React.FC = () => {
               rows={3}
               value={configForm.description}
               onChange={(e) => setConfigForm({ ...configForm, description: e.target.value })}
-              className="w-full p-3 text-sm border border-line rounded-xl focus:outline-none focus:border-brand"
+              className="w-full p-3 text-base sm:text-sm border border-line rounded-xl focus:outline-none focus:border-brand"
             />
           </div>
           <div>

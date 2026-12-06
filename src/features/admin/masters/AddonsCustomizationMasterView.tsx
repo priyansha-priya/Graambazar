@@ -480,7 +480,7 @@ export const AddonsCustomizationMasterView: React.FC = () => {
                     maxSelect: sel === 'SINGLE' ? '1' : form.maxSelect,
                   });
                 }}
-                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 <option value="SINGLE">Single Select (Radio)</option>
                 <option value="MULTIPLE">Multi-Select (Checkboxes)</option>
@@ -586,7 +586,7 @@ export const AddonsCustomizationMasterView: React.FC = () => {
                     value={row.label}
                     onChange={(e) => updateOptionRow(row.id, { label: e.target.value })}
                     placeholder="Option label (e.g., Extra Cheese)"
-                    className="col-span-6 h-9 px-3 bg-card border border-line rounded-xl text-xs outline-none focus:border-brand"
+                    className="col-span-6 h-9 px-3 bg-card border border-line rounded-xl text-base sm:text-xs outline-none focus:border-brand"
                   />
                   <input
                     type="number"
@@ -597,7 +597,7 @@ export const AddonsCustomizationMasterView: React.FC = () => {
                       updateOptionRow(row.id, { priceDeltaInr: e.target.value })
                     }
                     placeholder="₹ extra"
-                    className="col-span-3 h-9 px-3 bg-card border border-line rounded-xl text-xs outline-none focus:border-brand"
+                    className="col-span-3 h-9 px-3 bg-card border border-line rounded-xl text-base sm:text-xs outline-none focus:border-brand"
                   />
                   <label className="col-span-2 inline-flex items-center gap-1 text-xs font-semibold text-ink-muted cursor-pointer">
                     <input

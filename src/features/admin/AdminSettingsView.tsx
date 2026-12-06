@@ -5,7 +5,6 @@
 
 import React, { useState } from 'react';
 import {
-  Settings,
   Save,
   RotateCcw,
   CheckCircle2,
@@ -21,6 +20,7 @@ import { Input } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { VerticalBadge } from './components/VerticalBadge';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 export const AdminSettingsView: React.FC = () => {
   const {
@@ -48,33 +48,29 @@ export const AdminSettingsView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-ink flex items-center gap-2">
-            <Settings className="w-6 h-6 text-brand-ink" />
-            Platform Settings & Global Policies
-          </h2>
-          <p className="text-sm text-ink-muted mt-0.5">
-            Configure Tazgo marketplace identity, support helplines, fulfillment SLAs, and maintenance controls.
-          </p>
-        </div>
-
-        {canManage && (
-          <div className="flex items-center gap-2.5">
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={() => setResetConfirmOpen(true)}
-              leftIcon={<RotateCcw className="w-4 h-4" />}
-            >
-              Reset Demo Data
-            </Button>
-            <Button variant="primary" size="md" onClick={handleSave} leftIcon={<Save className="w-4 h-4" />}>
-              Save Settings
-            </Button>
-          </div>
-        )}
-      </div>
+      <PageHeader
+        title="Platform settings"
+        description="Marketplace name, support helplines, delivery times and maintenance mode."
+        actions={
+          <>
+            {canManage && (
+              <div className="flex items-center gap-2.5">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setResetConfirmOpen(true)}
+                  leftIcon={<RotateCcw className="w-4 h-4" />}
+                >
+                  Reset Demo Data
+                </Button>
+                <Button variant="primary" size="sm" onClick={handleSave} leftIcon={<Save className="w-4 h-4" />}>
+                  Save Settings
+                </Button>
+              </div>
+            )}
+          </>
+        }
+      />
 
       {toastMsg && (
         <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
@@ -258,7 +254,7 @@ export const AdminSettingsView: React.FC = () => {
               disabled={!canManage}
               value={form.maintenanceMessage}
               onChange={(e) => setForm({ ...form, maintenanceMessage: e.target.value })}
-              className="w-full p-3 text-sm border border-line rounded-xl focus:outline-none focus:border-brand disabled:bg-page"
+              className="w-full p-3 text-base sm:text-sm border border-line rounded-xl focus:outline-none focus:border-brand disabled:bg-page"
             />
           </div>
         </div>

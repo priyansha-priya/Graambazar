@@ -38,6 +38,7 @@ import { Select } from '../../components/ui/Select';
 import { Pagination } from '../../components/data-display/Pagination';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { VerticalBadge } from './components/VerticalBadge';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 type ProductTab = 'CATALOG' | 'MODERATION' | 'INVENTORY';
 
@@ -378,29 +379,24 @@ export const AdminProductsView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-ink flex items-center gap-2">
-            <Package className="w-6 h-6 text-brand-ink" />
-            Universal Product, Moderation & Inventory Master
-          </h2>
-          <p className="text-sm text-ink-muted mt-0.5">
-            Manage multi-vertical partner listings, dynamic specifications, SKU variant matrices, moderation approvals, and live stock modes.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <Button variant="secondary" size="md" onClick={handleExportCsv} leftIcon={<Download className="w-4 h-4" />}>
-            Export CSV
-          </Button>
-          {canManage && (
-            <Button variant="primary" size="md" onClick={() => openProductDrawer()} leftIcon={<Plus className="w-4 h-4" />}>
-              Add Universal Product
-            </Button>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        title="Products"
+        description="Partner listings across sections: details, sizes, moderation and stock."
+        actions={
+          <>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <Button variant="secondary" size="sm" onClick={handleExportCsv} leftIcon={<Download className="w-4 h-4" />}>
+                Export CSV
+              </Button>
+              {canManage && (
+                <Button variant="primary" size="sm" onClick={() => openProductDrawer()} leftIcon={<Plus className="w-4 h-4" />}>
+                  Add Universal Product
+                </Button>
+              )}
+            </div>
+          </>
+        }
+      />
 
       {toastMsg && (
         <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
@@ -436,7 +432,7 @@ export const AdminProductsView: React.FC = () => {
                 setCurrentPage(1);
               }}
               placeholder="Search name, SKU, partner..."
-              className="w-full h-10 pl-10 pr-4 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand focus:bg-card"
+              className="w-full h-10 pl-10 pr-4 text-base sm:text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand focus:bg-card"
             />
           </div>
           <select
@@ -445,7 +441,7 @@ export const AdminProductsView: React.FC = () => {
               setVerticalFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="h-10 px-3 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer"
+            className="h-10 px-3 text-base sm:text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer"
           >
             <option value="ALL">All Verticals</option>
             {verticalConfigs.map((v) => (
@@ -458,7 +454,7 @@ export const AdminProductsView: React.FC = () => {
               setSellerFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="h-10 px-3 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer"
+            className="h-10 px-3 text-base sm:text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer"
           >
             <option value="ALL">All Partners</option>
             {sellers.map((s) => (
@@ -471,7 +467,7 @@ export const AdminProductsView: React.FC = () => {
               setModerationFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="h-10 px-3 text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer"
+            className="h-10 px-3 text-base sm:text-sm bg-page border border-line rounded-xl focus:outline-none focus:border-brand cursor-pointer"
           >
             <option value="ALL">All Approval States</option>
             <option value="APPROVED">Approved</option>
@@ -877,21 +873,21 @@ export const AdminProductsView: React.FC = () => {
                   placeholder="Variant (e.g., L / White)"
                   value={newVariantLabel}
                   onChange={(e) => setNewVariantLabel(e.target.value)}
-                  className="sm:col-span-2 h-10 px-3 text-sm bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
+                  className="sm:col-span-2 h-10 px-3 text-base sm:text-sm bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
                 />
                 <input
                   type="number"
                   placeholder="Price ₹"
                   value={newVariantPriceRs}
                   onChange={(e) => setNewVariantPriceRs(e.target.value)}
-                  className="h-10 px-3 text-sm bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
+                  className="h-10 px-3 text-base sm:text-sm bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
                 />
                 <input
                   type="number"
                   placeholder="Stock"
                   value={newVariantStock}
                   onChange={(e) => setNewVariantStock(e.target.value)}
-                  className="h-10 px-3 text-sm bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
+                  className="h-10 px-3 text-base sm:text-sm bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
                 />
               </div>
               <Button variant="secondary" size="sm" onClick={handleAddVariant} leftIcon={<Plus className="w-3.5 h-3.5" />}>
@@ -1036,7 +1032,7 @@ export const AdminProductsView: React.FC = () => {
                 value={modNotes}
                 onChange={(e) => setModNotes(e.target.value)}
                 placeholder="Add approval note or correction checklist for partner..."
-                className="w-full p-3 text-sm border border-line rounded-xl focus:outline-none focus:border-brand"
+                className="w-full p-3 text-base sm:text-sm border border-line rounded-xl focus:outline-none focus:border-brand"
               />
             </div>
           </div>
@@ -1075,7 +1071,7 @@ export const AdminProductsView: React.FC = () => {
                       onChange={(e) =>
                         setVariantStockMap({ ...variantStockMap, [v.id]: Math.max(0, parseInt(e.target.value, 10) || 0) })
                       }
-                      className="w-24 h-10 px-3 text-sm font-bold text-right bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
+                      className="w-24 h-10 px-3 text-base sm:text-sm font-bold text-right bg-card border border-line rounded-xl focus:outline-none focus:border-brand"
                     />
                   </div>
                 ))}

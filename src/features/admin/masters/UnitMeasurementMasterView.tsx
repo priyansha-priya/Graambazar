@@ -486,7 +486,7 @@ export const UnitMeasurementMasterView: React.FC = () => {
                     baseUnit: meta?.defaultBase || '',
                   });
                 }}
-                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 {UNIT_FAMILIES.map((f) => (
                   <option key={f.value} value={f.value}>

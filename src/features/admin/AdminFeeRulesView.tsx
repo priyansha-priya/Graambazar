@@ -24,6 +24,7 @@ import { EmptyState } from '../../components/feedback/EmptyState';
 import { VerticalBadge } from './components/VerticalBadge';
 import { formatINR, rupeesToPaise } from '../../utils/currency';
 import { exportToCsv } from '../../utils/exportCsv';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 export const AdminFeeRulesView: React.FC = () => {
   const {
@@ -144,39 +145,34 @@ export const AdminFeeRulesView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in text-left">
-      {/* Header */}
-      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-ink">Fee Rules & Commission Governance</h1>
-            <Badge variant="primary">Multi-Vertical Tariff Engine</Badge>
-          </div>
-          <p className="text-xs text-ink-muted">
-            Define platform commission rates (basis points) and fixed facilitation fees across any vertical, with Pilot Shadow Mode (commission recorded, not deducted).
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleExportFeeRulesCsv}
-            leftIcon={<Download className="w-3.5 h-3.5" />}
-          >
-            Export CSV
-          </Button>
-          {canManage && (
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => openModal()}
-              leftIcon={<Plus className="w-3.5 h-3.5" />}
-            >
-              Create Fee Rule
-            </Button>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        title="Fee rules"
+        description="Commission (basis points) and fixed fees per section; shadow mode records commission without deducting it."
+        actions={
+          <>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleExportFeeRulesCsv}
+                leftIcon={<Download className="w-3.5 h-3.5" />}
+              >
+                Export CSV
+              </Button>
+              {canManage && (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => openModal()}
+                  leftIcon={<Plus className="w-3.5 h-3.5" />}
+                >
+                  Create Fee Rule
+                </Button>
+              )}
+            </div>
+          </>
+        }
+      />
 
       {toastMsg && (
         <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">

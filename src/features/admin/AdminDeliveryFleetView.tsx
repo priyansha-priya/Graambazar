@@ -18,6 +18,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 export const AdminDeliveryFleetView: React.FC = () => {
   const {
@@ -126,29 +127,24 @@ export const AdminDeliveryFleetView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in text-left">
-      {/* Header */}
-      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h1 className="text-xl font-black text-ink">Delivery Partners &amp; Fleet</h1>
-            <Badge variant="primary">Hybrid Local Logistics</Badge>
-          </div>
-          <p className="text-xs text-ink-muted">
-            Manage shared Tazgo riders alongside partner-managed delivery for nearby and peak-hour fulfillment.
-          </p>
-        </div>
-
-        {canManage && (
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => openModal()}
-            leftIcon={<Plus className="w-3.5 h-3.5" />}
-          >
-            Add Delivery Partner
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Delivery fleet"
+        description="Tazgo riders and partner-managed delivery for nearby and peak-hour orders."
+        actions={
+          <>
+            {canManage && (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => openModal()}
+                leftIcon={<Plus className="w-3.5 h-3.5" />}
+              >
+                Add Delivery Partner
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {toastMsg && (
         <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">

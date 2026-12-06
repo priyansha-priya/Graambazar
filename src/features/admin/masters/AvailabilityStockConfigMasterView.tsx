@@ -540,7 +540,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
                       nextV === 'FOOD' ? 'DAILY_PREP_SLOTS' : 'TRACKED_INVENTORY',
                   });
                 }}
-                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 {verticalConfigs.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -559,7 +559,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
                 onChange={(e) =>
                   setForm({ ...form, categoryId: e.target.value, productId: '' })
                 }
-                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 <option value="">Select category...</option>
                 {modalCategories.map((c) => (
@@ -577,7 +577,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
               <select
                 value={form.productId}
                 onChange={(e) => setForm({ ...form, productId: e.target.value })}
-                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+                className="w-full h-10 px-3 bg-card border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
               >
                 <option value="">Applies to Entire Category</option>
                 {modalProducts.map((p) => (
@@ -601,7 +601,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
                   workflowMode: e.target.value as AvailabilityWorkflowMode,
                 })
               }
-              className="w-full h-10 px-3 bg-card border border-line rounded-xl text-xs font-semibold text-ink outline-none focus:border-brand"
+              className="w-full h-10 px-3 bg-card border border-line rounded-xl text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
             >
               {WORKFLOW_MODES.map((m) => (
                 <option key={m.value} value={m.value}>
@@ -711,7 +711,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
                 value={customSlotInput}
                 onChange={(e) => setCustomSlotInput(e.target.value)}
                 placeholder="Add custom window (e.g., Sunday Haat 08:00 - 14:00)"
-                className="min-w-0 flex-1 h-9 px-3 bg-page border border-line rounded-xl text-xs outline-none focus:border-brand"
+                className="min-w-0 flex-1 h-9 px-3 bg-page border border-line rounded-xl text-base sm:text-xs outline-none focus:border-brand"
               />
               <Button
                 variant="secondary"

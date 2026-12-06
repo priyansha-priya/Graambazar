@@ -20,6 +20,7 @@ import { Drawer } from '../../components/ui/Drawer';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { VerticalBadge } from './components/VerticalBadge';
 import { formatINR } from '../../utils/currency';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 const ISSUE_TYPE_LABELS: Record<SupportIssueType, string> = {
   FOOD_QUALITY: 'Food Quality',
@@ -146,47 +147,40 @@ export const AdminSupportView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in text-left">
-      {/* Header */}
-      <div className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 mb-1">
-            <h1 className="text-xl font-black text-ink">Customer Disputes & Grievance Support</h1>
-            <Badge variant={openCount > 0 ? 'warning' : 'primary'}>
-              {openCount} Active / {supportCases.length} Total
-            </Badge>
-          </div>
-          <p className="text-xs text-ink-muted">
-            Mediate food quality, missing items, wrong variants, defective electronics/hardware, warranty claims, and Udhari disputes across all verticals.
-          </p>
-        </div>
+      <PageHeader
+        title="Support cases"
+        description="Food quality, missing items, wrong variants, defects and warranty claims across all sections."
+        badge={<Badge variant={openCount > 0 ? 'warning' : 'neutral'} size="sm">{openCount} open of {supportCases.length}</Badge>}
+        actions={
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative min-w-[220px]">
+                <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search case, order, customer, shop..."
+                  className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-full text-base sm:text-xs text-ink outline-none focus:border-brand"
+                />
+              </div>
 
-        {/* Search & Issue Filter */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[220px]">
-            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search case, order, customer, shop..."
-              className="w-full h-10 pl-10 pr-4 bg-page border border-line rounded-full text-xs text-ink outline-none focus:border-brand"
-            />
-          </div>
-
-          <select
-            value={issueFilter}
-            onChange={(e) => setIssueFilter(e.target.value as 'ALL' | SupportIssueType)}
-            className="h-10 px-3 bg-page border border-line rounded-full text-xs font-semibold text-ink outline-none focus:border-brand"
-          >
-            <option value="ALL">All Issue Types</option>
-            {(Object.keys(ISSUE_TYPE_LABELS) as SupportIssueType[]).map((key) => (
-              <option key={key} value={key}>
-                {ISSUE_TYPE_LABELS[key]}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+              <select
+                value={issueFilter}
+                onChange={(e) => setIssueFilter(e.target.value as 'ALL' | SupportIssueType)}
+                className="h-10 px-3 bg-page border border-line rounded-full text-base sm:text-xs font-semibold text-ink outline-none focus:border-brand"
+              >
+                <option value="ALL">All Issue Types</option>
+                {(Object.keys(ISSUE_TYPE_LABELS) as SupportIssueType[]).map((key) => (
+                  <option key={key} value={key}>
+                    {ISSUE_TYPE_LABELS[key]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </>
+        }
+      />
 
       {/* Status Filter Pills */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -406,7 +400,7 @@ export const AdminSupportView: React.FC = () => {
                   }}
                   disabled={!canApproveRefund}
                   placeholder="Enter full or partial refund amount"
-                  className="w-full h-10 pl-9 pr-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand disabled:opacity-60"
+                  className="w-full h-10 pl-9 pr-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand disabled:opacity-60"
                 />
               </div>
               <p className="text-xs text-ink-muted">
@@ -428,7 +422,7 @@ export const AdminSupportView: React.FC = () => {
                 rows={3}
                 disabled={!canManage}
                 placeholder="Document resolution discussions with customer and shopkeeper..."
-                className="w-full p-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-brand disabled:opacity-60"
+                className="w-full p-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand disabled:opacity-60"
               />
             </div>
 

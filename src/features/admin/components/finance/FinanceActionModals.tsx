@@ -442,7 +442,7 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
                 setErrorMsg('');
               }}
               placeholder="Explain why this refund request is rejected..."
-              className="w-full p-3 text-xs bg-page border border-line rounded-xl outline-none focus:border-error focus:bg-card"
+              className="w-full p-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-error focus:bg-card"
             />
           </div>
         ) : (

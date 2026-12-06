@@ -436,7 +436,7 @@ export const BrandMasterView: React.FC = () => {
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               placeholder="Short summary of product lines offered under this brand..."
-              className="w-full p-3 bg-page border border-line rounded-xl text-xs text-ink outline-none focus:border-brand"
+              className="w-full p-3 bg-page border border-line rounded-xl text-base sm:text-xs text-ink outline-none focus:border-brand"
             />
           </div>
 
