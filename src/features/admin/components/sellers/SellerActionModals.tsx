@@ -460,7 +460,7 @@ export const SellerKycDocPreviewModal: React.FC<SellerKycDocPreviewModalProps> =
         <div className="shrink-0 bg-inverse text-on-inverse px-5 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-brand flex items-center justify-center">
-              <ShieldCheck className="w-4 h-4 text-on-inverse" />
+              <ShieldCheck className="w-4 h-4 text-on-brand" />
             </div>
             <div>
               <h3 className="text-sm font-bold">{document.label}</h3>
@@ -472,7 +472,8 @@ export const SellerKycDocPreviewModal: React.FC<SellerKycDocPreviewModalProps> =
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-on-inverse/70 hover:text-on-inverse hover:bg-on-inverse/10 cursor-pointer"
+            aria-label="Close preview"
+            className="w-8 h-8 pointer-coarse:w-11 pointer-coarse:h-11 inline-flex items-center justify-center rounded-xl text-on-inverse/70 hover:text-on-inverse hover:bg-on-inverse/10 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

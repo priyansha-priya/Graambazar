@@ -242,7 +242,8 @@ export const SellerAnalyticsView: React.FC = () => {
               <button
                 key={range}
                 onClick={() => setDays(range)}
-                className={`px-3.5 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${
+                aria-pressed={days === range}
+                className={`min-h-8 pointer-coarse:min-h-11 px-3.5 text-xs font-bold rounded-full cursor-pointer ${
                   days === range ? 'bg-brand text-on-brand shadow-xs' : 'text-ink-muted hover:text-ink'
                 }`}
               >
@@ -450,7 +451,7 @@ export const SellerAnalyticsView: React.FC = () => {
                       key={sort}
                       onClick={() => setProductSort(sort)}
                       aria-pressed={productSort === sort}
-                      className={`min-h-8 pointer-coarse:min-h-10 px-3 rounded-full cursor-pointer ${
+                      className={`min-h-8 pointer-coarse:min-h-11 px-3 rounded-full cursor-pointer ${
                         productSort === sort ? 'bg-card text-ink shadow-xs font-bold' : 'text-ink-muted'
                       }`}
                     >
