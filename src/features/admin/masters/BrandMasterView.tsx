@@ -139,10 +139,10 @@ export const BrandMasterView: React.FC = () => {
                 `Brand "${brand.name}" verification ${brand.isVerified ? 'removed' : 'confirmed'}.`
               );
             }}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center gap-1 min-h-8 pointer-coarse:min-h-11 px-2.5 rounded-full text-xs font-semibold ${
               brand.isVerified
-                ? 'bg-success-soft text-success border border-success-line'
-                : 'bg-warning-soft text-warning border border-warning-line'
+                ? 'bg-success-soft text-success-ink border border-success-line'
+                : 'bg-warning-soft text-warning-ink border border-warning-line'
             } ${canManage ? 'cursor-pointer hover:opacity-80' : 'cursor-default'}`}
           >
             <ShieldCheck className="w-3 h-3" />

@@ -287,9 +287,9 @@ export const AdminOrderTimeline: React.FC<AdminOrderTimelineProps> = ({ order })
               : node.state === 'active'
               ? 'bg-card border-2 border-brand text-brand-ink ring-4 ring-brand-soft'
               : node.state === 'error'
-              ? 'bg-error-fill text-white ring-4 ring-error-soft'
+              ? 'bg-error-fill text-on-inverse ring-4 ring-error-soft'
               : node.state === 'warning'
-              ? 'bg-warning-fill text-white ring-4 ring-warning-soft'
+              ? 'bg-warning-fill text-on-inverse ring-4 ring-warning-soft'
               : 'bg-surface-muted border border-line-strong text-ink-subtle';
 
           const lineClasses =

@@ -253,7 +253,7 @@ export const Seller360TabTimeline: React.FC<Seller360TabTimelineProps> = ({ even
         return { icon: <AlertTriangle className="w-4 h-4" />, cls: 'bg-warning-soft text-warning' };
       case 'PRODUCT_ADDED':
       case 'PRODUCT_APPROVED':
-        return { icon: <Package className="w-4 h-4" />, cls: 'bg-purple-100 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300' };
+        return { icon: <Package className="w-4 h-4" />, cls: 'bg-info-soft text-info-ink' };
       case 'ORDER_RECEIVED':
         return { icon: <ShoppingBag className="w-4 h-4" />, cls: 'bg-brand-soft text-brand-ink' };
       case 'SETTLEMENT_PROCESSED':

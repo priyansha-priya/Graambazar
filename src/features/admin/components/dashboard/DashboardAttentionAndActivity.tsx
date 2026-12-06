@@ -280,7 +280,7 @@ export const RecentActivityFeedWidget: React.FC<RecentActivityFeedWidgetProps> =
             key={cat.key}
             type="button"
             onClick={() => setCategoryFilter(cat.key)}
-            className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+            className={`min-h-8 pointer-coarse:min-h-11 px-3 rounded-full text-xs font-semibold border cursor-pointer ${
               categoryFilter === cat.key
                 ? 'bg-brand text-on-brand border-brand'
                 : 'bg-page text-ink-muted border-line hover:border-brand/50 hover:text-ink'

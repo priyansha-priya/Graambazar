@@ -374,7 +374,7 @@ export const AdminSupportView: React.FC = () => {
         title={selectedCase ? selectedCase.customerName || 'Customer' : 'Support case'}
         subtitle={selectedCase ? `${selectedCase.id} · ${caseStatusLabel(selectedCase.status)}` : undefined}
         footer={
-          selectedCase && canManage ? (
+          selectedCase && canManage && selectedCase.status !== 'CLOSED' ? (
             <div className="flex flex-wrap items-center justify-end gap-2">
               <Button
                 variant="secondary"

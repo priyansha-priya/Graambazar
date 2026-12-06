@@ -243,7 +243,7 @@ export const SellerAnalyticsView: React.FC = () => {
                 key={range}
                 onClick={() => setDays(range)}
                 className={`px-3.5 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${
-                  days === range ? 'bg-brand text-white shadow-xs' : 'text-ink-muted hover:text-ink'
+                  days === range ? 'bg-brand text-on-brand shadow-xs' : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 Last {range} Days
@@ -346,7 +346,7 @@ export const SellerAnalyticsView: React.FC = () => {
                     type="button"
                     aria-pressed={chartMetric === metric}
                     className={`px-3 py-1 pointer-coarse:min-h-11 rounded-full transition-colors cursor-pointer flex items-center gap-1.5 ${
-                      chartMetric === metric ? 'bg-brand text-white shadow-xs' : 'text-ink-muted hover:text-ink'
+                      chartMetric === metric ? 'bg-brand text-on-brand shadow-xs' : 'text-ink-muted hover:text-ink'
                     }`}
                   >
                     {metric === 'ORDERS' ? <ShoppingBag className="w-3 h-3" /> : <IndianRupee className="w-3 h-3" />}
@@ -449,7 +449,8 @@ export const SellerAnalyticsView: React.FC = () => {
                     <button
                       key={sort}
                       onClick={() => setProductSort(sort)}
-                      className={`px-3 py-1 rounded-full cursor-pointer transition-all ${
+                      aria-pressed={productSort === sort}
+                      className={`min-h-8 pointer-coarse:min-h-10 px-3 rounded-full cursor-pointer ${
                         productSort === sort ? 'bg-card text-ink shadow-xs font-bold' : 'text-ink-muted'
                       }`}
                     >

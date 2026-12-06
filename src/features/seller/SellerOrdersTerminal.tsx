@@ -123,13 +123,13 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
             aria-selected={tab === key}
             onClick={() => setTab(key)}
             className={`flex min-h-10 pointer-coarse:min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition-colors cursor-pointer ${
-              tab === key ? 'border-brand bg-brand text-white' : 'border-line bg-card text-ink hover:bg-surface-muted'
+              tab === key ? 'border-brand bg-brand text-on-brand' : 'border-line bg-card text-ink hover:bg-surface-muted'
             }`}
           >
             {label}
             <span
               className={`min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums ${
-                key === 'NEW' && grouped.NEW.length && tab !== key ? 'bg-error-fill text-white' : tab === key ? 'bg-white/25' : 'bg-surface-muted'
+                key === 'NEW' && grouped.NEW.length && tab !== key ? 'bg-error-fill text-on-inverse' : tab === key ? 'bg-on-brand/25' : 'bg-surface-muted'
               }`}
             >
               {grouped[key].length}

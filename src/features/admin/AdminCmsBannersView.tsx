@@ -208,7 +208,7 @@ export const AdminCmsBannersView: React.FC = () => {
             >
               <div>
                 <div
-                  className="p-4 text-white space-y-1.5"
+                  className="p-4 text-on-inverse space-y-1.5"
                   style={{ backgroundColor: b.accentColor || DEFAULT_BANNER_COLOR }}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider opacity-90">
@@ -216,7 +216,7 @@ export const AdminCmsBannersView: React.FC = () => {
                     <span>Priority #{b.priority}</span>
                   </div>
                   <h3 className="text-sm font-extrabold leading-snug">{b.title}</h3>
-                  <p className="text-xs text-white/85 leading-relaxed">{b.subtitle}</p>
+                  <p className="text-xs text-on-inverse/85 leading-relaxed">{b.subtitle}</p>
                 </div>
 
                 <div className="p-4 space-y-2 text-xs">

@@ -379,7 +379,7 @@ export const TopSellingProductsWidget: React.FC<TopSellingProductsWidgetProps> =
                   {/* Visual Product Thumbnail / Rank Tile */}
                   <div className="relative w-11 h-11 rounded-xl bg-card border border-line flex items-center justify-center shrink-0">
                     <span className="text-xs font-black text-brand-ink">{initials}</span>
-                    <span className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-inverse text-white text-xs font-bold flex items-center justify-center">
+                    <span className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-inverse text-on-inverse text-xs font-bold flex items-center justify-center">
                       {idx + 1}
                     </span>
                   </div>

@@ -433,7 +433,7 @@ export function MasterDataTable<T extends { id: string; isActive?: boolean }>({
                           <button
                             type="button"
                             onClick={() => handleToggleSort(col.key)}
-                            className={`inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider hover:text-ink transition-colors cursor-pointer ${
+                            className={`inline-flex items-center gap-1.5 min-h-8 pointer-coarse:min-h-11 font-semibold uppercase tracking-wider hover:text-ink cursor-pointer ${
                               isSorted ? 'text-brand-ink' : 'text-ink-muted'
                             }`}
                           >
