@@ -327,7 +327,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
             <div className="p-4 bg-page rounded-xl border border-line flex items-center justify-between">
               <div>
                 <p className="text-xs text-ink-muted">Application ID</p>
-                <p className="text-sm font-mono font-bold text-ink">{selectedApp.id}</p>
+                <p className="text-sm font-mono font-bold text-ink">{selectedApp.referenceCode ?? selectedApp.id}</p>
               </div>
               <Badge variant={statusVariant(selectedApp.status)}>{STATUS_LABELS[selectedApp.status]}</Badge>
             </div>
