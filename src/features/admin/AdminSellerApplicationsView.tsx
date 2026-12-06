@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Search,
   UserCheck,
+  XCircle,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
 import { SellerApplication, ApplicationStatus, KycDocCode } from '../../types/admin';
@@ -51,7 +52,9 @@ export const AdminSellerApplicationsView: React.FC = () => {
     applications,
     verticalConfigs,
     reviewApplication,
+    refreshApplications,
     toggleApplicationDocVerified,
+    rejectApplicationDoc,
     getApplicationDocumentLink,
     saveApplicationAssistNotes,
     lastApiError,
@@ -67,6 +70,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
   const [reviewError, setReviewError] = useState('');
   const [deciding, setDeciding] = useState<ApplicationStatus | null>(null);
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
+  const [refreshingApp, setRefreshingApp] = useState(false);
   const [assistNotes, setAssistNotes] = useState('');
   const [assistState, setAssistState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
@@ -300,6 +304,13 @@ export const AdminSellerApplicationsView: React.FC = () => {
                             setReviewError('');
                             setAssistNotes(app.assistNotes || '');
                             setAssistState('idle');
+                            // Show the cached row at once, then the server's latest for this partner.
+                            setRefreshingApp(true);
+                            void refreshApplications(app.id).then((fresh) => {
+                              setRefreshingApp(false);
+                              // Keep notes the admin has started typing; otherwise show the fresh ones.
+                              if (fresh) setAssistNotes((cur) => (cur === (app.assistNotes || '') ? fresh.assistNotes || '' : cur));
+                            });
                           }}
                           leftIcon={<Eye className="w-3.5 h-3.5" />}
                         >
@@ -327,9 +338,21 @@ export const AdminSellerApplicationsView: React.FC = () => {
             <div className="p-4 bg-page rounded-xl border border-line flex items-center justify-between">
               <div>
                 <p className="text-xs text-ink-muted">Application ID</p>
-                <p className="text-sm font-mono font-bold text-ink">{selectedApp.id}</p>
+                <p className="text-sm font-mono font-bold text-ink">{selectedApp.referenceCode ?? selectedApp.id}</p>
+                {selectedApp.previousApplicationId && (
+                  <p className="text-[11px] text-ink-muted mt-0.5">
+                    Carried over from{' '}
+                    <span className="font-mono">
+                      {applications.find((a) => a.id === selectedApp.previousApplicationId)?.referenceCode ?? 'a rejected registration'}
+                    </span>
+                    : documents that were not rejected were kept
+                  </p>
+                )}
               </div>
-              <Badge variant={statusVariant(selectedApp.status)}>{STATUS_LABELS[selectedApp.status]}</Badge>
+              <div className="flex flex-col items-end gap-1">
+                <Badge variant={statusVariant(selectedApp.status)}>{STATUS_LABELS[selectedApp.status]}</Badge>
+                {refreshingApp && <span className="text-[10px] text-ink-muted">Updating…</span>}
+              </div>
             </div>
 
             {selectedApp.status === 'DRAFT' && (
@@ -462,6 +485,8 @@ export const AdminSellerApplicationsView: React.FC = () => {
                       <div className="flex items-center gap-2.5">
                         {isVerified ? (
                           <ShieldCheck className="w-4 h-4 text-success" />
+                        ) : uploaded?.status === 'REJECTED' ? (
+                          <XCircle className="w-4 h-4 text-error" />
                         ) : (
                           <FileText className="w-4 h-4 text-warning" />
                         )}
@@ -470,6 +495,8 @@ export const AdminSellerApplicationsView: React.FC = () => {
                           <p className="text-[11px] text-ink-muted">
                             {isVerified
                               ? 'Verified & Logged'
+                              : uploaded?.status === 'REJECTED'
+                              ? `Not accepted${uploaded.rejectionReason ? `: ${uploaded.rejectionReason}` : ''}`
                               : !uploaded
                               ? 'Not uploaded yet'
                               : uploaded.hasFile
@@ -596,6 +623,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
         initialDocType={previewInitialDoc}
         requiredDocs={selectedApp ? getRequiredDocs(selectedApp) : undefined}
         onToggleVerified={canApprove ? toggleApplicationDocVerified : undefined}
+        onReject={canApprove ? rejectApplicationDoc : undefined}
         getDocumentLink={getApplicationDocumentLink}
       />
     </div>

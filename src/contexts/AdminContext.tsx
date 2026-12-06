@@ -110,8 +110,12 @@ interface AdminContextType {
     status: ApplicationStatus,
     notes: string
   ) => Promise<{ success: boolean; message: string; createdSeller?: MasterSellerRecord }>;
+  /** Reloads the applications from the server; returns the fresh one for `applicationId`, if any. */
+  refreshApplications: (applicationId?: string) => Promise<SellerApplication | null>;
   /** Server-first, like `reviewApplication`. */
   toggleApplicationDocVerified: (applicationId: string, docCode: string) => Promise<{ success: boolean; message: string }>;
+  /** Server-first: marks one document not accepted, with the reason the partner sees. */
+  rejectApplicationDoc: (applicationId: string, docCode: string, reason: string) => Promise<{ success: boolean; message: string }>;
   /** A 5-minute link to a partner's uploaded document: fetch it when opened, never keep it. */
   getApplicationDocumentLink: (
     applicationId: string,
@@ -1240,6 +1244,19 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [getAuthHeaders]
   );
 
+  // The list is loaded once with the dashboard; opening a dossier calls this so the drawer shows
+  // what the partner has done since (uploads, submitting), not the snapshot from page load.
+  const refreshApplications = useCallback(
+    async (applicationId?: string) => {
+      const result = await applicationRequest<{ applications?: SellerApplication[] }>('/api/admin/applications');
+      if ('error' in result || !Array.isArray(result.data.applications)) return null;
+      const fresh = result.data.applications;
+      setApplications(fresh);
+      return applicationId ? fresh.find((a) => a.id === applicationId) ?? null : null;
+    },
+    [applicationRequest]
+  );
+
   const replaceApplication = (application: SellerApplication) =>
     setApplications((prev) => prev.map((a) => (a.id === application.id ? application : a)));
 
@@ -1262,6 +1279,19 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const result = await applicationRequest<{ application?: SellerApplication }>(
       `/api/admin/applications/${encodeURIComponent(applicationId)}/docs/${encodeURIComponent(docCode)}/toggle`,
       { method: 'PATCH' }
+    );
+    if ('error' in result) {
+      return { success: false, message: result.status === 404 ? 'This document has not been uploaded.' : result.error };
+    }
+    if (result.data.application) replaceApplication(result.data.application);
+    else void hydrateFromDatabase();
+    return { success: true, message: 'Saved.' };
+  };
+
+  const rejectApplicationDoc = async (applicationId: string, docCode: string, reason: string) => {
+    const result = await applicationRequest<{ application?: SellerApplication }>(
+      `/api/admin/applications/${encodeURIComponent(applicationId)}/docs/${encodeURIComponent(docCode)}/reject`,
+      { method: 'PATCH', body: JSON.stringify({ reason }) }
     );
     if ('error' in result) {
       return { success: false, message: result.status === 404 ? 'This document has not been uploaded.' : result.error };
@@ -2867,7 +2897,9 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         applications,
         pendingApplicationsCount,
         reviewApplication,
+        refreshApplications,
         toggleApplicationDocVerified,
+        rejectApplicationDoc,
         getApplicationDocumentLink,
         saveApplicationAssistNotes,
         sellers,

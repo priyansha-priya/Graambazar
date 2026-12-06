@@ -25,6 +25,7 @@ import {
   type SignupSection,
 } from './partnerSignupApi';
 import { PartnerChecklist } from './PartnerChecklist';
+import { PartnerSubmittedCelebration } from './PartnerSubmittedCelebration';
 
 export interface BecomePartnerScreenProps {
   onBack: () => void;
@@ -40,6 +41,8 @@ export interface BecomePartnerScreenProps {
   hasStore?: boolean;
   /** The store list is still loading: wait before offering the form. */
   checkingStore?: boolean;
+  /** The registration was sent for review and its confirmation was shown: leave for the home page. */
+  onSubmitted?: () => void;
 }
 
 const SHOP_NAME_MAX = 80;
@@ -72,6 +75,18 @@ const formatPhone = (phone: string) => {
   return digits.length === 10 ? `+91 ${digits.slice(0, 5)} ${digits.slice(5)}` : phone;
 };
 
+/** After starting again: what was kept, and each document to upload again with our team's reason. */
+function carriedOverNotice(rejected: MyPartnerApplication, started: MyPartnerApplication): string {
+  const notAccepted = rejected.documents
+    .filter((d) => d.status === 'REJECTED')
+    .map((d) => (d.rejectionReason ? `${d.label} (${d.rejectionReason})` : d.label));
+  const kept = started.documents.length;
+  const intro = kept
+    ? `We kept your earlier details and ${kept} document${kept === 1 ? '' : 's'}.`
+    : 'We kept your earlier details.';
+  return notAccepted.length ? `${intro} Please upload again: ${notAccepted.join('; ')}.` : `${intro} Check each step, then send it for review.`;
+}
+
 const Card: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
   <section className={`bg-card border border-line rounded-2xl p-4 sm:p-5 ${className}`}>{children}</section>
 );
@@ -85,6 +100,7 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
   onApproved,
   hasStore = false,
   checkingStore = false,
+  onSubmitted,
 }) => {
   const { authUser, dbProfile, authLoading, needsPhoneVerification, phoneOtpEnabled } = useAuth();
   const userId = authUser?.uid ?? null;
@@ -111,6 +127,8 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
   const submittingRef = useRef(false);
   const [forceOwnerName, setForceOwnerName] = useState(false);
   const [sessionExpired, setSessionExpired] = useState(false);
+  /** Just sent for review: the confirmation shows, then the home page. */
+  const [celebrating, setCelebrating] = useState<MyPartnerApplication | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -175,6 +193,16 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
     void load();
   }, [authLoading, userId, needsPhoneVerification, load]);
 
+  // Rejected: start the form from that registration (fields the partner already typed here win).
+  const prefilledFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (application?.status !== 'REJECTED' || prefilledFor.current === application.id) return;
+    prefilledFor.current = application.id;
+    setBusinessName((v) => v || application.businessName);
+    setVerticalId((v) => v || (sections.some((s) => s.id === application.verticalId) ? application.verticalId : ''));
+    setPincode((v) => v || application.pincode);
+  }, [application, sections]);
+
   const accountName = dbProfile?.displayName || authUser?.displayName || '';
   // Same source as the backend (the stored account name); NAME_REQUIRED from the server also shows the field.
   const needsOwnerName = forceOwnerName || isPlaceholderName(dbProfile ? dbProfile.displayName : accountName);
@@ -201,6 +229,9 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
     if (Object.keys(errors).length > 0) return;
     submittingRef.current = true;
     setSubmitting(true);
+    // Starting again: the server copies the rejected registration except the documents our team
+    // did not accept. Name those (with the reason) so the partner knows what to upload again.
+    const rejected = application?.status === 'REJECTED' ? application : null;
     try {
       const started = await startPartnerApplication({
         businessName: businessName.trim(),
@@ -209,6 +240,7 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
         ...(needsOwnerName ? { ownerName: ownerName.trim() } : {}),
       });
       setApplication(started);
+      if (rejected) setNotice(carriedOverNotice(rejected, started));
     } catch (e) {
       if (e instanceof PartnerSignupError) {
         if (e.status === 401) setSessionExpired(true);
@@ -255,8 +287,12 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
     [load]
   );
 
+  const applicationRef = useRef(application);
+  applicationRef.current = application;
   const handleSaved = useCallback((next: MyPartnerApplication) => {
     setNotice(null);
+    // Sent for review just now (not a reload of one already in review): celebrate, then go home.
+    if (next.status === 'PENDING_REVIEW' && applicationRef.current?.editable) setCelebrating(next);
     setApplication(next);
   }, []);
 
@@ -352,7 +388,19 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
                   <XCircle className="w-3.5 h-3.5" /> Your registration for {application.businessName} was not approved
                 </p>
                 {application.reviewNotes && <p className="text-ink">Reason: {application.reviewNotes}</p>}
-                <p className="text-ink-muted">You can start again below.</p>
+                {application.documents.some((d) => d.status === 'REJECTED') && (
+                  <p className="text-ink">
+                    Not accepted:{' '}
+                    {application.documents
+                      .filter((d) => d.status === 'REJECTED')
+                      .map((d) => (d.rejectionReason ? `${d.label} (${d.rejectionReason})` : d.label))
+                      .join('; ')}
+                  </p>
+                )}
+                <p className="text-ink-muted">
+                  Start again below: your address, licences, bank details and the other documents are kept, so you only
+                  fix what was not accepted.
+                </p>
               </div>
             )}
             <Card className="space-y-1">
@@ -415,7 +463,7 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
                   </p>
                 )}
                 <Button type="submit" fullWidth isLoading={submitting} disabled={submitting}>
-                  {status === 'REJECTED' ? 'Start again' : 'Create partner account'}
+                  {status === 'REJECTED' ? 'Continue with my details' : 'Create partner account'}
                 </Button>
               </form>
             </Card>
@@ -472,6 +520,16 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
           </>
         ) : null}
       </main>
+      {celebrating && (
+        <PartnerSubmittedCelebration
+          businessName={celebrating.businessName}
+          referenceCode={celebrating.referenceCode}
+          onDone={() => {
+            setCelebrating(null);
+            onSubmitted?.();
+          }}
+        />
+      )}
     </div>
   );
 };

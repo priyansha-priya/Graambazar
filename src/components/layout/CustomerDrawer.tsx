@@ -62,6 +62,8 @@ interface CustomerDrawerProps {
   onSwitchPortal?: (role: UserPortalRole) => void;
   /** Opens partner registration (shown to accounts without a store). */
   onBecomePartner?: () => void;
+  /** Title and small line of that entry, from the account's partner registration. */
+  partnerEntry?: { title: string; subtitle: string; attention: boolean };
 }
 
 const APPEARANCE_OPTIONS: { value: ColorSchemePreference; label: string; Icon: LucideIcon }[] = [
@@ -82,6 +84,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
   onOpenAllSections,
   onSwitchPortal,
   onBecomePartner,
+  partnerEntry,
 }) => {
   const { location } = useLocation();
   const locationLabel = location ? formatLocation(location) : 'Add delivery location';
@@ -409,12 +412,17 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                   className="w-full flex items-center justify-between p-3 rounded-xl bg-brand-soft hover:brightness-95 transition cursor-pointer text-left"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-card flex items-center justify-center border border-line">
+                    <div className="relative w-8 h-8 rounded-lg bg-card flex items-center justify-center border border-line">
                       <Store className="w-4 h-4 text-brand-ink" />
+                      {partnerEntry?.attention && (
+                        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-error ring-2 ring-card" aria-hidden="true" />
+                      )}
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-ink">Become a partner</p>
-                      <p className="text-xs text-ink-muted">Sell your shop's products on Tazgo</p>
+                      <p className="text-sm font-bold text-ink">{partnerEntry?.title ?? 'Become a partner'}</p>
+                      <p className={`text-xs ${partnerEntry?.attention ? 'text-error font-semibold' : 'text-ink-muted'}`}>
+                        {partnerEntry?.subtitle ?? "Sell your shop's products on Tazgo"}
+                      </p>
                     </div>
                   </div>
                   <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />

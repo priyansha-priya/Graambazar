@@ -109,6 +109,8 @@ export type ApplicationStatus = 'DRAFT' | 'PENDING_REVIEW' | 'APPROVED' | 'REJEC
 
 export interface SellerApplication {
   id: string;
+  /** Readable reference shown to admins and the partner (TZPA-…); `id` stays the API key. */
+  referenceCode?: string;
   applicantName: string;
   businessName: string;
   businessType?: SellerBusinessType;
@@ -147,11 +149,13 @@ export interface SellerApplication {
   /** Setup checklist (self-registration). */
   progress?: { steps: { key: string; label: string; done: boolean }[]; nextStep: string | null; percent: number };
   /** Uploaded documents; `hasFile` false = an old demo row with no stored file. */
-  documents?: { docCode: string; fileName: string; uploadedAt: string; status: string; hasFile: boolean }[];
+  documents?: { docCode: string; fileName: string; uploadedAt: string; status: string; hasFile: boolean; rejectionReason?: string }[];
   /** The documents this partner's section asks for, in order (from the server). */
   requiredDocuments?: KycDocCode[];
   reviewedBy?: string;
   reviewedAt?: string;
+  /** The rejected application this one was copied from (the partner started again). */
+  previousApplicationId?: string;
 }
 
 export type SellerAccountStatus =

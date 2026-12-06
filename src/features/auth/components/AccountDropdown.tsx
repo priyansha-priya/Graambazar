@@ -5,7 +5,6 @@ import {
   LogIn,
   LogOut,
   MapPin,
-  Store,
   UserCog,
   UserPlus,
 } from 'lucide-react';
@@ -17,8 +16,6 @@ export interface AccountDropdownProps {
   onRequestLogout: () => void;
   /** Opens the profile & account settings page (signed-in users). */
   onOpenProfile: () => void;
-  /** Opens partner registration; absent for accounts that already have a store. */
-  onBecomePartner?: () => void;
 }
 
 /** The user's photo when they have one, otherwise their initials. */
@@ -50,7 +47,6 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
   onOpenAuthScreen,
   onRequestLogout,
   onOpenProfile,
-  onBecomePartner,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -190,20 +186,6 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                 <UserCog className="w-4 h-4 text-ink-muted" />
                 <span>Profile &amp; settings</span>
               </button>
-              {onBecomePartner && (
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setIsOpen(false);
-                    onBecomePartner();
-                  }}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-medium text-ink hover:bg-page hover:text-brand-ink transition-colors cursor-pointer"
-                >
-                  <Store className="w-4 h-4 text-ink-muted" />
-                  <span>Become a partner</span>
-                </button>
-              )}
               <button
                 type="button"
                 role="menuitem"
@@ -244,20 +226,6 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
               <KeyRound className="w-4 h-4 text-ink-muted" />
               <span>Forgot Password</span>
             </button>
-            {onBecomePartner && (
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setIsOpen(false);
-                  onBecomePartner();
-                }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-medium text-ink hover:bg-page hover:text-brand-ink transition-colors cursor-pointer"
-              >
-                <Store className="w-4 h-4 text-ink-muted" />
-                <span>Become a partner</span>
-              </button>
-            )}
             </div>
           )}
         </div>
