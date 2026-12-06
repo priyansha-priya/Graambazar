@@ -64,13 +64,13 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
             <p className="text-xs font-bold text-ink truncate">
               {account.name}
             </p>
-            <p className="text-[11px] text-ink-muted truncate">
+            <p className="text-xs text-ink-muted truncate">
               {account.identifier}
               {account.roleLabel && <> &middot; {account.roleLabel}</>}
             </p>
           </div>
           {account.locationLabel && (
-            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted shrink-0">
+            <span className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-ink-muted shrink-0">
               <MapPin className="w-3 h-3 text-brand-ink" />
               <span>{account.locationLabel}</span>
             </span>

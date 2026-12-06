@@ -57,7 +57,7 @@ export const VerifyPhoneScreen: React.FC<VerifyPhoneScreenProps> = ({
           <button
             type="button"
             onClick={onReturnToMarketplace}
-            className="font-semibold text-ink-muted hover:text-ink cursor-pointer"
+            className="min-h-11 text-sm font-semibold text-ink-muted hover:text-ink cursor-pointer"
           >
             Do this later
           </button>
@@ -67,7 +67,7 @@ export const VerifyPhoneScreen: React.FC<VerifyPhoneScreenProps> = ({
               void signOutUser();
               onChangeScreen('LOGIN');
             }}
-            className="font-semibold text-brand-ink hover:underline cursor-pointer"
+            className="min-h-11 text-sm font-semibold text-brand-ink hover:underline cursor-pointer"
           >
             Use a different account
           </button>

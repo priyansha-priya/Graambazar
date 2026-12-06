@@ -35,7 +35,7 @@ export const GoogleSignInButton: React.FC = () => {
         type="button"
         disabled={loading}
         onClick={handleClick}
-        className="w-full h-11 px-4 rounded-xl border border-line-strong bg-card hover:bg-page text-sm font-semibold text-ink flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60"
+        className="w-full h-12 px-4 rounded-full border border-line-strong bg-card hover:bg-surface-muted text-sm font-semibold text-ink flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
       >
         <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
           <path
@@ -57,7 +57,7 @@ export const GoogleSignInButton: React.FC = () => {
         </svg>
         <span>{loading ? 'Redirecting to Google...' : 'Continue with Google'}</span>
       </button>
-      {error && <p className="text-xs font-medium text-error">{error}</p>}
+      {error && <p role="alert" className="text-sm font-medium text-error-ink">{error}</p>}
     </div>
   );
 };

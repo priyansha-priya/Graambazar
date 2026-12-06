@@ -235,6 +235,13 @@ town or village. This repo is the React app; the API lives in the separate `back
       `CartBar`); cart and checkout (`PayBar` with the server total, free-delivery progress, address
       picker as a bottom sheet); My Orders, tracking (server status band, current step) and the
       customer drawer (server labels, 12 px minimum text); worst-case long names hold at 360 px
+- [x] **Partner and admin UI refresh** (refinement, same tokens; plan `../plans/partner-admin-ui-refresh.md`):
+      laptop-first portals with a short list of designed phone tasks; `PageHeader`, `Drawer` footers,
+      Pagination `inCard`, one status colour map (`BADGE_TONES`); every admin and partner table fits
+      1280 with no sideways scroll; phone cards with Call buttons; 12 px minimum text, 40 px rows (44 px on
+      touch); finance decisions hidden on phones; admin Hide / Show of a product sets `isActive`;
+      support "Close case" sets `CLOSED`. Login, sign-up and password screens: slim brand bar on phones,
+      Sign in above the fold at 360 x 640, no dev screen switcher
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt
