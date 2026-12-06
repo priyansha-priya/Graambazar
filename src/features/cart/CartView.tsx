@@ -1,10 +1,11 @@
 import React from 'react';
-import { AlertCircle, ArrowLeft, Bike, ChevronRight, MapPin, Minus, Plus, ShoppingBag, Store, Trash2 } from 'lucide-react';
+import { AlertCircle, Bike, ChevronRight, MapPin, Minus, Plus, ShoppingBag, Store, Trash2 } from 'lucide-react';
 import { BillSkeleton, InlineSkeleton } from '../../components/feedback/Skeletons';
 import { useCart } from '../../contexts/CartContext';
 import { useLocation } from '../../contexts/LocationContext';
 import { formatINR, formatPrice } from '../../utils/currency';
 import { Button } from '../../components/ui/Button';
+import { BackLink } from '../../components/ui/BackLink';
 import { cartItemCount, type CartQuote, type VerticalCart } from './cartTypes';
 import { useCartQuote } from './useCartQuote';
 
@@ -187,17 +188,6 @@ export const CartView: React.FC<CartViewProps> = ({
     </div>
   );
 };
-
-/** "← Continue shopping" / "← Back to cart": a 44 px text link above the page title. */
-export const BackLink: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className="-ml-2 flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-brand-ink cursor-pointer transition-colors duration-[var(--tz-dur-fast)] hover:bg-brand-soft"
-  >
-    <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {children}
-  </button>
-);
 
 /**
  * The total to pay (from the server quote) and the page's main action, kept at the bottom of the

@@ -8,7 +8,8 @@ import { formatINR } from '../../utils/currency';
 import { AddressSkeleton, InlineSkeleton } from '../../components/feedback/Skeletons';
 import { placeCartOrder } from '../cart/cartApi';
 import { useCartQuote } from '../cart/useCartQuote';
-import { BackLink, PayBar, QuoteSummary, StoreChangedNotice } from '../cart/CartView';
+import { PayBar, QuoteSummary, StoreChangedNotice } from '../cart/CartView';
+import { BackLink } from '../../components/ui/BackLink';
 
 export interface CheckoutViewProps {
   /** The vertical (home tab) whose cart is checked out. */

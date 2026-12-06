@@ -44,7 +44,7 @@ import { formatDateTime } from '../../utils/dates';
 import type { PublicVertical } from '../../types/verticals';
 import { fetchVerticals, isAbort } from '../../features/verticals/verticalApi';
 import { verticalIcon } from '../../features/verticals/VerticalTabs';
-import { Badge } from '../ui/Badge';
+import { orderStatusTone, paymentMethodLabel } from '../../features/orders/orderDisplay';
 import { Button } from '../ui/Button';
 
 interface CustomerDrawerProps {
@@ -196,28 +196,6 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
     },
   ];
 
-  const getOrderStatusBadge = (status: string) => {
-    if (status === 'completed') {
-      return (
-        <Badge variant="success" dot size="sm">
-          DELIVERED
-        </Badge>
-      );
-    }
-    if (status === 'cancelled' || status === 'rejected' || status === 'delivery_failed') {
-      return (
-        <Badge variant="error" dot size="sm">
-          {status.replace(/_/g, ' ').toUpperCase()}
-        </Badge>
-      );
-    }
-    return (
-      <Badge variant="warning" dot pulsing size="sm">
-        {status.replace(/_/g, ' ').toUpperCase()}
-      </Badge>
-    );
-  };
-
   const drawerMarkup = (
     <div className="fixed inset-0 z-50 flex overflow-hidden" role="dialog" aria-modal="true" aria-label="Customer Menu and Order History">
       {/* Backdrop */}
@@ -229,7 +207,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
       {/* Drawer Body */}
       <div className="relative w-[340px] sm:w-96 max-w-[90vw] h-full max-h-[100dvh] bg-card shadow-2xl flex flex-col overflow-hidden z-10 animate-slide-right text-left">
         {/* Header */}
-        <div className="p-4 bg-gradient-to-r from-brand to-brand-hover text-white flex items-center justify-between shrink-0">
+        <div className="p-4 bg-brand text-on-brand flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-xs flex items-center justify-center font-black text-lg">
               TZ
@@ -238,7 +216,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
               <h3 className="font-extrabold text-base tracking-tight leading-none">
                 Tazgo
               </h3>
-              <p className="text-[11px] text-white/80 mt-1">{tagline}</p>
+              <p className="text-xs text-white/85 mt-1">{tagline}</p>
             </div>
           </div>
 
@@ -246,19 +224,19 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close drawer"
-            className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors cursor-pointer"
+            className="-m-1.5 w-11 h-11 shrink-0 rounded-full hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Current delivery location */}
-        <div className="px-4 py-2.5 bg-page border-b border-line flex items-center justify-between shrink-0">
+        <div className="px-4 py-1.5 bg-page border-b border-line flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2 overflow-hidden">
             <MapPin className="w-4 h-4 text-brand-ink shrink-0" />
             <div className="truncate">
-              <p className="text-xs font-bold text-ink truncate">{locationLabel}</p>
-              <p className="text-[10px] text-ink-muted truncate">{location ? `Pincode ${location.pincode}` : 'Choose a pincode'}</p>
+              <p className="text-sm font-bold text-ink truncate">{locationLabel}</p>
+              <p className="text-xs text-ink-muted truncate">{location ? `Pincode ${location.pincode}` : 'Choose a pincode'}</p>
             </div>
           </div>
           <button
@@ -267,7 +245,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
               onClose();
               onOpenVillageModal();
             }}
-            className="text-[11px] font-bold text-brand-ink hover:underline shrink-0 cursor-pointer"
+            className="-mr-2 min-h-11 shrink-0 rounded-xl px-3 text-sm font-bold text-brand-ink hover:bg-brand-soft transition-colors cursor-pointer"
           >
             Change
           </button>
@@ -285,9 +263,9 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
               role="tab"
               aria-selected={activeTab === 'MENU'}
               onClick={() => setActiveTab('MENU')}
-              className={`flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              className={`flex min-h-11 items-center justify-center gap-1.5 px-3 rounded-full text-sm font-bold transition-colors cursor-pointer ${
                 activeTab === 'MENU'
-                  ? 'bg-brand text-white shadow-xs'
+                  ? 'bg-brand text-on-brand shadow-xs'
                   : 'text-ink-muted hover:text-ink'
               }`}
             >
@@ -300,16 +278,16 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
               role="tab"
               aria-selected={activeTab === 'ORDER_HISTORY'}
               onClick={() => setActiveTab('ORDER_HISTORY')}
-              className={`flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              className={`flex min-h-11 items-center justify-center gap-1.5 px-3 rounded-full text-sm font-bold transition-colors cursor-pointer ${
                 activeTab === 'ORDER_HISTORY'
-                  ? 'bg-brand text-white shadow-xs'
+                  ? 'bg-brand text-on-brand shadow-xs'
                   : 'text-ink-muted hover:text-ink'
               }`}
             >
               <History className="w-3.5 h-3.5 shrink-0" />
-              <span>Order History</span>
+              <span>Orders</span>
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold leading-none ${
+                className={`text-xs px-1.5 py-0.5 rounded-full font-bold leading-none tabular-nums ${
                   activeTab === 'ORDER_HISTORY'
                     ? 'bg-white/20 text-white'
                     : 'bg-line text-ink'
@@ -339,9 +317,9 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                     <LayoutGrid className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-brand-ink">All Sections Menu</p>
-                    <p className="text-[10px] text-ink-muted">
-                      Customer, Partner, Admin &amp; Product Masters
+                    <p className="text-sm font-bold text-brand-ink">All sections</p>
+                    <p className="text-xs text-ink-muted">
+                      Every page you can open, in one place
                     </p>
                   </div>
                 </div>
@@ -351,7 +329,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
 
             {/* Section 1: Marketplace */}
             <div className="space-y-1">
-              <p className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+              <p className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-ink-muted">
                 Shop &amp; Explore
               </p>
               {shopMenuItems.map((item, idx) => (
@@ -369,8 +347,8 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                       {item.icon}
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-ink">{item.label}</p>
-                      {item.hindiLabel && <p className="text-[10px] text-ink-muted">{item.hindiLabel}</p>}
+                      <p className="text-sm font-bold text-ink">{item.label}</p>
+                      {item.hindiLabel && <p className="text-xs text-ink-muted">{item.hindiLabel}</p>}
                     </div>
                   </div>
                   <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
@@ -380,7 +358,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
 
             {/* Section 2: Cart, Orders & Credit */}
             <div className="space-y-1 pt-2 border-t border-line">
-              <p className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+              <p className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-ink-muted">
                 Cart, Orders &amp; Credit
               </p>
               {accountOrderItems.map((item, idx) => (
@@ -398,15 +376,15 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                       {item.icon}
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-ink">{item.label}</p>
-                      <p className="text-[10px] text-ink-muted">{item.hindiLabel}</p>
+                      <p className="text-sm font-bold text-ink">{item.label}</p>
+                      <p className="text-xs text-ink-muted">{item.hindiLabel}</p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-2">
                     {item.badge && (
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded-full font-semibold tabular-nums ${
+                        className={`shrink-0 whitespace-nowrap text-xs px-2 py-0.5 rounded-full font-semibold tabular-nums ${
                           item.badgeColor || 'bg-brand-soft text-brand-ink'
                         }`}
                       >
@@ -435,8 +413,8 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                       <Store className="w-4 h-4 text-brand-ink" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-ink">Become a partner</p>
-                      <p className="text-[10px] text-ink-muted">Sell your shop's products on Tazgo</p>
+                      <p className="text-sm font-bold text-ink">Become a partner</p>
+                      <p className="text-xs text-ink-muted">Sell your shop's products on Tazgo</p>
                     </div>
                   </div>
                   <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
@@ -446,7 +424,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
 
             {/* Appearance: light / dark / follow the phone */}
             <div className="pt-3 border-t border-line space-y-1">
-              <p id="drawer-appearance-label" className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+              <p id="drawer-appearance-label" className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-ink-muted">
                 Appearance
               </p>
               <div role="radiogroup" aria-labelledby="drawer-appearance-label" className="mx-3 grid grid-cols-3 gap-1 rounded-xl bg-surface-muted p-1">
@@ -459,7 +437,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                       role="radio"
                       aria-checked={selected}
                       onClick={() => setColorScheme(value)}
-                      className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                         selected ? 'bg-card text-brand-ink shadow-sm' : 'text-ink-muted hover:text-ink'
                       }`}
                     >
@@ -473,7 +451,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
 
             {/* Quick Help Section */}
             <div className="pt-3 border-t border-line space-y-1">
-              <p className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+              <p className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-ink-muted">
                 Support &amp; Trust
               </p>
 
@@ -482,13 +460,13 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                   <ShieldCheck className="w-4 h-4 text-brand-ink" />
                   <span>Straight from shops near you</span>
                 </div>
-                <p className="text-[11px] text-ink-muted leading-relaxed">
+                <p className="text-xs text-ink-muted leading-relaxed">
                   Orders go directly to the shop, delivered by its own riders. Pay with Cash on Delivery.
                 </p>
                 {helpline && (
                   <a
                     href={`tel:${helpline.replace(/[^\d+]/g, '')}`}
-                    className="flex items-center gap-2 pt-1 text-[11px] text-brand-ink font-bold hover:underline"
+                    className="flex min-h-11 items-center gap-2 text-sm text-brand-ink font-bold hover:underline"
                   >
                     <Phone className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Helpline: {helpline}</span>
@@ -499,7 +477,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                     href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-[11px] text-brand-ink font-bold hover:underline"
+                    className="flex min-h-11 items-center gap-2 text-sm text-brand-ink font-bold hover:underline"
                   >
                     <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>WhatsApp: {whatsapp}</span>
@@ -508,7 +486,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                 {supportEmail && (
                   <a
                     href={`mailto:${supportEmail}`}
-                    className="flex items-center gap-2 text-[11px] text-brand-ink font-bold hover:underline break-all"
+                    className="flex min-h-11 items-center gap-2 text-sm text-brand-ink font-bold hover:underline break-all"
                   >
                     <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>Email: {supportEmail}</span>
@@ -523,8 +501,8 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
             {/* Sub-filter Pills + Full Page Shortcut */}
             <div className="px-3 py-2.5 bg-card border-b border-line space-y-2 shrink-0">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                  Your Orders ({sortedOrders.length})
+                <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                  Your orders ({sortedOrders.length})
                 </p>
                 <button
                   type="button"
@@ -532,9 +510,9 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                     onNavigate('ORDER_HISTORY');
                     onClose();
                   }}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-ink hover:opacity-80 hover:underline cursor-pointer"
+                  className="-mr-2 inline-flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-bold text-brand-ink hover:bg-brand-soft cursor-pointer"
                 >
-                  <span>Full Order Page</span>
+                  <span>All orders</span>
                   <ArrowRight className="w-3 h-3" />
                 </button>
               </div>
@@ -551,7 +529,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                     key={pill.key}
                     type="button"
                     onClick={() => setOrderFilter(pill.key)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                    className={`min-h-11 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                       orderFilter === pill.key
                         ? 'bg-brand-soft text-brand-ink border border-brand/30 font-bold'
                         : 'bg-surface-muted text-ink-muted hover:text-ink border border-transparent'
@@ -572,13 +550,13 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                   </div>
                   <p className="text-sm font-bold text-ink">
                     {orderFilter === 'PAST'
-                      ? 'No Past Orders Yet'
+                      ? 'No past orders yet'
                       : orderFilter === 'ACTIVE'
-                      ? 'No Active Orders Right Now'
-                      : 'No Orders Yet'}
+                      ? 'No active orders right now'
+                      : 'No orders yet'}
                   </p>
                   <p className="text-xs text-ink-muted leading-relaxed">
-                    Explore nearby village kitchens and kirana shops to place your order.
+                    Find shops near you and place your first order.
                   </p>
                   <div className="pt-1">
                     <Button
@@ -589,7 +567,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                         onClose();
                       }}
                     >
-                      Explore Shops
+                      Explore shops
                     </Button>
                   </div>
                 </div>
@@ -617,19 +595,19 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                     >
                       {/* Top Row: Order Number + Status Badge */}
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-bold text-ink bg-surface-muted px-2 py-0.5 rounded-md">
+                        <span className="min-w-0 break-all font-mono text-xs font-bold text-ink bg-surface-muted px-2 py-0.5 rounded-md">
                           {order.orderNumber}
                         </span>
-                        {getOrderStatusBadge(order.status)}
+                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${orderStatusTone(order)}`}>{order.statusLabel}</span>
                       </div>
 
                       {/* Middle Row: Shop Name & Items Preview */}
                       <div className="space-y-0.5">
-                        <p className="text-xs font-bold text-ink group-hover:text-brand-ink flex items-center gap-1.5 truncate">
+                        <p className="text-sm font-bold text-ink group-hover:text-brand-ink flex items-center gap-1.5 truncate">
                           <Store className="w-3.5 h-3.5 text-brand-ink shrink-0" />
                           <span className="truncate">{order.sellerName}</span>
                         </p>
-                        <p className="text-[11px] text-ink-muted truncate">
+                        <p className="text-xs text-ink-muted truncate">
                           {previewItems}
                           {extraCount > 0 ? ` +${extraCount} more` : ''} ({totalUnits}{' '}
                           {totalUnits === 1 ? 'item' : 'items'})
@@ -637,20 +615,20 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                       </div>
 
                       {/* Bottom Row: Date, Amount & Track Link */}
-                      <div className="pt-2 border-t border-line flex items-center justify-between gap-2 text-[11px]">
+                      <div className="pt-2 border-t border-line flex items-center justify-between gap-2 text-xs">
                         <div className="min-w-0">
                           <p className="text-ink-muted flex items-center gap-1 truncate">
                             <Calendar className="w-3 h-3 shrink-0" />
                             <span className="truncate">{formatDateTime(order.createdAt)}</span>
                           </p>
-                          <p className="text-[10px] text-ink-muted flex items-center gap-1 mt-0.5">
+                          <p className="text-ink-muted flex items-center gap-1 mt-0.5">
                             <CreditCard className="w-3 h-3 shrink-0" />
-                            <span>{order.paymentMethod}</span>
+                            <span>{paymentMethodLabel(order.paymentMethod)}</span>
                           </p>
                         </div>
 
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-xs font-extrabold text-brand-ink tabular-nums">
+                          <span className="text-sm font-bold text-ink tabular-nums">
                             {formatINR(order.totalPaise)}
                           </span>
                           <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-soft text-brand-ink group-hover:bg-brand group-hover:text-white transition-colors">
@@ -680,12 +658,12 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
         )}
 
         {/* Footer */}
-        <div className="px-4 py-3 border-t border-line bg-page text-[11px] text-ink-muted flex items-center justify-between shrink-0">
+        <div className="px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-line bg-page text-xs text-ink-muted flex items-center justify-between shrink-0">
           <div className="flex items-center gap-1.5">
             <Globe className="w-3.5 h-3.5 text-brand-ink" />
             <span className="font-semibold text-ink">हिन्दी / English</span>
           </div>
-          <span className="font-mono text-[10px]">Tazgo</span>
+          <span className="font-mono">Tazgo</span>
         </div>
       </div>
     </div>
