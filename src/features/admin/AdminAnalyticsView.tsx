@@ -117,7 +117,8 @@ export const AdminAnalyticsView: React.FC = () => {
                   <button
                     key={key}
                     onClick={() => setRange(key)}
-                    className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-colors ${
+                    aria-pressed={range === key}
+                    className={`min-h-8 pointer-coarse:min-h-10 px-3 rounded-full text-xs font-bold cursor-pointer ${
                       range === key ? 'bg-brand text-on-brand' : 'text-ink-muted hover:text-ink'
                     }`}
                   >
@@ -129,7 +130,8 @@ export const AdminAnalyticsView: React.FC = () => {
               <select
                 value={cityFilter}
                 onChange={(e) => setCityFilter(e.target.value)}
-                className="h-9 px-3 text-base sm:text-xs font-semibold text-ink bg-card border border-line rounded-full"
+                aria-label="Filter by city"
+                className="h-10 max-w-full min-w-0 px-3 text-base sm:text-xs font-semibold text-ink bg-card border border-line rounded-full"
               >
                 <option value="ALL">All Cities</option>
                 {serviceAreas.map((a) => (
@@ -203,11 +205,11 @@ export const AdminAnalyticsView: React.FC = () => {
             </span>
           </div>
 
-          <div className="h-56 flex items-end justify-between gap-3 pt-6 px-2 border-b border-line">
+          <div className="h-56 flex items-end justify-between gap-1 sm:gap-3 pt-6 sm:px-2 border-b border-line">
             {scaledSeries.map((pt) => {
               const heightPct = Math.max(12, Math.round((pt.gmvInr / maxGmv) * 100));
               return (
-                <div key={pt.label} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+                <div key={pt.label} className="flex-1 min-w-0 flex flex-col items-center gap-2 h-full justify-end">
                   <span className="text-xs font-bold text-ink">
                     ₹{(pt.gmvInr / 1000).toFixed(1)}k
                   </span>
