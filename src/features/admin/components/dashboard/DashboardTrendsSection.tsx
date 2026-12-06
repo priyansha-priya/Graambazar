@@ -19,6 +19,10 @@ import {
   computeDashboardTrends,
 } from './dashboardHelpers';
 
+/** Tooltip placement: the outer bars anchor to the chart edge. */
+const tipPosition = (idx: number, count: number) =>
+  idx < 2 ? 'left-0' : idx >= count - 2 ? 'right-0' : 'left-1/2 -translate-x-1/2';
+
 export interface DashboardTrendsSectionProps {
   orders: Order[];
   datePreset: DashboardDatePreset;
@@ -109,9 +113,9 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                 key={opt.key}
                 type="button"
                 onClick={() => handlePresetSwitch(opt.key)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-10 pointer-coarse:min-h-11 px-3 rounded-xl text-xs font-semibold cursor-pointer ${
                   datePreset === opt.key
-                    ? 'bg-brand text-white shadow-xs'
+                    ? 'bg-brand text-on-brand shadow-xs'
                     : 'text-ink-muted hover:text-ink'
                 }`}
               >
@@ -128,7 +132,7 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                 aria-label="Trend start date"
                 value={customFrom}
                 onChange={(e) => onCustomFromChange(e.target.value)}
-                className="text-xs bg-card border border-line rounded-xl px-2 py-1 text-ink outline-none focus:border-brand"
+                className="min-h-10 text-base sm:text-xs bg-card border border-line rounded-xl px-2 text-ink outline-none focus:border-brand"
               />
               <span className="text-xs text-ink-muted">to</span>
               <input
@@ -136,7 +140,7 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                 aria-label="Trend end date"
                 value={customTo}
                 onChange={(e) => onCustomToChange(e.target.value)}
-                className="text-xs bg-card border border-line rounded-xl px-2 py-1 text-ink outline-none focus:border-brand"
+                className="min-h-10 text-base sm:text-xs bg-card border border-line rounded-xl px-2 text-ink outline-none focus:border-brand"
               />
             </div>
           )}
@@ -166,9 +170,9 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                   key={opt.key}
                   type="button"
                   onClick={() => setGranularity(opt.key)}
-                  className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                  className={`min-h-10 pointer-coarse:min-h-11 px-3 rounded-full text-xs font-semibold cursor-pointer ${
                     granularity === opt.key
-                      ? 'bg-brand text-white'
+                      ? 'bg-brand text-on-brand'
                       : 'text-ink-muted hover:text-ink'
                   }`}
                 >
@@ -204,14 +208,14 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                       onMouseLeave={() => setHoveredSalesIdx(null)}
                       className="flex-1 min-w-0 h-full flex flex-col items-center justify-end relative group"
                     >
-                      {/* Hover tooltip */}
+                      {/* Hover tooltip; outer bars anchor it to the chart edge so it never widens the page */}
+                      {isHovered && (
                       <div
-                        className={`absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-1 rounded-xl bg-inverse text-white text-xs font-semibold whitespace-nowrap shadow-md pointer-events-none transition-opacity z-10 ${
-                          isHovered ? 'opacity-100' : 'opacity-0'
-                        }`}
+                        className={`absolute -top-7 ${tipPosition(idx, trends.buckets.length)} px-2 py-1 rounded-xl bg-inverse text-on-inverse text-xs font-semibold whitespace-nowrap shadow-md pointer-events-none z-10`}
                       >
                         {bucket.label}: {formatINR(bucket.gmvPaise)} ({bucket.totalOrders} ord)
                       </div>
+                      )}
 
                       <span className="text-xs font-bold text-ink mb-1 tabular-nums truncate max-w-full">
                         {formatINR(bucket.gmvPaise)}
@@ -307,15 +311,15 @@ export const DashboardTrendsSection: React.FC<DashboardTrendsSectionProps> = ({
                       onMouseLeave={() => setHoveredOrderIdx(null)}
                       className="flex-1 min-w-0 h-full flex flex-col items-center justify-end relative"
                     >
-                      {/* Hover tooltip */}
+                      {/* Hover tooltip; outer bars anchor it to the chart edge so it never widens the page */}
+                      {isHovered && (
                       <div
-                        className={`absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-xl bg-inverse text-white text-xs font-semibold whitespace-nowrap shadow-md pointer-events-none transition-opacity z-10 ${
-                          isHovered ? 'opacity-100' : 'opacity-0'
-                        }`}
+                        className={`absolute -top-7 ${tipPosition(idx, trends.buckets.length)} px-2.5 py-1 rounded-xl bg-inverse text-on-inverse text-xs font-semibold whitespace-nowrap shadow-md pointer-events-none z-10`}
                       >
                         {bucket.label}: {bucket.totalOrders} total • {bucket.completedOrders} done •{' '}
                         {bucket.pendingOrders} pend • {bucket.cancelledOrders} canc
                       </div>
+                      )}
 
                       <span className="text-xs font-bold text-ink mb-1 tabular-nums">
                         {bucket.totalOrders}

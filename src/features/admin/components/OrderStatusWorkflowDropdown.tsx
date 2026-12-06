@@ -75,7 +75,7 @@ export const OrderStatusWorkflowDropdown: React.FC<OrderStatusWorkflowDropdownPr
         aria-expanded={isOpen}
         aria-label={`Order status: ${currentMeta.label}. Click to change workflow status`}
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-opacity whitespace-nowrap ${
+        className={`relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-opacity whitespace-nowrap before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] ${
           currentMeta.bgClass
         } ${currentMeta.textClass} ${
           disabled ? 'cursor-default' : `${currentMeta.hoverClass} cursor-pointer`

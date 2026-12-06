@@ -788,7 +788,7 @@ export const AdminOrdersView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setSelectedOrderId(order.id)}
-                        className="min-w-0 text-left cursor-pointer"
+                        className="min-w-0 min-h-11 text-left cursor-pointer"
                       >
                         <p className="font-mono font-bold text-sm text-ink [overflow-wrap:anywhere]">
                           {order.orderNumber}

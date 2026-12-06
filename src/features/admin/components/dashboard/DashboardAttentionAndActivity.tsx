@@ -44,7 +44,8 @@ export interface PendingAdminActionsWidgetProps {
 }
 
 const ALERT_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
-  pending_seller_kyc: FileWarning,
+  pending_applications: FileWarning,
+  pending_seller_kyc: ShieldCheck,
   pending_products: Package,
   pending_refunds: RotateCcw,
   failed_payments: AlertCircle,
@@ -53,112 +54,57 @@ const ALERT_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>
   flagged_reviews: MessageSquareWarning,
 };
 
+const ALERT_TONE: Record<PendingAdminAlertItem['severity'], { icon: string; count: string }> = {
+  CRITICAL: { icon: 'bg-error-soft text-error-ink', count: 'text-error-ink' },
+  WARNING: { icon: 'bg-warning-soft text-warning-ink', count: 'text-warning-ink' },
+  INFO: { icon: 'bg-info-soft text-info-ink', count: 'text-info-ink' },
+};
+
+/** "Needs attention": one tile per admin queue, open queues first; a tile opens its screen. */
 export const PendingAdminActionsWidget: React.FC<PendingAdminActionsWidgetProps> = ({
   alerts,
   onNavigate,
 }) => {
-  const totalActionItems = alerts.reduce((sum, a) => sum + a.count, 0);
-  const activeAlertsCount = alerts.filter((a) => a.count > 0).length;
+  const openQueues = alerts.filter((a) => a.count > 0).length;
 
   return (
-    <section className="bg-card rounded-2xl border border-line p-5 shadow-xs flex flex-col justify-between gap-4 h-full">
-      <div className="space-y-4">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                totalActionItems > 0
-                  ? 'bg-warning-soft text-warning'
-                  : 'bg-success-soft text-success'
-              }`}
+    <section aria-labelledby="needs-attention-title" className="space-y-2">
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 id="needs-attention-title" className="text-sm font-bold text-ink">
+          Needs attention
+        </h2>
+        <span className="text-xs text-ink-muted">
+          {openQueues > 0 ? `${openQueues} of ${alerts.length} queues open` : 'All queues are clear'}
+        </span>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+        {alerts.map((alert) => {
+          const Icon = ALERT_ICON_MAP[alert.id] || AlertTriangle;
+          const tone =
+            alert.count > 0
+              ? ALERT_TONE[alert.severity]
+              : { icon: 'bg-surface-muted text-ink-subtle', count: 'text-ink-muted' };
+          return (
+            <button
+              key={alert.id}
+              type="button"
+              onClick={() => onNavigate(alert.targetView)}
+              aria-label={`${alert.title}: ${alert.count}`}
+              className="min-h-11 text-left p-3 rounded-2xl border border-line bg-card shadow-xs hover:border-line-strong transition-colors cursor-pointer flex flex-col gap-1.5"
             >
-              <Bell className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="text-sm font-bold text-ink">
-                Pending Actions &amp; Alerts
-              </h2>
-              <p className="text-xs text-ink-muted">
-                {activeAlertsCount > 0
-                  ? `${activeAlertsCount} queue${activeAlertsCount > 1 ? 's' : ''} requiring admin attention`
-                  : 'All operational queues are clear'}
-              </p>
-            </div>
-          </div>
-
-          <Badge
-            variant={totalActionItems > 0 ? 'warning' : 'success'}
-            size="sm"
-            dot
-          >
-            {totalActionItems} Open
-          </Badge>
-        </div>
-
-        <div className="space-y-2">
-          {alerts.map((alert) => {
-            const Icon = ALERT_ICON_MAP[alert.id] || AlertTriangle;
-            const hasPending = alert.count > 0;
-
-            const toneClasses = !hasPending
-              ? {
-                  row: 'bg-page border-line hover:border-line-strong',
-                  icon: 'bg-success-soft text-success',
-                  badge: 'neutral' as const,
-                }
-              : alert.severity === 'CRITICAL'
-              ? {
-                  row: 'bg-error-soft/40 border-error-line/80 hover:border-error',
-                  icon: 'bg-error-soft text-error',
-                  badge: 'error' as const,
-                }
-              : alert.severity === 'WARNING'
-              ? {
-                  row: 'bg-warning-soft/40 border-warning-line/80 hover:border-warning',
-                  icon: 'bg-warning-soft text-warning',
-                  badge: 'warning' as const,
-                }
-              : {
-                  row: 'bg-info-soft/40 border-info-line/80 hover:border-info',
-                  icon: 'bg-info-soft text-info',
-                  badge: 'info' as const,
-                };
-
-            return (
-              <button
-                key={alert.id}
-                type="button"
-                onClick={() => onNavigate(alert.targetView)}
-                className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 group ${toneClasses.row}`}
-              >
-                <div className="flex items-start gap-2.5 min-w-0">
-                  <div
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${toneClasses.icon}`}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <p className="text-xs font-bold text-ink group-hover:text-brand-ink transition-colors">
-                        {alert.title}
-                      </p>
-                    </div>
-                    <p className="text-xs text-ink-muted leading-snug mt-0.5 line-clamp-2">
-                      {alert.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <Badge variant={toneClasses.badge} size="sm">
-                    {alert.count}
-                  </Badge>
-                  <ArrowRight className="w-3.5 h-3.5 text-ink-subtle group-hover:text-brand-ink group-hover:translate-x-0.5 transition-all" />
-                </div>
-              </button>
-            );
-          })}
-        </div>
+              <span className="flex items-center justify-between gap-2">
+                <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${tone.icon}`}>
+                  <Icon className="w-3.5 h-3.5" />
+                </span>
+                <span className={`text-xl font-bold tabular-nums ${tone.count}`}>{alert.count}</span>
+              </span>
+              <span className="text-xs font-semibold text-ink leading-snug">{alert.title}</span>
+              <span className="hidden md:block text-xs text-ink-muted leading-snug line-clamp-2">
+                {alert.description}
+              </span>
+            </button>
+          );
+        })}
       </div>
     </section>
   );
@@ -219,7 +165,7 @@ const ACTIVITY_STYLE: Record<
   },
   PRODUCT_ADDED: {
     icon: Package,
-    tone: 'bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300',
+    tone: 'bg-surface-muted text-ink-muted',
     label: 'Product Added',
     badgeVariant: 'neutral',
   },
@@ -336,7 +282,7 @@ export const RecentActivityFeedWidget: React.FC<RecentActivityFeedWidgetProps> =
             onClick={() => setCategoryFilter(cat.key)}
             className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
               categoryFilter === cat.key
-                ? 'bg-brand text-white border-brand'
+                ? 'bg-brand text-on-brand border-brand'
                 : 'bg-page text-ink-muted border-line hover:border-brand/50 hover:text-ink'
             }`}
           >

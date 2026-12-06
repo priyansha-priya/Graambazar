@@ -651,19 +651,26 @@ export function computePendingAdminAlerts(params: {
   kpis: DashboardKpiSummary;
   pendingProductsCount: number;
   openSupportCasesCount: number;
+  applicationsInReview: number;
   reviews: CustomerReviewRecord[];
 }): PendingAdminAlertItem[] {
-  const { kpis, pendingProductsCount, openSupportCasesCount, reviews } = params;
+  const { kpis, pendingProductsCount, openSupportCasesCount, applicationsInReview, reviews } = params;
   const flaggedReviewsCount = reviews.filter((r) => r.status === 'FLAGGED').length;
 
   const alerts: PendingAdminAlertItem[] = [
     {
+      id: 'pending_applications',
+      title: 'KYC applications to review',
+      description: 'Partner registrations sent for review',
+      count: applicationsInReview,
+      severity: 'WARNING',
+      targetView: 'APPLICATIONS',
+      actionLabel: 'Review',
+    },
+    {
       id: 'pending_seller_kyc',
-      title: 'Pending Partner KYC',
-      description:
-        kpis.pendingApplicationsCount > 0
-          ? `${kpis.pendingSellerKyc} partner KYC review(s) & ${kpis.pendingApplicationsCount} onboarding app(s)`
-          : 'Partners awaiting KYC or document verification',
+      title: 'Partner KYC pending',
+      description: 'Partners with KYC or documents still to check',
       count: kpis.pendingSellerKyc,
       severity: 'WARNING',
       targetView: 'SELLERS',
@@ -671,7 +678,7 @@ export function computePendingAdminAlerts(params: {
     },
     {
       id: 'pending_products',
-      title: 'Products Pending Approval',
+      title: 'Products to approve',
       description: 'New or edited merchant listings awaiting catalog moderation',
       count: pendingProductsCount,
       severity: 'WARNING',
@@ -680,7 +687,7 @@ export function computePendingAdminAlerts(params: {
     },
     {
       id: 'pending_refunds',
-      title: 'Pending Refund Approvals',
+      title: 'Refunds to approve',
       description: `${formatINR(kpis.finance.pendingRefundsPaise)} awaiting refund review/completion`,
       count: kpis.finance.pendingRefundsCount,
       severity: 'CRITICAL',
@@ -689,7 +696,7 @@ export function computePendingAdminAlerts(params: {
     },
     {
       id: 'failed_payments',
-      title: 'Failed Payments',
+      title: 'Failed payments',
       description: `${formatINR(kpis.finance.failedPaymentsPaise)} in failed payment attempts requiring check`,
       count: kpis.finance.failedPaymentsCount,
       severity: 'CRITICAL',
@@ -698,7 +705,7 @@ export function computePendingAdminAlerts(params: {
     },
     {
       id: 'open_disputes',
-      title: 'Open Disputes & Complaints',
+      title: 'Open support cases',
       description: 'Active customer complaints and order disputes awaiting resolution',
       count: openSupportCasesCount,
       severity: 'CRITICAL',
@@ -707,7 +714,7 @@ export function computePendingAdminAlerts(params: {
     },
     {
       id: 'pending_settlements',
-      title: 'Pending Partner Settlements',
+      title: 'Partner settlements due',
       description:
         kpis.finance.failedSettlementsCount > 0
           ? `${formatINR(kpis.finance.pendingSellerSettlementsPaise)} pending (${kpis.finance.failedSettlementsCount} failed batch)`
@@ -719,7 +726,7 @@ export function computePendingAdminAlerts(params: {
     },
     {
       id: 'flagged_reviews',
-      title: 'Flagged Customer Reviews',
+      title: 'Flagged reviews',
       description: 'Customer reviews flagged for admin moderation',
       count: flaggedReviewsCount,
       severity: 'INFO',
