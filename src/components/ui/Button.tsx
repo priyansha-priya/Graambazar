@@ -26,12 +26,15 @@ export const Button: React.FC<ButtonProps> = ({
   className = '',
   ...props
 }) => {
+  // Press: a quick scale-down on enabled buttons (Tailwind 4 writes it as the `scale` property).
+  // Only scale / transform, colours and shadow transition.
   const baseStyles =
-    'inline-flex items-center justify-center font-medium rounded-full transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none';
+    'relative inline-flex items-center justify-center font-medium rounded-full transition-[scale,transform,background-color,border-color,color,box-shadow,filter] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] enabled:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none';
 
   const sizeStyles: Record<ButtonSize, string> = {
-    sm: 'h-8 px-3.5 text-xs gap-1.5',
-    md: 'h-[42px] px-5 text-sm gap-2',
+    // 32 px tall to look compact; the invisible ::before stretches the tap area to 44 px.
+    sm: "h-8 px-3.5 text-xs gap-1.5 before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-['']",
+    md: 'h-11 px-5 text-sm gap-2',
     lg: 'h-[50px] px-8 text-base gap-2.5 shadow-sm',
   };
 
@@ -41,7 +44,7 @@ export const Button: React.FC<ButtonProps> = ({
     secondary:
       'bg-card hover:bg-page active:bg-surface-muted text-ink border border-line',
     outline:
-      'bg-transparent hover:bg-brand-soft text-brand-ink border-1.5 border-brand',
+      'bg-transparent hover:bg-brand-soft text-brand-ink border-[1.5px] border-brand',
     destructive:
       'bg-error-fill hover:brightness-90 active:brightness-[0.8] text-white shadow-sm',
     ghost:

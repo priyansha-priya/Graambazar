@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Minus, Plus, X } from 'lucide-react';
 import type { MenuItem } from '../../types/verticals';
 import { formatINR } from '../../utils/currency';
 import { Button } from '../../components/ui/Button';
+import { Sheet } from '../../components/ui/Sheet';
 
 export interface ItemChoice {
   variantId?: string;
@@ -40,12 +41,6 @@ export const ItemOptionsSheet: React.FC<{
   const rules = item.quantityRules;
   const [quantity, setQuantity] = useState(rules.minQuantity);
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
   const toggle = (groupId: string, optionId: string, single: boolean, max: number) =>
     setOptions((current) => {
       const chosen = current[groupId] ?? [];
@@ -71,20 +66,13 @@ export const ItemOptionsSheet: React.FC<{
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" role="presentation" onClick={onClose}>
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Choose options for ${item.name}`}
-        onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[90dvh] w-full max-w-lg flex-col rounded-t-2xl bg-card text-left sm:rounded-2xl"
-      >
+    <Sheet onClose={onClose} label={`Choose options for ${item.name}`} className="flex max-h-[90dvh] flex-col">
         <header className="flex items-start justify-between gap-3 border-b border-line p-4">
           <div className="min-w-0">
             <h2 className="text-lg font-bold text-ink">{item.name}</h2>
             <p className="text-sm text-ink-muted">From {formatINR(item.variants.length ? Math.min(...item.variants.map((v) => v.pricePaise)) : item.pricePaise)}</p>
           </div>
-          <button type="button" aria-label="Close" onClick={onClose} className="rounded-lg p-1 cursor-pointer hover:bg-surface-muted">
+          <button type="button" aria-label="Close" onClick={onClose} className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full cursor-pointer hover:bg-surface-muted">
             <X className="h-5 w-5" />
           </button>
         </header>
@@ -183,7 +171,6 @@ export const ItemOptionsSheet: React.FC<{
             {missing.length ? `Choose ${missing[0].name}` : needsSize ? 'Choose a size' : 'Add to cart'}
           </Button>
         </footer>
-      </section>
-    </div>
+    </Sheet>
   );
 };

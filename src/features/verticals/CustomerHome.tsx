@@ -9,6 +9,7 @@ import { QuickCommerceView } from '../quick/QuickCommerceView';
 import { fetchVerticals, isAbort } from './verticalApi';
 import { VerticalTabs } from './VerticalTabs';
 import { VerticalShopList } from './VerticalShopList';
+import { CartBar } from '../cart/CartBar';
 
 interface CustomerHomeProps {
   /** The chosen vertical id; null or an unknown id falls back to the first tab. */
@@ -84,7 +85,8 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
 
   return (
     <div className="animate-fade-in text-left">
-      <div className="mx-auto max-w-6xl px-4 pt-4">
+      {/* No side padding here: the app's <main> already gives the page its 16 px edge. */}
+      <div className="mx-auto max-w-6xl">
         <VerticalTabs verticals={verticals} activeId={active.id} onSelect={onSelectVertical} />
         {error && (
           <p role="alert" className="mt-2 text-xs text-error-ink">
@@ -102,18 +104,16 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
             vertical={{ id: active.id, name: active.name, kind: 'QUICK' }}
             page={page}
             onChooseLocation={onChooseLocation}
-            onOpenCart={onOpenCart}
           />
         </div>
       ) : location ? (
-        <div className="mx-auto max-w-6xl px-4 py-5 pb-28">
+        <div className="mx-auto max-w-6xl pt-2 pb-28">
           <VerticalShopList
             key={active.id}
             vertical={active}
             shopSlug={page.kind === 'shop' ? page.shop : null}
             location={location}
             onChooseLocation={onChooseLocation}
-            onOpenCart={onOpenCart}
           />
         </div>
       ) : (
@@ -126,6 +126,7 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
           </Button>
         </div>
       )}
+      <CartBar verticalId={active.id} onOpenCart={onOpenCart} />
     </div>
   );
 };

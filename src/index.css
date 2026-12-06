@@ -10,11 +10,36 @@
 }
 
 /* Tabular digits app-wide: ₹ prices, ETAs, timers and counts keep the same width, so values
-   don't jump as they update. */
+   don't jump as they update. No grey flash on tap: every control has its own pressed state.
+   A word longer than its box (a shop or product name from the server) breaks instead of spilling
+   past the card and widening the page. */
 body {
   background-color: var(--tz-background);
   color: var(--tz-text-primary);
   font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+  overflow-wrap: break-word;
+}
+
+/* Phones zoom the page into any field under 16 px; keep fields at 16 px there. */
+@media (max-width: 639px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* Tapping buttons and tabs never starts a text selection. Not [role='button']: those are rows and
+   cards (admin orders, store cards) whose text people copy. In the base layer, so a card that is a
+   real <button> can opt back in with the `select-text` utility (e.g. order cards). */
+@layer base {
+  button,
+  [role='tab'] {
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
 }
 
 /* Headings and brand display text use Plus Jakarta Sans; body and UI text use Inter. */
@@ -47,14 +72,34 @@ h3,
   display: none;
 }
 
+/* Opacity only: a transform here would leave the element as the containing block of every
+   position: fixed child (sheets, toasts) and push them off screen. */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(4px);
   }
   to {
     opacity: 1;
+  }
+}
+
+/* Sheets rise from the bottom edge on phones and fade in place on wider screens. */
+@keyframes sheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
     transform: none;
+  }
+}
+
+.sheet-panel {
+  animation: sheetUp var(--tz-dur-sheet) var(--tz-ease-out) both;
+}
+
+@media (min-width: 640px) {
+  .sheet-panel {
+    animation: fadeIn var(--tz-dur-base) var(--tz-ease-out) both;
   }
 }
 
@@ -79,7 +124,7 @@ h3,
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.2s ease-out both;
+  animation: fadeIn var(--tz-dur-base) var(--tz-ease-out) both;
 }
 
 .animate-slide-right {
@@ -143,7 +188,18 @@ h3,
   .animate-fade-in,
   .animate-slide-right,
   .animate-slide-up,
-  .skeleton-shimmer {
+  .sheet-panel,
+  .skeleton-shimmer,
+  .animate-pulse,
+  .animate-ping {
     animation: none;
+  }
+
+  /* Colour and state changes still happen, just at once: nothing slides, scales or lifts. */
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
   }
 }

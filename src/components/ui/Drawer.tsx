@@ -47,7 +47,7 @@ export const Drawer: React.FC<DrawerProps> = ({
     <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-overlay backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-overlay animate-fade-in"
         onClick={onClose}
       />
 
@@ -66,7 +66,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 text-ink-muted hover:text-ink hover:bg-line rounded-full transition-colors cursor-pointer shrink-0"
+              className="-m-2 flex h-11 w-11 items-center justify-center text-ink-muted hover:text-ink hover:bg-line rounded-full transition-colors cursor-pointer shrink-0"
               aria-label="Close drawer"
             >
               <X className="w-5 h-5" />
