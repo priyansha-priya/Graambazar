@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { authClient, authErrorMessage, toIndianE164 } from '../lib/authClient';
+import { useQueryClient } from '@tanstack/react-query';
 
 /** App user from GET /api/auth/me (public.users + role). */
 export interface DbUserProfile {
@@ -86,6 +87,7 @@ function requireMobile(mobile: string): string {
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { data: session, isPending } = authClient.useSession();
+  const queryClient = useQueryClient();
   const [dbProfile, setDbProfile] = useState<DbUserProfile | null>(null);
   const [needsPhoneVerification, setNeedsPhoneVerification] = useState(false);
   const [profileLoading, setProfileLoading] = useState(false);
@@ -263,9 +265,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signOutUser = useCallback(async () => {
     await authClient.signOut();
+    // Drop every cached server answer so the next account starts clean.
+    queryClient.clear();
     setDbProfile(null);
     setNeedsPhoneVerification(false);
-  }, []);
+  }, [queryClient]);
 
   // New function only when the account or its phone verification changes, so screens that load
   // on it reload after a mobile number is verified, but not on every session refetch.

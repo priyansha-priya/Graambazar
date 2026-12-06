@@ -36,7 +36,7 @@ import type { UserPortalRole } from '../../routing/routes';
 import { useTheme, type ColorSchemePreference } from '../../contexts/ThemeContext';
 import { formatLocation, useLocation } from '../../contexts/LocationContext';
 import { useCart } from '../../contexts/CartContext';
-import { useCustomerOrders } from '../../contexts/CustomerOrdersContext';
+import { useCustomerOrders } from '../../features/orders/useCustomerOrders';
 import { useUdhari } from '../../contexts/UdhariContext';
 import { useAdmin } from '../../contexts/AdminContext';
 import { formatINR } from '../../utils/currency';
