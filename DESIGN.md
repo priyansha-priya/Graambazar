@@ -1,8 +1,9 @@
-# Tazgo – design system (customer app)
+# Tazgo – design system
 
 How the customer screens look and behave after the 2026-12 UI refresh. Tokens live in
 `src/styles/tokens.css`, global rules in `src/index.css`. Product context: `PRODUCT.md`.
-Partner and admin portals share the tokens but were not part of the refresh.
+The partner and admin portals use the same tokens and rules, plus the "Portals" section at the end
+(being applied by the portal refresh, `plans/partner-admin-ui-refresh.md`).
 
 ## Colour
 Three layers (see the comment at the top of `tokens.css`):
@@ -69,3 +70,57 @@ Three layers (see the comment at the top of `tokens.css`):
 - Product image frame: square, `bg-surface-muted`, `object-contain`; no photo = a calm neutral tile
   with an icon, never a gradient or "Image coming soon".
 - Card: `rounded-2xl border border-line bg-card shadow-xs`. Never a card inside a card.
+
+## Portals (partner and admin)
+Everything above applies. These rules add what working screens need.
+
+### Density
+- **Partner** is phone-first: 44 px controls everywhere, the main action of a card full width on
+  phones, two figure tiles per row under 640 px.
+- **Admin** is laptop-first and denser: table rows 40 px with a fine pointer
+  (`@media (pointer: fine)`), 44 px on touch; 12 px is the smallest text anywhere, table captions and
+  meta lines included (no `text-[10px]` / `text-[11px]`).
+- Hindi labels stay; in sidebars they are 12 px under the English label.
+
+### Page structure
+- One breadcrumb trail per page, then `PageHeader`: title, optional Hindi subtitle, one primary
+  action on the right (below the title on phones). The store or record name appears once.
+- Order on a page: what needs action → figures → the list or table → secondary detail. A dashboard
+  leads with its attention list, not with charts.
+- Figure tiles (`StatTile`): label, value in tabular digits, one supporting line, optional link to the
+  list it counts. The skeleton has the tile's exact size. Don't repeat the same counts as tiles and as
+  filter chips: pick one.
+
+### Lists and tables
+- Admin tables fit a 1280 px laptop without a sideways scroll: the actions column is never cut off.
+  Numbers right-aligned, status as a `Badge`, row actions as one "⋯" menu or a labelled button
+  (icon-only buttons carry an `aria-label` and a tooltip).
+- Under 768 px a table becomes stacked cards (one card per row, the key fields first).
+- Filters: search plus the two most used filters inline; the rest in a "Filters" sheet on phones,
+  with a count of active filters and "Clear".
+- Long lists page (25 rows by default). Empty, loading and error states are rows inside the table
+  area, with a retry.
+
+### Records and actions
+- Record panels (order, partner, customer, finance) open in the shared `Drawer`: sticky header with
+  the record's code and status, sticky footer with the actions, full-screen sheet on phones.
+- Actions come from the server where it decides them (`nextActions`, permissions); never show a
+  button the server would refuse. Destructive actions ask for confirmation with the reason field
+  when the server needs one.
+
+### Status colour
+- One mapping per status family (order, payment, KYC, payout, moderation), shared by every screen.
+  Success = done or approved, warning = waiting on someone, error = failed or rejected, neutral =
+  cancelled, closed or not applicable. Progress bars use brand or success, never error.
+
+### Navigation
+- Sidebars use the same semantic tokens as the rest of the app and follow light and dark mode.
+  On phones they open as a portal drawer with a visible close button.
+- Partner phones get a bottom bar: Orders (with the new-order count), Products, Stock, Dashboard,
+  More. Desktop keeps the sidebar.
+
+### Motion in the portals
+- Drawers and phone sidebars slide from their edge with a transition (not a keyframe), 280 ms
+  `var(--tz-ease-out)`; popovers scale from their trigger, 150 ms; buttons press at 0.97.
+- A new order arriving while Live Orders is open may slide in once (200 ms). Nothing else moves:
+  no motion on tables, filters, sorting, tabs, charts or keyboard actions, no endless bounce or pulse.
