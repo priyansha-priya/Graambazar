@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiGet, apiSend } from '../../../lib/api';
+import { queryKeys } from '../../../lib/queryKeys';
 import type { ManagedStore } from '../../../types/sellerOrders';
 import type { CatalogListingRecord, StoreProduct } from '../../../types/storeProducts';
 
@@ -8,15 +11,34 @@ import type { CatalogListingRecord, StoreProduct } from '../../../types/storePro
  * Quick-commerce catalog listings are edited through the listing route, which also handles the
  * max quantity per order; other products through the product routes.
  */
-async function send<T>(url: string, method: string, body?: unknown): Promise<T> {
-  const response = await fetch(url, {
-    method,
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
+const SAVE_FAILED = 'Something went wrong. Please try again.';
+const LOAD_FAILED = 'Unable to load products.';
+const send = <T = unknown>(url: string, method: 'POST' | 'PATCH', body: unknown) => apiSend<T>(url, method, body, SAVE_FAILED);
+const NO_PRODUCTS: StoreProduct[] = [];
+
+/** The store's products, with quick-commerce listing details merged in. */
+async function loadProducts(base: string, hasQuick: boolean): Promise<StoreProduct[]> {
+  const [productData, listingData] = await Promise.all([
+    apiGet<{ products: StoreProduct[] }>(`${base}/products`, LOAD_FAILED),
+    hasQuick
+      ? apiGet<{ products: CatalogListingRecord[] }>(`${base}/catalog-listings`, LOAD_FAILED)
+      : Promise.resolve({ products: [] as CatalogListingRecord[] }),
+  ]);
+  const listings = new Map(listingData.products.map((l) => [l.id, l]));
+  return productData.products.map((p) => {
+    const l = listings.get(p.id);
+    return l
+      ? {
+          ...p,
+          listing: {
+            catalogItemId: l.catalogItemId,
+            packSizeLabel: l.catalogItem.packSizeLabel,
+            imageUrl: l.catalogItem.imageUrls?.[0],
+            maxQtyPerOrder: l.maxQtyPerOrder,
+          },
+        }
+      : p;
   });
-  const data = (await response.json().catch(() => ({}))) as T & { error?: string };
-  if (!response.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
-  return data;
 }
 
 export interface ProductEdit {
@@ -49,57 +71,25 @@ export interface NewProduct {
 }
 
 export function useStoreProducts(store: ManagedStore | null) {
-  const [products, setProducts] = useState<StoreProduct[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const requestId = useRef(0);
+  const queryClient = useQueryClient();
   const base = store ? `/api/seller/${encodeURIComponent(store.id)}` : '';
   const hasQuick = Boolean(store?.verticals.includes('QUICK'));
+  const key = queryKeys.storeProducts(store?.id ?? '', hasQuick);
+  const query = useQuery({ queryKey: key, queryFn: () => loadProducts(base, hasQuick), enabled: !!store });
+  const products = store ? (query.data ?? NO_PRODUCTS) : NO_PRODUCTS;
+  const loading = query.isPending;
+  const error = store && query.error ? query.error.message : '';
 
+  const { refetch } = query;
   const reload = useCallback(async () => {
-    if (!store) return;
-    const id = ++requestId.current;
-    try {
-      const [productData, listingData] = await Promise.all([
-        send<{ products: StoreProduct[] }>(`${base}/products`, 'GET'),
-        hasQuick
-          ? send<{ products: CatalogListingRecord[] }>(`${base}/catalog-listings`, 'GET')
-          : Promise.resolve({ products: [] as CatalogListingRecord[] }),
-      ]);
-      if (id !== requestId.current) return;
-      const listings = new Map(listingData.products.map((l) => [l.id, l]));
-      setProducts(
-        productData.products.map((p) => {
-          const l = listings.get(p.id);
-          return l
-            ? {
-                ...p,
-                listing: {
-                  catalogItemId: l.catalogItemId,
-                  packSizeLabel: l.catalogItem.packSizeLabel,
-                  imageUrl: l.catalogItem.imageUrls?.[0],
-                  maxQtyPerOrder: l.maxQtyPerOrder,
-                },
-              }
-            : p;
-        })
-      );
-      setError('');
-    } catch (err) {
-      if (id === requestId.current) setError(err instanceof Error ? err.message : 'Unable to load products.');
-    } finally {
-      if (id === requestId.current) setLoading(false);
-    }
-  }, [store, base, hasQuick]);
-
-  useEffect(() => {
-    requestId.current += 1;
-    setProducts([]);
-    setError('');
-    if (!store) return;
-    setLoading(true);
-    void reload();
-  }, [store, reload]);
+    if (store) await refetch();
+  }, [store, refetch]);
+  // After a write, show the server's values (a failed reload shows its error, as before).
+  const storeId = store?.id ?? '';
+  const afterWrite = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: queryKeys.storeProducts(storeId, hasQuick) }),
+    [queryClient, storeId, hasQuick]
+  );
 
   /** Saves an edit; quick listings use the listing route. Reloads to show the server's values. */
   const update = useCallback(
@@ -111,42 +101,42 @@ export function useStoreProducts(store: ManagedStore | null) {
         const { maxQtyPerOrder: _ignored, ...rest } = edit;
         await send(`${base}/products/${product.id}`, 'PATCH', rest);
       }
-      await reload();
+      await afterWrite();
     },
-    [base, reload]
+    [base, afterWrite]
   );
 
   const setStock = useCallback(
     async (product: StoreProduct, stockQuantity: number) => {
       if (product.listing) await send(`${base}/catalog-listings/${product.id}`, 'PATCH', { stockQuantity });
       else await send(`${base}/products/${product.id}/inventory`, 'PATCH', { stockQuantity });
-      await reload();
+      await afterWrite();
     },
-    [base, reload]
+    [base, afterWrite]
   );
 
   const toggleAvailability = useCallback(
     async (product: StoreProduct) => {
       await send(`${base}/products/${product.id}/availability`, 'PATCH', {});
-      await reload();
+      await afterWrite();
     },
-    [base, reload]
+    [base, afterWrite]
   );
 
   const create = useCallback(
     async (product: NewProduct) => {
       await send(`${base}/products`, 'POST', { ...product, isAvailable: true });
-      await reload();
+      await afterWrite();
     },
-    [base, reload]
+    [base, afterWrite]
   );
 
   const addFromCatalog = useCallback(
     async (input: { catalogItemId: string; pricePaise: number; mrpPaise?: number; stockQuantity: number; maxQtyPerOrder?: number }) => {
       await send(`${base}/catalog-listings`, 'POST', input);
-      await reload();
+      await afterWrite();
     },
-    [base, reload]
+    [base, afterWrite]
   );
 
   return { products, loading, error, reload, update, setStock, toggleAvailability, create, addFromCatalog };

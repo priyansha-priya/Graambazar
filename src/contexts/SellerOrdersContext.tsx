@@ -1,7 +1,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './AuthContext';
 import { useSeller } from './SellerContext';
 import { sellerOrderGroup, type ManagedStore, type SellerOrder } from '../types/sellerOrders';
+import { apiGet, apiSend } from '../lib/api';
+import { queryKeys } from '../lib/queryKeys';
 
 /**
  * The seller portal's real stores and orders: `GET /api/seller/my-stores` (owned stores, or every
@@ -11,6 +14,8 @@ import { sellerOrderGroup, type ManagedStore, type SellerOrder } from '../types/
  */
 const POLL_MS = 15_000;
 const STORE_KEY = 'grambazaar_seller_store';
+const NO_STORES: ManagedStore[] = [];
+const NO_ORDERS: SellerOrder[] = [];
 
 interface SellerOrdersContextType {
   stores: ManagedStore[];
@@ -62,14 +67,27 @@ function playNewOrderSound() {
 export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { authUser, authLoading } = useAuth();
   const { isBuzzerEnabled, followStore, clearStore, currentSeller } = useSeller();
+  const queryClient = useQueryClient();
   const userId = authUser?.uid ?? null;
 
-  const [stores, setStores] = useState<ManagedStore[]>([]);
-  const [storesLoading, setStoresLoading] = useState(true);
-  const [storesVersion, setStoresVersion] = useState(0);
-  /** The user whose stores are loaded (right after a sign-in they are not yet). */
-  const [storesFor, setStoresFor] = useState<string | null>(null);
-  const reloadStores = useCallback(() => setStoresVersion((v) => v + 1), []);
+  // The user's stores. A failed load counts as no stores (as before).
+  const storesKey = queryKeys.myStores(userId ?? '');
+  const storesQuery = useQuery({
+    queryKey: storesKey,
+    queryFn: () => apiGet<{ stores?: ManagedStore[] }>('/api/seller/my-stores').then((d) => d.stores ?? []),
+    enabled: !!userId,
+  });
+  const stores = userId ? (storesQuery.data ?? NO_STORES) : NO_STORES;
+  // reloadStores (after a partner registration is approved) counts as loading until it lands, so
+  // "checking your store" screens wait for the new list. Background refreshes don't.
+  const [storesReloading, setStoresReloading] = useState(false);
+  const { refetch: refetchStores } = storesQuery;
+  const reloadStores = useCallback(() => {
+    setStoresReloading(true);
+    void refetchStores().finally(() => setStoresReloading(false));
+  }, [refetchStores]);
+  const storesLoading = authLoading || (!!userId && storesQuery.isPending) || storesReloading;
+
   const [storeId, setStoreId] = useState<string | null>(() => {
     try {
       return localStorage.getItem(STORE_KEY);
@@ -77,58 +95,13 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
       return null;
     }
   });
-  const [orders, setOrders] = useState<SellerOrder[]>([]);
-  const [ordersLoading, setOrdersLoading] = useState(false);
-  const [ordersStoreId, setOrdersStoreId] = useState<string | null>(null);
-  const [pausing, setPausing] = useState(false);
-  const [error, setError] = useState('');
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const requestId = useRef(0);
-  /** New-order numbers already seen, so only genuinely new ones beep. */
-  const seenNew = useRef<Set<string> | null>(null);
-  const buzzerRef = useRef(isBuzzerEnabled);
-  buzzerRef.current = isBuzzerEnabled;
-
-  // The user's stores. A reload for the same user (reloadStores) keeps the current list on screen
-  // until the new one arrives; another user starts empty.
-  const storesUserRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (authLoading) return;
-    if (storesUserRef.current !== userId) setStores([]);
-    storesUserRef.current = userId;
-    if (!userId) {
-      setStoresLoading(false);
-      setStoresFor(null);
-      return;
-    }
-    let cancelled = false;
-    setStoresLoading(true);
-    fetch('/api/seller/my-stores')
-      .then(async (response) => {
-        const data = (await response.json().catch(() => ({}))) as { stores?: ManagedStore[] };
-        if (!cancelled) setStores(response.ok ? data.stores ?? [] : []);
-      })
-      .catch(() => !cancelled && setStores([]))
-      .finally(() => {
-        if (cancelled) return;
-        setStoresLoading(false);
-        setStoresFor(userId);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [userId, authLoading, storesVersion]);
-
   const store = stores.find((s) => s.id === storeId) ?? stores[0] ?? null;
   const currentStoreId = store?.id ?? null;
-  // The chosen store for callbacks, so a change to its fields (pause) doesn't restart polling.
-  const storeRef = useRef(store);
-  storeRef.current = store;
 
   // The other seller screens (SellerContext) work on the same store; with no store (signed out,
   // or an account without one) SellerContext drops the previous user's store.
   useEffect(() => {
-    if (authLoading || storesLoading) return;
+    if (storesLoading) return;
     if (store) {
       if (currentSeller?.id !== store.id || currentSeller.isPaused !== store.isPaused || currentSeller.publicName !== store.name) {
         followStore(store);
@@ -136,7 +109,7 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
     } else {
       clearStore();
     }
-  }, [store, authLoading, storesLoading, currentSeller?.id, currentSeller?.isPaused, currentSeller?.publicName, followStore, clearStore]);
+  }, [store, storesLoading, currentSeller?.id, currentSeller?.isPaused, currentSeller?.publicName, followStore, clearStore]);
 
   const selectStore = useCallback((id: string) => {
     setStoreId(id);
@@ -147,108 +120,107 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
   }, []);
 
-  const refresh = useCallback(async () => {
-    const current = storeRef.current;
-    if (!current) return;
-    const id = ++requestId.current;
-    try {
-      const response = await fetch(`/api/seller/${encodeURIComponent(current.id)}/orders`);
-      const data = (await response.json().catch(() => ({}))) as { orders?: SellerOrder[]; error?: string };
-      if (!response.ok) throw new Error(data.error || 'Unable to load orders.');
-      if (id !== requestId.current) return;
-      const next = data.orders ?? [];
-      const newNumbers = next.filter((o) => sellerOrderGroup(o.status) === 'NEW').map((o) => o.orderNumber);
-      if (seenNew.current && buzzerRef.current && newNumbers.some((n) => !seenNew.current!.has(n))) playNewOrderSound();
-      seenNew.current = new Set([...(seenNew.current ?? []), ...newNumbers]);
-      setOrders(next);
-      setOrdersStoreId(current.id);
-      setError('');
-      setLastUpdated(new Date());
-    } catch (err) {
-      if (id === requestId.current) setError(err instanceof Error ? err.message : 'Unable to load orders.');
-    } finally {
-      if (id === requestId.current) setOrdersLoading(false);
-    }
-  }, []);
+  // The chosen store's orders, refreshed every 15 s, also in a background tab (the new-order beep).
+  const ordersKey = queryKeys.sellerOrders(currentStoreId ?? '');
+  const ordersQuery = useQuery({
+    queryKey: ordersKey,
+    queryFn: () =>
+      apiGet<{ orders?: SellerOrder[] }>(`/api/seller/${encodeURIComponent(currentStoreId!)}/orders`, 'Unable to load orders.').then(
+        (d) => d.orders ?? []
+      ),
+    enabled: !!currentStoreId,
+    refetchInterval: POLL_MS,
+    refetchIntervalInBackground: true,
+  });
+  const orders = currentStoreId ? (ordersQuery.data ?? NO_ORDERS) : NO_ORDERS;
+  const hasOrders = !!currentStoreId && ordersQuery.data !== undefined;
+  const { refetch: refetchOrders, dataUpdatedAt } = ordersQuery;
 
-  // Load the chosen store's orders, then keep them fresh (only a different store starts over).
+  // Beep when a NEW order shows up that this store's list didn't have before. The first list for
+  // a store only records what is there.
+  const seenNew = useRef<{ storeId: string | null; numbers: Set<string> }>({ storeId: null, numbers: new Set() });
+  const buzzerRef = useRef(isBuzzerEnabled);
+  buzzerRef.current = isBuzzerEnabled;
   useEffect(() => {
-    requestId.current += 1;
-    seenNew.current = null;
-    setOrders([]);
-    setOrdersStoreId(null);
-    setError('');
-    setLastUpdated(null);
-    if (!currentStoreId) return;
-    setOrdersLoading(true);
-    void refresh();
-    const timer = window.setInterval(() => void refresh(), POLL_MS);
-    return () => window.clearInterval(timer);
-  }, [currentStoreId, refresh]);
+    if (!currentStoreId || !ordersQuery.data) return;
+    const newNumbers = ordersQuery.data.filter((o) => sellerOrderGroup(o.status) === 'NEW').map((o) => o.orderNumber);
+    const seen = seenNew.current;
+    if (seen.storeId === currentStoreId) {
+      if (buzzerRef.current && newNumbers.some((n) => !seen.numbers.has(n))) playNewOrderSound();
+      newNumbers.forEach((n) => seen.numbers.add(n));
+    } else {
+      seenNew.current = { storeId: currentStoreId, numbers: new Set(newNumbers) };
+    }
+  }, [currentStoreId, ordersQuery.data]);
 
+  const refresh = useCallback(async () => {
+    if (currentStoreId) await refetchOrders();
+  }, [currentStoreId, refetchOrders]);
+
+  const actMutation = useMutation({
+    mutationFn: ({ storeId: id, orderNumber, status, reason }: { storeId: string; orderNumber: string; status: string; reason?: string }) =>
+      apiSend(
+        `/api/seller/${encodeURIComponent(id)}/orders/${encodeURIComponent(orderNumber)}/status`,
+        'PATCH',
+        { status, reason: reason?.trim() || undefined },
+        'Unable to update this order.'
+      ),
+    // Success or not, show the server's current list (another device may have moved the order).
+    onSettled: (_data, _error, { storeId: id }) => queryClient.invalidateQueries({ queryKey: queryKeys.sellerOrders(id) }),
+  });
+  const { mutateAsync: actAsync } = actMutation;
   const act = useCallback(
     async (orderNumber: string, status: string, reason?: string) => {
-      const current = storeRef.current;
-      if (!current) return;
-      const response = await fetch(
-        `/api/seller/${encodeURIComponent(current.id)}/orders/${encodeURIComponent(orderNumber)}/status`,
-        {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status, reason: reason?.trim() || undefined }),
-        }
-      );
-      const data = (await response.json().catch(() => ({}))) as { error?: string };
-      if (!response.ok) {
-        await refresh();
-        throw new Error(data.error || 'Unable to update this order.');
-      }
-      await refresh();
+      if (!currentStoreId) return;
+      await actAsync({ storeId: currentStoreId, orderNumber, status, reason });
     },
-    [refresh]
+    [currentStoreId, actAsync]
   );
 
+  const pauseMutation = useMutation({
+    mutationFn: ({ storeId: id, paused }: { storeId: string; paused: boolean }) =>
+      apiSend<{ status?: { isPaused: boolean } }>(
+        `/api/seller/${encodeURIComponent(id)}/pause`,
+        'PATCH',
+        { isPaused: paused },
+        'Unable to change the store status.'
+      ).then((d) => {
+        if (!d.status) throw new Error('Unable to change the store status.');
+        return d.status;
+      }),
+    onSuccess: ({ isPaused }, { storeId: id }) => {
+      queryClient.setQueryData<ManagedStore[]>(storesKey, (prev) => prev?.map((s) => (s.id === id ? { ...s, isPaused } : s)));
+    },
+  });
+  const { mutateAsync: pauseAsync, isPending: pausing } = pauseMutation;
   const setPaused = useCallback(
     async (paused: boolean) => {
-      const current = storeRef.current;
-      if (!current) return;
-      setPausing(true);
-      try {
-        const response = await fetch(`/api/seller/${encodeURIComponent(current.id)}/pause`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ isPaused: paused }),
-        });
-        const data = (await response.json().catch(() => ({}))) as { status?: { isPaused: boolean }; error?: string };
-        if (!response.ok || !data.status) throw new Error(data.error || 'Unable to change the store status.');
-        const isPaused = data.status.isPaused;
-        setStores((prev) => prev.map((s) => (s.id === current.id ? { ...s, isPaused } : s)));
-      } finally {
-        setPausing(false);
-      }
+      if (!currentStoreId) return;
+      await pauseAsync({ storeId: currentStoreId, paused });
     },
-    []
+    [currentStoreId, pauseAsync]
   );
 
+  const error = currentStoreId && ordersQuery.error ? ordersQuery.error.message : '';
   const value = useMemo<SellerOrdersContextType>(
     () => ({
       stores,
-      storesLoading: storesLoading || storesFor !== userId,
+      storesLoading,
       reloadStores,
       store,
       selectStore,
       orders,
-      ordersLoading,
-      ordersStoreId,
+      ordersLoading: !!currentStoreId && ordersQuery.isPending,
+      ordersStoreId: hasOrders ? currentStoreId : null,
       error,
-      lastUpdated,
+      lastUpdated: hasOrders && dataUpdatedAt ? new Date(dataUpdatedAt) : null,
       newOrderCount: orders.filter((o) => sellerOrderGroup(o.status) === 'NEW').length,
       refresh,
       act,
       setPaused,
       pausing,
     }),
-    [stores, storesLoading, storesFor, userId, reloadStores, store, selectStore, orders, ordersLoading, ordersStoreId, error, lastUpdated, refresh, act, setPaused, pausing]
+    [stores, storesLoading, reloadStores, store, selectStore, orders, currentStoreId, ordersQuery.isPending, hasOrders, error, dataUpdatedAt, refresh, act, setPaused, pausing]
   );
 
   return <SellerOrdersContext.Provider value={value}>{children}</SellerOrdersContext.Provider>;
