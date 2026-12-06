@@ -120,6 +120,12 @@
   --tz-skeleton-shine: rgba(255, 255, 255, 0.75);
   --tz-scrollbar: #CDD1D7;
   --tz-scrollbar-hover: #8A919C;
+
+  /* Motion: ease-out for anything entering or answering a press; only transform and opacity move. */
+  --tz-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --tz-dur-fast: 120ms;
+  --tz-dur-base: 200ms;
+  --tz-dur-sheet: 280ms;
 }
 
 /* ---------- Section modes ---------- */

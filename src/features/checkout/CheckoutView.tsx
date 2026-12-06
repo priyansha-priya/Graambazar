@@ -39,12 +39,12 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
 
   if (!cart) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-10 text-center">
+      <div className="mx-auto max-w-xl px-4 py-10 text-center">
         <h1 className="text-xl font-bold text-ink">Your cart is empty</h1>
         <Button variant="primary" className="mt-4" onClick={onBackToCart}>
           Back to cart
         </Button>
-      </main>
+      </div>
     );
   }
 
@@ -106,7 +106,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
   };
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-5 pb-28 text-left">
+    <div className="mx-auto max-w-3xl px-4 py-5 pb-28 text-left">
       <Button variant="secondary" size="sm" leftIcon={<ArrowLeft className="h-4 w-4" />} onClick={onBackToCart}>
         Back to cart
       </Button>
@@ -271,6 +271,6 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
       <Button variant="primary" fullWidth className="mt-4" isLoading={submitting} disabled={!ready || submitting} onClick={() => void placeOrder()}>
         {quote ? `Place order · ${formatINR(quote.totalPaise)}` : 'Place order'}
       </Button>
-    </main>
+    </div>
   );
 };

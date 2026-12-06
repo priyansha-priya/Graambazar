@@ -42,18 +42,18 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({ orderKey, 
 
   if (!authUser && !authLoading) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-10 text-center">
+      <div className="mx-auto max-w-xl px-4 py-10 text-center">
         <h1 className="text-xl font-bold text-ink">Sign in to track your order</h1>
         <Button variant="primary" className="mt-4" onClick={onRequireAuth}>
           Sign in
         </Button>
-      </main>
+      </div>
     );
   }
 
   if (!order) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-5 text-left">
+      <div className="mx-auto max-w-3xl px-4 py-5 text-left">
         {back}
         <div className="mt-4">
           {loading || authLoading ? (
@@ -72,19 +72,19 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({ orderKey, 
             </div>
           )}
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-5 pb-28 text-left">
+    <div className="mx-auto max-w-3xl px-4 py-5 pb-28 text-left">
       {back}
       <OrderHeader order={order} />
       <ProgressSteps order={order} />
       <OrderItems order={order} />
       <OrderDetails order={order} />
       {order.canCancel && <CancelOrder order={order} />}
-    </main>
+    </div>
   );
 };
 

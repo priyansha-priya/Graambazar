@@ -47,14 +47,34 @@ h3,
   display: none;
 }
 
+/* Opacity only: a transform here would leave the element as the containing block of every
+   position: fixed child (sheets, toasts) and push them off screen. */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(4px);
   }
   to {
     opacity: 1;
+  }
+}
+
+/* Sheets rise from the bottom edge on phones and fade in place on wider screens. */
+@keyframes sheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
     transform: none;
+  }
+}
+
+.sheet-panel {
+  animation: sheetUp var(--tz-dur-sheet) var(--tz-ease-out) both;
+}
+
+@media (min-width: 640px) {
+  .sheet-panel {
+    animation: fadeIn var(--tz-dur-base) var(--tz-ease-out) both;
   }
 }
 
@@ -79,7 +99,7 @@ h3,
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.2s ease-out both;
+  animation: fadeIn var(--tz-dur-base) var(--tz-ease-out) both;
 }
 
 .animate-slide-right {
@@ -143,6 +163,7 @@ h3,
   .animate-fade-in,
   .animate-slide-right,
   .animate-slide-up,
+  .sheet-panel,
   .skeleton-shimmer {
     animation: none;
   }

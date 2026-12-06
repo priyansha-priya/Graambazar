@@ -163,7 +163,8 @@ export const BillSkeleton: React.FC = () => (
 
 /** A small inline placeholder, e.g. a line price that is still being worked out. */
 export const InlineSkeleton: React.FC<{ className?: string }> = ({ className = 'h-4 w-14' }) => (
-  <Skeleton className={`inline-block align-middle rounded-md ${className}`} />
+  // A <span>, so it can sit inside a <p> (a <div> there is invalid HTML).
+  <span className={`skeleton-shimmer inline-block align-middle rounded-md ${className}`} aria-hidden="true" />
 );
 
 /** Saved delivery address card (CheckoutView). */

@@ -34,7 +34,7 @@ export const CartView: React.FC<CartViewProps> = ({
 
   if (!cart) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-10 text-center">
+      <div className="mx-auto max-w-xl px-4 py-10 text-center">
         <ShoppingBag className="mx-auto h-10 w-10 text-brand-ink" aria-hidden="true" />
         <h1 className="mt-3 text-xl font-bold text-ink">Your cart is empty</h1>
         <p className="mt-1 text-sm text-ink-muted">Add items from a shop in this section to see them here.</p>
@@ -42,7 +42,7 @@ export const CartView: React.FC<CartViewProps> = ({
           Continue shopping
         </Button>
         <OtherCarts carts={otherCarts} onOpen={onSwitchVertical} />
-      </main>
+      </div>
     );
   }
 
@@ -52,7 +52,7 @@ export const CartView: React.FC<CartViewProps> = ({
   const canCheckout = Boolean(quote?.canPlaceOrder && !loading && !error && !blocked);
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-5 pb-28 text-left">
+    <div className="mx-auto max-w-4xl px-4 py-5 pb-28 text-left">
       <Button variant="secondary" size="sm" leftIcon={<ArrowLeft className="h-4 w-4" />} onClick={onBackToShopping}>
         Continue shopping
       </Button>
@@ -163,7 +163,7 @@ export const CartView: React.FC<CartViewProps> = ({
         </aside>
       </div>
       <OtherCarts carts={otherCarts} onOpen={onSwitchVertical} />
-    </main>
+    </div>
   );
 };
 

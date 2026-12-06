@@ -30,7 +30,7 @@ export const OrderHistoryView: React.FC<OrderHistoryViewProps> = ({ onBackToHome
   };
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-5 pb-28 text-left">
+    <div className="mx-auto max-w-3xl px-4 py-5 pb-28 text-left">
       <Button variant="secondary" size="sm" leftIcon={<ArrowLeft className="h-4 w-4" />} onClick={onBackToHome}>
         Back to shopping
       </Button>
@@ -110,7 +110,7 @@ export const OrderHistoryView: React.FC<OrderHistoryViewProps> = ({ onBackToHome
           </div>
         </>
       )}
-    </main>
+    </div>
   );
 };
 
