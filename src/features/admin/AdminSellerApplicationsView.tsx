@@ -51,6 +51,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
     applications,
     verticalConfigs,
     reviewApplication,
+    refreshApplications,
     toggleApplicationDocVerified,
     getApplicationDocumentLink,
     saveApplicationAssistNotes,
@@ -67,6 +68,7 @@ export const AdminSellerApplicationsView: React.FC = () => {
   const [reviewError, setReviewError] = useState('');
   const [deciding, setDeciding] = useState<ApplicationStatus | null>(null);
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
+  const [refreshingApp, setRefreshingApp] = useState(false);
   const [assistNotes, setAssistNotes] = useState('');
   const [assistState, setAssistState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
@@ -300,6 +302,13 @@ export const AdminSellerApplicationsView: React.FC = () => {
                             setReviewError('');
                             setAssistNotes(app.assistNotes || '');
                             setAssistState('idle');
+                            // Show the cached row at once, then the server's latest for this partner.
+                            setRefreshingApp(true);
+                            void refreshApplications(app.id).then((fresh) => {
+                              setRefreshingApp(false);
+                              // Keep notes the admin has started typing; otherwise show the fresh ones.
+                              if (fresh) setAssistNotes((cur) => (cur === (app.assistNotes || '') ? fresh.assistNotes || '' : cur));
+                            });
                           }}
                           leftIcon={<Eye className="w-3.5 h-3.5" />}
                         >
@@ -329,7 +338,10 @@ export const AdminSellerApplicationsView: React.FC = () => {
                 <p className="text-xs text-ink-muted">Application ID</p>
                 <p className="text-sm font-mono font-bold text-ink">{selectedApp.referenceCode ?? selectedApp.id}</p>
               </div>
-              <Badge variant={statusVariant(selectedApp.status)}>{STATUS_LABELS[selectedApp.status]}</Badge>
+              <div className="flex flex-col items-end gap-1">
+                <Badge variant={statusVariant(selectedApp.status)}>{STATUS_LABELS[selectedApp.status]}</Badge>
+                {refreshingApp && <span className="text-[10px] text-ink-muted">Updating…</span>}
+              </div>
             </div>
 
             {selectedApp.status === 'DRAFT' && (

@@ -110,6 +110,8 @@ interface AdminContextType {
     status: ApplicationStatus,
     notes: string
   ) => Promise<{ success: boolean; message: string; createdSeller?: MasterSellerRecord }>;
+  /** Reloads the applications from the server; returns the fresh one for `applicationId`, if any. */
+  refreshApplications: (applicationId?: string) => Promise<SellerApplication | null>;
   /** Server-first, like `reviewApplication`. */
   toggleApplicationDocVerified: (applicationId: string, docCode: string) => Promise<{ success: boolean; message: string }>;
   /** A 5-minute link to a partner's uploaded document: fetch it when opened, never keep it. */
@@ -1238,6 +1240,19 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     },
     [getAuthHeaders]
+  );
+
+  // The list is loaded once with the dashboard; opening a dossier calls this so the drawer shows
+  // what the partner has done since (uploads, submitting), not the snapshot from page load.
+  const refreshApplications = useCallback(
+    async (applicationId?: string) => {
+      const result = await applicationRequest<{ applications?: SellerApplication[] }>('/api/admin/applications');
+      if ('error' in result || !Array.isArray(result.data.applications)) return null;
+      const fresh = result.data.applications;
+      setApplications(fresh);
+      return applicationId ? fresh.find((a) => a.id === applicationId) ?? null : null;
+    },
+    [applicationRequest]
   );
 
   const replaceApplication = (application: SellerApplication) =>
@@ -2867,6 +2882,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         applications,
         pendingApplicationsCount,
         reviewApplication,
+        refreshApplications,
         toggleApplicationDocVerified,
         getApplicationDocumentLink,
         saveApplicationAssistNotes,
