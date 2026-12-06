@@ -44,8 +44,28 @@ export interface BecomePartnerScreenProps {
 
 const SHOP_NAME_MAX = 80;
 const PINCODE = /^[1-9][0-9]{5}$/;
+const DRAFT_KEY = 'tazgo_partner_signup_draft:';
 
 type FieldErrors = Partial<Record<'businessName' | 'verticalId' | 'pincode' | 'ownerName', string>>;
+type SignupDraft = { businessName: string; verticalId: string; pincode: string; ownerName: string };
+
+function readSignupDraft(userId: string | null): SignupDraft {
+  const empty: SignupDraft = { businessName: '', verticalId: '', pincode: '', ownerName: '' };
+  if (!userId) return empty;
+  try {
+    const value = sessionStorage.getItem(`${DRAFT_KEY}${userId}`);
+    if (!value) return empty;
+    const draft = JSON.parse(value) as Partial<SignupDraft>;
+    return {
+      businessName: typeof draft.businessName === 'string' ? draft.businessName.slice(0, SHOP_NAME_MAX) : '',
+      verticalId: typeof draft.verticalId === 'string' ? draft.verticalId.slice(0, 80) : '',
+      pincode: typeof draft.pincode === 'string' ? draft.pincode.replace(/\D/g, '').slice(0, 6) : '',
+      ownerName: typeof draft.ownerName === 'string' ? draft.ownerName.slice(0, 80) : '',
+    };
+  } catch {
+    return empty;
+  }
+}
 
 const formatPhone = (phone: string) => {
   const digits = phone.replace(/\D/g, '').slice(-10);
@@ -67,6 +87,9 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
   checkingStore = false,
 }) => {
   const { authUser, dbProfile, authLoading, needsPhoneVerification, phoneOtpEnabled } = useAuth();
+  const userId = authUser?.uid ?? null;
+  const signedIn = userId !== null;
+  const [initialDraft] = useState(() => readSignupDraft(userId));
   const [application, setApplication] = useState<MyPartnerApplication | null>(null);
   const [sections, setSections] = useState<SignupSection[]>([]);
   const [features, setFeatures] = useState<PartnerSignupFeatures>({ documentUpload: false, bankDetails: false });
@@ -78,10 +101,10 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
   const [phoneRequired, setPhoneRequired] = useState(false);
   const [alreadyPartner, setAlreadyPartner] = useState(false);
 
-  const [businessName, setBusinessName] = useState('');
-  const [verticalId, setVerticalId] = useState('');
-  const [pincode, setPincode] = useState('');
-  const [ownerName, setOwnerName] = useState('');
+  const [businessName, setBusinessName] = useState(initialDraft.businessName);
+  const [verticalId, setVerticalId] = useState(initialDraft.verticalId);
+  const [pincode, setPincode] = useState(initialDraft.pincode);
+  const [ownerName, setOwnerName] = useState(initialDraft.ownerName);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -113,11 +136,31 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
     if (!checkingStore) setStoreKnown(true);
   }, [checkingStore]);
 
-  const userId = authUser?.uid ?? null;
-  const signedIn = userId !== null;
   // Phone OTP off: the account may have no mobile number yet (saved in Profile, no code).
   const missingPhone = !phoneOtpEnabled && signedIn && dbProfile !== null && !dbProfile.phone;
   const blockedByPhone = needsPhoneVerification || phoneRequired || missingPhone;
+
+  // Profile temporarily unmounts this screen. Keep the unfinished form for this tab and
+  // account, then clear it as soon as the server has an application for the user.
+  useEffect(() => {
+    if (!userId || application) return;
+    try {
+      sessionStorage.setItem(
+        `${DRAFT_KEY}${userId}`,
+        JSON.stringify({ businessName, verticalId, pincode, ownerName } satisfies SignupDraft),
+      );
+    } catch {
+      // The form still works when browser storage is unavailable.
+    }
+  }, [userId, application, businessName, verticalId, pincode, ownerName]);
+  useEffect(() => {
+    if (!userId || !application) return;
+    try {
+      sessionStorage.removeItem(`${DRAFT_KEY}${userId}`);
+    } catch {
+      // The saved application remains authoritative if storage is unavailable.
+    }
+  }, [userId, application]);
   // Load once per signed-in account: the session refreshes (authLoading flips) must not reload.
   const loadedFor = useRef<string | null>(null);
   useEffect(() => {

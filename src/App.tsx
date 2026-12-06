@@ -212,6 +212,9 @@ function MainMarketplaceApp() {
   const currentPath = `${routerLocation.pathname}${routerLocation.search}`;
   // The page an account screen or Profile was opened from (absent when the URL was opened directly).
   const returnTo = (routerLocation.state as ReturnState | null)?.from;
+  const returnToPartnerSignup = Boolean(
+    returnTo && parseRoute(returnTo.split(/[?#]/)[0] || '/').kind === 'becomePartner',
+  );
 
   // Each portal reopens on its last screen when you switch back to it.
   const lastPortalPath = useRef<Record<UserPortalRole, string>>({ CUSTOMER: '/', SELLER: sellerPath('DASHBOARD'), ADMIN: adminPath('DASHBOARD') });
@@ -597,6 +600,7 @@ function MainMarketplaceApp() {
     return (
       <ProfileScreen
         notice={profileNotice}
+        onPhoneSaved={returnToPartnerSignup ? closeOverlay : undefined}
         onBack={() => {
           setProfileNotice(null);
           setIsProfileOpen(false);
