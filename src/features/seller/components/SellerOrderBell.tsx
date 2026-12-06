@@ -63,7 +63,7 @@ export const SellerOrderBell: React.FC<{ onOpenQueue: () => void }> = ({ onOpenQ
       >
         <Bell className="w-4 h-4" />
         {count > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-error-fill text-white text-xs font-semibold flex items-center justify-center tabular-nums">
+          <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-error-fill text-on-inverse text-xs font-semibold flex items-center justify-center tabular-nums">
             {count}
           </span>
         )}

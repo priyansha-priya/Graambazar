@@ -374,7 +374,7 @@ export const AdminSupportView: React.FC = () => {
         title={selectedCase ? selectedCase.customerName || 'Customer' : 'Support case'}
         subtitle={selectedCase ? `${selectedCase.id} · ${caseStatusLabel(selectedCase.status)}` : undefined}
         footer={
-          selectedCase && canManage ? (
+          selectedCase && canManage && selectedCase.status !== 'CLOSED' ? (
             <div className="flex flex-wrap items-center justify-end gap-2">
               <Button
                 variant="secondary"
@@ -464,7 +464,7 @@ export const AdminSupportView: React.FC = () => {
                     setFormError(null);
                     setSaveFailed(false);
                   }}
-                  disabled={!canApproveRefund}
+                  disabled={!canApproveRefund || selectedCase.status === 'CLOSED'}
                   placeholder="Full or part refund"
                   className="w-full h-10 pl-9 pr-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand disabled:opacity-60"
                 />
@@ -487,7 +487,7 @@ export const AdminSupportView: React.FC = () => {
                   setSaveFailed(false);
                 }}
                 rows={4}
-                disabled={!canManage}
+                disabled={!canManage || selectedCase.status === 'CLOSED'}
                 placeholder="What was agreed with the customer and the partner…"
                 className="w-full p-3 text-base sm:text-xs bg-page border border-line rounded-xl outline-none focus:border-brand disabled:opacity-60"
               />

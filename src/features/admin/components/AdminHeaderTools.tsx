@@ -228,7 +228,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
         >
           <Bell className="w-4 h-4" />
           {totalAlerts > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-error-fill text-white text-xs font-bold flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-error-fill text-on-inverse text-xs font-bold flex items-center justify-center">
               {totalAlerts}
             </span>
           )}
