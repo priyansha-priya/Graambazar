@@ -68,14 +68,16 @@ export const AdminProductsView: React.FC = () => {
     updateProduct,
     moderateProduct,
     updateProductInventory,
-    toggleProductAvailability,
     hasPermission,
+    lastApiError,
   } = useAdmin();
 
   const canManage = hasPermission('PRODUCTS', 'manage');
   const canApprove = hasPermission('PRODUCTS', 'approve');
 
   const [activeTab, setActiveTab] = useState<ProductTab>('CATALOG');
+  const [visibilitySavingId, setVisibilitySavingId] = useState<string | null>(null);
+  const [visibilityError, setVisibilityError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [verticalFilter, setVerticalFilter] = useState('ALL');
   const [sellerFilter, setSellerFilter] = useState('ALL');
@@ -379,6 +381,27 @@ export const AdminProductsView: React.FC = () => {
     return <Badge variant="error" size="sm" dot>Rejected</Badge>;
   };
 
+  // Hide sets isActive (customer menus filter on it and partners cannot change it); isAvailable is the partner's stock switch.
+  const setProductHidden = async (prod: UniversalProductRecord, hidden: boolean) => {
+    if (visibilitySavingId) return;
+    setVisibilitySavingId(prod.id);
+    setVisibilityError(null);
+    const ok = await updateProduct(prod.id, { isActive: !hidden });
+    setVisibilitySavingId(null);
+    if (!ok) setVisibilityError(`"${prod.name}" could not be ${hidden ? 'hidden' : 'shown'}. Please try again.`);
+  };
+
+  const renderVisibility = (prod: UniversalProductRecord) => {
+    const [text, tone] = !prod.isActive
+      ? ['Hidden by admin', 'text-error-ink']
+      : prod.moderationStatus !== 'APPROVED'
+        ? ['Not shown until approved', 'text-ink-muted']
+        : !prod.isAvailable
+          ? ['Shown as out of stock', 'text-warning-ink']
+          : ['Shown to customers', 'text-success-ink'];
+    return <span className={`text-xs font-semibold ${tone}`}>{text}</span>;
+  };
+
   const renderPrice = (prod: UniversalProductRecord) => {
     const discountPct =
       prod.mrpPaise > prod.pricePaise ? Math.round(((prod.mrpPaise - prod.pricePaise) / prod.mrpPaise) * 100) : 0;
@@ -427,10 +450,13 @@ export const AdminProductsView: React.FC = () => {
         <Button
           variant="secondary"
           size={size}
-          onClick={() => toggleProductAvailability(prod.id)}
-          leftIcon={prod.isAvailable ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+          onClick={() => void setProductHidden(prod, prod.isActive)}
+          disabled={visibilitySavingId !== null}
+          isLoading={visibilitySavingId === prod.id}
+          aria-label={`${prod.isActive ? 'Hide' : 'Show'} ${prod.name}`}
+          leftIcon={prod.isActive ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
         >
-          {prod.isAvailable ? 'Hide' : 'Show'}
+          {prod.isActive ? 'Hide' : 'Show'}
         </Button>
       )}
       {activeTab === 'INVENTORY' && canManage && prod.inventoryMode !== 'PREPARED_FOOD' && prod.inventoryMode !== 'MADE_TO_ORDER' && (
@@ -569,6 +595,11 @@ export const AdminProductsView: React.FC = () => {
         />
       ) : (
         <div className="bg-card rounded-2xl border border-line overflow-hidden shadow-xs">
+          {visibilityError && (
+            <div role="alert" className="px-4 py-3 text-sm font-semibold text-error-ink bg-error-soft border-b border-error-line">
+              {lastApiError || visibilityError}
+            </div>
+          )}
           <div className="hidden md:block overflow-x-auto scroll-shadow-x">
             <table className="w-full text-xs text-left border-collapse">
               <thead>
@@ -609,9 +640,7 @@ export const AdminProductsView: React.FC = () => {
                     <td className="py-2.5 px-3">
                       <div className="flex flex-col gap-1 items-start">
                         {getModerationBadge(prod.moderationStatus)}
-                        <span className={`text-xs font-semibold ${prod.isAvailable ? 'text-success-ink' : 'text-ink-muted'}`}>
-                          {prod.isAvailable ? 'Shown to customers' : 'Hidden'}
-                        </span>
+                        {renderVisibility(prod)}
                       </div>
                     </td>
                     <td className="py-2.5 pl-3 pr-2 text-right whitespace-nowrap">
@@ -638,7 +667,10 @@ export const AdminProductsView: React.FC = () => {
                   <VerticalBadge vertical={prod.vertical} />
                   {renderStock(prod)}
                 </div>
-                <div className="flex flex-wrap items-center justify-end gap-2">{renderActions(prod, 'md')}</div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  {renderVisibility(prod)}
+                  <div className="flex flex-wrap items-center justify-end gap-2 ml-auto">{renderActions(prod, 'md')}</div>
+                </div>
               </li>
             ))}
           </ul>

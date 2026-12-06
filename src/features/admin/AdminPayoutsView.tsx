@@ -1054,6 +1054,8 @@ export const AdminPayoutsView: React.FC = () => {
                         >
                           View Details
                         </Button>
+                        {/* Finance is view-only on phones: decisions from a tablet or laptop. */}
+                        <span className="hidden md:contents">
                         {canManage && p.status === 'PENDING' && (
                           <Button
                             variant="outline"
@@ -1072,6 +1074,7 @@ export const AdminPayoutsView: React.FC = () => {
                             Mark Settled
                           </Button>
                         )}
+                        </span>
                       </div>
                     </div>
                   );
@@ -1965,6 +1968,8 @@ export const AdminPayoutsView: React.FC = () => {
                         >
                           View Details
                         </Button>
+                        {/* Finance is view-only on phones: decisions from a tablet or laptop. */}
+                        <span className="hidden md:contents">
                         {canApprove && isActionable && (
                           <>
                             <Button
@@ -1988,6 +1993,7 @@ export const AdminPayoutsView: React.FC = () => {
                             </Button>
                           </>
                         )}
+                        </span>
                       </div>
                     </div>
                   );

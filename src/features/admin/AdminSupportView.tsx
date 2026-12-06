@@ -62,7 +62,7 @@ const caseStatusLabel = (status: SupportCaseRecord['status']) => {
 const issueLabel = (issue: SupportIssueType) => ISSUE_TYPE_LABELS[issue] || issue.replace(/_/g, ' ');
 
 export const AdminSupportView: React.FC = () => {
-  const { supportCases, updateSupportCaseStatus, hasPermission } = useAdmin();
+  const { supportCases, updateSupportCaseStatus, hasPermission, lastApiError } = useAdmin();
 
   const canManage = hasPermission('SUPPORT', 'manage');
   const canApproveRefund = hasPermission('SUPPORT', 'approve');
@@ -74,6 +74,8 @@ export const AdminSupportView: React.FC = () => {
   const [resolutionNotes, setResolutionNotes] = useState('');
   const [refundAmountInr, setRefundAmountInr] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const shownError = formError || (saveFailed ? lastApiError || 'The case could not be updated. Please try again.' : null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -83,6 +85,7 @@ export const AdminSupportView: React.FC = () => {
     const defaultRefund = c.approvedRefundPaise ?? c.amountPaise;
     setRefundAmountInr((defaultRefund / 100).toFixed(2));
     setFormError(null);
+    setSaveFailed(false);
   };
 
   const filteredCases = useMemo(() => {
@@ -141,6 +144,7 @@ export const AdminSupportView: React.FC = () => {
     }
 
     if (saving) return;
+    setSaveFailed(false);
     setSaving(true);
     const saved = await updateSupportCaseStatus(
       selectedCase.id,
@@ -149,7 +153,7 @@ export const AdminSupportView: React.FC = () => {
       approvedRefundPaise
     ).finally(() => setSaving(false));
     if (!saved) {
-      setFormError('The case could not be updated. Please try again.');
+      setSaveFailed(true);
       return;
     }
     setFeedback(
@@ -267,7 +271,7 @@ export const AdminSupportView: React.FC = () => {
                         <p className="text-xs font-mono text-ink-muted max-w-[150px] truncate" title={c.orderId}>{c.orderId}</p>
                       </td>
                       <td className="py-2.5 px-3 max-w-[170px]">
-                        <p className="font-bold text-ink truncate" title={c.customerName}>{c.customerName}</p>
+                        <p className="font-bold text-ink truncate" title={c.customerName}>{c.customerName || 'Customer'}</p>
                         <p className="text-xs text-ink-muted">{c.customerPhone}</p>
                       </td>
                       <td className="py-2.5 px-3 max-w-[170px]">
@@ -314,7 +318,7 @@ export const AdminSupportView: React.FC = () => {
                 <li key={c.id} className="p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-bold text-sm text-ink [overflow-wrap:anywhere]">{c.customerName}</p>
+                      <p className="font-bold text-sm text-ink [overflow-wrap:anywhere]">{c.customerName || 'Customer'}</p>
                       <p className="text-xs text-ink-muted [overflow-wrap:anywhere]">
                         {issueLabel(c.issueType)} · {c.sellerName}
                       </p>
@@ -365,8 +369,9 @@ export const AdminSupportView: React.FC = () => {
         onClose={() => {
           setSelectedCase(null);
           setFormError(null);
+          setSaveFailed(false);
         }}
-        title={selectedCase ? selectedCase.customerName : 'Support case'}
+        title={selectedCase ? selectedCase.customerName || 'Customer' : 'Support case'}
         subtitle={selectedCase ? `${selectedCase.id} · ${caseStatusLabel(selectedCase.status)}` : undefined}
         footer={
           selectedCase && canManage ? (
@@ -456,7 +461,8 @@ export const AdminSupportView: React.FC = () => {
                   value={refundAmountInr}
                   onChange={(e) => {
                     setRefundAmountInr(e.target.value);
-                    if (formError) setFormError(null);
+                    setFormError(null);
+                    setSaveFailed(false);
                   }}
                   disabled={!canApproveRefund}
                   placeholder="Full or part refund"
@@ -477,7 +483,8 @@ export const AdminSupportView: React.FC = () => {
                 value={resolutionNotes}
                 onChange={(e) => {
                   setResolutionNotes(e.target.value);
-                  if (formError) setFormError(null);
+                  setFormError(null);
+                  setSaveFailed(false);
                 }}
                 rows={4}
                 disabled={!canManage}
@@ -486,10 +493,10 @@ export const AdminSupportView: React.FC = () => {
               />
             </div>
 
-            {formError && (
+            {shownError && (
               <div role="alert" className="p-3 bg-error-soft border border-error-line rounded-xl text-xs text-error-ink font-semibold flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{formError}</span>
+                <span>{shownError}</span>
               </div>
             )}
           </div>
