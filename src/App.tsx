@@ -127,6 +127,7 @@ import { AuthAccountSummary, AuthScreenType } from './features/auth/types';
 
 import { formatINR } from './utils/currency';
 import { SellerOrderBell } from './features/seller/components/SellerOrderBell';
+import { PartnerPhoneBar } from './features/seller/components/PartnerPhoneBar';
 
 const ADMIN_VIEW_LABELS: Record<AdminViewType, string> = {
   DASHBOARD: 'Overview & Metrics',
@@ -806,7 +807,7 @@ function MainMarketplaceApp() {
                 <button
                   onClick={() => setSellerView('TERMINAL')}
                   aria-label={sellerPendingCount > 0 ? `Live orders, ${sellerPendingCount} open` : 'Live orders'}
-                  className={`flex items-center gap-1.5 h-9 pointer-coarse:h-11 px-3 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                  className={`hidden md:flex items-center gap-1.5 h-9 pointer-coarse:h-11 px-3 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                     sellerView === 'TERMINAL'
                       ? 'bg-brand-soft text-brand-ink border-brand-soft-line'
                       : 'bg-card text-ink-muted border-line hover:bg-surface-muted'
@@ -1014,6 +1015,7 @@ function MainMarketplaceApp() {
               {sellerView === 'SAFETY_QUALITY' && <SellerSafetyQualityView />}
               {sellerView === 'SETTINGS' && <SellerSettingsView />}
               </Suspense>
+              <PartnerPhoneBar currentView={sellerView} onSelectView={setSellerView} />
             </div>
           ) : (
             /* CUSTOMER MARKETPLACE VIEWS */

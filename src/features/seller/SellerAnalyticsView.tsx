@@ -294,8 +294,9 @@ export const SellerAnalyticsView: React.FC = () => {
           )}
 
           {/* KPI cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <KPICard
+              size="sm"
               title="Order value"
               value={formatINR(orderValuePaise)}
               icon={<IndianRupee className="w-5 h-5" />}
@@ -303,18 +304,21 @@ export const SellerAnalyticsView: React.FC = () => {
               badgeText={`${days}D`}
             />
             <KPICard
+              size="sm"
               title="Orders"
               value={`${totalOrders}`}
               icon={<ShoppingBag className="w-5 h-5" />}
               helperText={`${summary?.completedOrders ?? 0} completed · ${summary?.pendingOrders ?? 0} open · ${summary?.cancelledOrders ?? 0} cancelled`}
             />
             <KPICard
+              size="sm"
               title="Average completed order"
               value={formatINR(summary?.avgOrderValuePaise ?? 0)}
               icon={<BarChart3 className="w-5 h-5" />}
               helperText={`${formatINR(summary?.deliveredRevenuePaise ?? 0)} from completed orders`}
             />
             <KPICard
+              size="sm"
               title="Customers"
               value={`${summary?.uniqueCustomers ?? 0}`}
               icon={<Users className="w-5 h-5" />}
@@ -339,7 +343,9 @@ export const SellerAnalyticsView: React.FC = () => {
                   <button
                     key={metric}
                     onClick={() => setChartMetric(metric)}
-                    className={`px-3 py-1 rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
+                    type="button"
+                    aria-pressed={chartMetric === metric}
+                    className={`px-3 py-1 pointer-coarse:min-h-11 rounded-full transition-colors cursor-pointer flex items-center gap-1.5 ${
                       chartMetric === metric ? 'bg-brand text-white shadow-xs' : 'text-ink-muted hover:text-ink'
                     }`}
                   >
@@ -368,6 +374,12 @@ export const SellerAnalyticsView: React.FC = () => {
               )}
             </div>
 
+            {/* No orders: say so instead of drawing empty columns that read like data. */}
+            {!hasOrders ? (
+              <div className="mt-4 flex h-40 items-center justify-center rounded-xl border border-dashed border-line-strong text-sm text-ink-muted">
+                No orders to chart for these days yet.
+              </div>
+            ) : (
             <div className="mt-4 relative pt-6 pb-2">
               <div className="absolute inset-x-0 top-6 bottom-8 flex flex-col justify-between pointer-events-none opacity-40">
                 <div className="border-b border-dashed border-line-strong w-full" />
@@ -376,7 +388,7 @@ export const SellerAnalyticsView: React.FC = () => {
                 <div className="border-b border-solid border-line-strong w-full" />
               </div>
               <div className="h-64 flex items-end justify-between gap-0.5 sm:gap-2 px-1 sm:px-2 z-10 relative">
-                {series.map((d) => {
+                {series.map((d, index) => {
                   const value = chartMetric === 'ORDERS' ? d.orders : d.revenuePaise;
                   // A day without orders has no bar.
                   const height = value > 0 ? Math.max(4, Math.round((value / maxValue) * 100)) : 0;
@@ -388,15 +400,14 @@ export const SellerAnalyticsView: React.FC = () => {
                       onMouseLeave={() => setHovered(null)}
                       className="flex-1 min-w-0 flex flex-col items-center h-full justify-end group cursor-default"
                     >
-                      <div className="w-full max-w-[42px] flex flex-col justify-end bg-surface-muted rounded-t-lg overflow-hidden h-full">
+                      <div className="w-full max-w-[42px] flex flex-col justify-end h-full">
                         <div
                           style={{ height: `${height}%` }}
-                          className={`w-full rounded-t-md transition-all duration-300 ${
-                            isHovered ? 'bg-brand-hover' : 'bg-gradient-to-t from-brand-hover to-brand'
-                          }`}
+                          className={`w-full rounded-t-md ${isHovered ? 'bg-brand-hover' : 'bg-brand'}`}
                         />
                       </div>
-                      <div className="mt-2 text-center">
+                      {/* 30 days: a date every fifth day so the labels don't overlap. */}
+                      <div className={`mt-2 text-center ${days === 30 && index % 5 !== 0 ? 'invisible' : ''}`}>
                         <span className={`block text-xs font-bold ${isHovered ? 'text-brand-ink' : 'text-ink'}`}>
                           {days === 30 ? d.dateLabel.split(' ')[0] : d.shortDay}
                         </span>
@@ -407,6 +418,7 @@ export const SellerAnalyticsView: React.FC = () => {
                 })}
               </div>
             </div>
+            )}
 
             <div className="mt-4 pt-3 border-t border-line flex flex-wrap items-center justify-end text-xs gap-2">
               <span className="font-semibold text-ink">Total for the period:</span>

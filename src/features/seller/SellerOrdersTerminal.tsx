@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Bike, Clock, LogIn, MapPin, Phone, RefreshCw, Store } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSellerOrders } from '../../contexts/SellerOrdersContext';
@@ -14,7 +14,7 @@ import { BecomePartnerButton } from '../partnerSignup/BecomePartnerButton';
 const TABS: Array<{ key: SellerOrderGroup; label: string }> = [
   { key: 'NEW', label: 'New' },
   { key: 'IN_PROGRESS', label: 'In progress' },
-  { key: 'READY', label: 'Ready / on the way' },
+  { key: 'READY', label: 'Ready' },
   { key: 'DONE', label: 'Completed' },
   { key: 'CANCELLED', label: 'Cancelled' },
 ];
@@ -25,6 +25,18 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
   const { storesLoading, store, orders, ordersLoading, error, lastUpdated, refresh } = useSellerOrders();
   const [tab, setTab] = useState<SellerOrderGroup>('NEW');
   const [refreshing, setRefreshing] = useState(false);
+
+  // When each order was first seen on this screen. Orders already there on the first load count as
+  // old (0); one that arrives later while the screen is open slides in once. Reset per store.
+  const firstSeen = useRef<{ storeId: string; at: Map<string, number> } | null>(null);
+  if (store && !ordersLoading) {
+    if (firstSeen.current?.storeId !== store.id) {
+      firstSeen.current = { storeId: store.id, at: new Map(orders.map((o) => [o.id, 0])) };
+    } else {
+      for (const o of orders) if (!firstSeen.current.at.has(o.id)) firstSeen.current.at.set(o.id, Date.now());
+    }
+  }
+  const justArrived = (id: string) => (firstSeen.current?.at.get(id) ?? 0) > Date.now() - 2000;
 
   const grouped = useMemo(() => {
     const groups: Record<SellerOrderGroup, SellerOrder[]> = { NEW: [], IN_PROGRESS: [], READY: [], DONE: [], CANCELLED: [] };
@@ -95,13 +107,13 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
             role="tab"
             aria-selected={tab === key}
             onClick={() => setTab(key)}
-            className={`flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border px-3 text-sm font-bold cursor-pointer ${
-              tab === key ? 'border-brand bg-brand text-white' : 'border-line bg-card text-ink'
+            className={`flex min-h-10 pointer-coarse:min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition-colors cursor-pointer ${
+              tab === key ? 'border-brand bg-brand text-white' : 'border-line bg-card text-ink hover:bg-surface-muted'
             }`}
           >
             {label}
             <span
-              className={`rounded-full px-1.5 text-xs tabular-nums ${
+              className={`min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums ${
                 key === 'NEW' && grouped.NEW.length && tab !== key ? 'bg-error-fill text-white' : tab === key ? 'bg-white/25' : 'bg-surface-muted'
               }`}
             >
@@ -125,9 +137,9 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
           {tab === 'NEW' ? 'No new orders right now. New orders appear here automatically.' : 'Nothing here yet.'}
         </p>
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2">
+        <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
           {shown.map((order) => (
-            <li key={order.id}>
+            <li key={order.id} className={justArrived(order.id) ? 'order-arrive' : undefined}>
               <SellerOrderCard order={order} />
             </li>
           ))}
@@ -238,13 +250,14 @@ const SellerOrderCard: React.FC<{ order: SellerOrder }> = ({ order }) => {
         </p>
       )}
 
+      {/* The main step full width (it is what the partner taps most); reject / cancel below it. */}
       {(primary.length > 0 || danger.length > 0) && (
-        <div className="mt-auto flex flex-wrap gap-2 pt-3">
+        <div className="mt-auto space-y-2 pt-3">
           {primary.map((action) => (
             <Button
               key={action.status}
               variant="primary"
-              className="min-h-[44px] flex-1"
+              className="min-h-11 w-full"
               isLoading={busy === action.status}
               disabled={Boolean(busy)}
               onClick={() => void run(action)}
@@ -252,17 +265,21 @@ const SellerOrderCard: React.FC<{ order: SellerOrder }> = ({ order }) => {
               {action.label}
             </Button>
           ))}
-          {danger.map((action) => (
-            <Button
-              key={action.status}
-              variant="outline"
-              className="min-h-[44px] border-error-line text-error-ink"
-              disabled={Boolean(busy)}
-              onClick={() => setAsking(action)}
-            >
-              {action.label}
-            </Button>
-          ))}
+          {danger.length > 0 && (
+            <div className="flex gap-2">
+              {danger.map((action) => (
+                <Button
+                  key={action.status}
+                  variant="outline"
+                  className="min-h-11 flex-1 border-error-line text-error-ink"
+                  disabled={Boolean(busy)}
+                  onClick={() => setAsking(action)}
+                >
+                  {action.label}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -324,6 +341,7 @@ export const ReasonDialog: React.FC<{
       onClose={() => !busy && onCancel()}
       title={`${action.label}: ${orderNumber}`}
       size="sm"
+      mobileSheet
       footer={
         <div className="flex justify-end gap-2">
           <Button variant="secondary" size="sm" disabled={busy} onClick={onCancel}>
