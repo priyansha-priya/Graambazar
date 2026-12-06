@@ -1,7 +1,10 @@
-import React, { ReactNode, useEffect, useRef } from 'react';
+import React, { ReactNode, useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { lockBodyScroll } from '../../utils/scrollLock';
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -11,6 +14,8 @@ export interface ModalProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   children: ReactNode;
   footer?: ReactNode;
+  /** Slides up from the bottom edge on phones (centred dialog from 640 px). */
+  mobileSheet?: boolean;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -21,23 +26,51 @@ export const Modal: React.FC<ModalProps> = ({
   size = 'md',
   children,
   footer,
+  mobileSheet = false,
 }) => {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
 
+  // Like Sheet: focus moves into the dialog, Tab stays inside it, and focus goes back to the
+  // control that opened it. Keys are handled only while this is the top dialog.
   useEffect(() => {
     if (!isOpen) return;
 
+    const opener = document.activeElement as HTMLElement | null;
     const unlockScroll = lockBodyScroll();
+    panelRef.current?.focus();
     const handleKeyDown = (e: KeyboardEvent) => {
+      const modals = document.querySelectorAll('[aria-modal="true"]');
+      if (modals[modals.length - 1] !== dialogRef.current) return;
       if (e.key === 'Escape') {
         onCloseRef.current();
+        return;
+      }
+      const panel = panelRef.current;
+      if (e.key !== 'Tab' || !panel) return;
+      const items = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)];
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!panel.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       unlockScroll();
       window.removeEventListener('keydown', handleKeyDown);
+      if (opener?.isConnected) opener.focus();
     };
   }, [isOpen]);
 
@@ -52,24 +85,32 @@ export const Modal: React.FC<ModalProps> = ({
 
   const modalMarkup = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-hidden"
+      className={`fixed inset-0 z-50 flex justify-center overflow-hidden sm:items-center sm:p-6 ${
+        mobileSheet ? 'items-end' : 'items-center p-3'
+      }`}
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
+      aria-labelledby={titleId}
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-overlay backdrop-blur-xs transition-opacity duration-200"
+        className="fixed inset-0 bg-overlay animate-fade-in"
         onClick={onClose}
       />
 
       {/* Modal Dialog Card */}
       <div
-        className={`relative w-full ${sizeClasses[size]} bg-card rounded-2xl shadow-2xl border border-line overflow-hidden z-10 flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[90dvh]`}
+        ref={panelRef}
+        tabIndex={-1}
+        className={`relative w-full ${sizeClasses[size]} bg-card shadow-2xl border-line overflow-hidden z-10 flex flex-col outline-none sm:rounded-2xl sm:border sm:max-h-[90dvh] ${
+          mobileSheet ? 'sheet-panel rounded-t-2xl border-t max-h-[92dvh]' : 'rounded-2xl border max-h-[calc(100dvh-1.5rem)]'
+        }`}
       >
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-line bg-page">
           <div className="min-w-0 text-left">
-            <h3 className="text-base sm:text-lg font-bold text-ink leading-6 truncate">
+            <h3 id={titleId} className="text-base sm:text-lg font-bold text-ink leading-6 truncate">
               {title}
             </h3>
             {description && (
@@ -79,7 +120,7 @@ export const Modal: React.FC<ModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-ink-muted hover:text-ink hover:bg-line rounded-full transition-colors cursor-pointer shrink-0"
+            className="-m-2 flex h-11 w-11 items-center justify-center text-ink-muted hover:text-ink hover:bg-line rounded-full transition-colors cursor-pointer shrink-0"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -97,6 +138,7 @@ export const Modal: React.FC<ModalProps> = ({
             {footer}
           </div>
         )}
+        {mobileSheet && <div aria-hidden="true" className="h-[env(safe-area-inset-bottom)] shrink-0 sm:hidden" />}
       </div>
     </div>
   );

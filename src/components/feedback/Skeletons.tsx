@@ -28,9 +28,9 @@ const repeat = (count: number) => Array.from({ length: count }, (_, i) => i);
 
 /** Home section tabs (VerticalTabs). */
 export const TabsSkeleton: React.FC<{ announce?: boolean }> = ({ announce }) => (
-  <LoadingRegion label="Loading sections…" announce={announce} className="-mx-4 flex gap-2 overflow-hidden px-4 pb-1">
-    {repeat(3).map((i) => (
-      <div key={i} className="flex min-h-[56px] w-[160px] shrink-0 items-center gap-2.5 rounded-2xl border border-line bg-card px-3 py-2">
+  <LoadingRegion label="Loading sections…" announce={announce} className="-mx-4 grid auto-cols-[minmax(8.5rem,1fr)] grid-flow-col gap-2 overflow-hidden px-4 pb-1 sm:auto-cols-[minmax(9.5rem,15rem)] sm:justify-start">
+    {repeat(2).map((i) => (
+      <div key={i} className="flex min-h-14 items-center gap-2.5 rounded-2xl border border-line bg-card px-3 py-2">
         <Skeleton className="h-9 w-9 shrink-0" />
         <div className="flex-1 space-y-1.5">
           <Skeleton className="h-3.5 w-20 rounded-md" />
@@ -74,9 +74,9 @@ export const ShopListSkeleton: React.FC<{ count?: number }> = ({ count = 4 }) =>
 export const MenuSkeleton: React.FC = () => (
   <LoadingRegion label="Loading menu…" className="space-y-4">
     <Skeleton className="h-11 w-full" />
-    <div className="flex gap-2 overflow-hidden">
+    <div className="flex gap-2 overflow-hidden py-2">
       {repeat(3).map((i) => (
-        <Skeleton key={i} className="h-8 w-28 shrink-0 rounded-full" />
+        <Skeleton key={i} className="h-11 w-32 shrink-0 rounded-full" />
       ))}
     </div>
     {repeat(2).map((section) => (
@@ -91,7 +91,7 @@ export const MenuSkeleton: React.FC = () => (
                 <Skeleton className="h-4 w-20 rounded-md" />
                 <Skeleton className="h-3 w-4/5 rounded-md" />
               </div>
-              <Skeleton className="h-10 w-16 shrink-0 rounded-lg" />
+              <Skeleton className="h-11 w-28 shrink-0" />
             </div>
           ))}
         </div>
@@ -108,40 +108,56 @@ export const ProductGridSkeleton: React.FC<{ count?: number; label?: string; ann
 }) => (
   <LoadingRegion label={label} announce={announce} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
     {repeat(count).map((i) => (
-      <div key={i} className="flex flex-col rounded-2xl border border-line bg-card p-3 shadow-sm">
-        <Skeleton className="h-32 w-full" />
-        <Skeleton className="mt-2 h-3.5 w-11/12 rounded-md" />
-        <Skeleton className="mt-1.5 h-3 w-1/2 rounded-md" />
-        <Skeleton className="mt-2 h-4 w-16 rounded-md" />
-        <Skeleton className="mt-3 h-9 w-full rounded-lg" />
-      </div>
+      <ProductCardSkeleton key={i} />
     ))}
   </LoadingRegion>
 );
 
-/** Quick store home: store banner, department chips and a product rail. */
-export const QuickHomeSkeleton: React.FC = () => (
-  <LoadingRegion label="Loading store…" className="space-y-5">
-    <div className="flex items-center justify-between rounded-2xl bg-brand-soft p-5">
-      <div className="space-y-2">
-        <Skeleton className="h-3 w-28 rounded-md" />
-        <Skeleton className="h-6 w-48 rounded-md" />
-        <Skeleton className="h-3.5 w-20 rounded-md" />
-      </div>
-      <Skeleton className="h-10 w-20" />
+/** One QuickItemCard: square photo, two name lines, pack line, price, 44 px Add button. */
+const ProductCardSkeleton: React.FC = () => (
+  <div className="flex w-full flex-col rounded-2xl border border-line bg-card p-2.5 shadow-xs">
+    <Skeleton className="aspect-square w-full" />
+    <div className="mt-2 min-h-10 space-y-1.5 py-0.5">
+      <Skeleton className="h-3.5 w-11/12 rounded-md" />
+      <Skeleton className="h-3.5 w-2/3 rounded-md" />
     </div>
-    {repeat(2).map((i) => (
-      <div key={i} className="space-y-2">
-        <Skeleton className="h-5 w-36 rounded-md" />
-        <div className="flex gap-2 overflow-hidden">
-          {repeat(4).map((j) => (
-            <Skeleton key={j} className="h-9 w-32 shrink-0 rounded-full" />
-          ))}
-        </div>
+    <Skeleton className="mt-0.5 h-3 w-1/2 rounded-md" />
+    <Skeleton className="mt-2 h-4 w-16 rounded-md" />
+    <Skeleton className="mt-2.5 h-11 w-full" />
+  </div>
+);
+
+/** Quick store home: store banner, category tiles and one product rail (QuickCommerceView). */
+export const QuickHomeSkeleton: React.FC = () => (
+  <LoadingRegion label="Loading store…" className="space-y-4">
+    <div className="flex items-center justify-between gap-3 rounded-2xl bg-brand-soft px-4 py-3.5">
+      <div className="space-y-1.5">
+        <Skeleton className="h-3 w-24 rounded-md" />
+        <Skeleton className="h-5 w-48 rounded-md" />
       </div>
-    ))}
-    <Skeleton className="h-5 w-40 rounded-md" />
-    <ProductGridSkeleton count={5} announce={false} />
+      <Skeleton className="h-9 w-20" />
+    </div>
+    <div>
+      <Skeleton className="h-5 w-36 rounded-md" />
+      <div className="mt-2 grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-6 lg:grid-cols-8">
+        {repeat(8).map((i) => (
+          <div key={i} className="flex flex-col items-center gap-1.5">
+            <Skeleton className="aspect-square w-full rounded-2xl" />
+            <Skeleton className="h-3 w-4/5 rounded-md" />
+          </div>
+        ))}
+      </div>
+    </div>
+    <div>
+      <Skeleton className="h-5 w-40 rounded-md" />
+      <div className="-mx-4 mt-2 flex gap-3 overflow-hidden px-4">
+        {repeat(5).map((i) => (
+          <div key={i} className="flex w-[9.5rem] shrink-0 sm:w-44">
+            <ProductCardSkeleton />
+          </div>
+        ))}
+      </div>
+    </div>
   </LoadingRegion>
 );
 
@@ -163,7 +179,8 @@ export const BillSkeleton: React.FC = () => (
 
 /** A small inline placeholder, e.g. a line price that is still being worked out. */
 export const InlineSkeleton: React.FC<{ className?: string }> = ({ className = 'h-4 w-14' }) => (
-  <Skeleton className={`inline-block align-middle rounded-md ${className}`} />
+  // A <span>, so it can sit inside a <p> (a <div> there is invalid HTML).
+  <span className={`skeleton-shimmer inline-block align-middle rounded-md ${className}`} aria-hidden="true" />
 );
 
 /** Saved delivery address card (CheckoutView). */

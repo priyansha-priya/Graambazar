@@ -54,7 +54,7 @@ export const Badge: React.FC<BadgeProps> = ({
   };
 
   const sizeStyles: Record<BadgeSize, string> = {
-    sm: 'text-[11px] px-2 py-0.5 font-medium gap-1',
+    sm: 'text-xs px-2 py-0.5 font-medium gap-1',
     md: 'text-xs px-2.5 py-1 font-semibold gap-1.5',
   };
 

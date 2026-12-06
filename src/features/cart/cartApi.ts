@@ -98,6 +98,7 @@ async function quoteShopCart(cart: VerticalCart, location: LocationContextValue 
     ],
     totalPaise: q.totalPaise,
     nudges,
+    freeDeliveryRemainingPaise: delivery ? q.addForFreeDeliveryPaise : 0,
     canPlaceOrder: q.canPlaceOrder,
   };
 }
@@ -139,6 +140,7 @@ async function quoteQuickCart(cart: VerticalCart, location: LocationContextValue
       : [],
     totalPaise: q.totalPaise ?? 0,
     nudges: q.nudge ? [q.nudge] : [],
+    freeDeliveryRemainingPaise: fees?.amountForFreeDeliveryPaise ?? 0,
     canPlaceOrder: Boolean(q.serviceable && q.canCheckout),
   };
 }

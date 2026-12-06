@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Check, Clock, MapPin, Phone, Store, X } from 'lucide-react';
+import { Check, Clock, MapPin, Phone, Store, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCustomerOrders } from '../../contexts/CustomerOrdersContext';
 import { Button } from '../../components/ui/Button';
+import { BackLink } from '../../components/ui/BackLink';
 import { Modal } from '../../components/ui/Modal';
 import { OrderTrackingSkeleton } from '../../components/feedback/Skeletons';
 import { formatINR } from '../../utils/currency';
@@ -34,26 +35,22 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({ orderKey, 
     return () => window.clearInterval(timer);
   }, [active, refresh]);
 
-  const back = (
-    <Button variant="secondary" size="sm" leftIcon={<ArrowLeft className="h-4 w-4" />} onClick={onBackToOrders}>
-      My orders
-    </Button>
-  );
+  const back = <BackLink onClick={onBackToOrders}>My orders</BackLink>;
 
   if (!authUser && !authLoading) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-10 text-center">
+      <div className="mx-auto max-w-xl py-10 text-center">
         <h1 className="text-xl font-bold text-ink">Sign in to track your order</h1>
         <Button variant="primary" className="mt-4" onClick={onRequireAuth}>
           Sign in
         </Button>
-      </main>
+      </div>
     );
   }
 
   if (!order) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-5 text-left">
+      <div className="mx-auto max-w-2xl text-left">
         {back}
         <div className="mt-4">
           {loading || authLoading ? (
@@ -72,44 +69,46 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({ orderKey, 
             </div>
           )}
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-5 pb-28 text-left">
+    <div className="mx-auto max-w-2xl text-left">
       {back}
       <OrderHeader order={order} />
       <ProgressSteps order={order} />
       <OrderItems order={order} />
       <OrderDetails order={order} />
       {order.canCancel && <CancelOrder order={order} />}
-    </main>
+    </div>
   );
 };
 
 const OrderHeader: React.FC<{ order: CustomerOrder }> = ({ order }) => (
-  <section className="mt-4 rounded-2xl border border-line bg-card p-4 sm:p-5">
-    <div className="flex flex-wrap items-start justify-between gap-2">
-      <div className="min-w-0">
-        <h1 className="text-xl font-bold text-ink">{order.sellerName}</h1>
-        <p className="text-sm text-ink-muted">
-          {order.orderNumber} · {formatOrderTime(order.createdAt)}
-        </p>
-      </div>
-      <span className={`rounded-full px-3 py-1 text-xs font-bold ${orderStatusTone(order)}`} aria-live="polite">
-        {order.statusLabel}
-      </span>
+  <section className="mt-2 overflow-hidden rounded-2xl border border-line bg-card shadow-xs">
+    {/* The server's own wording for where the order is now, as the first thing read. */}
+    <p
+      className={`px-4 py-3 text-base font-bold transition-colors duration-[var(--tz-dur-base)] sm:px-5 ${orderStatusTone(order)}`}
+      aria-live="polite"
+    >
+      {order.statusLabel}
+    </p>
+    <div className="p-4 sm:p-5">
+      <h1 className="break-words text-xl font-bold text-ink">{order.sellerName}</h1>
+      <p className="mt-0.5 text-sm text-ink-muted">
+        <span className="break-all font-mono tabular-nums">{order.orderNumber}</span> · {formatOrderTime(order.createdAt)}
+      </p>
+      <AcceptCountdown order={order} />
+      {order.sellerPhone && (
+        <a
+          href={`tel:${order.sellerPhone}`}
+          className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] border-brand px-4 text-sm font-semibold text-brand-ink transition-colors duration-[var(--tz-dur-fast)] hover:bg-brand-soft"
+        >
+          <Phone className="h-4 w-4" aria-hidden="true" /> Call shop
+        </a>
+      )}
     </div>
-    <AcceptCountdown order={order} />
-    {order.sellerPhone && (
-      <a
-        href={`tel:${order.sellerPhone}`}
-        className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-semibold text-brand-ink hover:bg-brand-soft"
-      >
-        <Phone className="h-4 w-4" aria-hidden="true" /> Call shop
-      </a>
-    )}
   </section>
 );
 
@@ -127,43 +126,61 @@ const AcceptCountdown: React.FC<{ order: CustomerOrder }> = ({ order }) => {
   const minutes = Math.floor(left / 60000);
   const seconds = Math.floor((left % 60000) / 1000);
   return (
-    <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-warning-soft p-2.5 text-sm text-warning-ink">
+    <p className="mt-3 flex items-center gap-2 rounded-xl bg-warning-soft p-3 text-sm text-warning-ink">
       <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
-      {left > 0
-        ? `Waiting for the shop to accept · ${minutes}:${String(seconds).padStart(2, '0')} left`
-        : 'The shop has not responded yet. We will update this page.'}
+      {left > 0 ? (
+        <span className="min-w-0 flex-1">
+          Waiting for the shop to accept ·{' '}
+          <strong className="font-bold tabular-nums">
+            {minutes}:{String(seconds).padStart(2, '0')}
+          </strong>{' '}
+          left
+        </span>
+      ) : (
+        'The shop has not responded yet. We will update this page.'
+      )}
     </p>
   );
 };
 
 const ProgressSteps: React.FC<{ order: CustomerOrder }> = ({ order }) => (
-  <section className="mt-4 rounded-2xl border border-line bg-card p-4 sm:p-5" aria-label="Order progress">
+  <section className="mt-4 rounded-2xl border border-line bg-card p-4 shadow-xs sm:p-5" aria-label="Order progress">
     <ol className="relative">
       {order.progress.map((step, i) => {
         const last = i === order.progress.length - 1;
         const dot =
           step.state === 'done'
-            ? 'bg-brand text-white'
+            ? 'bg-brand text-on-brand'
             : step.state === 'current'
               ? 'bg-card text-brand-ink ring-4 ring-brand/20 border-2 border-brand'
               : step.state === 'stopped'
-                ? 'bg-red-600 text-white'
+                ? 'bg-error-fill text-white'
                 : 'bg-card border-2 border-line text-transparent';
         return (
           <li key={`${step.status}-${i}`} className="relative flex gap-3 pb-5 last:pb-0" aria-current={step.state === 'current' ? 'step' : undefined}>
             {!last && (
               <span
                 aria-hidden="true"
-                className={`absolute left-[13px] top-7 h-[calc(100%-24px)] w-0.5 ${step.state === 'done' ? 'bg-brand' : 'bg-line'}`}
+                className={`absolute left-[13px] top-7 h-[calc(100%-24px)] w-0.5 transition-colors duration-[var(--tz-dur-sheet)] ${step.state === 'done' ? 'bg-brand' : 'bg-line'}`}
               />
             )}
-            <span className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${dot}`}>
+            <span className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors duration-[var(--tz-dur-sheet)] ${dot}`}>
               {step.state === 'done' && <Check className="h-4 w-4" aria-hidden="true" />}
-              {step.state === 'current' && <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-brand" />}
+              {step.state === 'current' && <span className="h-2.5 w-2.5 rounded-full bg-brand motion-safe:animate-pulse" />}
               {step.state === 'stopped' && <X className="h-4 w-4" aria-hidden="true" />}
             </span>
             <div className="min-w-0 pt-0.5">
-              <p className={`text-sm font-semibold ${step.state === 'upcoming' ? 'text-ink-subtle' : step.state === 'stopped' ? 'text-error-ink' : 'text-ink'}`}>
+              <p
+                className={`font-semibold ${
+                  step.state === 'current'
+                    ? 'text-base font-bold text-brand-ink'
+                    : step.state === 'upcoming'
+                      ? 'text-sm text-ink-subtle'
+                      : step.state === 'stopped'
+                        ? 'text-sm text-error-ink'
+                        : 'text-sm text-ink'
+                }`}
+              >
                 {step.label}
                 <span className="sr-only"> ({step.state})</span>
               </p>
@@ -187,15 +204,15 @@ const OrderItems: React.FC<{ order: CustomerOrder }> = ({ order }) => {
     ['Taxes', order.taxPaise || null],
   ] as const;
   return (
-    <section className="mt-4 rounded-2xl border border-line bg-card p-4 sm:p-5" aria-label="Items and bill">
+    <section className="mt-4 rounded-2xl border border-line bg-card p-4 shadow-xs sm:p-5" aria-label="Items and bill">
       <h2 className="font-bold text-ink">Items</h2>
       <ul className="mt-2 divide-y divide-line text-sm">
         {order.items.map((item) => {
           const detail = [item.variantLabel, ...item.selectedOptions.map((o) => o.optionLabel)].filter(Boolean).join(', ');
           return (
             <li key={item.id} className="flex justify-between gap-3 py-2.5">
-              <span className="min-w-0">
-                {item.productName} × {item.requestedQuantity}
+              <span className="min-w-0 break-words">
+                {item.productName} <span className="text-ink-muted tabular-nums">× {item.requestedQuantity}</span>
                 {detail && <span className="block text-xs text-ink-muted">{detail}</span>}
                 {item.customerNote && <span className="block text-xs italic text-ink-muted">“{item.customerNote}”</span>}
               </span>
@@ -206,18 +223,18 @@ const OrderItems: React.FC<{ order: CustomerOrder }> = ({ order }) => {
       </ul>
       <dl className="mt-2 space-y-1.5 border-t border-line pt-3 text-sm">
         <div className="flex justify-between">
-          <dt>Items</dt>
+          <dt className="text-ink-muted">Items</dt>
           <dd className="tabular-nums">{formatINR(order.itemSubtotalPaise)}</dd>
         </div>
         {fees.map(([label, amount]) =>
           amount === null ? null : (
             <div key={label} className="flex justify-between">
-              <dt>{label}</dt>
-              <dd className="tabular-nums">{amount === 0 ? 'Free' : formatINR(amount)}</dd>
+              <dt className="text-ink-muted">{label}</dt>
+              <dd className={`tabular-nums ${amount === 0 ? 'font-semibold text-success-ink' : ''}`}>{amount === 0 ? 'Free' : formatINR(amount)}</dd>
             </div>
           )
         )}
-        <div className="flex justify-between border-t border-line pt-2 text-base font-bold">
+        <div className="flex justify-between border-t border-dashed border-line pt-2.5 text-base font-bold">
           <dt>Total</dt>
           <dd className="tabular-nums">{formatINR(order.totalPaise)}</dd>
         </div>
@@ -229,11 +246,11 @@ const OrderItems: React.FC<{ order: CustomerOrder }> = ({ order }) => {
 const OrderDetails: React.FC<{ order: CustomerOrder }> = ({ order }) => {
   const address = order.deliveryAddress;
   return (
-    <section className="mt-4 space-y-3 rounded-2xl border border-line bg-card p-4 text-sm sm:p-5">
+    <section className="mt-4 space-y-3 rounded-2xl border border-line bg-card p-4 text-sm shadow-xs sm:p-5">
       {order.fulfilmentMode === 'DELIVERY' ? (
         <div className="flex gap-2">
           <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" aria-hidden="true" />
-          <div>
+          <div className="min-w-0 break-words">
             <p className="font-semibold text-ink">Delivering to</p>
             <p className="text-ink">
               {[address?.addressLine, address?.landmark, address?.city, address?.pincode].filter(Boolean).join(', ')}
@@ -255,7 +272,7 @@ const OrderDetails: React.FC<{ order: CustomerOrder }> = ({ order }) => {
         {order.paymentStatus === 'CAPTURED' ? ' · Paid' : ''}
       </p>
       {order.cancellation && (
-        <p className="rounded-lg bg-error-soft p-2.5 text-error-ink">
+        <p className="rounded-xl bg-error-soft p-3 text-error-ink">
           Cancelled {formatOrderTime(order.cancellation.cancelledAt)}
           {order.cancellation.reason ? ` · “${order.cancellation.reason}”` : ''}
         </p>
@@ -287,20 +304,26 @@ const CancelOrder: React.FC<{ order: CustomerOrder }> = ({ order }) => {
 
   return (
     <>
-      <Button variant="outline" fullWidth className="mt-4 border-error-line text-error-ink" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="mt-4 flex min-h-11 w-full items-center justify-center rounded-full border-[1.5px] border-error-line text-sm font-semibold text-error-ink cursor-pointer transition-colors duration-[var(--tz-dur-fast)] hover:bg-error-soft"
+      >
         Cancel order
-      </Button>
+      </button>
       <Modal
         isOpen={open}
         onClose={() => !busy && setOpen(false)}
-        title={`Cancel ${order.orderNumber}?`}
+        // The title is one truncated line; a long order number goes in the description instead.
+        title="Cancel this order?"
+        description={`Order ${order.orderNumber} from ${order.sellerName}`}
         size="sm"
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" size="sm" disabled={busy} onClick={() => setOpen(false)}>
               Keep order
             </Button>
-            <Button variant="primary" size="sm" isLoading={busy} className="bg-red-600 hover:bg-red-700" onClick={() => void confirm()}>
+            <Button variant="destructive" size="sm" isLoading={busy} onClick={() => void confirm()}>
               Cancel order
             </Button>
           </div>
@@ -313,7 +336,7 @@ const CancelOrder: React.FC<{ order: CustomerOrder }> = ({ order }) => {
             onChange={(event) => setReason(event.target.value)}
             maxLength={300}
             rows={3}
-            className="mt-1 w-full rounded-lg border border-line px-3 py-2"
+            className="mt-1.5 w-full rounded-xl border border-line bg-page px-3 py-2.5 text-ink placeholder-ink-subtle focus:border-brand focus:outline-none"
             placeholder="e.g. Ordered by mistake"
           />
         </label>

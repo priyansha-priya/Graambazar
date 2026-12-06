@@ -84,5 +84,7 @@ export interface CartQuote {
   totalPaise: number;
   /** "Add ₹X for free delivery", "Add ₹X to reach the minimum order". */
   nudges: string[];
+  /** How much more (in items) gets free delivery, from the server; 0 when it is free or not offered. */
+  freeDeliveryRemainingPaise: number;
   canPlaceOrder: boolean;
 }

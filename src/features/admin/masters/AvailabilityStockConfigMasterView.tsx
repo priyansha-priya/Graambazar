@@ -712,7 +712,7 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
                 value={customSlotInput}
                 onChange={(e) => setCustomSlotInput(e.target.value)}
                 placeholder="Add custom window (e.g., Sunday Haat 08:00 - 14:00)"
-                className="flex-1 h-9 px-3 bg-page border border-line rounded-xl text-xs outline-none focus:border-brand"
+                className="min-w-0 flex-1 h-9 px-3 bg-page border border-line rounded-xl text-xs outline-none focus:border-brand"
               />
               <Button
                 variant="secondary"
