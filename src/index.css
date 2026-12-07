@@ -53,10 +53,20 @@ h3,
   font-family: var(--font-display);
 }
 
-/* Accessibility focus outline standards */
-*:focus-visible {
-  outline: 2px solid var(--tz-brand-ink);
-  outline-offset: 2px;
+/* Accessibility focus outline standards. In the base layer, so a component's own focus style
+   (`outline-none` with a border or ring) wins instead of drawing a second box. */
+@layer base {
+  *:focus-visible {
+    outline: 2px solid var(--tz-brand-ink);
+    outline-offset: 2px;
+  }
+
+  /* Text fields: the outline sits on the field's own edge (one border), not 2 px outside it. */
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']):focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline-offset: -1px;
+  }
 }
 
 /* Authentication UI: same Inter body and Plus Jakarta Sans display as the rest of the app */
