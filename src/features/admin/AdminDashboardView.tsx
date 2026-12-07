@@ -21,6 +21,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useAdminApplications, useAdminSellers } from './queries/useAdminPartners';
 import { useAdminProducts } from './queries/useAdminProducts';
 import { useAdminOrders } from './queries/useAdminOrders';
 import { MasterSellerRecord } from '../../types/admin';
@@ -80,22 +81,20 @@ interface DashboardKpiTile {
 export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNavigate }) => {
   const {
     currentAdmin,
-    sellers,
     verticalConfigs,
     categories,
     customers,
     payouts,
     paymentTransactions,
     refundLedger,
-    applications,
     pendingProductsCount,
     serviceAreas,
     openSupportCasesCount,
     reviews,
     auditLogs,
-    updateSellerStatus,
-    requestSellerKycChanges,
   } = useAdmin();
+  const { sellers, updateSellerStatus, requestSellerKycChanges } = useAdminSellers();
+  const { applications } = useAdminApplications();
   const { products } = useAdminProducts();
   const { adminOrders: orders, adminCancelOrder, recordOrderReturn, processOrderRefund } = useAdminOrders();
 

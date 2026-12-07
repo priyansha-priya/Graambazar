@@ -1,12 +1,11 @@
-import { useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../../contexts/AuthContext';
 import { ADMIN_ROLES, useAdmin } from '../../../contexts/AdminContext';
 import type { AdminRole, ProductModerationStatus, UniversalProductRecord } from '../../../types/admin';
 import { apiSend } from '../../../lib/api';
 import { queryKeys } from '../../../lib/queryKeys';
-import { adminErrorMessage } from './adminOrdersQuery';
 import { adminProductsQuery } from './adminProductsQuery';
+import { optimisticWrite } from './optimisticWrite';
 
 const NO_PRODUCTS: UniversalProductRecord[] = [];
 const SAVE_FAILED = 'Changes save nahi ho paaye. Please try again.';
@@ -27,39 +26,21 @@ export function useAdminProducts() {
   const products = enabled ? (query.data ?? NO_PRODUCTS) : NO_PRODUCTS;
 
   /** Applies `change` to the cached list now, then sends the request; true when the server saved it. */
-  const write = useCallback(
-    async (
-      change: (list: UniversalProductRecord[]) => UniversalProductRecord[],
-      url: string,
-      method: 'POST' | 'PATCH',
-      body: unknown,
-      tempId: string
-    ): Promise<boolean> => {
-      const key = queryKeys.adminProducts;
-      // A refresh already on its way must not overwrite the change shown below.
-      await queryClient.cancelQueries({ queryKey: key });
-      // Only this product is undone on failure, so another write in flight keeps its change.
-      const before = queryClient.getQueryData<UniversalProductRecord[]>(key)?.find((p) => p.id === tempId);
-      queryClient.setQueryData<UniversalProductRecord[]>(key, (list) => change(list ?? []));
-      try {
-        const res = await apiSend<{ product?: UniversalProductRecord }>(url, method, body, SAVE_FAILED);
-        if (!res.product) throw new Error(SAVE_FAILED);
-        const saved = res.product;
-        queryClient.setQueryData<UniversalProductRecord[]>(key, (list) => (list ?? []).map((p) => (p.id === tempId ? saved : p)));
-        reportApiError(null);
-        return true;
-      } catch (error) {
-        reportApiError(adminErrorMessage(error));
-        // Undo at once, then reload in case the server changed something anyway.
-        queryClient.setQueryData<UniversalProductRecord[]>(key, (list) =>
-          before ? (list ?? []).map((p) => (p.id === tempId ? before : p)) : (list ?? []).filter((p) => p.id !== tempId)
-        );
-        void queryClient.invalidateQueries({ queryKey: key });
-        return false;
-      }
-    },
-    [queryClient, reportApiError]
-  );
+  const write = (
+    change: (list: UniversalProductRecord[]) => UniversalProductRecord[],
+    url: string,
+    method: 'POST' | 'PATCH',
+    body: unknown,
+    id: string
+  ) =>
+    optimisticWrite<UniversalProductRecord>({
+      queryClient,
+      key: queryKeys.adminProducts,
+      id,
+      change,
+      send: () => apiSend<{ product?: UniversalProductRecord }>(url, method, body, SAVE_FAILED).then((r) => r.product),
+      reportApiError,
+    });
 
   const productUrl = (id: string, suffix = '') => `/api/admin/products/${encodeURIComponent(id)}${suffix}`;
   const now = () => new Date().toISOString();

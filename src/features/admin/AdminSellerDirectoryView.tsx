@@ -26,6 +26,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useAdminSellers } from './queries/useAdminPartners';
 import { useAdminOrders } from './queries/useAdminOrders';
 import { MasterSellerRecord } from '../../types/admin';
 import { Button } from '../../components/ui/Button';
@@ -93,15 +94,13 @@ const formatShortDate = (iso?: string): string => {
 
 export const AdminSellerDirectoryView: React.FC = () => {
   const {
-    sellers,
     verticalConfigs,
     serviceAreas,
     payouts,
     refundLedger,
-    updateSellerStatus,
-    requestSellerKycChanges,
     hasPermission,
   } = useAdmin();
+  const { sellers, updateSellerStatus, requestSellerKycChanges } = useAdminSellers();
   const { adminOrders: orders } = useAdminOrders();
 
   const canManage = hasPermission('SELLERS', 'manage');

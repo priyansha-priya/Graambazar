@@ -22,6 +22,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useAdminSellers } from './queries/useAdminPartners';
 import { useAdminProducts } from './queries/useAdminProducts';
 import {
   InventoryMode,
@@ -63,10 +64,10 @@ export const AdminProductsView: React.FC = () => {
     units,
     optionGroups,
     brands,
-    sellers,
     hasPermission,
     lastApiError,
   } = useAdmin();
+  const { sellers } = useAdminSellers();
   const { products, addProduct, updateProduct, moderateProduct, updateProductInventory } = useAdminProducts();
 
   const canManage = hasPermission('PRODUCTS', 'manage');

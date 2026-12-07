@@ -10,6 +10,7 @@ import { queryKeys } from '../lib/queryKeys';
 import { ApiError } from '../lib/api';
 import { adminOrdersQuery } from '../features/admin/queries/adminOrdersQuery';
 import { adminProductsQuery } from '../features/admin/queries/adminProductsQuery';
+import { adminApplicationsQuery, adminSellersQuery } from '../features/admin/queries/adminPartnersQuery';
 import type { Order, OrderEvent, OrderItemSnapshot, OrderStatus, PaymentMethod, PaymentStatus } from '../types/order';
 import type {
   AdminCancelOrderPayload,
@@ -92,50 +93,9 @@ interface AdminContextType {
     action?: 'view' | 'manage' | 'approve' | 'export'
   ) => boolean;
 
-  // Applications & KYC
-  applications: SellerApplication[];
+  // Partners and registrations moved to useAdminSellers / useAdminApplications (features/admin/queries).
+  /** Registrations waiting for the team (draft or in review): admin sidebar badges. */
   pendingApplicationsCount: number;
-  /** Server-first: the list changes only from the server's answer; an error keeps the old state. */
-  reviewApplication: (
-    applicationId: string,
-    status: ApplicationStatus,
-    notes: string
-  ) => Promise<{ success: boolean; message: string; createdSeller?: MasterSellerRecord }>;
-  /** Reloads the applications from the server; returns the fresh one for `applicationId`, if any. */
-  refreshApplications: (applicationId?: string) => Promise<SellerApplication | null>;
-  /** Server-first, like `reviewApplication`. */
-  toggleApplicationDocVerified: (applicationId: string, docCode: string) => Promise<{ success: boolean; message: string }>;
-  /** Server-first: marks one document not accepted, with the reason the partner sees. */
-  rejectApplicationDoc: (applicationId: string, docCode: string, reason: string) => Promise<{ success: boolean; message: string }>;
-  /** A 5-minute link to a partner's uploaded document: fetch it when opened, never keep it. */
-  getApplicationDocumentLink: (
-    applicationId: string,
-    docCode: string
-  ) => Promise<{ url: string; expiresAt: string; fileName: string } | { error: string; code?: string }>;
-  /** Saves the team's notes for helping a partner finish registering; true when saved. */
-  saveApplicationAssistNotes: (applicationId: string, notes: string) => Promise<boolean>;
-
-  // Sellers
-  sellers: MasterSellerRecord[];
-  updateSellerStatus: (
-    sellerId: string,
-    status: SellerAccountStatus,
-    reason: string
-  ) => { success: boolean; message: string };
-  updateSellerConfig: (
-    sellerId: string,
-    patch: Partial<MasterSellerRecord>
-  ) => { success: boolean; message: string };
-  updateSellerKycDocument: (
-    sellerId: string,
-    docId: string,
-    status: SellerDocumentStatus,
-    note?: string
-  ) => { success: boolean; message: string };
-  requestSellerKycChanges: (
-    sellerId: string,
-    reason: string
-  ) => { success: boolean; message: string };
 
   // Multi-Verticals Master
   verticalConfigs: VerticalConfigRecord[];
@@ -545,8 +505,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     INITIAL_ROLE_PERMISSIONS
   );
   // Hydrated directly from PostgreSQL (no localStorage or client-side mock fallback)
-  const [applications, setApplications] = useState<SellerApplication[]>([]);
-  const [sellers, setSellers] = useState<MasterSellerRecord[]>([]);
   const [verticalConfigs, setVerticalConfigs] = useState<VerticalConfigRecord[]>([]);
   const [categories, setCategories] = useState<CategoryRecord[]>([]);
   const [attributes, setAttributes] = useState<AttributeMasterRecord[]>([]);
@@ -687,9 +645,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const [
         mastersRes,
         catRes,
-        sellerRes,
         coverageRes,
-        appRes,
         partnerRes,
         auditRes,
         financeSummaryRes,
@@ -699,15 +655,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         fetch('/api/catalog/masters'),
         fetch('/api/catalog/categories'),
         hasAuth && authHeaders
-          ? fetch('/api/admin/sellers', { headers: authHeaders }).then((r) =>
-              r.ok ? r : fetch('/api/catalog/admin-sellers')
-            )
-          : fetch('/api/catalog/admin-sellers'),
-        hasAuth && authHeaders
           ? fetch('/api/admin/seller-coverage', { headers: authHeaders })
-          : Promise.resolve(null),
-        hasAuth && authHeaders
-          ? fetch('/api/admin/applications', { headers: authHeaders })
           : Promise.resolve(null),
         hasAuth && authHeaders
           ? fetch('/api/admin/delivery-partners', { headers: authHeaders })
@@ -748,19 +696,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const data = (await catRes.json()) as { categories?: CategoryRecord[] };
         if (Array.isArray(data.categories)) setCategories(data.categories);
       }
-      if (sellerRes.ok) {
-        const data = (await sellerRes.json()) as { sellers?: MasterSellerRecord[] };
-        if (Array.isArray(data.sellers)) setSellers(data.sellers);
-      }
       if (coverageRes && coverageRes.ok) {
         const data = (await coverageRes.json()) as { sellerCoverage?: SellerCoverageRecord[] };
         if (Array.isArray(data.sellerCoverage)) setSellerCoverage(data.sellerCoverage);
       } else if (!hasAuth) {
         setSellerCoverage([]);
-      }
-      if (appRes && appRes.ok) {
-        const data = (await appRes.json()) as { applications?: SellerApplication[] };
-        if (Array.isArray(data.applications)) setApplications(data.applications);
       }
       if (partnerRes && partnerRes.ok) {
         const data = (await partnerRes.json()) as { deliveryPartners?: DeliveryPartnerRecord[] };
@@ -771,7 +711,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (Array.isArray(data.auditLogs)) setAuditLogs(data.auditLogs);
       }
       if (!hasAuth) {
-        setApplications([]);
         setDeliveryPartners([]);
         setAuditLogs([]);
         setAdminUsers([]);
@@ -865,7 +804,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       // A signed-in admin whose lists failed to load (not a 401/403, which the sign-in banner covers)
       // gets an error with a retry instead of silently empty screens.
-      const adminLoads = [sellerRes, coverageRes, appRes, partnerRes, auditRes, rbacSummaryRes];
+      const adminLoads = [coverageRes, partnerRes, auditRes, rbacSummaryRes];
       if (hasAuth && adminLoads.some((r) => r && !r.ok && r.status !== 401 && r.status !== 403)) {
         setLastApiError('Some admin data could not be loaded. Please try again.');
       }
@@ -903,8 +842,19 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     notifyOnChangeProps: ['isPending', 'error', 'data'],
   });
   const pendingProductsCount = signedInAsAdmin ? (productsStatus.data ?? 0) : 0;
-  const listLoadError =
-    (ordersStatus.data === undefined && ordersStatus.error) || (productsStatus.data === undefined && productsStatus.error) || null;
+  const sellersStatus = useQuery({
+    ...adminSellersQuery(signedInAsAdmin),
+    select: () => true,
+    notifyOnChangeProps: ['isPending', 'error', 'data'],
+  });
+  const applicationsStatus = useQuery({
+    ...adminApplicationsQuery(signedInAsAdmin),
+    select: (list) => list.filter((a) => a.status === 'PENDING_REVIEW' || a.status === 'DRAFT').length,
+    notifyOnChangeProps: ['isPending', 'error', 'data'],
+  });
+  const pendingApplicationsCount = signedInAsAdmin ? (applicationsStatus.data ?? 0) : 0;
+  const listStatuses = [ordersStatus, productsStatus, sellersStatus, applicationsStatus];
+  const listLoadError = listStatuses.find((q) => q.data === undefined && q.error)?.error ?? null;
   useEffect(() => {
     if (!listLoadError) return;
     if (!(listLoadError instanceof ApiError)) setLastApiError('Could not reach the server. Please try again.');
@@ -912,7 +862,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setLastApiError('Some admin data could not be loaded. Please try again.');
     }
   }, [listLoadError]);
-  const isInitialLoading = hydrating || (signedInAsAdmin && (ordersStatus.isPending || productsStatus.isPending));
+  const isInitialLoading = hydrating || (signedInAsAdmin && listStatuses.some((q) => q.isPending));
 
   const refreshAdminData = useCallback(async () => {
     await Promise.all([hydrateFromDatabase(), queryClient.invalidateQueries({ queryKey: ['admin'] })]);
@@ -1031,421 +981,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     });
     logAuditEvent('RBAC_PERMISSION_UPDATED', 'RolePermission', `${role}:${module}`, `Set ${role}.${module}.${key} = ${value}`);
-  };
-
-  // Applications & KYC (PostgreSQL-backed CRUD)
-  /**
-   * An applications call that keeps the server's `error` text and `code` (the review 409s explain
-   * themselves). Reviews and document checks are audited on the server, so no client audit row.
-   */
-  const applicationRequest = useCallback(
-    async <T,>(path: string, init: RequestInit = {}): Promise<{ data: T } | { error: string; code?: string; status: number }> => {
-      try {
-        const authHeaders = await getAuthHeaders();
-        if (!authHeaders) return { error: 'Please sign in with an admin account first.', status: 401 };
-        const res = await fetch(path, {
-          ...init,
-          headers: { ...authHeaders, ...(init.body ? { 'Content-Type': 'application/json' } : {}) },
-        });
-        if (!res.ok) {
-          const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
-          const fallback =
-            res.status === 401
-              ? 'Your session has expired. Please sign in again.'
-              : res.status === 403
-              ? 'Your admin role does not allow this.'
-              : 'Could not save the change. Please try again.';
-          return { error: body.error || fallback, code: body.code, status: res.status };
-        }
-        return { data: (await res.json()) as T };
-      } catch {
-        return { error: 'Could not reach the server. Please try again.', status: 0 };
-      }
-    },
-    [getAuthHeaders]
-  );
-
-  // The list is loaded once with the dashboard; opening a dossier calls this so the drawer shows
-  // what the partner has done since (uploads, submitting), not the snapshot from page load.
-  const refreshApplications = useCallback(
-    async (applicationId?: string) => {
-      const result = await applicationRequest<{ applications?: SellerApplication[] }>('/api/admin/applications');
-      if ('error' in result || !Array.isArray(result.data.applications)) return null;
-      const fresh = result.data.applications;
-      setApplications(fresh);
-      return applicationId ? fresh.find((a) => a.id === applicationId) ?? null : null;
-    },
-    [applicationRequest]
-  );
-
-  const replaceApplication = (application: SellerApplication) =>
-    setApplications((prev) => prev.map((a) => (a.id === application.id ? application : a)));
-
-  const reviewApplication = async (applicationId: string, status: ApplicationStatus, notes: string) => {
-    const result = await applicationRequest<{ application?: SellerApplication; createdSeller?: MasterSellerRecord }>(
-      `/api/admin/applications/${encodeURIComponent(applicationId)}/review`,
-      { method: 'PATCH', body: JSON.stringify({ status, notes }) }
-    );
-    if ('error' in result) return { success: false, message: result.error };
-    const { application, createdSeller } = result.data;
-    if (application) replaceApplication(application);
-    else void hydrateFromDatabase();
-    if (createdSeller) {
-      setSellers((prev) => [createdSeller, ...prev.filter((s) => s.id !== createdSeller.id)]);
-    }
-    return { success: true, message: `Application marked as ${status.replace(/_/g, ' ').toLowerCase()}.`, createdSeller };
-  };
-
-  const toggleApplicationDocVerified = async (applicationId: string, docCode: string) => {
-    const result = await applicationRequest<{ application?: SellerApplication }>(
-      `/api/admin/applications/${encodeURIComponent(applicationId)}/docs/${encodeURIComponent(docCode)}/toggle`,
-      { method: 'PATCH' }
-    );
-    if ('error' in result) {
-      return { success: false, message: result.status === 404 ? 'This document has not been uploaded.' : result.error };
-    }
-    if (result.data.application) replaceApplication(result.data.application);
-    else void hydrateFromDatabase();
-    return { success: true, message: 'Saved.' };
-  };
-
-  const rejectApplicationDoc = async (applicationId: string, docCode: string, reason: string) => {
-    const result = await applicationRequest<{ application?: SellerApplication }>(
-      `/api/admin/applications/${encodeURIComponent(applicationId)}/docs/${encodeURIComponent(docCode)}/reject`,
-      { method: 'PATCH', body: JSON.stringify({ reason }) }
-    );
-    if ('error' in result) {
-      return { success: false, message: result.status === 404 ? 'This document has not been uploaded.' : result.error };
-    }
-    if (result.data.application) replaceApplication(result.data.application);
-    else void hydrateFromDatabase();
-    return { success: true, message: 'Saved.' };
-  };
-
-  // Stable, so the preview fetches a link only when the shown document changes.
-  const getApplicationDocumentLink = useCallback(
-    async (applicationId: string, docCode: string) => {
-      const result = await applicationRequest<{ url: string; expiresAt: string; fileName: string }>(
-        `/api/admin/applications/${encodeURIComponent(applicationId)}/documents/${encodeURIComponent(docCode)}/link`
-      );
-      if ('error' in result) return { error: result.error, code: result.code };
-      return result.data;
-    },
-    [applicationRequest]
-  );
-
-  const saveApplicationAssistNotes = async (applicationId: string, notes: string) => {
-    const res = await adminRequest<{ application?: SellerApplication }>(
-      `/api/admin/applications/${encodeURIComponent(applicationId)}/assist-notes`,
-      { method: 'PATCH', body: JSON.stringify({ notes }) }
-    );
-    if (!res?.application) return false;
-    setApplications((prev) => prev.map((a) => (a.id === applicationId ? res.application! : a)));
-    return true;
-  };
-
-  // Sellers
-  const updateSellerStatus = (
-    sellerId: string,
-    status: SellerAccountStatus,
-    reason: string
-  ) => {
-    const seller = sellers.find((s) => s.id === sellerId);
-    if (!seller) return { success: false, message: 'Partner not found' };
-
-    const nowIso = new Date().toISOString();
-    const prevStatus = seller.status;
-    let nextKycStatus: SellerKycStatus | undefined = seller.kycStatus;
-    let eventType: SellerActivityEvent['type'] = 'ADMIN_ACTION';
-    let eventTitle = `Status changed to ${status.replace(/_/g, ' ')}`;
-
-    if (status === 'APPROVED') {
-      nextKycStatus = 'APPROVED';
-      eventType = 'KYC_APPROVED';
-      eventTitle = 'Partner Approved';
-    } else if (status === 'REJECTED') {
-      nextKycStatus = 'REJECTED';
-      eventType = 'KYC_REJECTED';
-      eventTitle = 'Partner Rejected';
-    } else if (status === 'ACTIVE') {
-      if (prevStatus === 'SUSPENDED') {
-        eventType = 'STORE_UNSUSPENDED';
-        eventTitle = 'Partner Unsuspended & Activated';
-      } else {
-        eventType = 'STORE_ACTIVATED';
-        eventTitle = 'Store Activated';
-      }
-      if (!nextKycStatus || nextKycStatus === 'PENDING' || nextKycStatus === 'UNDER_REVIEW') {
-        nextKycStatus = 'APPROVED';
-      }
-    } else if (status === 'INACTIVE' || status === 'PAUSED') {
-      eventType = 'STORE_DEACTIVATED';
-      eventTitle = 'Store Deactivated';
-    } else if (status === 'SUSPENDED') {
-      eventType = 'STORE_SUSPENDED';
-      eventTitle = 'Store Suspended';
-    } else if (status === 'KYC_PENDING') {
-      nextKycStatus = 'CHANGES_REQUESTED';
-      eventType = 'KYC_CHANGES_REQUESTED';
-      eventTitle = 'KYC Changes Requested';
-    }
-
-    const newActivity: SellerActivityEvent = {
-      id: `act_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      type: eventType,
-      title: eventTitle,
-      description: `Status updated from ${prevStatus.replace(/_/g, ' ')} to ${status.replace(/_/g, ' ')}.${reason ? ` Note: ${reason}` : ''}`,
-      actor: currentAdmin.name,
-      timestamp: nowIso,
-      reason: reason || undefined,
-    };
-
-    setSellers((prev) =>
-      prev.map((s) =>
-        s.id === sellerId
-          ? {
-              ...s,
-              status,
-              kycStatus: nextKycStatus,
-              suspensionReason: status === 'SUSPENDED' ? reason : status === 'ACTIVE' ? undefined : s.suspensionReason,
-              rejectionReason: status === 'REJECTED' ? reason : status === 'APPROVED' || status === 'ACTIVE' ? undefined : s.rejectionReason,
-              kycChangeRequestNotes: status === 'KYC_PENDING' ? reason : status === 'APPROVED' ? undefined : s.kycChangeRequestNotes,
-              activityHistory: [newActivity, ...(s.activityHistory || [])],
-            }
-          : s
-      )
-    );
-
-    void adminRequest<{ seller?: MasterSellerRecord }>(
-      `/api/admin/sellers/${encodeURIComponent(sellerId)}/status`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({ status, reason, actorName: currentAdmin.name }),
-      }
-    ).then((res) => {
-      if (res?.seller) {
-        setSellers((prev) => prev.map((s) => (s.id === sellerId ? res.seller! : s)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-
-    logAuditEvent(
-      `SELLER_STATUS_${status}`,
-      'Seller',
-      sellerId,
-      `Partner ${seller.name} status updated to ${status}. Reason: ${reason}`,
-      reason
-    );
-
-    return { success: true, message: `Partner ${seller.name} updated to ${status.replace(/_/g, ' ')}.` };
-  };
-
-  const updateSellerConfig = (sellerId: string, patch: Partial<MasterSellerRecord>) => {
-    const seller = sellers.find((s) => s.id === sellerId);
-    if (!seller) return { success: false, message: 'Partner not found' };
-    const nowIso = new Date().toISOString();
-    const newActivity: SellerActivityEvent = {
-      id: `act_${Date.now()}_cfg`,
-      type: 'ADMIN_ACTION',
-      title: 'Store Configuration Updated',
-      description: `Updated store configuration settings (commission, hours, verticals, or serviceability).`,
-      actor: currentAdmin.name,
-      timestamp: nowIso,
-    };
-    setSellers((prev) =>
-      prev.map((s) =>
-        s.id === sellerId
-          ? { ...s, ...patch, activityHistory: [newActivity, ...(s.activityHistory || [])] }
-          : s
-      )
-    );
-    void adminRequest<{ seller?: MasterSellerRecord }>(
-      `/api/admin/sellers/${encodeURIComponent(sellerId)}/config`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({ patch, actorName: currentAdmin.name }),
-      }
-    ).then((res) => {
-      if (res?.seller) {
-        setSellers((prev) => prev.map((s) => (s.id === sellerId ? res.seller! : s)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent(
-      'SELLER_CONFIG_UPDATED',
-      'Seller',
-      sellerId,
-      `Updated store configuration for ${seller.name}`,
-      undefined,
-      patch as Record<string, unknown>
-    );
-    return { success: true, message: `Updated ${seller.name} configuration.` };
-  };
-
-  const updateSellerKycDocument = (
-    sellerId: string,
-    docId: string,
-    status: SellerDocumentStatus,
-    note?: string
-  ) => {
-    const seller = sellers.find((s) => s.id === sellerId);
-    if (!seller) return { success: false, message: 'Partner not found' };
-    const doc = (seller.kycDocuments || []).find((d) => d.id === docId);
-    if (!doc) return { success: false, message: 'Document not found' };
-
-    const nowIso = new Date().toISOString();
-    const finalNote =
-      note?.trim() ||
-      (status === 'APPROVED'
-        ? `${doc.label} verified and approved.`
-        : status === 'REJECTED'
-        ? `${doc.label} rejected during compliance review.`
-        : `Requested re-upload / changes for ${doc.label}.`);
-
-    const updatedDocs: SellerKycDocumentRecord[] = (seller.kycDocuments || []).map((d) =>
-      d.id === docId
-        ? {
-            ...d,
-            status,
-            rejectionReason: status === 'REJECTED' || status === 'CHANGES_REQUESTED' ? finalNote : undefined,
-            history: [
-              ...d.history,
-              {
-                status,
-                actor: currentAdmin.name,
-                timestamp: nowIso,
-                note: finalNote,
-              },
-            ],
-          }
-        : d
-    );
-
-    const hasRejected = updatedDocs.some((d) => d.status === 'REJECTED');
-    const hasChangesReq = updatedDocs.some((d) => d.status === 'CHANGES_REQUESTED');
-    const allApproved = updatedDocs.length > 0 && updatedDocs.every((d) => d.status === 'APPROVED');
-
-    const derivedKycStatus: SellerKycStatus = allApproved
-      ? 'APPROVED'
-      : hasRejected
-      ? 'REJECTED'
-      : hasChangesReq
-      ? 'CHANGES_REQUESTED'
-      : 'UNDER_REVIEW';
-
-    const fssaiDoc = updatedDocs.find((d) => d.code === 'FSSAI');
-
-    const newActivity: SellerActivityEvent = {
-      id: `act_${Date.now()}_doc`,
-      type:
-        status === 'APPROVED'
-          ? 'DOC_UPDATED'
-          : status === 'REJECTED'
-          ? 'KYC_REJECTED'
-          : 'KYC_CHANGES_REQUESTED',
-      title: `${doc.label}: ${status.replace(/_/g, ' ')}`,
-      description: finalNote,
-      actor: currentAdmin.name,
-      timestamp: nowIso,
-      reason: status !== 'APPROVED' ? finalNote : undefined,
-    };
-
-    setSellers((prev) =>
-      prev.map((s) =>
-        s.id === sellerId
-          ? {
-              ...s,
-              kycDocuments: updatedDocs,
-              kycStatus: derivedKycStatus,
-              fssaiVerified: fssaiDoc ? fssaiDoc.status === 'APPROVED' : s.fssaiVerified,
-              activityHistory: [newActivity, ...(s.activityHistory || [])],
-            }
-          : s
-      )
-    );
-
-    void adminRequest<{ seller?: MasterSellerRecord }>(
-      `/api/admin/sellers/${encodeURIComponent(sellerId)}/kyc-documents/${encodeURIComponent(docId)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({ status, note: finalNote, actorName: currentAdmin.name }),
-      }
-    ).then((res) => {
-      if (res?.seller) {
-        setSellers((prev) => prev.map((s) => (s.id === sellerId ? res.seller! : s)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-
-    logAuditEvent(
-      `SELLER_KYC_DOC_${status}`,
-      'Seller',
-      sellerId,
-      `${doc.label} for ${seller.name} marked as ${status}. ${finalNote}`,
-      status !== 'APPROVED' ? finalNote : undefined
-    );
-
-    return {
-      success: true,
-      message: `${doc.label} marked as ${status.replace(/_/g, ' ')}.`,
-    };
-  };
-
-  const requestSellerKycChanges = (sellerId: string, reason: string) => {
-    const seller = sellers.find((s) => s.id === sellerId);
-    if (!seller) return { success: false, message: 'Partner not found' };
-
-    const nowIso = new Date().toISOString();
-    const newActivity: SellerActivityEvent = {
-      id: `act_${Date.now()}_kyc_chg`,
-      type: 'KYC_CHANGES_REQUESTED',
-      title: 'KYC Changes Requested',
-      description: reason,
-      actor: currentAdmin.name,
-      timestamp: nowIso,
-      reason,
-    };
-
-    setSellers((prev) =>
-      prev.map((s) =>
-        s.id === sellerId
-          ? {
-              ...s,
-              kycStatus: 'CHANGES_REQUESTED',
-              status: s.status === 'PENDING_APPROVAL' || s.status === 'KYC_UNDER_REVIEW' ? 'KYC_PENDING' : s.status,
-              kycChangeRequestNotes: reason,
-              activityHistory: [newActivity, ...(s.activityHistory || [])],
-            }
-          : s
-      )
-    );
-
-    void adminRequest<{ seller?: MasterSellerRecord }>(
-      `/api/admin/sellers/${encodeURIComponent(sellerId)}/kyc-changes`,
-      {
-        method: 'POST',
-        body: JSON.stringify({ reason, actorName: currentAdmin.name }),
-      }
-    ).then((res) => {
-      if (res?.seller) {
-        setSellers((prev) => prev.map((s) => (s.id === sellerId ? res.seller! : s)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-
-    logAuditEvent(
-      'SELLER_KYC_CHANGES_REQUESTED',
-      'Seller',
-      sellerId,
-      `Requested KYC document changes from ${seller.name}. Reason: ${reason}`,
-      reason
-    );
-
-    return { success: true, message: `KYC change request sent to ${seller.name}.` };
   };
 
   // Multi-Verticals Master (PostgreSQL-backed CRUD)
@@ -2403,7 +1938,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   // Drafts count too: the team may need to help those partners finish.
-  const pendingApplicationsCount = applications.filter((a) => a.status === 'PENDING_REVIEW' || a.status === 'DRAFT').length;
   const openSupportCasesCount = supportCases.filter(
     (c) => c.status === 'OPEN' || c.status === 'INVESTIGATING'
   ).length;
@@ -2420,19 +1954,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         rolePermissions,
         updateRolePermission,
         hasPermission,
-        applications,
         pendingApplicationsCount,
-        reviewApplication,
-        refreshApplications,
-        toggleApplicationDocVerified,
-        rejectApplicationDoc,
-        getApplicationDocumentLink,
-        saveApplicationAssistNotes,
-        sellers,
-        updateSellerStatus,
-        updateSellerConfig,
-        updateSellerKycDocument,
-        requestSellerKycChanges,
         verticalConfigs,
         toggleVerticalEnabled,
         addVertical,

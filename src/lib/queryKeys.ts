@@ -11,4 +11,6 @@ export const queryKeys = {
   /** Admin lists are not per user: AuthContext clears the cache when the user changes. */
   adminOrders: ['admin', 'orders'] as const,
   adminProducts: ['admin', 'products'] as const,
+  adminSellers: ['admin', 'sellers'] as const,
+  adminApplications: ['admin', 'applications'] as const,
 };
