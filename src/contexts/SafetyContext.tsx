@@ -160,9 +160,9 @@ type Profiles = Record<string, SellerSafetyProfile>;
 const NO_PROFILES: Profiles = {};
 
 /**
- * Safety profiles. Signed in: the full profiles (`GET /api/safety/profiles`, partners and admins),
- * falling back to the public list when that is refused (customers). Signed out: the public list
- * (`GET /api/catalog/safety-profiles`, no inspection remarks).
+ * Safety profiles: the public list (`GET /api/catalog/safety-profiles`, every store, no inspection
+ * remarks) and, when signed in, the full profiles the account may see (`GET /api/safety/profiles`:
+ * an admin gets every store, a partner its own, a customer none) on top of it.
  */
 const safetyProfilesQuery = (uid: string | null) =>
   queryOptions({
@@ -170,7 +170,11 @@ const safetyProfilesQuery = (uid: string | null) =>
     queryFn: async (): Promise<Profiles> => {
       const load = (url: string) => apiGet<{ profiles?: Profiles }>(url, 'Unable to load safety profiles.').then((d) => d.profiles ?? {});
       if (!uid) return load('/api/catalog/safety-profiles');
-      return load('/api/safety/profiles').catch(() => load('/api/catalog/safety-profiles'));
+      const [publicProfiles, fullProfiles] = await Promise.all([
+        load('/api/catalog/safety-profiles'),
+        load('/api/safety/profiles').catch((): Profiles => ({})), // e.g. 403 until the phone is verified
+      ]);
+      return { ...publicProfiles, ...fullProfiles };
     },
   });
 
@@ -206,8 +210,10 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [queryClient, profilesKey]
   );
 
-  // Stores whose assessment was asked for (client state); the assessments themselves are cached queries.
-  const [assessmentIds, setAssessmentIds] = useState<string[]>([]);
+  // Stores whose assessment this account asked for (client state); the assessments themselves are
+  // cached queries. A different account starts with none.
+  const [asked, setAsked] = useState<{ uid: string | null; ids: string[] }>({ uid: null, ids: [] });
+  const assessmentIds = useMemo(() => (asked.uid === uid ? asked.ids : []), [asked, uid]);
   const assessmentList = useQueries({
     queries: uid ? assessmentIds.map((id) => safetyAssessmentQuery(uid, id)) : [],
     combine: assessmentData,
@@ -223,7 +229,10 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const loadAssessment = useCallback(
     async (sellerId: string) => {
       if (!uid) return null;
-      setAssessmentIds((ids) => (ids.includes(sellerId) ? ids : [...ids, sellerId]));
+      setAsked((prev) => {
+        const ids = prev.uid === uid ? prev.ids : [];
+        return ids.includes(sellerId) ? { uid, ids } : { uid, ids: [...ids, sellerId] };
+      });
       // A retry after a failure fetches again; a loaded assessment comes from the cache.
       return queryClient.fetchQuery(safetyAssessmentQuery(uid, sellerId)).catch(() => null);
     },
@@ -236,8 +245,12 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       try {
         const result = await apiSend<T>(url, method, body);
         if (!result.profile) return null;
-        await queryClient.cancelQueries({ queryKey: profilesKey });
-        putProfile(sellerId, result.profile);
+        // With no list loaded yet, a write must not become the whole list: load it instead.
+        if (queryClient.getQueryData(profilesKey) === undefined) void queryClient.invalidateQueries({ queryKey: profilesKey });
+        else {
+          await queryClient.cancelQueries({ queryKey: profilesKey });
+          putProfile(sellerId, result.profile);
+        }
         return result;
       } catch {
         return null;
@@ -274,15 +287,18 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const sendModule = useCallback(
     (sellerId: string, moduleId: string, action: 'toggle' | 'complete') => {
       void (async () => {
-        // A refresh on its way must not overwrite the change shown below.
-        await queryClient.cancelQueries({ queryKey: profilesKey });
-        const current = queryClient.getQueryData<Profiles>(profilesKey)?.[sellerId] ?? getSellerProfile(sellerId);
-        const done = current.completedModuleIds.includes(moduleId);
-        if (action === 'complete' && done) return;
-        putProfile(sellerId, {
-          ...current,
-          completedModuleIds: done ? current.completedModuleIds.filter((id) => id !== moduleId) : [...current.completedModuleIds, moduleId],
-        });
+        // Before the list has loaded, just send it (safetyWrite then loads the list).
+        if (queryClient.getQueryData(profilesKey) !== undefined) {
+          // A refresh on its way must not overwrite the change shown below.
+          await queryClient.cancelQueries({ queryKey: profilesKey });
+          const current = queryClient.getQueryData<Profiles>(profilesKey)?.[sellerId] ?? getSellerProfile(sellerId);
+          const done = current.completedModuleIds.includes(moduleId);
+          if (action === 'complete' && done) return;
+          putProfile(sellerId, {
+            ...current,
+            completedModuleIds: done ? current.completedModuleIds.filter((id) => id !== moduleId) : [...current.completedModuleIds, moduleId],
+          });
+        }
         const saved = await safetyWrite(sellerId, `/api/safety/sellers/${encodeURIComponent(sellerId)}/modules`, 'PATCH', { moduleId, action });
         if (!saved) void queryClient.invalidateQueries({ queryKey: profilesKey });
       })();

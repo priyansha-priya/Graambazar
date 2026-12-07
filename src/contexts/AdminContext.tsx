@@ -450,6 +450,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['admin'] }),
       queryClient.invalidateQueries({ queryKey: ['catalog'] }),
+      // Signed-in safety profiles live under ['me', uid, 'safety-profiles'].
+      queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] === 'me' && q.queryKey[2] === 'safety-profiles' }),
     ]);
   }, [queryClient]);
 
