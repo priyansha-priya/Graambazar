@@ -6,6 +6,9 @@ export const queryKeys = {
   customerOrders: (uid: string) => ['me', uid, 'orders'] as const,
   /** Stores this user manages (owned stores, or every store for an admin). */
   myStores: (uid: string) => ['me', uid, 'stores'] as const,
+  /** Safety profiles this user may see (full for partners and admins, else the public list). */
+  safetyProfiles: (uid: string) => ['me', uid, 'safety-profiles'] as const,
+  safetyAssessment: (uid: string, storeId: string) => ['me', uid, 'safety-assessment', storeId] as const,
   sellerOrders: (storeId: string) => ['seller', storeId, 'orders'] as const,
   storeProducts: (storeId: string, withListings: boolean) => ['seller', storeId, 'products', withListings] as const,
   /** Admin lists are not per user: AuthContext clears the cache when the user changes. */
@@ -24,4 +27,5 @@ export const queryKeys = {
   catalogMasters: ['catalog', 'masters'] as const,
   catalogCategories: ['catalog', 'categories'] as const,
   storefrontContent: ['catalog', 'storefront-content'] as const,
+  publicSafetyProfiles: ['catalog', 'safety-profiles'] as const,
 };
