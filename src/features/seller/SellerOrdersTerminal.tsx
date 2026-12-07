@@ -5,7 +5,7 @@ import { useSellerOrders } from '../../contexts/SellerOrdersContext';
 import { Button } from '../../components/ui/Button';
 import { StorePicker } from './StorePicker';
 import { Modal } from '../../components/ui/Modal';
-import { OrderListSkeleton } from '../../components/feedback/Skeletons';
+import { LiveOrdersSkeleton, OrderListSkeleton } from '../../components/feedback/Skeletons';
 import { formatINR } from '../../utils/currency';
 import { formatOrderTime, paymentMethodLabel } from '../orders/orderDisplay';
 import { sellerOrderGroup, type SellerAction, type SellerOrder, type SellerOrderGroup } from '../../types/sellerOrders';
@@ -14,17 +14,45 @@ import { BecomePartnerButton } from '../partnerSignup/BecomePartnerButton';
 const TABS: Array<{ key: SellerOrderGroup; label: string }> = [
   { key: 'NEW', label: 'New' },
   { key: 'IN_PROGRESS', label: 'In progress' },
-  { key: 'READY', label: 'Ready / on the way' },
+  { key: 'READY', label: 'Ready' },
   { key: 'DONE', label: 'Completed' },
   { key: 'CANCELLED', label: 'Cancelled' },
 ];
 
+const SLOW_LOAD_MS = 8000;
+
+/** True once `loading` has lasted SLOW_LOAD_MS; false again as soon as it stops. */
+function useSlowLoad(loading: boolean) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    setSlow(false);
+    if (!loading) return;
+    const timer = window.setTimeout(() => setSlow(true), SLOW_LOAD_MS);
+    return () => window.clearTimeout(timer);
+  }, [loading]);
+  return loading && slow;
+}
+
+/** Shown over the skeleton when loading takes long: the screen stays, with a way to try again. */
+const SlowLoadNote: React.FC<{ onRetry?: () => void }> = ({ onRetry }) => (
+  <p role="status" className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-warning-soft px-3 py-2 text-sm text-warning-ink">
+    <span className="min-w-0 flex-1">Still loading… the connection may be slow.</span>
+    {onRetry && (
+      <button type="button" onClick={onRetry} className="min-h-10 pointer-coarse:min-h-11 font-semibold underline cursor-pointer">
+        Retry
+      </button>
+    )}
+  </p>
+);
+
 /** Live orders queue for the shop's real orders. Buttons come from the server (`nextActions`). */
 export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({ onRequireAuth }) => {
   const { authUser, authLoading } = useAuth();
-  const { storesLoading, store, orders, ordersLoading, ordersStoreId, error, lastUpdated, refresh } = useSellerOrders();
+  const { storesLoading, reloadStores, store, orders, ordersLoading, ordersStoreId, error, lastUpdated, refresh } = useSellerOrders();
   const [tab, setTab] = useState<SellerOrderGroup>('NEW');
   const [refreshing, setRefreshing] = useState(false);
+  const loadingStores = storesLoading || authLoading;
+  const slow = useSlowLoad(loadingStores || ordersLoading);
 
   // Orders in the store's first list are old; one that arrives later while the screen is open
   // slides in once (its id stays in `arrived` for 2 s). Only a list loaded for the store on screen
@@ -76,7 +104,15 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
     );
   }
 
-  if (storesLoading || authLoading) return <OrderListSkeleton label="Loading orders…" />;
+  // Same shape as the code-download fallback (App.tsx), so the screen loads in one step.
+  if (loadingStores) {
+    return (
+      <div className="space-y-3">
+        {slow && <SlowLoadNote onRetry={storesLoading ? reloadStores : undefined} />}
+        <LiveOrdersSkeleton />
+      </div>
+    );
+  }
 
   if (!store) {
     return (
@@ -114,7 +150,13 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
         </div>
       </header>
 
-      <div role="tablist" aria-label="Order groups" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+      {/* Phones scroll the tabs sideways; the fade on the right says there are more. The end
+          padding lets the last tab scroll clear of the fade. */}
+      <div
+        role="tablist"
+        aria-label="Order groups"
+        className="-mx-1 flex gap-2 overflow-x-auto pl-1 pr-8 pb-1 [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)]"
+      >
         {TABS.map(({ key, label }) => (
           <button
             key={key}
@@ -139,7 +181,10 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
       </div>
 
       {ordersLoading ? (
-        <OrderListSkeleton count={3} label="Loading orders…" />
+        <div className="space-y-3">
+          {slow && <SlowLoadNote onRetry={() => void reload()} />}
+          <OrderListSkeleton count={3} label="Loading orders…" />
+        </div>
       ) : error && !orders.length ? (
         <div role="alert" className="rounded-2xl bg-error-soft p-4 text-sm text-error-ink">
           {error}
