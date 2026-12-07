@@ -90,9 +90,11 @@ export const SearchView: React.FC<{ onChooseLocation: () => void }> = ({ onChoos
   const { recent, remember, clear: clearRecent } = useRecentSearches();
   const q = term.trim();
   const from = `${routerLocation.pathname}${routerLocation.search}`;
+  const go = (path: string) => navigate(path, { state: { from } satisfies ReturnState });
+  // Opening a result keeps the search among the recent ones.
   const open = (path: string) => {
     remember(q);
-    navigate(path, { state: { from } satisfies ReturnState });
+    go(path);
   };
   // A recent search: search at once, without the typing pause.
   const runSearch = (value: string) => {
@@ -196,7 +198,7 @@ export const SearchView: React.FC<{ onChooseLocation: () => void }> = ({ onChoos
                 </p>
                 <p className="mt-2 text-sm text-ink-muted">Try a dish like “paneer”, a product like “atta”, or a shop name.</p>
               </div>
-              <SectionTiles location={location} onOpen={(id) => open(homePath(id))} />
+              <SectionTiles location={location} onOpen={(id) => go(homePath(id))} />
             </div>
           ) : (
             <div

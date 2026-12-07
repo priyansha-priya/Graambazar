@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation as useRouterLocation, useNavigate } from 'react-router-dom';
 import { Bike, Clock, Search, SlidersHorizontal, Star, Store, X } from 'lucide-react';
 import { ShopListSkeleton } from '../../components/feedback/Skeletons';
@@ -56,6 +56,7 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, sh
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<ShopFilters>(DEFAULT_SHOP_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterButtonRef = useRef<HTMLButtonElement>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const retry = useCallback(() => setReloadKey((key) => key + 1), []);
 
@@ -144,46 +145,50 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, sh
 
       {!loading && !error && shops.length > 0 && (
         <div className="space-y-2">
-        <div className="flex gap-2">
-        <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-card px-3 focus-within:border-brand">
-          <Search className="h-4 w-4 text-ink-muted" aria-hidden="true" />
-          <input
-            aria-label={`Search ${vertical.name} shops`}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={`Search ${vertical.name.toLowerCase()} shops`}
-            className="min-w-0 flex-1 bg-transparent text-sm outline-none"
-          />
-          {search && (
-            <button type="button" aria-label="Clear search" onClick={() => setSearch('')} className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center text-ink-muted cursor-pointer">
-              <X className="h-4 w-4" />
+          <div className="flex gap-2">
+            <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-card px-3 focus-within:border-brand">
+              <Search className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+              <input
+                aria-label={`Search ${vertical.name} shops`}
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder={`Search ${vertical.name.toLowerCase()} shops`}
+                className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+              />
+              {search && (
+                <button type="button" aria-label="Clear search" onClick={() => setSearch('')} className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center text-ink-muted cursor-pointer">
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </label>
+            <button
+              ref={filterButtonRef}
+              type="button"
+              onClick={() => setFiltersOpen(true)}
+              aria-label={filterCount ? `Sort and filter, ${filterCount} on` : 'Sort and filter'}
+              className={`relative flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition-colors duration-[var(--tz-dur-fast)] cursor-pointer ${
+                filterCount ? 'border-brand bg-brand-soft text-brand-ink' : 'border-line bg-card text-ink hover:bg-surface-muted'
+              }`}
+            >
+              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Sort & filter</span>
+              {filterCount > 0 && (
+                <span aria-hidden="true" className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-xs font-bold text-on-brand">
+                  {filterCount}
+                </span>
+              )}
             </button>
-          )}
-        </label>
-          <button
-            type="button"
-            onClick={() => setFiltersOpen(true)}
-            aria-label={filterCount ? `Sort and filter, ${filterCount} on` : 'Sort and filter'}
-            className={`relative flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition-colors duration-[var(--tz-dur-fast)] cursor-pointer ${
-              filterCount ? 'border-brand bg-brand-soft text-brand-ink' : 'border-line bg-card text-ink hover:bg-surface-muted'
-            }`}
-          >
-            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Sort & filter</span>
-            {filterCount > 0 && (
-              <span aria-hidden="true" className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-xs font-bold text-on-brand">
-                {filterCount}
-              </span>
-            )}
-          </button>
-        </div>
+          </div>
           {filterChips.length > 0 && (
             <ul className="flex flex-wrap gap-2" aria-label="Active sort and filters">
               {filterChips.map((chip) => (
                 <li key={chip.key}>
                   <button
                     type="button"
-                    onClick={chip.clear}
+                    onClick={() => {
+                      chip.clear();
+                      filterButtonRef.current?.focus(); // the chip goes away
+                    }}
                     aria-label={`Remove ${chip.label}`}
                     className="flex min-h-9 items-center gap-1 rounded-full border border-brand bg-brand-soft px-3 text-xs font-semibold text-brand-ink pointer-coarse:min-h-11 cursor-pointer"
                   >
@@ -228,7 +233,11 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, sh
               {search.trim() ? `No shops match “${search.trim()}”` : 'No shops match these filters'}
               {filterCount > 0 && '. '}
               {filterCount > 0 && (
-                <button type="button" onClick={() => setFilters(DEFAULT_SHOP_FILTERS)} className="font-semibold text-brand-ink underline cursor-pointer">
+                <button type="button" onClick={() => {
+                    setFilters(DEFAULT_SHOP_FILTERS);
+                    filterButtonRef.current?.focus(); // this button goes away
+                  }}
+                  className="font-semibold text-brand-ink underline cursor-pointer">
                   Clear filters
                 </button>
               )}

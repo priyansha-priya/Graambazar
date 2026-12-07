@@ -107,7 +107,8 @@ export const ShopFilterSheet: React.FC<{
     </div>
 
     <div className="flex gap-2 border-t border-line px-5 py-3">
-      <Button variant="outline" className="flex-1" disabled={activeFilterCount(filters) === 0} onClick={() => onChange(DEFAULT_SHOP_FILTERS)}>
+      {/* Never disabled: a button that disables itself on click drops focus out of the dialog. */}
+      <Button variant="outline" className="flex-1" onClick={() => onChange(DEFAULT_SHOP_FILTERS)}>
         Clear all
       </Button>
       <Button variant="primary" className="flex-1" onClick={onClose}>
