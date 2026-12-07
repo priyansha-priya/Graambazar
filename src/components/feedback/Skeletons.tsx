@@ -222,15 +222,17 @@ export const OrderListSkeleton: React.FC<{ count?: number; label?: string; annou
 export const LiveOrdersSkeleton: React.FC = () => (
   <LoadingRegion label="Loading orders…" className="space-y-4">
     <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-line bg-card p-4">
-      <div className="space-y-1.5">
-        <Skeleton className="h-3 w-20 rounded-md" />
-        <Skeleton className="h-5 w-44 rounded-md" />
+      {/* The real StorePicker (caption + store picker, 54 px) fills the row on phones, so the
+          Updated / Refresh row (40 px) wraps under it. */}
+      <div className="w-full sm:w-auto">
+        <Skeleton className="my-0.5 h-3 w-20 rounded-md" />
+        <Skeleton className="mt-2 h-8 w-56 max-w-full rounded-lg" />
       </div>
-      <Skeleton className="h-8 w-24 rounded-xl" />
+      <Skeleton className="h-10 w-40 rounded-xl" />
     </div>
-    <div className="flex gap-2 overflow-hidden">
-      {['w-16', 'w-28', 'w-20', 'w-28', 'w-24'].map((width, i) => (
-        <Skeleton key={i} className={`h-10 shrink-0 rounded-full ${width}`} />
+    <div className="flex gap-2 overflow-hidden pb-1">
+      {['w-16', 'w-28', 'w-28', 'w-28', 'w-24'].map((width, i) => (
+        <Skeleton key={i} className={`h-10 shrink-0 rounded-full pointer-coarse:h-11 ${width}`} />
       ))}
     </div>
     <OrderListSkeleton count={3} announce={false} />

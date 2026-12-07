@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Bike, Clock, LogIn, MapPin, Phone, RefreshCw, Store } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useQueryClient } from '@tanstack/react-query';
 import { useSellerOrders } from '../../contexts/SellerOrdersContext';
+import { queryKeys } from '../../lib/queryKeys';
 import { Button } from '../../components/ui/Button';
 import { StorePicker } from './StorePicker';
 import { Modal } from '../../components/ui/Modal';
@@ -14,7 +16,7 @@ import { BecomePartnerButton } from '../partnerSignup/BecomePartnerButton';
 const TABS: Array<{ key: SellerOrderGroup; label: string }> = [
   { key: 'NEW', label: 'New' },
   { key: 'IN_PROGRESS', label: 'In progress' },
-  { key: 'READY', label: 'Ready' },
+  { key: 'READY', label: 'Ready & sent' },
   { key: 'DONE', label: 'Completed' },
   { key: 'CANCELLED', label: 'Cancelled' },
 ];
@@ -33,16 +35,23 @@ function useSlowLoad(loading: boolean) {
   return loading && slow;
 }
 
-/** Shown over the skeleton when loading takes long: the screen stays, with a way to try again. */
-const SlowLoadNote: React.FC<{ onRetry?: () => void }> = ({ onRetry }) => (
-  <p role="status" className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-warning-soft px-3 py-2 text-sm text-warning-ink">
-    <span className="min-w-0 flex-1">Still loading… the connection may be slow.</span>
-    {onRetry && (
-      <button type="button" onClick={onRetry} className="min-h-10 pointer-coarse:min-h-11 font-semibold underline cursor-pointer">
-        Retry
-      </button>
+/**
+ * Over the skeleton when loading takes long: the screen stays, with a way to try again. The status
+ * region is always there (empty until slow), so screen readers announce the text when it appears.
+ */
+const SlowLoadNote: React.FC<{ slow: boolean; onRetry?: () => void }> = ({ slow, onRetry }) => (
+  <div role="status" className={slow ? 'mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-warning-soft px-3 py-2 text-sm text-warning-ink' : 'sr-only'}>
+    {slow && (
+      <>
+        <span className="min-w-0 flex-1">Still loading… the connection may be slow.</span>
+        {onRetry && (
+          <button type="button" onClick={onRetry} className="min-h-10 pointer-coarse:min-h-11 font-semibold underline cursor-pointer">
+            Retry
+          </button>
+        )}
+      </>
     )}
-  </p>
+  </div>
 );
 
 /** Live orders queue for the shop's real orders. Buttons come from the server (`nextActions`). */
@@ -53,6 +62,19 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
   const [refreshing, setRefreshing] = useState(false);
   const loadingStores = storesLoading || authLoading;
   const slow = useSlowLoad(loadingStores || ordersLoading);
+  // Retry while a first load hangs: a plain refetch would just wait on the same stuck request,
+  // so drop it first and ask again.
+  const queryClient = useQueryClient();
+  const retryStores = async () => {
+    if (!authUser) return;
+    await queryClient.cancelQueries({ queryKey: queryKeys.myStores(authUser.uid) });
+    reloadStores();
+  };
+  const retryOrders = async () => {
+    if (!store) return;
+    await queryClient.cancelQueries({ queryKey: queryKeys.sellerOrders(store.id) });
+    await refresh();
+  };
 
   // Orders in the store's first list are old; one that arrives later while the screen is open
   // slides in once (its id stays in `arrived` for 2 s). Only a list loaded for the store on screen
@@ -107,8 +129,8 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
   // Same shape as the code-download fallback (App.tsx), so the screen loads in one step.
   if (loadingStores) {
     return (
-      <div className="space-y-3">
-        {slow && <SlowLoadNote onRetry={storesLoading ? reloadStores : undefined} />}
+      <div>
+        <SlowLoadNote slow={slow} onRetry={storesLoading && authUser ? () => void retryStores() : undefined} />
         <LiveOrdersSkeleton />
       </div>
     );
@@ -155,7 +177,7 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
       <div
         role="tablist"
         aria-label="Order groups"
-        className="-mx-1 flex gap-2 overflow-x-auto pl-1 pr-8 pb-1 [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)]"
+        className="-mx-1 flex gap-2 overflow-x-auto scroll-pr-8 pl-1 pr-8 pb-1 [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)]"
       >
         {TABS.map(({ key, label }) => (
           <button
@@ -181,8 +203,8 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
       </div>
 
       {ordersLoading ? (
-        <div className="space-y-3">
-          {slow && <SlowLoadNote onRetry={() => void reload()} />}
+        <div>
+          <SlowLoadNote slow={slow} onRetry={() => void retryOrders()} />
           <OrderListSkeleton count={3} label="Loading orders…" />
         </div>
       ) : error && !orders.length ? (
