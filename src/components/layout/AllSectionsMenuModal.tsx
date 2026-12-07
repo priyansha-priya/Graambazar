@@ -13,7 +13,6 @@ import {
   ShoppingCart,
   ClipboardList,
   Navigation,
-  BookOpen,
   MapPin,
   LayoutDashboard,
   BarChart3,
@@ -60,17 +59,16 @@ import { useCart } from '../../contexts/CartContext';
 import { useCustomerOrders } from '../../features/orders/useCustomerOrders';
 import { useSellerOrders } from '../../contexts/SellerOrdersContext';
 import { sellerOrderGroup } from '../../types/sellerOrders';
-import { useUdhari } from '../../contexts/UdhariContext';
 import { formatLocation, useLocation } from '../../contexts/LocationContext';
 import { useAuth } from '../../contexts/AuthContext';
 import type { PublicVertical } from '../../types/verticals';
 import { fetchVerticals, isAbort } from '../../features/verticals/verticalApi';
 import { verticalIcon } from '../../features/verticals/VerticalTabs';
-import { formatINR } from '../../utils/currency';
 
 export type PortalRole = 'CUSTOMER' | 'SELLER' | 'ADMIN';
 export type CustomerViewType =
   | 'MARKETPLACE'
+  | 'SEARCH'
   | 'CART'
   | 'CHECKOUT'
   | 'ORDER_TRACKING'
@@ -151,7 +149,6 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
   const { orders: customerOrders, activeOrders } = useCustomerOrders();
   // The signed-in partner's real store and its orders (no store = nothing pending).
   const { store: sellerStore, orders: sellerOrders } = useSellerOrders();
-  const { getCustomerLedgersGrouped } = useUdhari();
   const {
     pendingApplicationsCount,
     pendingProductsCount,
@@ -204,12 +201,6 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
     [sellerOrders]
   );
   const sellerStoreName = sellerStore?.name ?? null;
-
-  const customerLedgers = getCustomerLedgersGrouped('user_cust_1');
-  const totalCustomerUdharOwed = customerLedgers.reduce(
-    (acc, curr) => acc + curr.profile.outstandingBalancePaise,
-    0
-  );
 
   const runAndClose = (fn: () => void) => {
     fn();
@@ -306,15 +297,13 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
             onSelect: () => runAndClose(() => onTrackLatestOrder()),
           },
           {
-            id: 'cust_udhar',
-            label: 'Mera Udhar Khata',
-            description: 'Check shop credit balances and settlement history',
-            keywords: 'udhar udhari khata credit ledger due balance',
-            icon: <BookOpen className="w-4 h-4 text-warning" />,
-            metaText:
-              totalCustomerUdharOwed > 0 ? formatINR(totalCustomerUdharOwed) : 'Clear',
-            isActive: activePortalRole === 'CUSTOMER' && customerView === 'MY_UDHAR',
-            onSelect: () => runAndClose(() => onNavigateCustomer('MY_UDHAR')),
+            id: 'cust_search',
+            label: 'Search',
+            description: 'Find shops, dishes and products from every section',
+            keywords: 'search find shop dish product item',
+            icon: <Search className="w-4 h-4 text-brand-ink" />,
+            isActive: activePortalRole === 'CUSTOMER' && customerView === 'SEARCH',
+            onSelect: () => runAndClose(() => onNavigateCustomer('SEARCH')),
           },
           {
             id: 'cust_village',
@@ -696,7 +685,6 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
     cartItemCount,
     customerOrders.length,
     activeOrders.length,
-    totalCustomerUdharOwed,
     locationLabel,
     sellerStoreName,
     sellerPendingCount,

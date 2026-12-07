@@ -292,7 +292,7 @@ export const ShopMenuView: React.FC<{
 
       {picking && <ItemOptionsSheet item={picking} disabled={paused} onClose={() => setPicking(null)} onAdd={(choice) => add(picking, choice)} />}
       {notice && (
-        <p role="status" className="animate-fade-in fixed bottom-24 left-4 right-4 z-40 mx-auto max-w-md rounded-xl bg-inverse p-3 text-center text-sm text-on-inverse shadow-lg">
+        <p role="status" className="animate-fade-in fixed bottom-[calc(10.5rem+env(safe-area-inset-bottom))] md:bottom-24 left-4 right-4 z-40 mx-auto max-w-md rounded-xl bg-inverse p-3 text-center text-sm text-on-inverse shadow-lg">
           {notice}
         </p>
       )}

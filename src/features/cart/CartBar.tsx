@@ -13,7 +13,8 @@ export const CartBar: React.FC<{ verticalId: string; onOpenCart: () => void }> =
   if (!cart || count <= 0) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+    // Phones: above the customer tab bar (64 px + safe area). Wider: at the bottom edge.
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 px-3 pb-3 pt-3 md:bottom-0 md:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <button
         type="button"
         onClick={onOpenCart}

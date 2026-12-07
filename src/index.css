@@ -19,6 +19,9 @@ body {
   font-variant-numeric: tabular-nums;
   -webkit-tap-highlight-color: transparent;
   overflow-wrap: break-word;
+  /* viewport-fit=cover: keep content out of the notch in landscape (every portal). */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 /* Phones zoom the page into any field under 16 px; keep fields at 16 px there. */
