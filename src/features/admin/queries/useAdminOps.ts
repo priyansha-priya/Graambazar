@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../../contexts/AuthContext';
 import { ADMIN_ROLES, useAdmin } from '../../../contexts/AdminContext';
 import type {
@@ -11,43 +11,16 @@ import type {
   SellerCoverageRecord,
   ServiceAreaRecord,
 } from '../../../types/admin';
-import { apiGet, apiSend } from '../../../lib/api';
+import { apiSend } from '../../../lib/api';
 import { queryKeys } from '../../../lib/queryKeys';
 import { adminWrite, prependTo, removeFrom, replaceIn } from './adminWrite';
 import { adminErrorMessage } from './adminOrdersQuery';
+import { adminAuditLogsQuery, adminCoverageQuery, adminFleetQuery } from './adminOpsQuery';
 
 const enc = encodeURIComponent;
 const NO_COVERAGE: SellerCoverageRecord[] = [];
 const NO_PARTNERS: DeliveryPartnerRecord[] = [];
 const NO_LOGS: AuditLogRecord[] = [];
-
-/** Shop coverage (`GET /api/admin/seller-coverage`). */
-export const adminCoverageQuery = (enabled: boolean) =>
-  queryOptions({
-    queryKey: queryKeys.adminCoverage,
-    queryFn: () =>
-      apiGet<{ sellerCoverage?: SellerCoverageRecord[] }>('/api/admin/seller-coverage', 'Unable to load shop coverage.').then((d) => d.sellerCoverage ?? []),
-    enabled,
-  });
-
-/** The delivery fleet (`GET /api/admin/delivery-partners`). */
-export const adminFleetQuery = (enabled: boolean) =>
-  queryOptions({
-    queryKey: queryKeys.adminFleet,
-    queryFn: () =>
-      apiGet<{ deliveryPartners?: DeliveryPartnerRecord[] }>('/api/admin/delivery-partners', 'Unable to load the delivery fleet.').then(
-        (d) => d.deliveryPartners ?? []
-      ),
-    enabled,
-  });
-
-/** The audit trail (`GET /api/admin/audit-logs`). */
-export const adminAuditLogsQuery = (enabled: boolean) =>
-  queryOptions({
-    queryKey: queryKeys.adminAuditLogs,
-    queryFn: () => apiGet<{ auditLogs?: AuditLogRecord[] }>('/api/admin/audit-logs', 'Unable to load the audit log.').then((d) => d.auditLogs ?? []),
-    enabled,
-  });
 
 function useIsAdmin() {
   const { dbProfile } = useAuth();

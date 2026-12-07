@@ -36,7 +36,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
   const [formError, setFormError] = useState('');
   const [saveFailed, setSaveFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  // The server's message is read live from context (adminRequest sets it on a refused save).
+  // The server's message is read live from context (the hook reports it on a refused save).
   const modalError = formError || (saveFailed ? lastApiError || 'Could not save. Please try again.' : '');
   const [form, setForm] = useState({
     name: '',

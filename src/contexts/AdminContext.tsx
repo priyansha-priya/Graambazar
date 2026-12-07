@@ -8,14 +8,14 @@ import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './AuthContext';
 import { queryKeys } from '../lib/queryKeys';
 import { ApiError, apiGet, apiSend } from '../lib/api';
-import { adminOrdersQuery } from '../features/admin/queries/adminOrdersQuery';
+import { adminErrorMessage as errorText, adminOrdersQuery } from '../features/admin/queries/adminOrdersQuery';
 import { adminProductsQuery } from '../features/admin/queries/adminProductsQuery';
 import { adminApplicationsQuery, adminSellersQuery } from '../features/admin/queries/adminPartnersQuery';
 import { adminCustomersQuery } from '../features/admin/queries/adminCustomersQuery';
 import { adminFinanceQuery } from '../features/admin/queries/adminFinanceQuery';
 import { catalogCategoriesQuery, catalogMastersQuery } from '../features/admin/queries/catalogMastersQuery';
 import { engagementQuery } from '../features/admin/queries/engagementQuery';
-import { adminAuditLogsQuery, adminCoverageQuery, adminFleetQuery } from '../features/admin/queries/useAdminOps';
+import { adminAuditLogsQuery, adminCoverageQuery, adminFleetQuery } from '../features/admin/queries/adminOpsQuery';
 import type { AdminModuleKey, AdminRole, AdminUser, RolePermissionMatrix } from '../types/admin';
 
 /**
@@ -268,13 +268,6 @@ const adminRbacQuery = (enabled: boolean) =>
 
 const AdminContext = createContext<AdminContextType | null>(null);
 const SAVE_FAILED = 'Changes save nahi ho paaye. Please try again.';
-/** Same wording as the admin query hooks (adminErrorMessage), kept here to avoid an import cycle. */
-function errorText(error: unknown): string {
-  if (!(error instanceof ApiError)) return 'Server se connection nahi ho paaya. Please try again.';
-  if (error.status === 401) return 'Session expired ya sign-in zaroori hai. Please Admin Google account se sign in karein.';
-  if (error.status === 403) return 'Is action ke liye Admin role permission chahiye.';
-  return error.message;
-}
 
 export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { dbProfile } = useAuth();
@@ -320,6 +313,12 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const setRbac = (fn: (d: RbacSummary) => RbacSummary) =>
     queryClient.setQueryData<RbacSummary>(queryKeys.adminRbac, (d) => (d ? fn(d) : d));
+  /** After a saved rbac write: apply it, or reload when nothing is cached; the audit log has a new row. */
+  const savedRbac = (fn: (d: RbacSummary) => RbacSummary) => {
+    if (queryClient.getQueryData(queryKeys.adminRbac) === undefined) void queryClient.invalidateQueries({ queryKey: queryKeys.adminRbac });
+    else setRbac(fn);
+    void queryClient.invalidateQueries({ queryKey: queryKeys.adminAuditLogs });
+  };
 
   /** A Super Admin write to the admin users; the server's record goes into the list. */
   const saveAdminUser = async (url: string, method: 'POST' | 'PATCH', body: unknown, apply: (users: AdminUser[], saved: AdminUser) => AdminUser[]) => {
@@ -327,7 +326,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const { adminUser } = await apiSend<{ adminUser?: AdminUser }>(url, method, body, SAVE_FAILED);
       if (!adminUser) throw new ApiError(SAVE_FAILED, 500);
       await queryClient.cancelQueries({ queryKey: queryKeys.adminRbac });
-      setRbac((d) => ({ ...d, adminUsers: apply(d.adminUsers, adminUser) }));
+      savedRbac((d) => ({ ...d, adminUsers: apply(d.adminUsers, adminUser) }));
       setLastApiError(null);
       return true;
     } catch (error) {
@@ -358,7 +357,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       try {
         const reply = await apiSend<{ rolePermissions?: RolePermissionMatrix }>('/api/admin/rbac/permissions', 'PATCH', { role, module, key, value }, SAVE_FAILED);
         if (!reply.rolePermissions) throw new ApiError(SAVE_FAILED, 500);
-        setRbac((d) => ({ ...d, rolePermissions: reply.rolePermissions! }));
+        savedRbac((d) => ({ ...d, rolePermissions: reply.rolePermissions! }));
         setLastApiError(null);
       } catch (error) {
         setLastApiError(errorText(error));

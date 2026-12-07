@@ -58,7 +58,7 @@ export const AdminSellerCoverageView: React.FC = () => {
   const [formError, setFormError] = useState('');
   const [saveFailed, setSaveFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  // The server's message (set by adminRequest) is read live, not from the closure of save().
+  // The server's message (set by the hook) is read live, not from the closure of save().
   const listedPincodes = parsePincodes(pincodesText).pincodes;
   const missesOwnPincode =
     Boolean(editing) && listedPincodes.length > 0 && !listedPincodes.includes(editing?.pincode ?? '');

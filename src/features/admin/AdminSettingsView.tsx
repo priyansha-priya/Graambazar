@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Save,
   RotateCcw,
@@ -34,6 +34,11 @@ export const AdminSettingsView: React.FC = () => {
 
   const canManage = hasPermission('SETTINGS', 'manage');
   const [form, setForm] = useState(platformSettings);
+  // The form starts from the defaults when the data is not loaded yet: take the real settings once they arrive
+  // (only on that first load, so a cache update never overwrites what the admin is typing).
+  useEffect(() => {
+    if (isLoaded) setForm(platformSettings);
+  }, [isLoaded]);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
 
