@@ -119,33 +119,36 @@ export const DocumentsStep: React.FC<StepProps & { uploadAvailable: boolean }> =
                 {rowError.message}
               </p>
             )}
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant={doc ? 'secondary' : 'primary'}
-                className="flex-1"
-                isLoading={busy}
-                disabled={busyDoc !== null}
-                leftIcon={<Upload className="w-3.5 h-3.5" />}
-                onClick={() => pick(docCode)}
-              >
-                {doc ? 'Replace' : 'Upload'}
-              </Button>
-              {doc && (
+            {/* A checked document is final: only missing, unchecked or not-accepted ones can change. */}
+            {doc?.status !== 'APPROVED' && (
+              <div className="flex gap-2">
                 <Button
                   type="button"
                   size="sm"
-                  variant="ghost"
+                  variant={doc ? 'secondary' : 'primary'}
+                  className="flex-1"
+                  isLoading={busy}
                   disabled={busyDoc !== null}
-                  leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-                  onClick={() => void act(docCode, () => removeDocument(docCode))}
-                  aria-label={`Remove ${label}`}
+                  leftIcon={<Upload className="w-3.5 h-3.5" />}
+                  onClick={() => pick(docCode)}
                 >
-                  Remove
+                  {doc ? 'Replace' : 'Upload'}
                 </Button>
-              )}
-            </div>
+                {doc && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    disabled={busyDoc !== null}
+                    leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+                    onClick={() => void act(docCode, () => removeDocument(docCode))}
+                    aria-label={`Remove ${label}`}
+                  >
+                    Remove
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
         );
       })}

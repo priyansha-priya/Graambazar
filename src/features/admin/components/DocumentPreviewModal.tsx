@@ -407,7 +407,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
               </div>
             </div>
             {rejectReason !== null && (
-              <div className="w-full space-y-1.5">
+              <div className="w-full space-y-1.5 transition-[opacity,transform] duration-150 ease-[var(--tz-ease-out)] starting:opacity-0 starting:-translate-y-1 motion-reduce:transition-none">
                 <label htmlFor="doc-reject-reason" className="text-xs font-bold text-ink">
                   Why is it not accepted? The partner sees this.
                 </label>
@@ -450,7 +450,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
                 <ExternalLink className="w-3.5 h-3.5" /> Open in new tab
               </a>
             )}
-            {onToggleVerified && uploaded && (
+            {onToggleVerified && uploaded && rejectReason === null && (
               <Button
                 variant={isCurrentVerified ? 'secondary' : 'primary'}
                 size="sm"
@@ -476,9 +476,6 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
                 Reject
               </Button>
             )}
-            <Button variant="secondary" size="sm" onClick={onClose}>
-              Done
-            </Button>
           </div>
         </div>
       </div>
