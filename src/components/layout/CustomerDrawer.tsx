@@ -587,7 +587,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                         onTrackOrder(order.id);
                         onClose();
                       }}
-                      className="w-full select-text bg-card rounded-xl border border-line hover:border-brand hover:shadow-sm p-3 text-left transition-all cursor-pointer group space-y-2"
+                      className="w-full select-text bg-card rounded-xl border border-line hover:border-brand hover:shadow-sm p-3 text-left transition-[border-color,box-shadow] duration-[var(--tz-dur-fast)] cursor-pointer group space-y-2"
                     >
                       {/* Top Row: Order Number + Status Badge */}
                       <div className="flex items-center justify-between gap-2">

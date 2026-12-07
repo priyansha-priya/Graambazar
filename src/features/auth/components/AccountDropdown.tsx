@@ -103,7 +103,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-label="Open account menu"
-        className={`flex items-center gap-2 pl-1.5 pr-1.5 sm:pr-2.5 py-1 rounded-full border transition-all cursor-pointer ${
+        className={`flex items-center gap-2 pl-1.5 pr-1.5 sm:pr-2.5 py-1 rounded-full border transition-[background-color,border-color,box-shadow] duration-[var(--tz-dur-fast)] cursor-pointer ${
           isOpen
             ? 'bg-page border-brand ring-2 ring-brand-soft-line'
             : 'bg-card border-line hover:bg-page hover:border-line-strong'
