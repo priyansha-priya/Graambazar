@@ -6,6 +6,11 @@
  * Keep the SDK version in step with the "firebase" package in package.json.
  */
 
+// Take control of open tabs at once, so a notification tap can move them to its page
+// (WindowClient.navigate only works on tabs this worker controls). There is no fetch handler.
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
+
 // Registered before the Firebase scripts so a tap on our notifications always reaches this handler.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();

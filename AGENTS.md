@@ -145,6 +145,14 @@ town or village. This repo is the React app; the API lives in the separate `back
   Sending for review shows `PartnerSubmittedCelebration`, then goes home with a toast. The partner entry
   is only in the customer drawer (not the account menu); its label follows the registration
   (`usePartnerRegistration` + `partnerMenuEntry`).
+- **Push notifications** (Firebase Cloud Messaging, only for push; login stays Better Auth):
+  `src/lib/push.ts` (Firebase SDK loaded lazily), `public/firebase-messaging-sw.js` (keep its SDK version
+  equal to the `firebase` package), `src/features/push/` (`usePush`, `PushPromptCard`). Off until the five
+  public `VITE_FIREBASE_*` values are set and `GET /api/push/config` says `enabled`. Permission is asked only
+  on a tap: the card on an active order's tracking page and on the Partner's Live Orders (owners only),
+  and the Notifications row in Profile (hidden while off; iPhone needs Add to Home Screen, so there is a
+  `manifest.webmanifest`). Sign-in re-registers an allowed browser (`syncPushToken`), sign-out removes it
+  first. A push while Tazgo is open is a toast with View and refreshes the seller / customer order queries.
 - Public catalog and orders: `src/routes/publicCatalogRoutes.ts` and `orderRoutes.ts` in the backend.
 - Village endpoints were removed from the backend. Locations are now address + pincode + optional lat/lng.
 
@@ -265,6 +273,9 @@ town or village. This repo is the React app; the API lives in the separate `back
       browser only), search shows the last 5 searches per account (localStorage, guests share one
       key) and section tiles when nothing matches, checkout has two columns from 1024 px with the
       bill sticky; one toast timer, `theme-color` per scheme, `touch-action` on links
+- [x] **Push notifications (FCM)**: service worker, manifest and icons, turn-on cards (order tracking,
+      Partner Live Orders), Profile switch, foreground toasts with View, token sync on sign-in / removal on
+      sign-out
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt
