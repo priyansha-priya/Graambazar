@@ -4,6 +4,7 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { TazgoLoader } from '../../components/feedback/TazgoLoader';
 import { AlertCircle, CheckCircle, Loader2, RefreshCw, Save, ShieldAlert, ShieldCheck, Store as StoreIcon } from 'lucide-react';
 import { useSellerOrders } from '../../contexts/SellerOrdersContext';
 import { Button } from '../../components/ui/Button';
@@ -182,8 +183,8 @@ export const SellerSettingsView: React.FC = () => {
 
   if (storesLoading && !store) {
     return (
-      <div className="flex items-center justify-center gap-2 py-20 text-sm text-ink-muted" role="status">
-        <Loader2 className="w-4 h-4 animate-spin" /> Loading your store…
+      <div className="flex justify-center py-16">
+        <TazgoLoader messages={['Loading your store…']} />
       </div>
     );
   }
@@ -238,8 +239,8 @@ export const SellerSettingsView: React.FC = () => {
       </div>
 
       {loading && !form && (
-        <div className="flex items-center justify-center gap-2 py-16 text-sm text-ink-muted" role="status">
-          <Loader2 className="w-4 h-4 animate-spin" /> Loading store settings…
+        <div className="flex justify-center py-16">
+          <TazgoLoader messages={['Loading store settings…']} />
         </div>
       )}
 
