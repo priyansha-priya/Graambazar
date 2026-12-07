@@ -1,11 +1,12 @@
 import React from 'react';
-import { Shield, ShoppingBag, Store } from 'lucide-react';
+import { Store } from 'lucide-react';
+import { Tz } from '../ui/TzIcon';
 import type { UserPortalRole } from '../../routing/routes';
 
 const VIEWS: Array<{ role: UserPortalRole; label: string; short: string; icon: React.ReactNode }> = [
-  { role: 'CUSTOMER', label: 'Customer View', short: 'Customer', icon: <ShoppingBag className="w-4 h-4 shrink-0" /> },
+  { role: 'CUSTOMER', label: 'Customer View', short: 'Customer', icon: <Tz.Cart className="w-4 h-4" /> },
   { role: 'SELLER', label: 'Partner View', short: 'Partner', icon: <Store className="w-4 h-4 shrink-0" /> },
-  { role: 'ADMIN', label: 'Admin View', short: 'Admin', icon: <Shield className="w-4 h-4 shrink-0" /> },
+  { role: 'ADMIN', label: 'Admin View', short: 'Admin', icon: <Tz.Security className="w-4 h-4" /> },
 ];
 
 /**

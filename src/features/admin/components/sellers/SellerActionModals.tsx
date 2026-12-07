@@ -459,8 +459,8 @@ export const SellerKycDocPreviewModal: React.FC<SellerKycDocPreviewModalProps> =
         {/* Top Bar */}
         <div className="shrink-0 bg-inverse text-on-inverse px-5 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-brand flex items-center justify-center">
-              <ShieldCheck className="w-4 h-4 text-on-brand" />
+            <div className="w-8 h-8 rounded-xl bg-accent flex items-center justify-center">
+              <ShieldCheck className="w-4 h-4 text-on-accent" />
             </div>
             <div>
               <h3 className="text-sm font-bold">{document.label}</h3>

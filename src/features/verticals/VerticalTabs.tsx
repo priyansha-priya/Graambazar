@@ -1,11 +1,16 @@
 import React, { useEffect, useRef } from 'react';
-import { Shirt, Sofa, Store, Utensils, Zap, type LucideIcon } from 'lucide-react';
+import type { ComponentType, SVGProps } from 'react';
+import { Sofa, Store } from 'lucide-react';
+import { Tz } from '../../components/ui/TzIcon';
 import type { PublicVertical } from '../../types/verticals';
 
-/** Icon names stored in the `verticals` table; unknown names fall back to a shop icon. */
-const ICONS: Record<string, LucideIcon> = { Zap, Utensils, Shirt, Sofa, Store };
+type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
-export const verticalIcon = (vertical: PublicVertical): LucideIcon =>
+/** Icon names stored in the `verticals` table; unknown names fall back to a shop icon.
+ *  Tazgo icons where the set has one; furniture and generic shops keep Lucide. */
+const ICONS: Record<string, IconComponent> = { Zap: Tz.Fast, Utensils: Tz.Food, Shirt: Tz.Apparel, Sofa, Store };
+
+export const verticalIcon = (vertical: PublicVertical): IconComponent =>
   (vertical.icon && ICONS[vertical.icon]) || Store;
 
 interface VerticalTabsProps {
@@ -53,14 +58,14 @@ export const VerticalTabs: React.FC<VerticalTabsProps> = ({ verticals, activeId,
             onClick={() => onSelect(vertical.id)}
             className={`flex min-h-14 min-w-0 items-center gap-2.5 rounded-2xl border px-3 py-2 text-left transition-[background-color,border-color,color,scale] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] active:scale-[0.98] cursor-pointer ${
               active
-                ? 'border-brand bg-brand text-white shadow-sm'
+                ? 'border-brand bg-brand text-on-brand shadow-sm'
                 : 'border-line bg-card text-ink hover:border-brand/50'
             } ${unavailable && !active ? 'opacity-60' : ''}`}
           >
             <span
               // No icon under 400 px: two tabs then share a 360 px phone and their names still fit.
               className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg min-[400px]:flex ${
-                active ? 'bg-white/20' : 'bg-brand-soft text-brand-ink'
+                active ? 'bg-on-brand/15' : 'bg-brand-soft text-brand-ink'
               }`}
             >
               <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -72,7 +77,7 @@ export const VerticalTabs: React.FC<VerticalTabsProps> = ({ verticals, activeId,
                 {typeof vertical.shopCount === 'number' && vertical.kind === 'STORES' && (
                   <span
                     className={`shrink-0 rounded-full px-1.5 py-0.5 text-xs font-bold leading-none tabular-nums ${
-                      active ? 'bg-white/20 text-white' : 'bg-surface-muted text-ink-muted'
+                      active ? 'bg-on-brand/15 text-on-brand' : 'bg-surface-muted text-ink-muted'
                     }`}
                     aria-label={`${vertical.shopCount} shops`}
                   >
@@ -81,7 +86,7 @@ export const VerticalTabs: React.FC<VerticalTabsProps> = ({ verticals, activeId,
                 )}
               </span>
               {vertical.hindiName && (
-                <span className={`mt-0.5 block truncate text-xs ${active ? 'text-white/85' : 'text-ink-muted'}`}>
+                <span className={`mt-0.5 block truncate text-xs ${active ? 'text-on-brand/85' : 'text-ink-muted'}`}>
                   {vertical.hindiName}
                 </span>
               )}

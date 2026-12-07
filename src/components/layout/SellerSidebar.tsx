@@ -5,20 +5,15 @@
 
 import React, { useState } from 'react';
 import {
-  LayoutDashboard,
-  Clock,
-  Truck,
   UtensilsCrossed,
   SlidersHorizontal,
-  Settings,
   Store,
   Power,
   Volume2,
   VolumeX,
   BarChart3,
-  ShieldCheck,
-  LayoutGrid,
 } from 'lucide-react';
+import { Tz } from '../ui/TzIcon';
 import { PortalViewSwitch } from './PortalViewSwitch';
 import { PortalSidebarFrame, SidebarGroupLabel, SidebarItem } from './PortalSidebarFrame';
 import type { UserPortalRole } from '../../routing/routes';
@@ -93,7 +88,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
           id: 'DASHBOARD',
           label: 'Store Dashboard',
           hindiLabel: 'दुकान डैशबोर्ड',
-          icon: <LayoutDashboard className="w-4 h-4 shrink-0" />,
+          icon: <Tz.Home className="w-4 h-4" />,
         },
         {
           id: 'ANALYTICS',
@@ -110,7 +105,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
           id: 'TERMINAL',
           label: 'Live Orders',
           hindiLabel: 'लाइव आर्डर टर्मिनल',
-          icon: <Clock className="w-4 h-4 shrink-0" />,
+          icon: <Tz.Orders className="w-4 h-4" />,
           badge: pendingCount,
           badgeVariant: 'danger',
         },
@@ -118,7 +113,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
           id: 'DISPATCH',
           label: 'In-House Delivery Fleet',
           hindiLabel: 'डिलीवरी रनर व डिस्पैच',
-          icon: <Truck className="w-4 h-4 shrink-0" />,
+          icon: <Tz.TrackOrder className="w-4 h-4" />,
         },
       ],
     },
@@ -146,7 +141,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
           id: 'SAFETY_QUALITY',
           label: 'Safety, Quality & Exam',
           hindiLabel: 'सुरक्षा, गुणवत्ता व परीक्षा',
-          icon: <ShieldCheck className="w-4 h-4 shrink-0" />,
+          icon: <Tz.Security className="w-4 h-4" />,
           badge: safetyActionRequired ? 1 : undefined,
           badgeVariant: 'danger',
         },
@@ -154,7 +149,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
           id: 'SETTINGS',
           label: 'Store Settings',
           hindiLabel: 'दुकान सेटिंग्स',
-          icon: <Settings className="w-4 h-4 shrink-0" />,
+          icon: <Tz.Settings className="w-4 h-4" />,
         },
       ],
     },
@@ -252,7 +247,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
             )}
             {onOpenAllSections && (
               <SidebarItem
-                icon={<LayoutGrid className="w-4 h-4" />}
+                icon={<Tz.Categories className="w-4 h-4" />}
                 label="All Sections Menu"
                 active={false}
                 collapsed={collapsed}

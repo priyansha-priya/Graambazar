@@ -1,8 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 /**
- * Section colour mode. `food` (Tazgo Tangerine) is the default for Food, every other shop
- * section and the seller and admin portals; `quick` (Taaza Emerald) is quick commerce.
+ * Section mode, set as data-mode on <html>: `quick` for quick commerce, `food` for everything else.
+ * No colours depend on it any more (one indigo + saffron brand, see tokens.css).
  */
 export type BrandMode = 'food' | 'quick';
 export type ColorSchemePreference = 'light' | 'dark' | 'system';
@@ -11,7 +11,7 @@ export type ResolvedColorScheme = 'light' | 'dark';
 /** Saved on this device; index.html reads it before React starts to avoid a light flash. */
 export const COLOR_SCHEME_STORAGE_KEY = 'tazgo.colorScheme';
 
-/** The colour mode of a home section tab: quick commerce is emerald, everything else tangerine. */
+/** The section mode of a home tab (sets data-mode; no colours depend on it since the one-brand change). */
 export const brandModeForVertical = (verticalId: string | null | undefined, kind?: string): BrandMode =>
   kind === 'QUICK' || verticalId === 'QUICK' ? 'quick' : 'food';
 

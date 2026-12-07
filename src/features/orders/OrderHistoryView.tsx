@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ChevronRight, LogIn, Package, RefreshCw, Store } from 'lucide-react';
+import { ChevronRight, LogIn, RefreshCw, Store } from 'lucide-react';
+import { Tz } from '../../components/ui/TzIcon';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCustomerOrders } from './useCustomerOrders';
 import { Button } from '../../components/ui/Button';
@@ -94,7 +95,7 @@ export const OrderHistoryView: React.FC<OrderHistoryViewProps> = ({ onBackToHome
             ) : shown.length === 0 ? (
               <div className="rounded-2xl border border-line bg-card p-6 text-center shadow-xs">
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-surface-muted">
-                  <Package className="h-7 w-7 text-ink-subtle" aria-hidden="true" />
+                  <Tz.Package className="h-7 w-7 text-ink-subtle" />
                 </span>
                 <p className="mt-3 font-semibold text-ink">{tab === 'ACTIVE' ? 'No active orders' : 'No past orders yet'}</p>
                 <Button variant="outline" className="mt-4" onClick={onBackToHome}>

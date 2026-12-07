@@ -39,7 +39,7 @@ export const Tabs: React.FC<TabsProps> = ({
               className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-colors duration-150 cursor-pointer select-none
                 ${
                   isActive
-                    ? 'bg-brand text-white shadow-sm'
+                    ? 'bg-brand text-on-brand shadow-sm'
                     : 'text-ink-muted hover:text-ink hover:bg-card/50'
                 }`}
             >
@@ -50,7 +50,7 @@ export const Tabs: React.FC<TabsProps> = ({
               {typeof tab.count === 'number' && (
                 <span
                   className={`text-xs px-2 py-0.5 rounded-full font-bold ${
-                    isActive ? 'bg-white/20 text-white' : 'bg-line text-ink-muted'
+                    isActive ? 'bg-on-brand/15 text-on-brand' : 'bg-line text-ink-muted'
                   }`}
                 >
                   {tab.count}

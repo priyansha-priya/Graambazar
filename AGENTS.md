@@ -28,6 +28,9 @@ town or village. This repo is the React app; the API lives in the separate `back
 ## Setup
 - Customer UI: follow `DESIGN.md` (tokens, 44 px targets, motion, shared parts) and `PRODUCT.md`
   (who it is for). Reuse `BackLink`, `Sheet`, `Modal mobileSheet`, `CartBar` and `PayBar`.
+- Icons: the Tazgo two-colour set first (`<Tz.Cart className="h-5 w-5" />` from
+  `src/components/ui/TzIcon.tsx`; line = text colour, saffron accent; 16 px minimum). Lucide only
+  where the set has no icon, and for chevrons / close / small controls. `tzIconShapes.tsx` is generated.
 - React + Vite 8 + Tailwind 4. `npm run dev` serves on port 3000. Vite proxies `/api` to the
   backend at `http://localhost:4000` (override with `API_PROXY_TARGET`), so the browser sees one
   origin and the Better Auth session cookie works. Open `http://localhost:3000`, not `0.0.0.0`.

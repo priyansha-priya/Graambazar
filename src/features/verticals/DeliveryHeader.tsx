@@ -1,5 +1,6 @@
 import React from 'react';
-import { ChevronDown, MapPin } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
+import { Tz } from '../../components/ui/TzIcon';
 import { formatLocation, type LocationContextValue } from '../../contexts/LocationContext';
 
 interface DeliveryHeaderProps {
@@ -14,7 +15,7 @@ export const DeliveryHeader: React.FC<DeliveryHeaderProps> = ({ location, onChoo
     onClick={onChooseLocation}
     className="flex min-h-11 w-full max-w-full items-center gap-2 text-left text-sm cursor-pointer"
   >
-    <MapPin className="h-4 w-4 shrink-0 text-brand-ink" aria-hidden="true" />
+    <Tz.Location className="h-4 w-4 text-brand-ink" />
     <span className="shrink-0 text-ink-muted">Deliver to</span>
     <span className="min-w-0 truncate font-semibold text-ink">{formatLocation(location, 'short')}</span>
     <ChevronDown className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
