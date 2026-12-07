@@ -4,7 +4,11 @@
  */
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './AuthContext';
+import { queryKeys } from '../lib/queryKeys';
+import { ApiError } from '../lib/api';
+import { adminOrdersQuery } from '../features/admin/queries/adminOrdersQuery';
 import type { Order, OrderEvent, OrderItemSnapshot, OrderStatus, PaymentMethod, PaymentStatus } from '../types/order';
 import type {
   AdminCancelOrderPayload,
@@ -361,20 +365,12 @@ interface AdminContextType {
   clearAuditLogs: () => void;
   resetAdminData: () => void;
 
-  // Global Platform Orders (PostgreSQL /api/admin/orders) & API Feedback
-  adminOrders: Order[];
-  refreshAdminOrders: () => Promise<void>;
-  /**
-   * Admin order actions (POST /api/admin/orders/:orderNumber/cancel | return | refund). Order
-   * progress itself belongs to the seller (`nextActions`); admins only cancel, return and refund.
-   * Each resolves true when the server accepted it; the list is then reloaded from the server.
-   */
-  adminCancelOrder: (orderNumber: string, payload: AdminCancelOrderPayload) => Promise<boolean>;
-  recordOrderReturn: (orderNumber: string, payload: RecordOrderReturnPayload) => Promise<boolean>;
-  processOrderRefund: (orderNumber: string, payload: ProcessOrderRefundPayload) => Promise<boolean>;
+  // Orders moved to useAdminOrders (features/admin/queries).
   /** Reloads every admin list from the server (used by retry buttons). */
   refreshAdminData: () => Promise<void>;
   lastApiError: string | null;
+  /** Shows a message in the admin error banner (null clears it); used by the admin query hooks. */
+  reportApiError: (message: string | null) => void;
   /** True until the first load from the database finishes: screens show shimmer loaders. */
   isInitialLoading: boolean;
   clearApiError: () => void;
@@ -521,7 +517,7 @@ const INITIAL_ROLE_PERMISSIONS: RolePermissionMatrix = {
   },
 };
 
-const ADMIN_ROLES: AdminRole[] = ['SUPER_ADMIN', 'ADMIN_OPS', 'ADMIN_FINANCE', 'ADMIN_SUPPORT'];
+export const ADMIN_ROLES: AdminRole[] = ['SUPER_ADMIN', 'ADMIN_OPS', 'ADMIN_FINANCE', 'ADMIN_SUPPORT'];
 
 /** Shown when nobody (or a non-admin) is signed in: every permission check fails. */
 const NO_ADMIN: AdminUser = { id: '', name: 'Not signed in', email: '', phone: '', role: 'ADMIN_SUPPORT', status: 'SUSPENDED' };
@@ -647,13 +643,12 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [cancellationRules, setCancellationRules] = useState<CancellationPolicyRuleRecord[]>([]);
   const [deliveryPartners, setDeliveryPartners] = useState<DeliveryPartnerRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
-  // Every order from GET /api/admin/orders, with its latest return, latest refund and refundedPaise.
-  const [adminOrders, setAdminOrders] = useState<Order[]>([]);
   const [lastApiError, setLastApiError] = useState<string | null>(null);
   /** True until the first load from the database finishes (later refreshes keep showing data). */
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [hydrating, setHydrating] = useState(true);
 
   const clearApiError = useCallback(() => setLastApiError(null), []);
+  const queryClient = useQueryClient();
 
   // The signed-in user's admin profile. The server enforces every permission; this only decides
   // which buttons the screens show.
@@ -674,79 +669,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return NO_ADMIN;
   }, [dbProfile, adminUsers]);
 
-  const mapDbAdminOrder = useCallback((raw: Record<string, unknown>): Order => {
-    const id = String(raw.orderNumber || raw.id || '');
-    const itemsRaw = Array.isArray(raw.items) ? (raw.items as Record<string, unknown>[]) : [];
-    const historyRaw = Array.isArray(raw.statusHistory)
-      ? (raw.statusHistory as Record<string, unknown>[])
-      : [];
-
-    const items: OrderItemSnapshot[] = itemsRaw.map((item, idx) => ({
-      id: String(item.id || `${id}_item_${idx}`),
-      productId: String(item.productId || item.sku || item.id || `prod_${idx}`),
-      productName: String(item.productName || 'Item'),
-      catalogueType: String(item.catalogueType || 'GROCERY'),
-      sku: typeof item.sku === 'string' ? item.sku : undefined,
-      unitPricePaise: Number(item.unitPricePaise) || 0,
-      requestedQuantity: Number(item.requestedQuantity) || 1,
-      requestedUnitLabel: String(item.requestedUnitLabel || 'unit'),
-      lineTotalPaise: Number(item.lineTotalPaise) || 0,
-      customerNote: typeof item.customerNote === 'string' ? item.customerNote : undefined,
-    }));
-
-    const statusHistory: OrderEvent[] = historyRaw.map((h, idx) => ({
-      id: `${id}_evt_${idx}`,
-      orderId: id,
-      fromStatus: (String(h.fromStatus || 'placed') as OrderStatus),
-      toStatus: (String(h.toStatus || raw.status || 'placed') as OrderStatus),
-      actorRole: String(h.actorRole || 'SYSTEM'),
-      reason: typeof h.reason === 'string' ? h.reason : undefined,
-      timestamp: String(h.timestamp || raw.createdAt || new Date().toISOString()),
-    }));
-
-    return {
-      id,
-      orderNumber: id,
-      customerId: String(raw.customerUid || 'customer'),
-      customerName: String(raw.customerName || 'Customer'),
-      customerPhone: String(raw.customerPhone || ''),
-      sellerId: String(raw.sellerId || ''),
-      sellerName: String(raw.sellerName || 'Tazgo Store'),
-      sellerPhone: '',
-      villageId: String(raw.villageId || ''),
-      fulfilmentMode: raw.fulfilmentMode === 'PICKUP' ? 'PICKUP' : 'DELIVERY',
-      deliveryAddress:
-        raw.deliveryAddress && typeof raw.deliveryAddress === 'object'
-          ? (raw.deliveryAddress as Order['deliveryAddress'])
-          : undefined,
-      deliveryNote: typeof raw.deliveryNote === 'string' ? raw.deliveryNote : undefined,
-      status: String(raw.status || 'placed') as OrderStatus,
-      statusHistory,
-      items,
-      paymentMethod: (String(raw.paymentMethod || 'COD') as PaymentMethod),
-      paymentStatus: (String(raw.paymentStatus || 'pending') as PaymentStatus),
-      itemSubtotalPaise: Number(raw.itemSubtotalPaise) || 0,
-      deliveryFeePaise: Number(raw.deliveryFeePaise) || 0,
-      packagingFeePaise: Number(raw.packagingFeePaise) || 0,
-      platformFeePaise: Number(raw.platformFeePaise) || 0,
-      totalPaise: Number(raw.totalPaise) || 0,
-      cancellation:
-        raw.cancellation && typeof raw.cancellation === 'object'
-          ? (raw.cancellation as Order['cancellation'])
-          : undefined,
-      returnInfo:
-        raw.returnInfo && typeof raw.returnInfo === 'object'
-          ? (raw.returnInfo as Order['returnInfo'])
-          : undefined,
-      refundInfo:
-        raw.refundInfo && typeof raw.refundInfo === 'object'
-          ? (raw.refundInfo as Order['refundInfo'])
-          : undefined,
-      refundedPaise: Number(raw.refundedPaise) || 0,
-      createdAt: String(raw.createdAt || new Date().toISOString()),
-      updatedAt: String(raw.updatedAt || raw.createdAt || new Date().toISOString()),
-    };
-  }, []);
 
   const adminRequest = useCallback(
     async <T,>(path: string, init: RequestInit = {}): Promise<T | null> => {
@@ -798,74 +720,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [getAuthHeaders]
   );
 
-  const refreshAdminOrders = useCallback(async () => {
-    // Signed in = the Better Auth session cookie goes with every same-origin /api request.
-    const authHeaders = await getAuthHeaders();
-    if (!authHeaders) {
-      setAdminOrders([]);
-      return;
-    }
-    try {
-      const res = await fetch('/api/admin/orders', { headers: authHeaders });
-      if (res.ok) {
-        const data = (await res.json()) as { orders?: Record<string, unknown>[] };
-        if (Array.isArray(data.orders)) {
-          setAdminOrders(data.orders.map(mapDbAdminOrder));
-        }
-      }
-    } catch (error) {
-      console.error('Failed to refresh admin orders from PostgreSQL:', error);
-    }
-  }, [getAuthHeaders, mapDbAdminOrder]);
-
-  const runOrderAction = useCallback(
-    async (orderNumber: string, action: 'cancel' | 'return' | 'refund', body: object): Promise<boolean> => {
-      const res = await adminRequest<{ order?: unknown }>(
-        `/api/admin/orders/${encodeURIComponent(orderNumber)}/${action}`,
-        { method: 'POST', body: JSON.stringify(body) }
-      );
-      if (!res) return false;
-      await refreshAdminOrders();
-      return true;
-    },
-    [adminRequest, refreshAdminOrders]
-  );
-
-  const adminCancelOrder = useCallback(
-    (orderNumber: string, payload: AdminCancelOrderPayload) =>
-      runOrderAction(orderNumber, 'cancel', {
-        cancelledBy: payload.cancelledBy,
-        reason: payload.reason,
-        refundEligible: payload.refundEligible,
-        notes: payload.notes,
-      }),
-    [runOrderAction]
-  );
-
-  const recordOrderReturn = useCallback(
-    (orderNumber: string, payload: RecordOrderReturnPayload) =>
-      runOrderAction(orderNumber, 'return', {
-        status: payload.status,
-        reason: payload.reason,
-        returnedItems: payload.returnedItems,
-        notes: payload.notes,
-      }),
-    [runOrderAction]
-  );
-
-  const processOrderRefund = useCallback(
-    (orderNumber: string, payload: ProcessOrderRefundPayload) =>
-      runOrderAction(orderNumber, 'refund', {
-        amountPaise: payload.amountPaise,
-        status: payload.status,
-        method: payload.method,
-        reason: payload.reason,
-        referenceId: payload.referenceId,
-        failureReason: payload.failureReason,
-      }),
-    [runOrderAction]
-  );
-
   // Only active admins call /api/admin/*: anyone else would just get 401/403 (console noise) and
   // the public lists. The server still checks every call.
   const signedInAsAdmin = ADMIN_ROLES.includes(dbProfile?.role as AdminRole);
@@ -884,7 +738,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         appRes,
         partnerRes,
         auditRes,
-        ordersRes,
         financeSummaryRes,
         engagementSummaryRes,
         rbacSummaryRes,
@@ -912,9 +765,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           : Promise.resolve(null),
         hasAuth && authHeaders
           ? fetch('/api/admin/audit-logs', { headers: authHeaders })
-          : Promise.resolve(null),
-        hasAuth && authHeaders
-          ? fetch('/api/admin/orders', { headers: authHeaders })
           : Promise.resolve(null),
         hasAuth && authHeaders
           ? fetch('/api/admin/finance/summary', { headers: authHeaders })
@@ -977,11 +827,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const data = (await auditRes.json()) as { auditLogs?: AuditLogRecord[] };
         if (Array.isArray(data.auditLogs)) setAuditLogs(data.auditLogs);
       }
-      if (ordersRes && ordersRes.ok) {
-        const data = (await ordersRes.json()) as { orders?: Record<string, unknown>[] };
-        if (Array.isArray(data.orders)) setAdminOrders(data.orders.map(mapDbAdminOrder));
-      } else if (!hasAuth) {
-        setAdminOrders([]);
+      if (!hasAuth) {
         setApplications([]);
         setDeliveryPartners([]);
         setAuditLogs([]);
@@ -1076,7 +922,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       // A signed-in admin whose lists failed to load (not a 401/403, which the sign-in banner covers)
       // gets an error with a retry instead of silently empty screens.
-      const adminLoads = [sellerRes, coverageRes, appRes, partnerRes, auditRes, ordersRes, rbacSummaryRes];
+      const adminLoads = [sellerRes, coverageRes, appRes, partnerRes, auditRes, rbacSummaryRes];
       if (hasAuth && adminLoads.some((r) => r && !r.ok && r.status !== 401 && r.status !== 403)) {
         setLastApiError('Some admin data could not be loaded. Please try again.');
       }
@@ -1094,9 +940,29 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       console.error('Failed to hydrate admin catalog from PostgreSQL:', error);
       setLastApiError('Could not reach the server. Please try again.');
     } finally {
-      setIsInitialLoading(false);
+      setHydrating(false);
     }
-  }, [getAuthHeaders, mapDbAdminOrder, signedInAsAdmin]);
+  }, [getAuthHeaders, signedInAsAdmin]);
+
+  // Admin lists that moved to queries. This observer only watches loading and errors (it never
+  // re-renders on new data): the first-load skeleton waits for them, and a failed load shows the
+  // same banner as the other lists (401 / 403 are covered by the sign-in banner).
+  const ordersStatus = useQuery({
+    ...adminOrdersQuery(signedInAsAdmin),
+    select: () => null,
+    notifyOnChangeProps: ['isPending', 'error'],
+  });
+  const ordersError = ordersStatus.error;
+  useEffect(() => {
+    if (ordersError && !(ordersError instanceof ApiError && (ordersError.status === 401 || ordersError.status === 403))) {
+      setLastApiError('Some admin data could not be loaded. Please try again.');
+    }
+  }, [ordersError]);
+  const isInitialLoading = hydrating || (signedInAsAdmin && ordersStatus.isPending);
+
+  const refreshAdminData = useCallback(async () => {
+    await Promise.all([hydrateFromDatabase(), queryClient.invalidateQueries({ queryKey: ['admin'] })]);
+  }, [hydrateFromDatabase, queryClient]);
 
   useEffect(() => {
     void hydrateFromDatabase();
@@ -2664,7 +2530,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!refund) return false;
     setRefundLedger((prev) => prev.map((r) => (r.id === refundId ? refund : r)));
     // Any status change can move the order's payment status and refundedPaise on the server.
-    void refreshAdminOrders();
+    void queryClient.invalidateQueries({ queryKey: queryKeys.adminOrders });
     return true;
   };
 
@@ -3025,13 +2891,9 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         logAuditEvent,
         clearAuditLogs,
         resetAdminData,
-        adminOrders,
-        refreshAdminOrders,
-        adminCancelOrder,
-        recordOrderReturn,
-        processOrderRefund,
-        refreshAdminData: hydrateFromDatabase,
+        refreshAdminData,
         lastApiError,
+        reportApiError: setLastApiError,
         isInitialLoading,
         clearApiError,
       }}

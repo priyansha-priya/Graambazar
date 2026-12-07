@@ -26,6 +26,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useAdminOrders } from './queries/useAdminOrders';
 import { MasterSellerRecord } from '../../types/admin';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -101,7 +102,7 @@ export const AdminSellerDirectoryView: React.FC = () => {
     requestSellerKycChanges,
     hasPermission,
   } = useAdmin();
-  const { adminOrders: orders } = useAdmin();
+  const { adminOrders: orders } = useAdminOrders();
 
   const canManage = hasPermission('SELLERS', 'manage');
 

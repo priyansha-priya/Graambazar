@@ -36,6 +36,7 @@ import {
 } from '../../../../types/admin';
 import { Order } from '../../../../types/order';
 import { useAdmin } from '../../../../contexts/AdminContext';
+import { useAdminOrders } from '../../queries/useAdminOrders';
 import { useUdhari } from '../../../../contexts/UdhariContext';
 import { Drawer } from '../../../../components/ui/Drawer';
 import { Badge } from '../../../../components/ui/Badge';
@@ -124,11 +125,8 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
     auditLogs,
     updateCustomerNotes,
     moderateReview,
-    adminOrders: orders,
-    adminCancelOrder,
-    recordOrderReturn,
-    processOrderRefund,
   } = useAdmin();
+  const { adminOrders: orders, adminCancelOrder, recordOrderReturn, processOrderRefund } = useAdminOrders();
   const { platformProfiles, platformLedgerEntries } = useUdhari();
 
   const [activeTab, setActiveTab] = useState<Customer360TabKey>('OVERVIEW');

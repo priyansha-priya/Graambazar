@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAdmin } from '../../../contexts/AdminContext';
+import { useAdminOrders } from '../queries/useAdminOrders';
 import { AdminViewType } from '../../../components/layout/AdminSidebar';
 
 interface AdminHeaderToolsProps {
@@ -43,7 +44,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
     flaggedReviewsCount,
     hasPermission,
   } = useAdmin();
-  const { adminOrders: orders } = useAdmin();
+  const { adminOrders: orders } = useAdminOrders();
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');

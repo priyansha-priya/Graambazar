@@ -27,6 +27,7 @@ import {
 } from '../../../../types/admin';
 import { Order } from '../../../../types/order';
 import { useAdmin } from '../../../../contexts/AdminContext';
+import { useAdminOrders } from '../../queries/useAdminOrders';
 import { Drawer } from '../../../../components/ui/Drawer';
 import { Badge } from '../../../../components/ui/Badge';
 import { Button } from '../../../../components/ui/Button';
@@ -103,11 +104,8 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
     toggleProductAvailability,
     moderateProduct,
     moderateReview,
-    adminOrders: orders,
-    adminCancelOrder,
-    recordOrderReturn,
-    processOrderRefund,
   } = useAdmin();
+  const { adminOrders: orders, adminCancelOrder, recordOrderReturn, processOrderRefund } = useAdminOrders();
 
   const [activeTab, setActiveTab] = useState<Seller360TabKey>('OVERVIEW');
   const [inspectingOrderId, setInspectingOrderId] = useState<string | null>(null);
