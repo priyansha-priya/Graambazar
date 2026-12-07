@@ -61,7 +61,7 @@ const CategoryTileArt: React.FC<{ id: string; icon?: string; eager: boolean }> =
     const Icon = categoryIcon(icon);
     return <Icon className="h-7 w-7" aria-hidden="true"/>;
   }
-  return <img src={`/categories/${image}.webp`} alt="" width={256} height={256} loading={eager ? 'eager' : 'lazy'} decoding="async" className="h-full w-full object-cover"/>;
+  return <img src={`/categories/${image}.webp`} alt="" width={384} height={384} loading={eager ? 'eager' : 'lazy'} decoding="async" className="h-full w-full object-cover"/>;
 };
 
 export const QuickCommerceView: React.FC<{ vertical: CartVertical; page: HomePage; onChooseLocation: () => void }> = ({ vertical, page, onChooseLocation }) => {
