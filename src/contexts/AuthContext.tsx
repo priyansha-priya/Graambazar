@@ -1,5 +1,6 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { authClient, authErrorMessage, toIndianE164 } from '../lib/authClient';
+import { useQueryClient } from '@tanstack/react-query';
 
 /** App user from GET /api/auth/me (public.users + role). */
 export interface DbUserProfile {
@@ -86,6 +87,7 @@ function requireMobile(mobile: string): string {
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { data: session, isPending } = authClient.useSession();
+  const queryClient = useQueryClient();
   const [dbProfile, setDbProfile] = useState<DbUserProfile | null>(null);
   const [needsPhoneVerification, setNeedsPhoneVerification] = useState(false);
   const [profileLoading, setProfileLoading] = useState(false);
@@ -266,6 +268,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setDbProfile(null);
     setNeedsPhoneVerification(false);
   }, []);
+
+  // Once the session ends (sign-out or expiry), drop every cached server answer so the next
+  // account starts clean. After a phone is verified, the user's own data is fetched again (it
+  // was refused with 403 before).
+  const cacheUser = useRef({ userId, needsPhoneVerification });
+  useEffect(() => {
+    const prev = cacheUser.current;
+    cacheUser.current = { userId, needsPhoneVerification };
+    if (prev.userId && prev.userId !== userId) queryClient.clear();
+    else if (userId && prev.needsPhoneVerification && !needsPhoneVerification) {
+      void queryClient.invalidateQueries({ queryKey: ['me', userId] });
+    }
+  }, [userId, needsPhoneVerification, queryClient]);
 
   // New function only when the account or its phone verification changes, so screens that load
   // on it reload after a mobile number is verified, but not on every session refetch.

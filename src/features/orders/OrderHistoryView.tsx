@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronRight, LogIn, Package, RefreshCw, Store } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { useCustomerOrders } from '../../contexts/CustomerOrdersContext';
+import { useCustomerOrders } from './useCustomerOrders';
 import { Button } from '../../components/ui/Button';
 import { BackLink } from '../../components/ui/BackLink';
 import { OrderListSkeleton } from '../../components/feedback/Skeletons';

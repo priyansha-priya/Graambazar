@@ -1,7 +1,10 @@
+import {lazy, Suspense} from 'react';
 import {createRoot} from 'react-dom/client';
+import {QueryClientProvider} from '@tanstack/react-query';
 import {BrowserRouter} from 'react-router-dom';
 import App from './App.tsx';
 import {legacyRedirect} from './routing/routes';
+import {queryClient} from './lib/queryClient';
 import './index.css';
 
 // Old email links (/?auth=reset-password&token=…, /?profile=email-changed) move to their paths
@@ -21,8 +24,20 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload();
 });
 
+// Dev only: the query cache inspector (bottom corner). Not part of the production build.
+const QueryDevtools = import.meta.env.DEV
+  ? lazy(() => import('@tanstack/react-query-devtools').then((m) => ({default: m.ReactQueryDevtools})))
+  : null;
+
 createRoot(document.getElementById('root')!).render(
-  <BrowserRouter>
-    <App />
-  </BrowserRouter>
+  <QueryClientProvider client={queryClient}>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+    {QueryDevtools && (
+      <Suspense fallback={null}>
+        <QueryDevtools buttonPosition="bottom-left" />
+      </Suspense>
+    )}
+  </QueryClientProvider>
 );

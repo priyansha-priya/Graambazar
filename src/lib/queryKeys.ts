@@ -1,0 +1,11 @@
+/**
+ * Every query key in one place. Per-user data starts with the user's id, so another account
+ * never sees the previous account's cache (AuthContext also clears the cache when the user changes).
+ */
+export const queryKeys = {
+  customerOrders: (uid: string) => ['me', uid, 'orders'] as const,
+  /** Stores this user manages (owned stores, or every store for an admin). */
+  myStores: (uid: string) => ['me', uid, 'stores'] as const,
+  sellerOrders: (storeId: string) => ['seller', storeId, 'orders'] as const,
+  storeProducts: (storeId: string, withListings: boolean) => ['seller', storeId, 'products', withListings] as const,
+};
