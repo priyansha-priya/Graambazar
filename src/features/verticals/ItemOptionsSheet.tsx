@@ -125,7 +125,7 @@ export const ItemOptionsSheet: React.FC<{
                         chosen.includes(o.id) ? 'border-brand bg-brand-soft' : 'border-line'
                       } ${o.isAvailable ? 'cursor-pointer' : 'opacity-50'}`}
                     >
-                      <span className="flex items-center gap-2 text-sm">
+                      <span className="flex min-w-0 flex-1 items-center gap-2 text-sm">
                         <input
                           type={single ? 'radio' : 'checkbox'}
                           name={g.id}
@@ -133,10 +133,10 @@ export const ItemOptionsSheet: React.FC<{
                           disabled={!o.isAvailable || (!single && !chosen.includes(o.id) && chosen.length >= g.maxSelect)}
                           onChange={() => toggle(g.id, o.id, single, g.maxSelect)}
                         />
-                        {o.label}
+                        <span className="min-w-0">{o.label}</span>
                         {!o.isAvailable && <span className="text-xs text-error-ink">Unavailable</span>}
                       </span>
-                      <span className="text-sm text-ink tabular-nums">{o.priceDeltaPaise ? `+${formatINR(o.priceDeltaPaise)}` : ''}</span>
+                      <span className="shrink-0 whitespace-nowrap text-sm text-ink tabular-nums">{o.priceDeltaPaise ? `+${formatINR(o.priceDeltaPaise)}` : ''}</span>
                     </label>
                   ))}
                 </div>

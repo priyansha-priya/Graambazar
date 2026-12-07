@@ -349,7 +349,7 @@ export const AddFromCatalogDialog: React.FC<{
     >
       {!chosen ? (
         <div className="space-y-3">
-          <label className="flex items-center gap-2 rounded-xl border border-line px-3 py-2">
+          <label className="flex items-center gap-2 rounded-xl border border-line px-3 py-2 focus-within:border-brand">
             <Search className="h-4 w-4 text-ink-muted" aria-hidden="true" />
             <input
               autoFocus
