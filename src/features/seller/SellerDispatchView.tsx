@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { InHouseRunner, useSeller } from '../../contexts/SellerContext';
+import { TazgoLoader } from '../../components/feedback/TazgoLoader';
 import { useSellerOrders } from '../../contexts/SellerOrdersContext';
 import { formatINR } from '../../utils/currency';
 import { paymentMethodLabel } from '../orders/orderDisplay';
@@ -69,8 +70,8 @@ export const SellerDispatchView: React.FC = () => {
 
   if (storesLoading && !store) {
     return (
-      <div className="flex items-center justify-center gap-2 py-20 text-sm text-ink-muted" role="status">
-        <Loader2 className="w-4 h-4 animate-spin" /> Loading your store…
+      <div className="flex justify-center py-16">
+        <TazgoLoader messages={['Loading your store…']} />
       </div>
     );
   }

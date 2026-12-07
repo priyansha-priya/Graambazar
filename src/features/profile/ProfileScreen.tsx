@@ -4,13 +4,13 @@ import {
   Camera,
   CheckCircle2,
   KeyRound,
-  Loader2,
   Mail,
   RotateCcw,
   Smartphone,
   Trash2,
   User,
 } from 'lucide-react';
+import { TazgoLoader } from '../../components/feedback/TazgoLoader';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { useAuth } from '../../contexts/AuthContext';
@@ -165,8 +165,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ notice, onPhoneSav
         {/* Only the first load replaces the page: refreshes after a save keep the forms and
             their messages on screen. */}
         {!profile && (loading || authLoading) ? (
-          <div className="flex items-center justify-center gap-2 py-20 text-sm text-ink-muted">
-            <Loader2 className="w-4 h-4 animate-spin" /> Loading your profile…
+          <div className="flex justify-center py-16">
+            <TazgoLoader messages={['Loading your profile…']} />
           </div>
         ) : !profile || !features ? (
           <div className="bg-card border border-line rounded-2xl p-6 text-center space-y-3">

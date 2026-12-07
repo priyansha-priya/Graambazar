@@ -1,9 +1,9 @@
 import React, { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { TazgoLoader } from '../../components/feedback/TazgoLoader';
 import {
   AlertTriangle,
   ArrowLeft,
   Clock,
-  Loader2,
   PartyPopper,
   PhoneCall,
   RotateCcw,
@@ -325,8 +325,8 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
 
       <main className="max-w-2xl mx-auto px-3 sm:px-6 py-5 space-y-4">
         {(authLoading && !loaded) || (loading && !blockedByPhone) || (signedIn && !storeKnown && !hasStore) ? (
-          <div className="flex items-center justify-center gap-2 py-20 text-sm text-ink-muted" role="status">
-            <Loader2 className="w-4 h-4 animate-spin" /> Loading your partner registration…
+          <div className="flex justify-center py-16">
+            <TazgoLoader messages={['Loading your partner registration…']} />
           </div>
         ) : !signedIn || sessionExpired ? (
           <Card className="text-center space-y-3">
@@ -470,7 +470,8 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
           </>
         ) : application ? (
           <>
-            <Card className="space-y-2">
+            {/* Stays in view below the header while the partner fills the checklist, until it is sent. */}
+            <Card className={`space-y-2 ${application.editable ? 'sticky top-[57px] z-30' : ''}`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="text-sm font-bold truncate">{application.businessName}</h2>
@@ -481,7 +482,10 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
                 <span className="text-xs font-bold text-brand-ink shrink-0">{application.progress.percent}% done</span>
               </div>
               <div className="h-2 rounded-full bg-surface-muted overflow-hidden" aria-hidden="true">
-                <div className="h-full bg-brand rounded-full" style={{ width: `${application.progress.percent}%` }} />
+                <div
+                  className="h-full bg-brand rounded-full origin-left transition-transform duration-300 ease-[var(--tz-ease-out)] motion-reduce:transition-none"
+                  style={{ transform: `scaleX(${application.progress.percent / 100})` }}
+                />
               </div>
               {status === 'PENDING_REVIEW' && (
                 <p className="text-xs text-ink-muted flex items-center gap-1.5">
