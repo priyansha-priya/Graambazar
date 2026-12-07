@@ -58,6 +58,7 @@ import { Button } from './components/ui/Button';
 import { Breadcrumbs } from './components/layout/Breadcrumbs';
 import { CustomerDrawer } from './components/layout/CustomerDrawer';
 import { CustomerBottomNav, type CustomerTab } from './components/layout/CustomerBottomNav';
+import { OrderSuccessScreen } from './features/checkout/OrderSuccessScreen';
 import { SearchView } from './features/search/SearchView';
 import { SellerSidebar, SellerViewType } from './components/layout/SellerSidebar';
 import { AdminSidebar, AdminViewType, MASTER_VIEW_KEYS } from './components/layout/AdminSidebar';
@@ -479,6 +480,8 @@ function MainMarketplaceApp() {
 
   // Notification toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  // The order just placed: its success screen shows, then the order page opens.
+  const [placedOrderNumber, setPlacedOrderNumber] = useState<string | null>(null);
 
   const showToast = (msg: string, durationMs = 3000) => {
     setToastMessage(msg);
@@ -1060,9 +1063,10 @@ function MainMarketplaceApp() {
                 }
                 onOrderSuccess={(orderNumber) => {
                   void refreshCustomerOrders();
-                  // Replace checkout: Back from the new order goes to the cart's page, not an empty checkout.
+                  // The order page opens at once behind the success screen (so Back behaves as before);
+                  // replace checkout: Back from the new order goes to the cart's page, not an empty checkout.
                   openOrderTracking(orderNumber, { replace: true });
-                  showToast(`Order ${orderNumber} placed successfully.`);
+                  setPlacedOrderNumber(orderNumber);
                 }}
               />
             ) : customerView === 'ORDER_TRACKING' && activeTrackingOrderId ? (
@@ -1111,6 +1115,13 @@ function MainMarketplaceApp() {
           activeOrderCount={customerActiveOrders.length}
           signedIn={Boolean(authUser)}
           onSelect={selectCustomerTab}
+        />
+      )}
+
+      {placedOrderNumber && (
+        <OrderSuccessScreen
+          orderNumber={placedOrderNumber}
+          onDone={() => setPlacedOrderNumber(null)}
         />
       )}
 

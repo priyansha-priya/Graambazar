@@ -262,7 +262,57 @@ h3,
   background-color: var(--tz-scrollbar-hover);
 }
 
+/* Order placed: the badge pops in, its check draws, one ring spreads out, the text follows.
+   The bar shows the time left before the order page opens (linear: it is a clock). */
+@keyframes orderSuccessPop {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes orderSuccessDraw {
+  from { stroke-dashoffset: 48; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes orderSuccessRing {
+  from { opacity: 0.5; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.8); }
+}
+@keyframes orderSuccessRise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes orderSuccessProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.order-success-badge {
+  animation: orderSuccessPop 420ms var(--tz-ease-out) both;
+}
+.order-success-check {
+  stroke-dasharray: 48;
+  animation: orderSuccessDraw 360ms var(--tz-ease-out) 260ms both;
+}
+.order-success-ring {
+  opacity: 0;
+  animation: orderSuccessRing 900ms var(--tz-ease-out) 420ms both;
+}
+.order-success-text {
+  animation: orderSuccessRise 360ms var(--tz-ease-out) 360ms both;
+}
+.order-success-progress {
+  animation-name: orderSuccessProgress;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .order-success-badge,
+  .order-success-check,
+  .order-success-ring,
+  .order-success-text {
+    animation: none;
+  }
+  .order-success-check { stroke-dashoffset: 0; }
+
   .animate-fade-in,
   .animate-slide-right,
   .animate-slide-up,
