@@ -16,6 +16,7 @@ import {
   parseRoute,
   portalOf,
   PROFILE_PATH,
+  QUICK_VERTICAL_ID,
   BECOME_PARTNER_PATH,
   sellerPath,
   legacySellerRedirect,
@@ -32,8 +33,8 @@ import {
   MapPin,
   ChevronDown,
   ClipboardList,
-  BookOpen,
   Menu,
+  Search,
   LayoutGrid,
   X,
 } from 'lucide-react';
@@ -47,7 +48,7 @@ import { useCustomerOrders } from './features/orders/useCustomerOrders';
 import { SellerOrdersProvider, useSellerOrders } from './contexts/SellerOrdersContext';
 import { sellerOrderGroup } from './types/sellerOrders';
 import { SellerProvider } from './contexts/SellerContext';
-import { UdhariProvider, useUdhari } from './contexts/UdhariContext';
+import { UdhariProvider } from './contexts/UdhariContext';
 import { AdminProvider, useAdmin } from './contexts/AdminContext';
 import { SafetyProvider } from './contexts/SafetyContext';
 import { ThemeProvider, brandModeForVertical, useTheme } from './contexts/ThemeContext';
@@ -56,6 +57,8 @@ import { ThemeProvider, brandModeForVertical, useTheme } from './contexts/ThemeC
 import { Button } from './components/ui/Button';
 import { Breadcrumbs } from './components/layout/Breadcrumbs';
 import { CustomerDrawer } from './components/layout/CustomerDrawer';
+import { CustomerBottomNav, type CustomerTab } from './components/layout/CustomerBottomNav';
+import { SearchView } from './features/search/SearchView';
 import { SellerSidebar, SellerViewType } from './components/layout/SellerSidebar';
 import { AdminSidebar, AdminViewType, MASTER_VIEW_KEYS } from './components/layout/AdminSidebar';
 import { AllSectionsMenuModal } from './components/layout/AllSectionsMenuModal';
@@ -125,7 +128,6 @@ import { partnerMenuEntry, usePartnerRegistration } from './features/partnerSign
 import { LogoutConfirmModal } from './features/auth/components/LogoutConfirmModal';
 import { AuthAccountSummary, AuthScreenType } from './features/auth/types';
 
-import { formatINR } from './utils/currency';
 import { SellerOrderBell } from './features/seller/components/SellerOrderBell';
 import { PartnerPhoneBar } from './features/seller/components/PartnerPhoneBar';
 
@@ -164,7 +166,6 @@ const ADMIN_VIEW_LABELS: Record<AdminViewType, string> = {
 
 
 const VERTICAL_STORAGE_KEY = 'grambazaar_vertical';
-const QUICK_VERTICAL_ID = 'QUICK';
 
 function MainMarketplaceApp() {
   const { authUser, dbProfile, authLoading, needsPhoneVerification, phoneOtpEnabled, authFeaturesLoaded, signOutUser } =
@@ -184,7 +185,6 @@ function MainMarketplaceApp() {
     storesLoading: sellerStoresLoading,
     reloadStores: reloadSellerStores,
   } = useSellerOrders();
-  const { getCustomerLedgersGrouped } = useUdhari();
   const {
     currentAdmin,
     pendingApplicationsCount,
@@ -367,6 +367,13 @@ function MainMarketplaceApp() {
     if (!authUser) setAddressPicker((current) => (current === 'location' ? current : null));
   }, [authUser]);
   const locationLabel = location ? formatLocation(location) : 'Add delivery location';
+  // The phone tab bar shows on the customer pages that have no pay bar of their own.
+  const customerTab: CustomerTab | null =
+    customerView === 'MARKETPLACE' ? 'HOME'
+    : customerView === 'SEARCH' ? 'SEARCH'
+    : customerView === 'ORDER_HISTORY' || customerView === 'ORDER_TRACKING' ? 'ORDERS'
+    : null;
+  const showCustomerTabs = route.kind === 'customer' && customerTab !== null;
 
   // Seller notification dropdown
 
@@ -512,12 +519,6 @@ function MainMarketplaceApp() {
   }).length;
 
 
-  const customerLedgers = getCustomerLedgersGrouped('user_cust_1');
-  const totalCustomerUdharOwed = customerLedgers.reduce(
-    (acc, curr) => acc + curr.profile.outstandingBalancePaise,
-    0
-  );
-
   const getInitials = (fullName: string) =>
     fullName
       .split(' ')
@@ -655,7 +656,8 @@ function MainMarketplaceApp() {
   return (
     <div className="min-h-screen bg-page text-ink">
       {/* Universal Top Header */}
-      <header className="sticky top-0 z-40 bg-card border-b border-line shadow-xs">
+      {/* viewport-fit=cover (index.html): the header pads itself below a notch or status bar. */}
+      <header className="sticky top-0 z-40 bg-card border-b border-line shadow-xs pt-[env(safe-area-inset-top)]">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Left Brand & Mobile Side Menu Toggle */}
           <div className="flex items-center gap-2.5 sm:gap-3">
@@ -737,33 +739,28 @@ function MainMarketplaceApp() {
                   <ChevronDown className="w-3 h-3 text-ink-muted" />
                 </button>
 
-                {/* My Udhar Button */}
+                {/* Search (phones use the bottom bar's Search tab) */}
                 <button
-                  onClick={() => {
-                    setCustomerView('MY_UDHAR');
-                  }}
-                  className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
-                    customerView === 'MY_UDHAR'
+                  onClick={() => setCustomerView('SEARCH')}
+                  aria-current={customerView === 'SEARCH' ? 'page' : undefined}
+                  className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 pointer-coarse:min-h-11 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                    customerView === 'SEARCH'
                       ? 'bg-brand text-white border-brand'
                       : 'bg-card text-ink-muted border-line hover:bg-page'
                   }`}
-                  title="Mera Udhar Khata"
+                  aria-label="Search"
                 >
-                  <BookOpen className="w-3.5 h-3.5 text-warning" />
-                  <span className="hidden lg:inline">My Udhar</span>
-                  {totalCustomerUdharOwed > 0 && (
-                    <span className="text-[10px] font-bold text-error bg-error-soft px-1.5 py-0.2 rounded-full">
-                      {formatINR(totalCustomerUdharOwed)}
-                    </span>
-                  )}
+                  <Search className="w-3.5 h-3.5" />
+                  <span className="hidden lg:inline">Search</span>
                 </button>
 
-                {/* My Orders Button */}
+                {/* My Orders Button (phones use the bottom bar's Orders tab) */}
                 <button
                   onClick={() => {
                     setCustomerView('ORDER_HISTORY');
                   }}
-                  className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+                  aria-current={customerView === 'ORDER_HISTORY' ? 'page' : undefined}
+                  className={`hidden md:flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 pointer-coarse:min-h-11 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                     customerView === 'ORDER_HISTORY'
                       ? 'bg-brand text-white border-brand'
                       : 'bg-card text-ink-muted border-line hover:bg-page'
@@ -773,7 +770,7 @@ function MainMarketplaceApp() {
                   <ClipboardList className="w-3.5 h-3.5" />
                   <span className="hidden lg:inline">Orders</span>
                   {customerActiveOrders.length > 0 && (
-                    <span className="w-4 h-4 rounded-full bg-accent text-on-accent text-[10px] font-bold flex items-center justify-center">
+                    <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-on-accent text-xs leading-none font-bold flex items-center justify-center">
                       {customerActiveOrders.length}
                     </span>
                   )}
@@ -784,12 +781,13 @@ function MainMarketplaceApp() {
                   onClick={() => {
                     setCustomerView('CART');
                   }}
-                  className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 pointer-coarse:min-h-11 rounded-full text-xs font-bold transition-colors cursor-pointer border ${
                     activeCartCount > 0
                       ? 'bg-brand-soft text-brand-ink border-brand-soft-line'
                       : 'bg-card text-ink-muted border-line'
                   }`}
                   title="Cart for this section"
+                  aria-label={`Cart, ${activeCartCount} ${activeCartCount === 1 ? 'item' : 'items'}`}
                 >
                   <ShoppingBag className="w-3.5 h-3.5 text-brand-ink" />
                   <span>{activeCartCount}</span>
@@ -1050,6 +1048,8 @@ function MainMarketplaceApp() {
                 }}
                 onRequireAuth={() => setAuthScreen('LOGIN')}
               />
+            ) : customerView === 'SEARCH' ? (
+              <SearchView onChooseLocation={() => setAddressPicker('location')} />
             ) : customerView === 'ORDER_HISTORY' ? (
               <OrderHistoryView
                 onBackToHome={() => {
@@ -1077,6 +1077,22 @@ function MainMarketplaceApp() {
           )}
         </main>
       </div>
+
+      {/* Phone tab bar on the customer pages (cart and checkout have their own pay bar) */}
+      {showCustomerTabs && (
+        <CustomerBottomNav
+          active={customerTab}
+          activeOrderCount={customerActiveOrders.length}
+          signedIn={Boolean(authUser)}
+          onSelect={(tab) => {
+            if (tab === 'HOME') setCustomerView('MARKETPLACE');
+            else if (tab === 'SEARCH') setCustomerView('SEARCH');
+            else if (tab === 'ORDERS') setCustomerView('ORDER_HISTORY');
+            else if (authUser) setIsProfileOpen(true);
+            else setAuthScreen('LOGIN');
+          }}
+        />
+      )}
 
       {/* Customer Side Navigation Drawer */}
       <CustomerDrawer
@@ -1150,7 +1166,7 @@ function MainMarketplaceApp() {
 
       {/* Notification Toast */}
       {toastMessage && (
-        <div className={`fixed ${activePortalRole === 'SELLER' ? 'bottom-24 md:bottom-6' : 'bottom-6'} right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-inverse text-white text-xs font-semibold rounded-full shadow-2xl animate-fade-in border border-slate-700`}>
+        <div className={`fixed ${showCustomerTabs ? 'bottom-[calc(10.5rem+env(safe-area-inset-bottom))] md:bottom-6' : activePortalRole === 'SELLER' ? 'bottom-24 md:bottom-6' : 'bottom-6'} right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-inverse text-white text-xs font-semibold rounded-full shadow-2xl animate-fade-in border border-slate-700`}>
           <CheckCircle2 className="w-4 h-4 text-green-300" />
           <span>{toastMessage}</span>
         </div>

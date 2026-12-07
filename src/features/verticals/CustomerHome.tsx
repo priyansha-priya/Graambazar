@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { MapPin } from 'lucide-react';
+import { ChevronRight, MapPin } from 'lucide-react';
 import { PageSkeleton } from '../../components/feedback/Skeletons';
 import { useLocation } from '../../contexts/LocationContext';
 import type { PublicVertical } from '../../types/verticals';
@@ -7,7 +7,7 @@ import type { HomePage } from '../../routing/routes';
 import { Button } from '../../components/ui/Button';
 import { QuickCommerceView } from '../quick/QuickCommerceView';
 import { fetchVerticals, isAbort } from './verticalApi';
-import { VerticalTabs } from './VerticalTabs';
+import { VerticalTabs, verticalIcon } from './VerticalTabs';
 import { VerticalShopList } from './VerticalShopList';
 import { CartBar } from '../cart/CartBar';
 
@@ -83,6 +83,23 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
 
   const active = verticals.find((v) => v.id === activeVerticalId) ?? verticals[0];
 
+  if (!location) {
+    return (
+      <>
+        <WelcomePanel
+          verticals={verticals}
+          onChooseLocation={onChooseLocation}
+          onPickVertical={(id) => {
+            onSelectVertical(id);
+            onChooseLocation();
+          }}
+        />
+        {/* A cart kept from before (e.g. after signing out) stays reachable. */}
+        <CartBar verticalId={active.id} onOpenCart={onOpenCart} />
+      </>
+    );
+  }
+
   return (
     <div className="animate-fade-in text-left">
       {/* No side padding here: the app's <main> already gives the page its 16 px edge. */}
@@ -106,7 +123,7 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
             onChooseLocation={onChooseLocation}
           />
         </div>
-      ) : location ? (
+      ) : (
         <div className="mx-auto max-w-6xl pt-2 pb-28">
           <VerticalShopList
             key={active.id}
@@ -116,17 +133,59 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
             onChooseLocation={onChooseLocation}
           />
         </div>
-      ) : (
-        <div id="vertical-panel" role="tabpanel" aria-labelledby={`vertical-tab-${active.id}`} className="mx-auto max-w-xl p-6 text-center">
-          <MapPin className="mx-auto h-8 w-8 text-brand-ink" aria-hidden="true" />
-          <h1 className="mt-3 text-xl font-bold text-ink">Choose your delivery location</h1>
-          <p className="mt-2 text-sm text-ink-muted">Enter a pincode to see {active.name.toLowerCase()} shops that deliver to you.</p>
-          <Button variant="primary" className="mt-4" onClick={onChooseLocation}>
-            Choose location
-          </Button>
-        </div>
       )}
       <CartBar verticalId={active.id} onOpenCart={onOpenCart} />
     </div>
   );
 };
+
+/** First visit, no address yet: what Tazgo offers, and one way forward (the location picker). */
+const WelcomePanel: React.FC<{
+  verticals: PublicVertical[];
+  onChooseLocation: () => void;
+  onPickVertical: (id: string) => void;
+}> = ({ verticals, onChooseLocation, onPickVertical }) => (
+  <div className="animate-fade-in mx-auto max-w-3xl space-y-6 pt-2 text-left">
+    <section className="rounded-3xl bg-brand-soft px-5 py-6 sm:px-8 sm:py-8">
+      <MapPin className="h-7 w-7 text-brand-ink" aria-hidden="true" />
+      <h1 className="mt-3 text-2xl font-extrabold leading-tight text-ink">Where should we deliver?</h1>
+      <p className="mt-1.5 text-sm text-ink-muted">
+        Set your address to see the shops and stores that deliver to you.
+      </p>
+      <Button variant="primary" size="lg" className="mt-5 w-full sm:w-auto" onClick={onChooseLocation}>
+        Set delivery location
+      </Button>
+    </section>
+    <section aria-labelledby="welcome-sections">
+      <h2 id="welcome-sections" className="text-lg font-bold text-ink">
+        What you can order
+      </h2>
+      <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {verticals.map((vertical) => {
+          const Icon = verticalIcon(vertical);
+          return (
+            <li key={vertical.id}>
+              <button
+                type="button"
+                onClick={() => onPickVertical(vertical.id)}
+                className="flex min-h-16 w-full items-center gap-3 rounded-2xl border border-line bg-card p-3 text-left cursor-pointer transition-[background-color,scale] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] hover:bg-surface-muted active:scale-[0.98]"
+              >
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-ink">
+                  <Icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold text-ink">
+                    {vertical.name}
+                    {vertical.hindiName && <span className="ml-1.5 text-sm font-normal text-ink-muted">{vertical.hindiName}</span>}
+                  </span>
+                  {vertical.description && <span className="mt-0.5 block text-sm text-ink-muted line-clamp-2">{vertical.description}</span>}
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden="true" />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  </div>
+);
