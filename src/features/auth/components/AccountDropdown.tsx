@@ -79,7 +79,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
 
   const avatarTone =
     account.portal === 'ADMIN'
-      ? 'bg-indigo-950 text-white'
+      ? 'bg-accent text-on-accent'
       : account.portal === 'SELLER'
       ? 'bg-inverse text-on-inverse'
       : 'bg-brand text-on-brand';

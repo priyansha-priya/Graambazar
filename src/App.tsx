@@ -1192,7 +1192,7 @@ function MainMarketplaceApp() {
       {/* Notification Toast */}
       {toastMessage && (
         <div className={`fixed ${showCustomerTabs ? 'bottom-[calc(10.5rem+env(safe-area-inset-bottom))] md:bottom-6' : activePortalRole === 'SELLER' ? 'bottom-24 md:bottom-6' : 'bottom-6'} right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-inverse text-white text-xs font-semibold rounded-full shadow-2xl animate-fade-in border border-slate-700`}>
-          <Tz.Success className="w-4 h-4 text-green-300" />
+          <Tz.Success className="w-4 h-4 text-green-300 [&_.tz-icon-accent]:stroke-current" />
           <span>{toastMessage}</span>
         </div>
       )}

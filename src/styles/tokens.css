@@ -277,3 +277,7 @@
   fill: var(--tz-icon-accent-fill);
   stroke: var(--tz-icon-accent-fill);
 }
+/* Saffron details vanish on a saffron fill (the dark brand): draw them in the fill's text colour. */
+.dark .bg-brand {
+  --tz-icon-accent: currentColor;
+}
