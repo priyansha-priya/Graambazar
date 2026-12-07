@@ -15,12 +15,12 @@ type NewProduct = Omit<UniversalProductRecord, 'id' | 'createdAt' | 'updatedAt'>
 /**
  * Admin products and their writes (`/api/admin/products…`). Each write shows its change at once,
  * then puts the server's record in its place. A refused write is undone, shows the server's
- * message in the admin error banner and reloads the list. The product routes don't audit, so the audit rows are
- * still written from here (logAuditEvent), as before.
+ * message in the admin error banner and reloads the list. The server writes the audit row for every
+ * product write.
  */
 export function useAdminProducts() {
   const { dbProfile } = useAuth();
-  const { reportApiError, logAuditEvent } = useAdmin();
+  const { reportApiError } = useAdmin();
   const queryClient = useQueryClient();
   const enabled = ADMIN_ROLES.includes(dbProfile?.role as AdminRole);
   const query = useQuery(adminProductsQuery(enabled));
@@ -38,7 +38,8 @@ export function useAdminProducts() {
       const key = queryKeys.adminProducts;
       // A refresh already on its way must not overwrite the change shown below.
       await queryClient.cancelQueries({ queryKey: key });
-      const previous = queryClient.getQueryData<UniversalProductRecord[]>(key);
+      // Only this product is undone on failure, so another write in flight keeps its change.
+      const before = queryClient.getQueryData<UniversalProductRecord[]>(key)?.find((p) => p.id === tempId);
       queryClient.setQueryData<UniversalProductRecord[]>(key, (list) => change(list ?? []));
       try {
         const res = await apiSend<{ product?: UniversalProductRecord }>(url, method, body, SAVE_FAILED);
@@ -50,7 +51,9 @@ export function useAdminProducts() {
       } catch (error) {
         reportApiError(adminErrorMessage(error));
         // Undo at once, then reload in case the server changed something anyway.
-        queryClient.setQueryData(key, previous);
+        queryClient.setQueryData<UniversalProductRecord[]>(key, (list) =>
+          before ? (list ?? []).map((p) => (p.id === tempId ? before : p)) : (list ?? []).filter((p) => p.id !== tempId)
+        );
         void queryClient.invalidateQueries({ queryKey: key });
         return false;
       }
@@ -67,16 +70,12 @@ export function useAdminProducts() {
     const id = `prod_${Date.now()}`;
     const at = now();
     void write((list) => [{ ...product, id, createdAt: at, updatedAt: at }, ...list], '/api/admin/products', 'POST', { ...product, id }, id);
-    logAuditEvent('PRODUCT_CREATED', 'Product', id, `Created universal product ${product.name} (${product.vertical}) for ${product.sellerName}`);
   };
 
-  const updateProduct = (productId: string, patch: Partial<UniversalProductRecord>) => {
-    logAuditEvent('PRODUCT_UPDATED', 'Product', productId, `Updated product ${productId}`);
-    return write(patchOne(productId, (p) => ({ ...p, ...patch, updatedAt: now() })), productUrl(productId), 'PATCH', patch, productId);
-  };
+  const updateProduct = (productId: string, patch: Partial<UniversalProductRecord>) =>
+    write(patchOne(productId, (p) => ({ ...p, ...patch, updatedAt: now() })), productUrl(productId), 'PATCH', patch, productId);
 
   const moderateProduct = (productId: string, status: ProductModerationStatus, notes: string) => {
-    const target = products.find((p) => p.id === productId);
     void write(
       patchOne(productId, (p) => ({
         ...p,
@@ -90,11 +89,9 @@ export function useAdminProducts() {
       { status, notes },
       productId
     );
-    logAuditEvent(`PRODUCT_${status}`, 'Product', productId, `Product "${target?.name}" moderation set to ${status}. Notes: ${notes}`, notes);
   };
 
   const updateProductInventory = (productId: string, stockQuantity: number, variantStocks?: Record<string, number>) => {
-    const target = products.find((p) => p.id === productId);
     void write(
       patchOne(productId, (p) => {
         const variants = variantStocks
@@ -121,11 +118,9 @@ export function useAdminProducts() {
       { stockQuantity, variantStocks },
       productId
     );
-    logAuditEvent('INVENTORY_UPDATED', 'Product', productId, `Updated stock for "${target?.name}" to ${stockQuantity}`);
   };
 
   const toggleProductAvailability = (productId: string) => {
-    const target = products.find((p) => p.id === productId);
     void write(
       patchOne(productId, (p) => ({ ...p, isAvailable: !p.isAvailable, updatedAt: now() })),
       productUrl(productId, '/toggle-availability'),
@@ -133,7 +128,6 @@ export function useAdminProducts() {
       undefined,
       productId
     );
-    logAuditEvent('PRODUCT_AVAILABILITY_TOGGLED', 'Product', productId, `Toggled availability for "${target?.name}" to ${!target?.isAvailable}`);
   };
 
   return { products, addProduct, updateProduct, moderateProduct, updateProductInventory, toggleProductAvailability };
