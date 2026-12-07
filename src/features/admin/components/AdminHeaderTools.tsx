@@ -15,7 +15,13 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { useQueries, type UseQueryOptions } from '@tanstack/react-query';
 import { useAdmin } from '../../../contexts/AdminContext';
+import { adminCoverageQuery } from '../queries/adminOpsQuery';
+import { adminCustomersQuery } from '../queries/adminCustomersQuery';
+import { adminSellersQuery } from '../queries/adminPartnersQuery';
+import { adminProductsQuery } from '../queries/adminProductsQuery';
+import { adminOrdersQuery } from '../queries/adminOrdersQuery';
 import { useAdminCoverage } from '../queries/useAdminOps';
 import { useAdminCustomers } from '../queries/useAdminCustomers';
 import { useAdminSellers } from '../queries/useAdminPartners';
@@ -44,14 +50,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
     flaggedReviewsCount,
     hasPermission,
   } = useAdmin();
-  const { serviceAreas } = useAdminCoverage();
-  const { customers } = useAdminCustomers();
-  const { sellers } = useAdminSellers();
-  const { products } = useAdminProducts();
-  const { adminOrders: orders } = useAdminOrders();
-
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
   const [isBellOpen, setIsBellOpen] = useState(false);
   const bellRef = useRef<HTMLDivElement>(null);
 
@@ -68,11 +67,6 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
-
-  useEffect(() => {
-    if (!isSearchOpen) return;
-    return lockBodyScroll();
-  }, [isSearchOpen]);
 
   useEffect(() => {
     if (!isBellOpen) return;
@@ -129,83 +123,6 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
   ].filter((a) => a.count > 0 && hasPermission(a.view, 'view'));
 
   const totalAlerts = alerts.reduce((sum, a) => sum + a.count, 0);
-
-  const searchResults = useMemo<QuickResult[]>(() => {
-    const q = query.trim().toLowerCase();
-    const results: QuickResult[] = [];
-
-    if (!q) {
-      const quickJumps: QuickResult[] = [
-        { id: 'nav_customers', category: 'Quick Jump', title: 'Customers Management', subtitle: `${customers.length} registered customers`, targetView: 'CUSTOMERS' },
-        { id: 'nav_payouts', category: 'Quick Jump', title: 'Payments & Partner Payouts', subtitle: `${pendingPayoutsCount} pending settlement batches`, targetView: 'PAYOUTS' },
-        { id: 'nav_analytics', category: 'Quick Jump', title: 'Reports & Analytics', subtitle: 'GMV trends, payment mix & city growth', targetView: 'ANALYTICS' },
-        { id: 'nav_banners', category: 'Quick Jump', title: 'Home Banners & CMS', subtitle: 'Manage hero promos, featured shops & policies', targetView: 'CMS_BANNERS' },
-      ];
-      return quickJumps.filter((r) => hasPermission(r.targetView, 'view'));
-    }
-
-    sellers.forEach((s) => {
-      if (s.name.toLowerCase().includes(q) || s.villageName.toLowerCase().includes(q) || s.phone.includes(q)) {
-        results.push({
-          id: `sel_${s.id}`,
-          category: 'Seller',
-          title: s.name,
-          subtitle: `${s.villageName} • ${s.status}`,
-          targetView: 'SELLERS',
-        });
-      }
-    });
-
-    customers.forEach((c) => {
-      if (c.name.toLowerCase().includes(q) || c.phone.includes(q) || c.villageName.toLowerCase().includes(q)) {
-        results.push({
-          id: `cust_${c.id}`,
-          category: 'Customer',
-          title: c.name,
-          subtitle: `${c.phone} • ${c.villageName}`,
-          targetView: 'CUSTOMERS',
-        });
-      }
-    });
-
-    orders.forEach((o) => {
-      if (o.id.toLowerCase().includes(q) || o.sellerName.toLowerCase().includes(q)) {
-        results.push({
-          id: `ord_${o.id}`,
-          category: 'Order',
-          title: o.id,
-          subtitle: `${o.sellerName} • ${o.status}`,
-          targetView: 'ORDERS',
-        });
-      }
-    });
-
-    products.forEach((p) => {
-      if (p.name.toLowerCase().includes(q) || p.sellerName.toLowerCase().includes(q)) {
-        results.push({
-          id: `prod_${p.id}`,
-          category: 'Product',
-          title: p.name,
-          subtitle: `${p.sellerName} • ${p.vertical}`,
-          targetView: 'PRODUCTS',
-        });
-      }
-    });
-
-    serviceAreas.forEach((v) => {
-      if (v.name.toLowerCase().includes(q) || v.postalCode.includes(q)) {
-        results.push({
-          id: `area_${v.id}`,
-          category: 'Service Area',
-          title: v.name,
-          subtitle: `PIN ${v.postalCode} • ${v.district}`,
-          targetView: 'SELLER_COVERAGE',
-        });
-      }
-    });
-
-    return results.filter((r) => hasPermission(r.targetView, 'view')).slice(0, 10);
-  }, [query, sellers, customers, orders, products, serviceAreas, pendingPayoutsCount, hasPermission]);
 
   return (
     <>
@@ -281,13 +198,115 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
         )}
       </div>
 
-      {/* Global Search Modal */}
-      {isSearchOpen &&
-        typeof document !== 'undefined' &&
+      {isSearchOpen && <QuickSearchDialog onClose={() => setIsSearchOpen(false)} onSelectView={onSelectView} />}
+    </>
+  );
+};
+
+/** The Ctrl+K search. Its five lists load only once it is opened, not on every admin page load. */
+const QuickSearchDialog: React.FC<{ onClose: () => void; onSelectView: (view: AdminViewType) => void }> = ({ onClose, onSelectView }) => {
+  const { pendingPayoutsCount, hasPermission } = useAdmin();
+  const { serviceAreas } = useAdminCoverage();
+  const { customers } = useAdminCustomers();
+  const { sellers } = useAdminSellers();
+  const { products } = useAdminProducts();
+  const { adminOrders: orders } = useAdminOrders();
+  // The hooks above give empty lists while loading or after a failure; say so instead of "no results".
+  const { loading, failed } = useQueries({
+    queries: [adminCoverageQuery(true), adminCustomersQuery(true), adminSellersQuery(true), adminProductsQuery(true), adminOrdersQuery(true)] as UseQueryOptions[],
+    combine: (results) => ({
+      loading: results.some((q) => q.isPending),
+      failed: results.some((q) => q.data === undefined && q.isError),
+    }),
+  });
+  const [query, setQuery] = useState('');
+
+  useEffect(() => lockBodyScroll(), []);
+
+  const searchResults = useMemo<QuickResult[]>(() => {
+    const q = query.trim().toLowerCase();
+    const results: QuickResult[] = [];
+
+    if (!q) {
+      const quickJumps: QuickResult[] = [
+        { id: 'nav_customers', category: 'Quick Jump', title: 'Customers Management', subtitle: loading ? 'Customer list' : `${customers.length} registered customers`, targetView: 'CUSTOMERS' },
+        { id: 'nav_payouts', category: 'Quick Jump', title: 'Payments & Partner Payouts', subtitle: `${pendingPayoutsCount} pending settlement batches`, targetView: 'PAYOUTS' },
+        { id: 'nav_analytics', category: 'Quick Jump', title: 'Reports & Analytics', subtitle: 'GMV trends, payment mix & city growth', targetView: 'ANALYTICS' },
+        { id: 'nav_banners', category: 'Quick Jump', title: 'Home Banners & CMS', subtitle: 'Manage hero promos, featured shops & policies', targetView: 'CMS_BANNERS' },
+      ];
+      return quickJumps.filter((r) => hasPermission(r.targetView, 'view'));
+    }
+
+    sellers.forEach((s) => {
+      if (s.name.toLowerCase().includes(q) || s.villageName.toLowerCase().includes(q) || s.phone.includes(q)) {
+        results.push({
+          id: `sel_${s.id}`,
+          category: 'Seller',
+          title: s.name,
+          subtitle: `${s.villageName} • ${s.status}`,
+          targetView: 'SELLERS',
+        });
+      }
+    });
+
+    customers.forEach((c) => {
+      if (c.name.toLowerCase().includes(q) || c.phone.includes(q) || c.villageName.toLowerCase().includes(q)) {
+        results.push({
+          id: `cust_${c.id}`,
+          category: 'Customer',
+          title: c.name,
+          subtitle: `${c.phone} • ${c.villageName}`,
+          targetView: 'CUSTOMERS',
+        });
+      }
+    });
+
+    orders.forEach((o) => {
+      if (o.id.toLowerCase().includes(q) || o.sellerName.toLowerCase().includes(q)) {
+        results.push({
+          id: `ord_${o.id}`,
+          category: 'Order',
+          title: o.id,
+          subtitle: `${o.sellerName} • ${o.status}`,
+          targetView: 'ORDERS',
+        });
+      }
+    });
+
+    products.forEach((p) => {
+      if (p.name.toLowerCase().includes(q) || p.sellerName.toLowerCase().includes(q)) {
+        results.push({
+          id: `prod_${p.id}`,
+          category: 'Product',
+          title: p.name,
+          subtitle: `${p.sellerName} • ${p.vertical}`,
+          targetView: 'PRODUCTS',
+        });
+      }
+    });
+
+    serviceAreas.forEach((v) => {
+      if (v.name.toLowerCase().includes(q) || v.postalCode.includes(q)) {
+        results.push({
+          id: `area_${v.id}`,
+          category: 'Service Area',
+          title: v.name,
+          subtitle: `PIN ${v.postalCode} • ${v.district}`,
+          targetView: 'SELLER_COVERAGE',
+        });
+      }
+    });
+
+    return results.filter((r) => hasPermission(r.targetView, 'view')).slice(0, 10);
+  }, [query, sellers, customers, orders, products, serviceAreas, pendingPayoutsCount, hasPermission, loading]);
+
+  return (
+    <>
+      {typeof document !== 'undefined' &&
         createPortal(
           <div
             className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 pb-6 bg-overlay backdrop-blur-xs overflow-hidden"
-            onClick={() => setIsSearchOpen(false)}
+            onClick={onClose}
             role="dialog"
             aria-modal="true"
             aria-label="Global Admin Search"
@@ -308,7 +327,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
                 />
                 <button
                   type="button"
-                  onClick={() => setIsSearchOpen(false)}
+                  onClick={onClose}
                   className="p-1 text-ink-muted hover:text-ink rounded-xl cursor-pointer"
                 >
                   <X className="w-4 h-4" />
@@ -317,8 +336,12 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
 
               <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain modal-scroll p-2 space-y-1">
                 {searchResults.length === 0 ? (
-                  <p className="p-6 text-xs text-center text-ink-muted">
-                    No matching partners, customers, orders, or products found for &ldquo;{query}&rdquo;.
+                  <p className="p-6 text-xs text-center text-ink-muted" role="status">
+                    {loading
+                      ? 'Loading partners, customers, orders and products…'
+                      : failed
+                        ? 'Some lists could not be loaded, so results may be missing. Close search and try again.'
+                        : <>No matching partners, customers, orders, or products found for &ldquo;{query}&rdquo;.</>}
                   </p>
                 ) : (
                   searchResults.map((res) => (
@@ -326,7 +349,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
                       key={res.id}
                       type="button"
                       onClick={() => {
-                        setIsSearchOpen(false);
+                        onClose();
                         setQuery('');
                         onSelectView(res.targetView);
                       }}

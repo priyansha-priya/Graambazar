@@ -31,6 +31,9 @@ town or village. This repo is the React app; the API lives in the separate `back
 - Icons: the Tazgo two-colour set first (`<Tz.Cart className="h-5 w-5" />` from
   `src/components/ui/TzIcon.tsx`; line = text colour, saffron accent; 16 px minimum). Lucide only
   where the set has no icon, and for chevrons / close / small controls. `tzIconShapes.tsx` is generated.
+- Loading: the animated `FullScreenLoader` (`src/components/feedback/TazgoLoader.tsx`) is only for app-wide
+  blocking waits (first code load, sign-in check in `App.tsx`). Screens and sections keep their skeletons
+  (`Skeletons.tsx`); never show both for the same wait.
 - React + Vite 8 + Tailwind 4. `npm run dev` serves on port 3000. Vite proxies `/api` to the
   backend at `http://localhost:4000` (override with `API_PROXY_TARGET`), so the browser sees one
   origin and the Better Auth session cookie works. Open `http://localhost:3000`, not `0.0.0.0`.

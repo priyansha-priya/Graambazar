@@ -1,0 +1,154 @@
+/* Tazgo loader kit styles. Colours are fixed brand values (indigo-950 and saffron), the same in light and dark. */
+
+.tazgo-loader {
+  --tz-indigo: #1E1B4B;
+  --tz-saffron: #FFB703;
+  --tz-duration: 4800ms;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 240px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  overflow: hidden;
+  background: var(--tz-indigo);
+  color: var(--tz-saffron);
+}
+
+.tazgo-loader *, .tazgo-loader *::before, .tazgo-loader *::after {
+  box-sizing: border-box;
+}
+
+.tazgo-loader__visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.tazgo-loader__svg {
+  display: block;
+  overflow: visible;
+  flex: none;
+}
+
+.tz-stage {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 60px 50px;
+  animation-duration: var(--tz-duration);
+  animation-iteration-count: infinite;
+  animation-timing-function: cubic-bezier(.45, 0, .2, 1);
+  animation-fill-mode: both;
+}
+
+.tz-icon-fill { fill: var(--tz-saffron); }
+
+.tz-icon-stroke {
+  fill: none;
+  stroke: var(--tz-saffron);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tz-icon-detail {
+  fill: none;
+  stroke: var(--tz-indigo);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.tz-food { animation-name: tz-food-cycle; }
+.tz-basket { animation-name: tz-basket-cycle; }
+.tz-bag { animation-name: tz-bag-cycle; }
+.tz-arrow { animation-name: tz-arrow-cycle; }
+
+@keyframes tz-food-cycle {
+  0%, 4% { opacity: 0; transform: translateX(-16px) scale(.75); }
+  8%, 20% { opacity: 1; transform: translateX(0) scale(1); }
+  25%, 100% { opacity: 0; transform: translateX(16px) scale(.75); }
+}
+@keyframes tz-basket-cycle {
+  0%, 25% { opacity: 0; transform: translateX(-16px) scale(.75); }
+  30%, 45% { opacity: 1; transform: translateX(0) scale(1); }
+  50%, 100% { opacity: 0; transform: translateX(16px) scale(.75); }
+}
+@keyframes tz-bag-cycle {
+  0%, 50% { opacity: 0; transform: translateX(-16px) scale(.75); }
+  55%, 70% { opacity: 1; transform: translateX(0) scale(1); }
+  75%, 100% { opacity: 0; transform: translateX(16px) scale(.75); }
+}
+@keyframes tz-arrow-cycle {
+  0%, 75% { opacity: 0; transform: translateX(-20px) scale(.7); }
+  80% { opacity: 1; transform: translateX(0) scale(1.05); }
+  87% { opacity: 1; transform: translateX(0) scale(1); }
+  100% { opacity: 0; transform: translateX(38px) scale(.8); }
+}
+
+.tazgo-loader__progress {
+  width: min(100%, 240px);
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 183 3 / 20%);
+}
+
+.tazgo-loader__progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tz-saffron);
+  animation: tz-progress-cycle var(--tz-duration) linear infinite;
+}
+
+@keyframes tz-progress-cycle {
+  0% { width: 0; }
+  85%, 100% { width: 100%; }
+}
+
+.tazgo-loader__message {
+  min-height: 22px;
+  max-width: 100%;
+  color: var(--tz-saffron);
+  text-align: center;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: .1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tz-stage, .tazgo-loader__progress-fill { animation: none !important; }
+  .tz-food { opacity: 1; transform: none; }
+  .tz-basket, .tz-bag, .tz-arrow { opacity: 0; }
+  .tazgo-loader__progress-fill { width: 100%; }
+}
+
+/* Full-screen use (app-wide waits). Fades in after 300 ms so a quick load shows no flash. */
+.tazgo-loader-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  background: #1E1B4B;
+  opacity: 0;
+  animation: tz-screen-in 200ms ease-out 300ms forwards;
+}
+
+.tazgo-loader-screen > .tazgo-loader {
+  flex: 1;
+  padding: max(24px, env(safe-area-inset-top, 0px)) 24px max(24px, env(safe-area-inset-bottom, 0px));
+}
+
+@keyframes tz-screen-in {
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tazgo-loader-screen { animation: none; opacity: 1; }
+}

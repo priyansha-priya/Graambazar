@@ -57,7 +57,9 @@ import { AllSectionsMenuModal } from './components/layout/AllSectionsMenuModal';
 // Customer Feature Views
 import { AddressPickerModal, type AddressPickerPurpose } from './features/addresses/AddressPickerModal';
 import { CustomerHome } from './features/verticals/CustomerHome';
-import { LiveOrdersSkeleton, PageSkeleton, PortalPageSkeleton } from './components/feedback/Skeletons';
+import { LiveOrdersSkeleton, PortalPageSkeleton } from './components/feedback/Skeletons';
+import { AdminViewGate } from './features/admin/AdminViewGate';
+import { FullScreenLoader } from './components/feedback/TazgoLoader';
 const CartView = lazy(() => import('./features/cart/CartView').then((module) => ({ default: module.CartView })));
 const CheckoutView = lazy(() => import('./features/checkout/CheckoutView').then((module) => ({ default: module.CheckoutView })));
 const OrderTrackingView = lazy(() => import('./features/orders/OrderTrackingView').then((module) => ({ default: module.OrderTrackingView })));
@@ -640,7 +642,7 @@ function MainMarketplaceApp() {
 
   // A page outside this account's area is never drawn: the effect above is sending it home. Until
   // the account (and a signed-in account's role and stores) is known, no area is drawn either.
-  if (!routeAllowed || (accountKind === 'LOADING' && route.kind !== 'auth')) return <PageSkeleton />;
+  if (!routeAllowed || (accountKind === 'LOADING' && route.kind !== 'auth')) return <FullScreenLoader />;
 
   if (route.kind === 'becomePartner') {
     return (
@@ -951,6 +953,7 @@ function MainMarketplaceApp() {
                 <PortalPageSkeleton />
               ) : (
                 <Suspense fallback={<PortalPageSkeleton />}>
+                <AdminViewGate view={adminView}>
               {adminView === 'DASHBOARD' && (
                 <AdminDashboardView onNavigate={setAdminView} />
               )}
@@ -983,6 +986,7 @@ function MainMarketplaceApp() {
               {adminView === 'ROLES' && <AdminRolesView />}
               {adminView === 'SETTINGS' && <AdminSettingsView />}
               {adminView === 'AUDIT_LOGS' && <AdminAuditLogsView />}
+                </AdminViewGate>
                 </Suspense>
               )}
             </div>
@@ -1203,7 +1207,7 @@ function MainMarketplaceApp() {
 export default function App() {
   return (
     <ThemeProvider>
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<FullScreenLoader />}>
       <AuthProvider>
         <LocationProvider>
           <SellerProvider>

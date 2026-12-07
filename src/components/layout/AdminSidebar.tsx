@@ -30,9 +30,12 @@ import { PortalViewSwitch } from './PortalViewSwitch';
 import { PortalSidebarFrame, SidebarGroupLabel, SidebarItem } from './PortalSidebarFrame';
 import type { UserPortalRole } from '../../routing/routes';
 import { useAdmin } from '../../contexts/AdminContext';
-import { useAdminSellers } from '../../features/admin/queries/useAdminPartners';
+import { useQuery } from '@tanstack/react-query';
+import { adminSellersQuery } from '../../features/admin/queries/adminPartnersQuery';
 import { computeSellerSafetyMetrics, useSafety } from '../../contexts/SafetyContext';
-import { AdminModuleKey } from '../../types/admin';
+import { AdminModuleKey, type MasterSellerRecord } from '../../types/admin';
+
+const NO_SELLERS: MasterSellerRecord[] = [];
 
 export type AdminViewType = AdminModuleKey;
 
@@ -88,8 +91,10 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     pendingPayoutsCount,
     flaggedReviewsCount,
     hasPermission,
+    badgesOn,
   } = useAdmin();
-  const { sellers } = useAdminSellers();
+  // Only feeds the Safety badge, so it loads with the other badge lists, after the open screen.
+  const sellers = useQuery(adminSellersQuery(badgesOn)).data ?? NO_SELLERS;
   const { profiles: safetyProfiles } = useSafety();
 
   // Server safety records (/api/safety/profiles) that need action. The server also lists each
