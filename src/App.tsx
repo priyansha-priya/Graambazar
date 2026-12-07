@@ -483,10 +483,14 @@ function MainMarketplaceApp() {
   // The order just placed: its success screen shows, then the order page opens.
   const [placedOrderNumber, setPlacedOrderNumber] = useState<string | null>(null);
 
+  // One timer: a new toast restarts it, so an older one can't hide the new message early.
+  const toastTimer = useRef<number | undefined>(undefined);
   const showToast = (msg: string, durationMs = 3000) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), durationMs);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToastMessage(null), durationMs);
   };
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   // Back from the email change link (/profile?email=changed, or &error=…): say how it went and
   // tidy the address bar.
