@@ -416,9 +416,9 @@ function MainMarketplaceApp() {
   // Profile keeps the customer tab bar when it was opened from the customer side (or, opened
   // directly, by a guest or customer account); a Partner or Admin gets their own Profile without it.
   const profileReturnPortal = returnTo ? portalOf(parseRoute(returnTo.split(/[?#]/)[0] || '/')) : null;
-  const showProfileTabs = profileReturnPortal
-    ? profileReturnPortal === 'CUSTOMER'
-    : accountKind === 'CUSTOMER' || accountKind === 'GUEST';
+  const showProfileTabs =
+    mayOpen(accountKind, parseRoute('/')) &&
+    (profileReturnPortal ? profileReturnPortal === 'CUSTOMER' : accountKind === 'CUSTOMER' || accountKind === 'GUEST');
 
   // The sidebar's partner entry follows the customer's registration (reloaded on leaving that page).
   const partnerRegistration = usePartnerRegistration(

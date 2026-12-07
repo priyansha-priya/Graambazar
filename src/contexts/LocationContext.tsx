@@ -190,17 +190,21 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       // through the cart check.
       const guest = locationRef.current && !locationRef.current.savedAddressId ? locationRef.current : null;
       const askInstead = Boolean(chosen && guest && guest.pincode !== chosen.pincode);
-      // Without a default address, the pincode this account typed last time comes back.
-      const remembered = !chosen && accountKey ? readStoredLocation(accountKey) : null;
+      // Without a default address, the pincode this account typed last time comes back, unless a
+      // guest pincode (and maybe its cart) is in use for another pincode: then the account chooses.
+      const stored = !chosen && accountKey ? readStoredLocation(accountKey) : null;
+      const remembered = stored && (!guest || guest.pincode === stored.pincode) ? stored : null;
       if (chosen && !askInstead) selectLocation(addressToLocation(chosen));
       else setLocation(askInstead ? null : remembered);
-      setNeedsAddressChoice(askInstead || (!chosen && !remembered && addresses.length > 1));
+      setNeedsAddressChoice(askInstead || (!chosen && !remembered && (addresses.length > 1 || Boolean(stored))));
     } catch (error) {
       if (request !== addressRequest.current) return;
       setAddressError(error instanceof Error ? error.message : 'Unable to load saved addresses.');
       // Without the account's addresses, a location that is not one of them (picked as a guest)
       // must not be used for this account.
-      setLocation((current) => (current?.savedAddressId ? current : null));
+      // The pincode this account typed itself is still its own.
+      const stored = accountKey ? readStoredLocation(accountKey) : null;
+      setLocation((current) => (current?.savedAddressId ? current : stored));
     } finally {
       if (request === addressRequest.current) setAddressesLoading(false);
     }
