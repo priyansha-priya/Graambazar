@@ -79,6 +79,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const root = document.documentElement;
     root.dataset.mode = mode;
     root.classList.toggle('dark', resolvedColorScheme === 'dark');
+    // The status bar follows the scheme in use, also when it differs from the phone's setting.
+    const headerColour = getComputedStyle(root).getPropertyValue('--tz-surface-elevated').trim();
+    if (headerColour) {
+      document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', headerColour));
+    }
   }, [mode, resolvedColorScheme]);
 
   const value = useMemo(

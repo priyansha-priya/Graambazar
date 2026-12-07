@@ -43,6 +43,10 @@ body {
     user-select: none;
     touch-action: manipulation;
   }
+  /* Links: no double-tap zoom wait either (text stays selectable). */
+  a {
+    touch-action: manipulation;
+  }
 }
 
 /* Headings and brand display text use Plus Jakarta Sans; body and UI text use Inter. */
@@ -141,11 +145,16 @@ h3,
 }
 
 .animate-slide-right {
-  animation: slideRight 0.22s ease-out both;
+  animation: slideRight var(--tz-dur-sheet) var(--tz-ease-out) both;
 }
 
 .animate-slide-up {
-  animation: slideUp 0.2s ease-out both;
+  animation: slideUp var(--tz-dur-base) var(--tz-ease-out) both;
+}
+
+/* The cart bar rises in like a sheet, the first time it shows (CartBar). */
+.cart-bar-in {
+  animation: slideUp var(--tz-dur-sheet) var(--tz-ease-out) both;
 }
 
 /* A table wider than its card scrolls sideways inside it: a soft shadow shows on the side that has
@@ -314,7 +323,18 @@ h3,
   animation-fill-mode: both;
 }
 
+/* Quantity steppers: the new number drops in a little, so a tap visibly counted. */
+@keyframes qtyTick {
+  from { opacity: 0.4; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.qty-tick {
+  display: inline-block;
+  animation: qtyTick var(--tz-dur-fast) var(--tz-ease-out);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .qty-tick,
   .order-success-badge,
   .order-success-check,
   .order-success-ring,
@@ -326,6 +346,7 @@ h3,
   .animate-fade-in,
   .animate-slide-right,
   .animate-slide-up,
+  .cart-bar-in,
   .sheet-panel,
   .popover-in,
   .drawer-panel,

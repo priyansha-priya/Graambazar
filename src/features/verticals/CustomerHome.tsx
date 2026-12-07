@@ -101,7 +101,7 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
   }
 
   return (
-    <div className="animate-fade-in text-left">
+    <div className="text-left">
       {/* No side padding here: the app's <main> already gives the page its 16 px edge. */}
       <div className="mx-auto max-w-6xl">
         <VerticalTabs verticals={verticals} activeId={active.id} onSelect={onSelectVertical} />
@@ -145,7 +145,7 @@ const WelcomePanel: React.FC<{
   onChooseLocation: () => void;
   onPickVertical: (id: string) => void;
 }> = ({ verticals, onChooseLocation, onPickVertical }) => (
-  <div className="animate-fade-in mx-auto max-w-3xl space-y-6 pt-2 text-left">
+  <div className="mx-auto max-w-3xl space-y-6 pt-2 text-left">
     <section className="rounded-3xl bg-brand-soft px-5 py-6 sm:px-8 sm:py-8">
       <MapPin className="h-7 w-7 text-brand-ink" aria-hidden="true" />
       <h1 className="mt-3 text-2xl font-extrabold leading-tight text-ink">Where should we deliver?</h1>

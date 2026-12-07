@@ -2,6 +2,7 @@ import React from 'react';
 import { Minus, Package, Plus } from 'lucide-react';
 import { QuickItem } from '../../../types/quick';
 import { formatPrice } from '../../../utils/currency';
+import { TickNumber } from '../../../components/ui/TickNumber';
 
 export const QuickItemStockStatus: React.FC<{ item: QuickItem }> = ({ item }) => (
   <>
@@ -63,7 +64,7 @@ export const QuickQuantityControl: React.FC<{
           <Minus className="h-4 w-4" />
         </button>
         <span aria-live="polite" className="min-w-0 flex-1 text-center tabular-nums">
-          {quantity.toLocaleString('en-IN', { maximumFractionDigits: precision })}
+          <TickNumber value={quantity}>{quantity.toLocaleString('en-IN', { maximumFractionDigits: precision })}</TickNumber>
         </span>
         <button type="button" onClick={onIncrease} disabled={cannotIncrease} aria-label={`Increase ${item.name}`} className={stepButton}>
           <Plus className="h-4 w-4" />

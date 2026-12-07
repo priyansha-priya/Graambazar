@@ -67,7 +67,7 @@ import { AllSectionsMenuModal } from './components/layout/AllSectionsMenuModal';
 // Customer Feature Views
 import { AddressPickerModal, type AddressPickerPurpose } from './features/addresses/AddressPickerModal';
 import { CustomerHome } from './features/verticals/CustomerHome';
-import { PageSkeleton, PortalPageSkeleton } from './components/feedback/Skeletons';
+import { LiveOrdersSkeleton, PageSkeleton, PortalPageSkeleton } from './components/feedback/Skeletons';
 const CartView = lazy(() => import('./features/cart/CartView').then((module) => ({ default: module.CartView })));
 const CheckoutView = lazy(() => import('./features/checkout/CheckoutView').then((module) => ({ default: module.CheckoutView })));
 const OrderTrackingView = lazy(() => import('./features/orders/OrderTrackingView').then((module) => ({ default: module.OrderTrackingView })));
@@ -483,10 +483,14 @@ function MainMarketplaceApp() {
   // The order just placed: its success screen shows, then the order page opens.
   const [placedOrderNumber, setPlacedOrderNumber] = useState<string | null>(null);
 
+  // One timer: a new toast restarts it, so an older one can't hide the new message early.
+  const toastTimer = useRef<number | undefined>(undefined);
   const showToast = (msg: string, durationMs = 3000) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), durationMs);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToastMessage(null), durationMs);
   };
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   // Back from the email change link (/profile?email=changed, or &error=…): say how it went and
   // tidy the address bar.
@@ -1021,7 +1025,7 @@ function MainMarketplaceApp() {
                 ]}
               />
 
-              <Suspense fallback={<PortalPageSkeleton />}>
+              <Suspense fallback={sellerView === 'TERMINAL' ? <LiveOrdersSkeleton /> : <PortalPageSkeleton />}>
               {sellerView === 'DASHBOARD' && (
                 <SellerDashboardView
                   onOpenTerminal={() => setSellerView('TERMINAL')}

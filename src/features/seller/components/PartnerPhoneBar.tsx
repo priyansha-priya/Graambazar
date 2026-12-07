@@ -68,7 +68,7 @@ export const PartnerPhoneBar: React.FC<{
             className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium cursor-pointer disabled:opacity-60"
           >
             <span
-              className={`flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${
+              className={`flex h-5 w-9 items-center rounded-full p-0.5 transition-colors duration-[var(--tz-dur-fast)] ${
                 store.isPaused ? 'bg-line-strong' : 'bg-success-fill'
               }`}
               aria-hidden="true"
