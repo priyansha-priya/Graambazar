@@ -35,6 +35,38 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
 };
 const categoryIcon = (name?: string): LucideIcon => (name && CATEGORY_ICONS[name]) || Package;
 
+/** Photo per quick category id (public/categories: 256 px WebP for phones, 512 px PNG from 768 px). */
+const CATEGORY_IMAGES: Record<string, string> = {
+  cat_groc_atta: 'atta_rice_grains',
+  cat_groc_dal: 'dal_pulses',
+  cat_groc_oil: 'oils_ghee',
+  'qc-masala-salt-sugar': 'masala_salt_sugar',
+  'qc-fresh-vegetables': 'fresh_vegetables',
+  'qc-fresh-fruits': 'fresh_fruits',
+  'qc-milk-curd-paneer': 'milk_curd_paneer',
+  'qc-bread-eggs': 'bread_eggs',
+  'qc-biscuits-namkeen': 'biscuits_chips_snacks',
+  'qc-tea-coffee-drinks': 'tea_coffee_cold_drinks',
+  'qc-bath-body': 'bath_hair_care',
+  'qc-oral-care': 'oral_care',
+  'qc-cleaning': 'cleaning_laundry',
+  cat_elec_fans: 'fans_lighting',
+  'qc-batteries': 'batteries_chargers',
+};
+
+/** The category's photo, or its icon for a category that has no photo yet. The first rows load at once. */
+const CategoryTileArt: React.FC<{ id: string; icon?: string; eager: boolean }> = ({ id, icon, eager }) => {
+  const image = CATEGORY_IMAGES[id];
+  if (!image) {
+    const Icon = categoryIcon(icon);
+    return <Icon className="h-7 w-7" aria-hidden="true"/>;
+  }
+  return <picture className="h-full w-full">
+    <source media="(min-width: 768px)" srcSet={`/categories/desktop/${image}.png`} type="image/png"/>
+    <img src={`/categories/mobile/${image}.webp`} alt="" width={256} height={256} loading={eager ? 'eager' : 'lazy'} decoding="async" className="h-full w-full object-cover"/>
+  </picture>;
+};
+
 export const QuickCommerceView: React.FC<{ vertical: CartVertical; page: HomePage; onChooseLocation: () => void }> = ({ vertical, page, onChooseLocation }) => {
   const { location } = useLocation();
   const navigate = useNavigate();
@@ -277,11 +309,10 @@ export const QuickCommerceView: React.FC<{ vertical: CartVertical; page: HomePag
         {categories.length > 0 && <section aria-labelledby="quick-categories">
           <h2 id="quick-categories" className="text-lg font-bold">Shop by category</h2>
           <ul className="mt-2 grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-6 lg:grid-cols-8">
-            {categories.map((category) => {
-              const Icon = categoryIcon(category.icon);
+            {categories.map((category, index) => {
               return <li key={category.id}>
                 <button type="button" onClick={() => navigate(quickCategoryPath(vertical.id, category.id))} className="group flex w-full flex-col items-center gap-1.5 text-center cursor-pointer">
-                  <span className="flex aspect-square w-full items-center justify-center rounded-2xl bg-brand-soft text-brand-ink transition-[scale] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] group-active:scale-[0.96]"><Icon className="h-7 w-7" aria-hidden="true"/></span>
+                  <span className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl bg-brand-soft text-brand-ink transition-[scale] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] group-active:scale-[0.96]"><CategoryTileArt id={category.id} icon={category.icon} eager={index < 8}/></span>
                   <span className="line-clamp-2 text-xs font-medium leading-tight text-ink">{category.name}</span>
                 </button>
               </li>;
