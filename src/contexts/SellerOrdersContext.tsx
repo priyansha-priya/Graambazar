@@ -136,22 +136,30 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const hasOrders = !!currentStoreId && ordersQuery.data !== undefined;
   const { refetch: refetchOrders, dataUpdatedAt } = ordersQuery;
 
-  // Beep when a NEW order shows up that this store's list didn't have before. The first list for
-  // a store only records what is there.
-  const seenNew = useRef<{ storeId: string | null; numbers: Set<string> }>({ storeId: null, numbers: new Set() });
+  // Beep when a NEW order shows up that this store's list didn't have before. After a store is
+  // chosen, the first list fetched from then on only records what is there; a cached list from an
+  // earlier visit is skipped, so switching back to a store never beeps for orders that came in meanwhile.
+  const seenNew = useRef<{ storeId: string | null; since: number; numbers: Set<string> | null }>({
+    storeId: null,
+    since: 0,
+    numbers: null,
+  });
   const buzzerRef = useRef(isBuzzerEnabled);
   buzzerRef.current = isBuzzerEnabled;
   useEffect(() => {
-    if (!currentStoreId || !ordersQuery.data) return;
+    if (!currentStoreId) return;
+    let seen = seenNew.current;
+    if (seen.storeId !== currentStoreId) seen = seenNew.current = { storeId: currentStoreId, since: Date.now(), numbers: null };
+    if (!ordersQuery.data || dataUpdatedAt < seen.since) return;
     const newNumbers = ordersQuery.data.filter((o) => sellerOrderGroup(o.status) === 'NEW').map((o) => o.orderNumber);
-    const seen = seenNew.current;
-    if (seen.storeId === currentStoreId) {
-      if (buzzerRef.current && newNumbers.some((n) => !seen.numbers.has(n))) playNewOrderSound();
-      newNumbers.forEach((n) => seen.numbers.add(n));
-    } else {
-      seenNew.current = { storeId: currentStoreId, numbers: new Set(newNumbers) };
+    if (!seen.numbers) {
+      seen.numbers = new Set(newNumbers);
+      return;
     }
-  }, [currentStoreId, ordersQuery.data]);
+    const known = seen.numbers;
+    if (buzzerRef.current && newNumbers.some((n) => !known.has(n))) playNewOrderSound();
+    newNumbers.forEach((n) => known.add(n));
+  }, [currentStoreId, ordersQuery.data, dataUpdatedAt]);
 
   const refresh = useCallback(async () => {
     if (currentStoreId) await refetchOrders();
@@ -188,7 +196,9 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
         if (!d.status) throw new Error('Unable to change the store status.');
         return d.status;
       }),
-    onSuccess: ({ isPaused }, { storeId: id }) => {
+    onSuccess: async ({ isPaused }, { storeId: id }) => {
+      // A store-list refresh that started before the pause must not overwrite it.
+      await queryClient.cancelQueries({ queryKey: storesKey });
       queryClient.setQueryData<ManagedStore[]>(storesKey, (prev) => prev?.map((s) => (s.id === id ? { ...s, isPaused } : s)));
     },
   });
@@ -201,7 +211,10 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
     [currentStoreId, pauseAsync]
   );
 
-  const error = currentStoreId && ordersQuery.error ? ordersQuery.error.message : '';
+  // A store with no list yet is loading while a fetch runs, even if its last attempt failed (a
+  // switch back to it shows the skeleton, not the old error).
+  const ordersLoading = !!currentStoreId && !ordersQuery.data && (ordersQuery.isPending || ordersQuery.isFetching);
+  const error = currentStoreId && ordersQuery.error && !ordersLoading ? ordersQuery.error.message : '';
   const value = useMemo<SellerOrdersContextType>(
     () => ({
       stores,
@@ -210,7 +223,7 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
       store,
       selectStore,
       orders,
-      ordersLoading: !!currentStoreId && ordersQuery.isPending,
+      ordersLoading,
       ordersStoreId: hasOrders ? currentStoreId : null,
       error,
       lastUpdated: hasOrders && dataUpdatedAt ? new Date(dataUpdatedAt) : null,
@@ -220,7 +233,7 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
       setPaused,
       pausing,
     }),
-    [stores, storesLoading, reloadStores, store, selectStore, orders, currentStoreId, ordersQuery.isPending, hasOrders, error, dataUpdatedAt, refresh, act, setPaused, pausing]
+    [stores, storesLoading, reloadStores, store, selectStore, orders, currentStoreId, ordersLoading, hasOrders, error, dataUpdatedAt, refresh, act, setPaused, pausing]
   );
 
   return <SellerOrdersContext.Provider value={value}>{children}</SellerOrdersContext.Provider>;
