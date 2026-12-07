@@ -15,7 +15,13 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { useQueries, type UseQueryOptions } from '@tanstack/react-query';
 import { useAdmin } from '../../../contexts/AdminContext';
+import { adminCoverageQuery } from '../queries/adminOpsQuery';
+import { adminCustomersQuery } from '../queries/adminCustomersQuery';
+import { adminSellersQuery } from '../queries/adminPartnersQuery';
+import { adminProductsQuery } from '../queries/adminProductsQuery';
+import { adminOrdersQuery } from '../queries/adminOrdersQuery';
 import { useAdminCoverage } from '../queries/useAdminOps';
 import { useAdminCustomers } from '../queries/useAdminCustomers';
 import { useAdminSellers } from '../queries/useAdminPartners';
@@ -205,6 +211,14 @@ const QuickSearchDialog: React.FC<{ onClose: () => void; onSelectView: (view: Ad
   const { sellers } = useAdminSellers();
   const { products } = useAdminProducts();
   const { adminOrders: orders } = useAdminOrders();
+  // The hooks above give empty lists while loading or after a failure; say so instead of "no results".
+  const { loading, failed } = useQueries({
+    queries: [adminCoverageQuery(true), adminCustomersQuery(true), adminSellersQuery(true), adminProductsQuery(true), adminOrdersQuery(true)] as UseQueryOptions[],
+    combine: (results) => ({
+      loading: results.some((q) => q.isPending),
+      failed: results.some((q) => q.data === undefined && q.isError),
+    }),
+  });
   const [query, setQuery] = useState('');
 
   useEffect(() => lockBodyScroll(), []);
@@ -215,7 +229,7 @@ const QuickSearchDialog: React.FC<{ onClose: () => void; onSelectView: (view: Ad
 
     if (!q) {
       const quickJumps: QuickResult[] = [
-        { id: 'nav_customers', category: 'Quick Jump', title: 'Customers Management', subtitle: `${customers.length} registered customers`, targetView: 'CUSTOMERS' },
+        { id: 'nav_customers', category: 'Quick Jump', title: 'Customers Management', subtitle: loading ? 'Customer list' : `${customers.length} registered customers`, targetView: 'CUSTOMERS' },
         { id: 'nav_payouts', category: 'Quick Jump', title: 'Payments & Partner Payouts', subtitle: `${pendingPayoutsCount} pending settlement batches`, targetView: 'PAYOUTS' },
         { id: 'nav_analytics', category: 'Quick Jump', title: 'Reports & Analytics', subtitle: 'GMV trends, payment mix & city growth', targetView: 'ANALYTICS' },
         { id: 'nav_banners', category: 'Quick Jump', title: 'Home Banners & CMS', subtitle: 'Manage hero promos, featured shops & policies', targetView: 'CMS_BANNERS' },
@@ -284,7 +298,7 @@ const QuickSearchDialog: React.FC<{ onClose: () => void; onSelectView: (view: Ad
     });
 
     return results.filter((r) => hasPermission(r.targetView, 'view')).slice(0, 10);
-  }, [query, sellers, customers, orders, products, serviceAreas, pendingPayoutsCount, hasPermission]);
+  }, [query, sellers, customers, orders, products, serviceAreas, pendingPayoutsCount, hasPermission, loading]);
 
   return (
     <>
@@ -322,8 +336,12 @@ const QuickSearchDialog: React.FC<{ onClose: () => void; onSelectView: (view: Ad
 
               <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain modal-scroll p-2 space-y-1">
                 {searchResults.length === 0 ? (
-                  <p className="p-6 text-xs text-center text-ink-muted">
-                    No matching partners, customers, orders, or products found for &ldquo;{query}&rdquo;.
+                  <p className="p-6 text-xs text-center text-ink-muted" role="status">
+                    {loading
+                      ? 'Loading partners, customers, orders and products…'
+                      : failed
+                        ? 'Some lists could not be loaded, so results may be missing. Close search and try again.'
+                        : <>No matching partners, customers, orders, or products found for &ldquo;{query}&rdquo;.</>}
                   </p>
                 ) : (
                   searchResults.map((res) => (
