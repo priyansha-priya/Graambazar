@@ -3,8 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { queryOptions, useQueries, useQuery, useQueryClient, type QueryKey, type UseQueryResult } from '@tanstack/react-query';
 import { getTrainingModulesForTrack } from '../constants/safetyData';
+import { apiGet, apiSend } from '../lib/api';
+import { queryKeys } from '../lib/queryKeys';
 import {
   AdminInspectionAudit,
   CertificationBadgeLevel,
@@ -153,81 +156,108 @@ interface SafetyContextValue {
   toggleSafetySuspension: (sellerId: string, suspend: boolean, reason?: string) => Promise<boolean>;
 }
 
+type Profiles = Record<string, SellerSafetyProfile>;
+const NO_PROFILES: Profiles = {};
+
+/**
+ * Safety profiles: the public list (`GET /api/catalog/safety-profiles`, every store, no inspection
+ * remarks) and, when signed in, the full profiles the account may see (`GET /api/safety/profiles`:
+ * an admin gets every store, a partner its own, a customer none) on top of it.
+ */
+const safetyProfilesQuery = (uid: string | null) =>
+  queryOptions({
+    queryKey: (uid ? queryKeys.safetyProfiles(uid) : queryKeys.publicSafetyProfiles) as QueryKey,
+    queryFn: async (): Promise<Profiles> => {
+      const load = (url: string) => apiGet<{ profiles?: Profiles }>(url, 'Unable to load safety profiles.').then((d) => d.profiles ?? {});
+      if (!uid) return load('/api/catalog/safety-profiles');
+      const [publicProfiles, fullProfiles] = await Promise.all([
+        load('/api/catalog/safety-profiles'),
+        load('/api/safety/profiles').catch((): Profiles => ({})), // e.g. 403 until the phone is verified
+      ]);
+      return { ...publicProfiles, ...fullProfiles };
+    },
+  });
+
+/** A store's checklist and exam questions (`GET /api/safety/sellers/:sellerCode/assessment`). */
+const safetyAssessmentQuery = (uid: string, sellerId: string) =>
+  queryOptions({
+    queryKey: queryKeys.safetyAssessment(uid, sellerId),
+    queryFn: () =>
+      apiGet<{ assessment?: SafetyAssessment }>(`/api/safety/sellers/${encodeURIComponent(sellerId)}/assessment`).then((d) => {
+        if (!d.assessment) throw new Error('No assessment');
+        return d.assessment;
+      }),
+    // Questions and checklist items change only with a deploy.
+    staleTime: Infinity,
+  });
+
+const assessmentData = (results: UseQueryResult<SafetyAssessment>[]) => results.map((r) => r.data);
+
 const SafetyContext = createContext<SafetyContextValue | undefined>(undefined);
 
 export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { authUser, getAuthHeaders } = useAuth();
+  const { authUser } = useAuth();
   const { allSellers } = useSeller();
-  const [profiles, setProfiles] = useState<Record<string, SellerSafetyProfile>>({});
-  const [assessments, setAssessments] = useState<Record<string, SafetyAssessment>>({});
+  const queryClient = useQueryClient();
+  const uid = authUser?.uid ?? null;
+  const profiles = useQuery(safetyProfilesQuery(uid)).data ?? NO_PROFILES;
+  const profilesKey = useMemo(() => safetyProfilesQuery(uid).queryKey, [uid]);
 
-  const safetyRequest = useCallback(
-    async <T,>(url: string, init: RequestInit): Promise<T | null> => {
+  /** Puts a profile for one store into the cached list. */
+  const putProfile = useCallback(
+    (sellerId: string, profile: SellerSafetyProfile) =>
+      queryClient.setQueryData<Profiles>(profilesKey, (prev) => ({ ...(prev ?? {}), [sellerId]: profile })),
+    [queryClient, profilesKey]
+  );
+
+  // Stores whose assessment this account asked for (client state); the assessments themselves are
+  // cached queries. A different account starts with none.
+  const [asked, setAsked] = useState<{ uid: string | null; ids: string[] }>({ uid: null, ids: [] });
+  const assessmentIds = useMemo(() => (asked.uid === uid ? asked.ids : []), [asked, uid]);
+  const assessmentList = useQueries({
+    queries: uid ? assessmentIds.map((id) => safetyAssessmentQuery(uid, id)) : [],
+    combine: assessmentData,
+  });
+  const assessments = useMemo(() => {
+    const map: Record<string, SafetyAssessment> = {};
+    assessmentList.forEach((a, i) => {
+      if (a) map[assessmentIds[i]] = a;
+    });
+    return map;
+  }, [assessmentList, assessmentIds]);
+
+  const loadAssessment = useCallback(
+    async (sellerId: string) => {
+      if (!uid) return null;
+      setAsked((prev) => {
+        const ids = prev.uid === uid ? prev.ids : [];
+        return ids.includes(sellerId) ? { uid, ids } : { uid, ids: [...ids, sellerId] };
+      });
+      // A retry after a failure fetches again; a loaded assessment comes from the cache.
+      return queryClient.fetchQuery(safetyAssessmentQuery(uid, sellerId)).catch(() => null);
+    },
+    [queryClient, uid]
+  );
+
+  /** A safety write: the server's `profile` replaces the store's cached one. Null when refused. */
+  const safetyWrite = useCallback(
+    async <T extends { profile?: SellerSafetyProfile }>(sellerId: string, url: string, method: 'POST' | 'PATCH', body: unknown): Promise<T | null> => {
       try {
-        const headers = await getAuthHeaders();
-        if (!headers) return null;
-        const res = await fetch(url, {
-          ...init,
-          headers: {
-            ...headers,
-            ...(init.headers || {}),
-          },
-        });
-        if (!res.ok) return null;
-        return (await res.json()) as T;
-      } catch (error) {
-        console.error(`Safety API request failed (${url}):`, error);
+        const result = await apiSend<T>(url, method, body);
+        if (!result.profile) return null;
+        // With no list loaded yet, a write must not become the whole list: load it instead.
+        if (queryClient.getQueryData(profilesKey) === undefined) void queryClient.invalidateQueries({ queryKey: profilesKey });
+        else {
+          await queryClient.cancelQueries({ queryKey: profilesKey });
+          putProfile(sellerId, result.profile);
+        }
+        return result;
+      } catch {
         return null;
       }
     },
-    [getAuthHeaders]
+    [queryClient, putProfile, profilesKey]
   );
-
-  const hydrateSafetyProfiles = useCallback(async () => {
-    try {
-      if (authUser) {
-        const headers = await getAuthHeaders();
-        if (headers) {
-          const authRes = await fetch('/api/safety/profiles', { headers });
-          if (authRes.ok) {
-            const data = (await authRes.json()) as {
-              profiles?: Record<string, SellerSafetyProfile>;
-            };
-            if (data.profiles) {
-              setProfiles(data.profiles);
-              return;
-            }
-          }
-        }
-      }
-
-      const publicRes = await fetch('/api/catalog/safety-profiles');
-      if (publicRes.ok) {
-        const data = (await publicRes.json()) as {
-          profiles?: Record<string, SellerSafetyProfile>;
-        };
-        if (data.profiles) {
-          setProfiles(data.profiles);
-        }
-      }
-    } catch (error) {
-      console.error('Failed to hydrate safety profiles from PostgreSQL:', error);
-    }
-  }, [authUser, getAuthHeaders]);
-
-  const loadAssessment = useCallback(async (sellerId: string) => {
-    const result = await safetyRequest<{ assessment?: SafetyAssessment }>(
-      `/api/safety/sellers/${encodeURIComponent(sellerId)}/assessment`,
-      { method: 'GET' }
-    );
-    if (!result?.assessment) return null;
-    setAssessments((previous) => ({ ...previous, [sellerId]: result.assessment! }));
-    return result.assessment;
-  }, [safetyRequest]);
-
-  useEffect(() => {
-    void hydrateSafetyProfiles();
-  }, [hydrateSafetyProfiles]);
 
   const getSellerProfile = useCallback(
     (sellerId: string): SellerSafetyProfile => {
@@ -253,90 +283,30 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [getSellerProfile]
   );
 
-  const toggleModuleCompletion = useCallback(
-    (sellerId: string, moduleId: string) => {
-      const track = resolveSellerTrack(sellerId, allSellers);
-      setProfiles((prev) => {
-        const current = prev[sellerId] ?? {
-          sellerId,
-          track,
-          completedModuleIds: [],
-          checklistSubmissions: [],
-          examAttempts: [],
-          inspections: [],
-          retrainingRequired: false,
-          suspendedForSafety: false,
-        };
-        const exists = current.completedModuleIds.includes(moduleId);
-        const nextModules = exists
-          ? current.completedModuleIds.filter((id) => id !== moduleId)
-          : [...current.completedModuleIds, moduleId];
-        return {
-          ...prev,
-          [sellerId]: {
+  /** Shows the module change at once; the server's profile replaces it, or the list reloads. */
+  const sendModule = useCallback(
+    (sellerId: string, moduleId: string, action: 'toggle' | 'complete') => {
+      void (async () => {
+        // Before the list has loaded, just send it (safetyWrite then loads the list).
+        if (queryClient.getQueryData(profilesKey) !== undefined) {
+          // A refresh on its way must not overwrite the change shown below.
+          await queryClient.cancelQueries({ queryKey: profilesKey });
+          const current = queryClient.getQueryData<Profiles>(profilesKey)?.[sellerId] ?? getSellerProfile(sellerId);
+          const done = current.completedModuleIds.includes(moduleId);
+          if (action === 'complete' && done) return;
+          putProfile(sellerId, {
             ...current,
-            completedModuleIds: nextModules,
-          },
-        };
-      });
-
-      void safetyRequest<{ profile?: SellerSafetyProfile }>(
-        `/api/safety/sellers/${encodeURIComponent(sellerId)}/modules`,
-        {
-          method: 'PATCH',
-          body: JSON.stringify({ moduleId, action: 'toggle' }),
+            completedModuleIds: done ? current.completedModuleIds.filter((id) => id !== moduleId) : [...current.completedModuleIds, moduleId],
+          });
         }
-      ).then((res) => {
-        if (res?.profile) {
-          setProfiles((prev) => ({ ...prev, [sellerId]: res.profile! }));
-        } else {
-          void hydrateSafetyProfiles();
-        }
-      });
+        const saved = await safetyWrite(sellerId, `/api/safety/sellers/${encodeURIComponent(sellerId)}/modules`, 'PATCH', { moduleId, action });
+        if (!saved) void queryClient.invalidateQueries({ queryKey: profilesKey });
+      })();
     },
-    [allSellers, safetyRequest, hydrateSafetyProfiles]
+    [getSellerProfile, putProfile, safetyWrite, queryClient, profilesKey]
   );
-
-  const markModuleCompleted = useCallback(
-    (sellerId: string, moduleId: string) => {
-      const track = resolveSellerTrack(sellerId, allSellers);
-      setProfiles((prev) => {
-        const current = prev[sellerId] ?? {
-          sellerId,
-          track,
-          completedModuleIds: [],
-          checklistSubmissions: [],
-          examAttempts: [],
-          inspections: [],
-          retrainingRequired: false,
-          suspendedForSafety: false,
-        };
-        if (current.completedModuleIds.includes(moduleId)) return prev;
-        return {
-          ...prev,
-          [sellerId]: {
-            ...current,
-            completedModuleIds: [...current.completedModuleIds, moduleId],
-          },
-        };
-      });
-
-      void safetyRequest<{ profile?: SellerSafetyProfile }>(
-        `/api/safety/sellers/${encodeURIComponent(sellerId)}/modules`,
-        {
-          method: 'PATCH',
-          body: JSON.stringify({ moduleId, action: 'complete' }),
-        }
-      ).then((res) => {
-        if (res?.profile) {
-          setProfiles((prev) => ({ ...prev, [sellerId]: res.profile! }));
-        } else {
-          void hydrateSafetyProfiles();
-        }
-      });
-    },
-    [allSellers, safetyRequest, hydrateSafetyProfiles]
-  );
+  const toggleModuleCompletion = useCallback((sellerId: string, moduleId: string) => sendModule(sellerId, moduleId, 'toggle'), [sendModule]);
+  const markModuleCompleted = useCallback((sellerId: string, moduleId: string) => sendModule(sellerId, moduleId, 'complete'), [sendModule]);
 
   const submitDailyChecklist = useCallback(
     async (
@@ -344,18 +314,15 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       checkedItemIds: string[],
       notes?: string
     ): Promise<DailyChecklistSubmission | null> => {
-      const result = await safetyRequest<{ profile?: SellerSafetyProfile; submission?: DailyChecklistSubmission }>(
+      const result = await safetyWrite<{ profile?: SellerSafetyProfile; submission?: DailyChecklistSubmission }>(
+        sellerId,
         `/api/safety/sellers/${encodeURIComponent(sellerId)}/checklists`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ checkedItemIds, notes: notes?.trim() || undefined }),
-        }
+        'POST',
+        { checkedItemIds, notes: notes?.trim() || undefined }
       );
-      if (!result?.profile || !result.submission) return null;
-      setProfiles((prev) => ({ ...prev, [sellerId]: result.profile! }));
-      return result.submission;
+      return result?.submission ?? null;
     },
-    [safetyRequest]
+    [safetyWrite]
   );
 
   const submitExamAttempt = useCallback(
@@ -364,18 +331,16 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       answers: Record<string, number>,
       timeTakenSeconds: number
     ): Promise<{ attempt: SafetyExamAttempt; review: ExamReview } | null> => {
-      const result = await safetyRequest<{ profile?: SellerSafetyProfile; attempt?: SafetyExamAttempt; review?: ExamReview }>(
+      const result = await safetyWrite<{ profile?: SellerSafetyProfile; attempt?: SafetyExamAttempt; review?: ExamReview }>(
+        sellerId,
         `/api/safety/sellers/${encodeURIComponent(sellerId)}/exams`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ answers, timeTakenSeconds }),
-        }
+        'POST',
+        { answers, timeTakenSeconds }
       );
-      if (!result?.profile || !result.attempt || !result.review) return null;
-      setProfiles((prev) => ({ ...prev, [sellerId]: result.profile! }));
+      if (!result?.attempt || !result.review) return null;
       return { attempt: result.attempt, review: result.review };
     },
-    [safetyRequest]
+    [safetyWrite]
   );
 
   const recordAdminInspection = useCallback(
@@ -387,66 +352,39 @@ export const SafetyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       remarks: string,
       findings: string[]
     ): Promise<AdminInspectionAudit | null> => {
-      const result = await safetyRequest<{ profile?: SellerSafetyProfile; audit?: AdminInspectionAudit }>(
+      const result = await safetyWrite<{ profile?: SellerSafetyProfile; audit?: AdminInspectionAudit }>(
+        sellerId,
         `/api/admin/safety/sellers/${encodeURIComponent(sellerId)}/inspections`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ inspectorName, scorePercent, outcome, remarks, findings }),
-        }
+        'POST',
+        { inspectorName, scorePercent, outcome, remarks, findings }
       );
-      if (!result?.profile || !result.audit) return null;
-      setProfiles((prev) => ({ ...prev, [sellerId]: result.profile! }));
-      return result.audit;
+      return result?.audit ?? null;
     },
-    [safetyRequest]
+    [safetyWrite]
   );
 
   const assignRetraining = useCallback(
     async (sellerId: string, reason: string) => {
-      const result = await safetyRequest<{ profile?: SellerSafetyProfile }>(
-        `/api/admin/safety/sellers/${encodeURIComponent(sellerId)}/retraining`,
-        {
-          method: 'PATCH',
-          body: JSON.stringify({ required: true, reason }),
-        }
-      );
-      if (!result?.profile) return false;
-      setProfiles((prev) => ({ ...prev, [sellerId]: result.profile! }));
-      return true;
+      const url = `/api/admin/safety/sellers/${encodeURIComponent(sellerId)}/retraining`;
+      return (await safetyWrite(sellerId, url, 'PATCH', { required: true, reason })) !== null;
     },
-    [safetyRequest]
+    [safetyWrite]
   );
 
   const clearRetraining = useCallback(
     async (sellerId: string) => {
-      const result = await safetyRequest<{ profile?: SellerSafetyProfile }>(
-        `/api/admin/safety/sellers/${encodeURIComponent(sellerId)}/retraining`,
-        {
-          method: 'PATCH',
-          body: JSON.stringify({ required: false }),
-        }
-      );
-      if (!result?.profile) return false;
-      setProfiles((prev) => ({ ...prev, [sellerId]: result.profile! }));
-      return true;
+      const url = `/api/admin/safety/sellers/${encodeURIComponent(sellerId)}/retraining`;
+      return (await safetyWrite(sellerId, url, 'PATCH', { required: false })) !== null;
     },
-    [safetyRequest]
+    [safetyWrite]
   );
 
   const toggleSafetySuspension = useCallback(
     async (sellerId: string, suspend: boolean, reason?: string) => {
-      const result = await safetyRequest<{ profile?: SellerSafetyProfile }>(
-        `/api/admin/safety/sellers/${encodeURIComponent(sellerId)}/suspension`,
-        {
-          method: 'PATCH',
-          body: JSON.stringify({ suspended: suspend, reason }),
-        }
-      );
-      if (!result?.profile) return false;
-      setProfiles((prev) => ({ ...prev, [sellerId]: result.profile! }));
-      return true;
+      const url = `/api/admin/safety/sellers/${encodeURIComponent(sellerId)}/suspension`;
+      return (await safetyWrite(sellerId, url, 'PATCH', { suspended: suspend, reason })) !== null;
     },
-    [safetyRequest]
+    [safetyWrite]
   );
 
   const value = useMemo<SafetyContextValue>(
