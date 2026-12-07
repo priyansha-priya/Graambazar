@@ -26,6 +26,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useCatalogMasters } from './queries/useCatalogMasters';
 import { useAdminFinance } from './queries/useAdminFinance';
 import { useAdminSellers } from './queries/useAdminPartners';
 import { useAdminOrders } from './queries/useAdminOrders';
@@ -95,10 +96,10 @@ const formatShortDate = (iso?: string): string => {
 
 export const AdminSellerDirectoryView: React.FC = () => {
   const {
-    verticalConfigs,
     serviceAreas,
     hasPermission,
   } = useAdmin();
+  const { verticalConfigs } = useCatalogMasters();
   const { payouts, refundLedger } = useAdminFinance();
   const { sellers, updateSellerStatus, requestSellerKycChanges } = useAdminSellers();
   const { adminOrders: orders } = useAdminOrders();

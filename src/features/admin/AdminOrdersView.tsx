@@ -24,6 +24,7 @@ import {
   ProcessOrderRefundPayload,
 } from '../../contexts/OrderContext';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useCatalogMasters } from './queries/useCatalogMasters';
 import { useAdminOrders } from './queries/useAdminOrders';
 import { Order, PaymentMethod, PaymentStatus } from '../../types/order';
 import { Button } from '../../components/ui/Button';
@@ -64,11 +65,11 @@ const ADMIN_ORDER_ACTIONS: WorkflowStatusKey[] = ['cancelled', 'returned', 'refu
 
 export const AdminOrdersView: React.FC = () => {
   const {
-    verticalConfigs,
     platformSettings,
     hasPermission,
     currentAdmin,
   } = useAdmin();
+  const { verticalConfigs } = useCatalogMasters();
   const { adminOrders, adminCancelOrder, recordOrderReturn, processOrderRefund } = useAdminOrders();
 
   // Every platform order from GET /api/admin/orders, newest first.

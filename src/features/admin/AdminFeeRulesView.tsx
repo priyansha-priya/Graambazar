@@ -14,6 +14,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useCatalogMasters } from './queries/useCatalogMasters';
 import { useAdminFinance } from './queries/useAdminFinance';
 import { FeeRuleRecord } from '../../types/admin';
 import { Button } from '../../components/ui/Button';
@@ -29,10 +30,10 @@ import { PageHeader } from '../../components/layout/PageHeader';
 
 export const AdminFeeRulesView: React.FC = () => {
   const {
-    verticalConfigs,
     hasPermission,
     lastApiError,
   } = useAdmin();
+  const { verticalConfigs } = useCatalogMasters();
   const { feeRules, togglePilotShadowMode, createFeeRule, updateFeeRule, deprecateFeeRule } = useAdminFinance();
 
   const canManage = hasPermission('FEE_RULES', 'manage');

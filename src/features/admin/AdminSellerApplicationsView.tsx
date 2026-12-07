@@ -18,6 +18,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useCatalogMasters } from './queries/useCatalogMasters';
 import { useAdminApplications } from './queries/useAdminPartners';
 import { SellerApplication, ApplicationStatus, KycDocCode } from '../../types/admin';
 import { Button } from '../../components/ui/Button';
@@ -62,10 +63,10 @@ const DOC_LABELS: Record<KycDocCode, string> = {
 
 export const AdminSellerApplicationsView: React.FC = () => {
   const {
-    verticalConfigs,
     lastApiError,
     hasPermission,
   } = useAdmin();
+  const { verticalConfigs } = useCatalogMasters();
   const { applications, reviewApplication, refreshApplications, toggleApplicationDocVerified, rejectApplicationDoc, getApplicationDocumentLink, saveApplicationAssistNotes } = useAdminApplications();
 
   const canApprove = hasPermission('APPLICATIONS', 'approve');

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { LogIn, Package, Pencil, Plus, Search, Store, X } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useAdmin } from '../../../contexts/AdminContext';
+import { useCatalogMasters } from '../../admin/queries/useCatalogMasters';
 import { useSellerOrders } from '../../../contexts/SellerOrdersContext';
 import { Button } from '../../../components/ui/Button';
 import { OrderListSkeleton } from '../../../components/feedback/Skeletons';
@@ -34,7 +35,7 @@ export const stockUnit = (product: StoreProduct) => (product.listing ? 'packs' :
 export const SellerStoreProductsView: React.FC<{ mode: Mode; onRequireAuth?: () => void }> = ({ mode, onRequireAuth }) => {
   const { authUser, authLoading } = useAuth();
   const { store, storesLoading } = useSellerOrders();
-  const { categories } = useAdmin();
+  const { categories } = useCatalogMasters();
   const { products, loading, error, reload, update, setStock, toggleAvailability, create, addFromCatalog } = useStoreProducts(store);
   const [search, setSearch] = useState('');
   const [approval, setApproval] = useState<ApprovalFilter>('ALL');

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useAdmin } from '../../../contexts/AdminContext';
+import { useCatalogMasters } from '../../admin/queries/useCatalogMasters';
 import { Modal } from '../../../components/ui/Modal';
 import { Button } from '../../../components/ui/Button';
 import { formatINR } from '../../../utils/currency';
@@ -157,7 +158,7 @@ export const AddProductDialog: React.FC<{
   onClose: () => void;
   onCreate: (product: NewProduct) => Promise<void>;
 }> = ({ verticals, onClose, onCreate }) => {
-  const { categories, units } = useAdmin();
+  const { categories, units } = useCatalogMasters();
   const [form, setForm] = useState({
     vertical: verticals[0] ?? '',
     categoryId: '',
@@ -310,7 +311,7 @@ export const AddFromCatalogDialog: React.FC<{
   onClose: () => void;
   onAdd: (input: { catalogItemId: string; pricePaise: number; mrpPaise?: number; stockQuantity: number; maxQtyPerOrder?: number }) => Promise<void>;
 }> = ({ listedCatalogItemIds, onClose, onAdd }) => {
-  const { variantMasters } = useAdmin();
+  const { variantMasters } = useCatalogMasters();
   const [search, setSearch] = useState('');
   const [chosenId, setChosenId] = useState('');
   const [form, setForm] = useState({ price: '', mrp: '', stock: '', maxQty: '' });

@@ -15,4 +15,7 @@ export const queryKeys = {
   adminApplications: ['admin', 'applications'] as const,
   adminCustomers: ['admin', 'customers'] as const,
   adminFinance: ['admin', 'finance'] as const,
+  /** Public catalog masters (read by admin and partner screens). */
+  catalogMasters: ['catalog', 'masters'] as const,
+  catalogCategories: ['catalog', 'categories'] as const,
 };

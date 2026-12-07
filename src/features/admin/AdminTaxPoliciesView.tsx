@@ -8,6 +8,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useCatalogMasters } from './queries/useCatalogMasters';
 import { useAdminFinance } from './queries/useAdminFinance';
 import { CancellationPolicyRuleRecord, TaxSlabRecord } from '../../types/admin';
 import { Tabs } from '../../components/ui/Tabs';
@@ -22,10 +23,10 @@ import { PageHeader } from '../../components/layout/PageHeader';
 
 export const AdminTaxPoliciesView: React.FC = () => {
   const {
-    verticalConfigs,
     hasPermission,
     lastApiError,
   } = useAdmin();
+  const { verticalConfigs } = useCatalogMasters();
   const { taxSlabs, addTaxSlab, updateTaxSlab, toggleTaxSlabStatus, deleteTaxSlab, cancellationRules, addCancellationRule, updateCancellationRule, toggleCancellationRuleStatus, deleteCancellationRule } = useAdminFinance();
 
   const canManage = hasPermission('POLICIES_TAX', 'manage');

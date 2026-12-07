@@ -9,6 +9,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useCatalogMasters } from './queries/useCatalogMasters';
 import { useAdminSellers } from './queries/useAdminPartners';
 import { CmsBannerRecord, CmsPolicyPageRecord } from '../../types/admin';
 import { Tabs } from '../../components/ui/Tabs';
@@ -37,10 +38,10 @@ export const AdminCmsBannersView: React.FC = () => {
     toggleFeaturedSeller,
     cmsPolicies,
     updateCmsPolicy,
-    verticalConfigs,
     serviceAreas,
     hasPermission,
   } = useAdmin();
+  const { verticalConfigs } = useCatalogMasters();
   const { sellers } = useAdminSellers();
 
   const canManage = hasPermission('CMS_BANNERS', 'manage');

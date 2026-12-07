@@ -15,6 +15,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useCatalogMasters } from './queries/useCatalogMasters';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
@@ -26,10 +27,10 @@ export const AdminSettingsView: React.FC = () => {
   const {
     platformSettings,
     updatePlatformSettings,
-    verticalConfigs,
     resetAdminData,
     hasPermission,
   } = useAdmin();
+  const { verticalConfigs } = useCatalogMasters();
 
   const canManage = hasPermission('SETTINGS', 'manage');
   const [form, setForm] = useState(platformSettings);
