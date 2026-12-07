@@ -8,7 +8,8 @@ import { BackLink } from '../../components/ui/BackLink';
 import { Modal } from '../../components/ui/Modal';
 import { OrderTrackingSkeleton } from '../../components/feedback/Skeletons';
 import { formatINR } from '../../utils/currency';
-import type { CustomerOrder } from '../../types/customerOrders';
+import { isActiveOrder, type CustomerOrder } from '../../types/customerOrders';
+import { PushPromptCard } from '../push/PushPromptCard';
 import { formatOrderTime, orderStatusTone, paymentMethodLabel } from './orderDisplay';
 
 export interface OrderTrackingViewProps {
@@ -68,6 +69,9 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({ orderKey, 
     <div className="mx-auto max-w-2xl text-left">
       {back}
       <OrderHeader order={order} />
+      {isActiveOrder(order) && (
+        <PushPromptCard className="mt-4" title="Get updates on this order" body="We'll tell you when it's accepted, on its way and delivered, even when Tazgo is closed." />
+      )}
       <ProgressSteps order={order} />
       <OrderItems order={order} />
       <OrderDetails order={order} />
