@@ -36,6 +36,7 @@ import {
 } from '../../../../types/admin';
 import { Order } from '../../../../types/order';
 import { useAdmin } from '../../../../contexts/AdminContext';
+import { useAdminAuditLogs, useAdminCoverage } from '../../queries/useAdminOps';
 import { useEngagement } from '../../queries/useEngagement';
 import { useAdminFinance } from '../../queries/useAdminFinance';
 import { useAdminCustomers } from '../../queries/useAdminCustomers';
@@ -120,9 +121,9 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
 }) => {
   const {
     currentAdmin,
-    serviceAreas,
-    auditLogs,
   } = useAdmin();
+  const { auditLogs } = useAdminAuditLogs();
+  const { serviceAreas } = useAdminCoverage();
   const { reviews, supportCases, moderateReview } = useEngagement();
   const { paymentTransactions, refundLedger } = useAdminFinance();
   const { updateCustomerNotes } = useAdminCustomers();

@@ -8,6 +8,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useAdminCoverage } from './queries/useAdminOps';
 import { useAdminCustomers } from './queries/useAdminCustomers';
 import { useAdminSellers } from './queries/useAdminPartners';
 import { useAdminProducts } from './queries/useAdminProducts';
@@ -58,7 +59,8 @@ const CANCELLATION_REASONS = [
 ];
 
 export const AdminAnalyticsView: React.FC = () => {
-  const { serviceAreas, hasPermission } = useAdmin();
+  const { hasPermission } = useAdmin();
+  const { serviceAreas } = useAdminCoverage();
   const { customers } = useAdminCustomers();
   const { sellers } = useAdminSellers();
   const { products } = useAdminProducts();

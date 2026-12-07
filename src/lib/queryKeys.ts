@@ -16,6 +16,10 @@ export const queryKeys = {
   adminCustomers: ['admin', 'customers'] as const,
   adminFinance: ['admin', 'finance'] as const,
   adminEngagement: ['admin', 'engagement'] as const,
+  adminCoverage: ['admin', 'coverage'] as const,
+  adminFleet: ['admin', 'fleet'] as const,
+  adminAuditLogs: ['admin', 'audit-logs'] as const,
+  adminRbac: ['admin', 'rbac'] as const,
   /** Public catalog masters (read by admin and partner screens). */
   catalogMasters: ['catalog', 'masters'] as const,
   catalogCategories: ['catalog', 'categories'] as const,

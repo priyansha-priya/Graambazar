@@ -4,10 +4,10 @@
  */
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './AuthContext';
 import { queryKeys } from '../lib/queryKeys';
-import { ApiError } from '../lib/api';
+import { ApiError, apiGet, apiSend } from '../lib/api';
 import { adminOrdersQuery } from '../features/admin/queries/adminOrdersQuery';
 import { adminProductsQuery } from '../features/admin/queries/adminProductsQuery';
 import { adminApplicationsQuery, adminSellersQuery } from '../features/admin/queries/adminPartnersQuery';
@@ -15,58 +15,17 @@ import { adminCustomersQuery } from '../features/admin/queries/adminCustomersQue
 import { adminFinanceQuery } from '../features/admin/queries/adminFinanceQuery';
 import { catalogCategoriesQuery, catalogMastersQuery } from '../features/admin/queries/catalogMastersQuery';
 import { engagementQuery } from '../features/admin/queries/engagementQuery';
-import type { Order, OrderEvent, OrderItemSnapshot, OrderStatus, PaymentMethod, PaymentStatus } from '../types/order';
-import type {
-  AdminCancelOrderPayload,
-  ProcessOrderRefundPayload,
-  RecordOrderReturnPayload,
-} from './OrderContext';
-import {
-  AdminRole,
-  AdminModuleKey,
-  RolePermissionMatrix,
-  AdminUser,
-  SellerApplication,
-  MasterSellerRecord,
-  SellerAccountStatus,
-  SellerKycStatus,
-  SellerDocumentStatus,
-  SellerKycDocumentRecord,
-  SellerActivityEvent,
-  CategoryRecord,
-  AttributeMasterRecord,
-  UnitMasterRecord,
-  OptionGroupMasterRecord,
-  BrandMasterRecord,
-  VariantSizeMasterRecord,
-  AvailabilityStockConfigRecord,
-  UniversalProductRecord,
-  ProductModerationStatus,
-  ServiceAreaRecord,
-  SellerCoverageRecord,
-  CoverageCheckResult,
-  DeliveryPartnerInput,
-  FeeRuleRecord,
-  OfferCouponRecord,
-  SupportCaseRecord,
-  PlatformSettingsRecord,
-  AuditLogRecord,
-  VerticalConfigRecord,
-  ApplicationStatus,
-  SellerPayoutRecord,
-  PaymentTransactionRecord,
-  RefundLedgerRecord,
-  CmsBannerRecord,
-  CmsPolicyPageRecord,
-  CustomerReviewRecord,
-  BroadcastMessageRecord,
-  TaxSlabRecord,
-  CancellationPolicyRuleRecord,
-  DeliveryPartnerRecord,
-} from '../types/admin';
+import { adminAuditLogsQuery, adminCoverageQuery, adminFleetQuery } from '../features/admin/queries/useAdminOps';
+import type { AdminModuleKey, AdminRole, AdminUser, RolePermissionMatrix } from '../types/admin';
 
+/**
+ * The admin portal's identity, permissions and shared status. Every admin list lives in a query
+ * hook under src/features/admin/queries (useAdminOrders, useAdminProducts, useAdminSellers, …);
+ * this context keeps who the admin is, what the screens may show, the badge counts, the first-load
+ * skeleton and the error banner.
+ */
 interface AdminContextType {
-  // Admin Users & RBAC
+  // Admin users and roles (GET /api/admin/rbac/summary)
   adminUsers: AdminUser[];
   currentAdmin: AdminUser;
   /** POST /api/admin/rbac/users: the account must already exist (linked by email). */
@@ -88,74 +47,26 @@ interface AdminContextType {
     action?: 'view' | 'manage' | 'approve' | 'export'
   ) => boolean;
 
-  // Partners and registrations moved to useAdminSellers / useAdminApplications (features/admin/queries).
-  /** Registrations waiting for the team (draft or in review): admin sidebar badges. */
+  // Badge counts for the sidebar, header and menus.
+  /** Registrations waiting for the team (draft or in review). */
   pendingApplicationsCount: number;
-
-  // Catalog masters (verticals, categories, attributes, units, …) moved to useCatalogMasters.
-
-  // Products moved to useAdminProducts (features/admin/queries).
-  /** Products waiting for review (admin sidebar badges). */
+  /** Products waiting for review. */
   pendingProductsCount: number;
-
-  // Seller coverage (GET /api/admin/seller-coverage)
-  sellerCoverage: SellerCoverageRecord[];
-  /** PATCH /api/admin/sellers/:id/coverage; resolves false when the server refused it (message in lastApiError). */
-  updateSellerCoverage: (
-    sellerId: string,
-    input: { deliveryRadiusKm: number | null; servicePincodes: string[] }
-  ) => Promise<boolean>;
-  /** POST /api/admin/coverage/check: the shops that deliver to a pincode (+ optional coordinates). */
-  checkPincodeCoverage: (
-    pincode: string,
-    point?: { latitude: number; longitude: number }
-  ) => Promise<CoverageCheckResult | null>;
-  /**
-   * One entry per shop pincode, built from seller coverage, for the location filters that older
-   * screens still call "villages". `id`, `name` and `postalCode` are the pincode (the backend now
-   * returns pincodes in every former `villageId` field).
-   */
-  serviceAreas: ServiceAreaRecord[];
-
-  // Finance (fee rules, offers, tax, cancellation rules, payouts, refunds) moved to useAdminFinance.
-
-  // Engagement (support, settings, banners, policies, reviews, broadcasts) moved to useEngagement.
-  /** Open or investigating support cases (admin badges). */
-  openSupportCasesCount: number;
-
-  /** Payouts not settled yet (admin sidebar badges). */
+  /** Payouts not settled yet. */
   pendingPayoutsCount: number;
-
-  /** Reviews flagged for moderation (admin badges). */
+  /** Open or investigating support cases. */
+  openSupportCasesCount: number;
+  /** Reviews flagged for moderation. */
   flaggedReviewsCount: number;
 
-  // Delivery Partners & Fleet
-  deliveryPartners: DeliveryPartnerRecord[];
-  /** POST / PATCH / DELETE /api/admin/delivery-partners; resolve false when the server refused (message in lastApiError). */
-  addDeliveryPartner: (partner: DeliveryPartnerInput) => Promise<boolean>;
-  updateDeliveryPartner: (partnerId: string, patch: Partial<DeliveryPartnerInput>) => Promise<boolean>;
-  deleteDeliveryPartner: (partnerId: string) => Promise<boolean>;
-
-  // Audit Logs
-  auditLogs: AuditLogRecord[];
-  logAuditEvent: (
-    actionType: string,
-    targetEntity: string,
-    targetId: string,
-    details: string,
-    reason?: string,
-    metadata?: Record<string, unknown>
-  ) => void;
-  clearAuditLogs: () => void;
+  /** Removes leftover demo data from localStorage and reloads every admin list. */
   resetAdminData: () => void;
-
-  // Orders moved to useAdminOrders (features/admin/queries).
   /** Reloads every admin list from the server (used by retry buttons). */
   refreshAdminData: () => Promise<void>;
   lastApiError: string | null;
   /** Shows a message in the admin error banner (null clears it); used by the admin query hooks. */
   reportApiError: (message: string | null) => void;
-  /** True until the first load from the database finishes: screens show shimmer loaders. */
+  /** True until the admin lists have loaded once: screens show shimmer loaders. */
   isInitialLoading: boolean;
   clearApiError: () => void;
 }
@@ -308,12 +219,7 @@ const NO_ADMIN: AdminUser = { id: '', name: 'Not signed in', email: '', phone: '
 
 export type AdminUserInput = Pick<AdminUser, 'name' | 'email' | 'phone' | 'role' | 'status' | 'assignedAreas'>;
 
-// Catalog Masters, sellers, applications, universal products, service areas, routes, delivery partners,
-// audit logs, fee rules, offers, tax slabs, cancellation rules, payouts, transactions, and refunds
-// are hydrated directly from PostgreSQL.
-
-// Audit logs are stored and queried from PostgreSQL (/api/admin/audit-logs).
-
+/** localStorage keys from the old demo mode; "Reset" removes any that are left. */
 const STORAGE_KEYS = {
   ADMIN_USERS: 'grambazaar_admin_users_v2',
   ROLE_PERMISSIONS: 'grambazaar_role_permissions_v3',
@@ -347,49 +253,42 @@ const STORAGE_KEYS = {
   DELIVERY_PARTNERS: 'grambazaar_admin_delivery_partners_v1',
 };
 
+type RbacSummary = { adminUsers: AdminUser[]; rolePermissions: RolePermissionMatrix };
+
+/** Admin users and the role permission matrix (`GET /api/admin/rbac/summary`). */
+const adminRbacQuery = (enabled: boolean) =>
+  queryOptions({
+    queryKey: queryKeys.adminRbac,
+    queryFn: () =>
+      apiGet<Partial<RbacSummary>>('/api/admin/rbac/summary', 'Unable to load admin roles.').then(
+        (d): RbacSummary => ({ adminUsers: d.adminUsers ?? [], rolePermissions: d.rolePermissions ?? INITIAL_ROLE_PERMISSIONS })
+      ),
+    enabled,
+  });
+
 const AdminContext = createContext<AdminContextType | null>(null);
+const SAVE_FAILED = 'Changes save nahi ho paaye. Please try again.';
+/** Same wording as the admin query hooks (adminErrorMessage), kept here to avoid an import cycle. */
+function errorText(error: unknown): string {
+  if (!(error instanceof ApiError)) return 'Server se connection nahi ho paaya. Please try again.';
+  if (error.status === 401) return 'Session expired ya sign-in zaroori hai. Please Admin Google account se sign in karein.';
+  if (error.status === 403) return 'Is action ke liye Admin role permission chahiye.';
+  return error.message;
+}
 
 export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { authUser, getAuthHeaders, dbProfile } = useAuth();
-
-  // Hydrated from PostgreSQL (/api/admin/rbac/summary); only active persona selector is stored locally
-  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
-  const [rolePermissions, setRolePermissions] = useState<RolePermissionMatrix>(
-    INITIAL_ROLE_PERMISSIONS
-  );
-  // Hydrated directly from PostgreSQL (no localStorage or client-side mock fallback)
-  const [sellerCoverage, setSellerCoverage] = useState<SellerCoverageRecord[]>([]);
-  const serviceAreas = useMemo<ServiceAreaRecord[]>(() => {
-    const byPincode = new Map<string, ServiceAreaRecord>();
-    for (const shop of sellerCoverage) {
-      const area = byPincode.get(shop.pincode) ?? {
-        id: shop.pincode,
-        name: shop.pincode,
-        postalCode: shop.pincode,
-        district: '',
-        state: '',
-        isActive: false,
-        activeSellersCount: 0,
-        baseDeliveryFeePaise: 0,
-        minOrderFreeDeliveryPaise: 0,
-        landmarksCount: 0,
-      };
-      if (shop.status === 'ACTIVE') {
-        area.isActive = true;
-        area.activeSellersCount += 1;
-      }
-      byPincode.set(shop.pincode, area);
-    }
-    return [...byPincode.values()].sort((a, b) => a.id.localeCompare(b.id));
-  }, [sellerCoverage]);
-  const [deliveryPartners, setDeliveryPartners] = useState<DeliveryPartnerRecord[]>([]);
-  const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
-  const [lastApiError, setLastApiError] = useState<string | null>(null);
-  /** True until the first load from the database finishes (later refreshes keep showing data). */
-  const [hydrating, setHydrating] = useState(true);
-
-  const clearApiError = useCallback(() => setLastApiError(null), []);
+  const { dbProfile } = useAuth();
   const queryClient = useQueryClient();
+  const [lastApiError, setLastApiError] = useState<string | null>(null);
+  const clearApiError = useCallback(() => setLastApiError(null), []);
+
+  // Only active admins call /api/admin/*: anyone else would just get 401/403. The server still
+  // checks every call.
+  const signedInAsAdmin = ADMIN_ROLES.includes(dbProfile?.role as AdminRole);
+
+  const rbac = useQuery(adminRbacQuery(signedInAsAdmin));
+  const adminUsers = useMemo(() => (signedInAsAdmin ? (rbac.data?.adminUsers ?? []) : []), [signedInAsAdmin, rbac.data]);
+  const rolePermissions = rbac.data?.rolePermissions ?? INITIAL_ROLE_PERMISSIONS;
 
   // The signed-in user's admin profile. The server enforces every permission; this only decides
   // which buttons the screens show.
@@ -410,255 +309,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return NO_ADMIN;
   }, [dbProfile, adminUsers]);
 
-
-  const adminRequest = useCallback(
-    async <T,>(path: string, init: RequestInit = {}): Promise<T | null> => {
-      const method = (init.method || 'GET').toUpperCase();
-      try {
-        const authHeaders = await getAuthHeaders();
-        if (!authHeaders) {
-          if (method !== 'GET') {
-            setLastApiError('Changes save karne ke liye pehle Admin Google account se sign in karein.');
-          }
-          return null;
-        }
-        const headers: Record<string, string> = {
-          ...authHeaders,
-          ...(init.body ? { 'Content-Type': 'application/json' } : {}),
-          ...((init.headers as Record<string, string>) || {}),
-        };
-        const res = await fetch(path, { ...init, headers });
-        if (!res.ok) {
-          let serverMessage = '';
-          try {
-            const errPayload = (await res.json()) as { error?: string };
-            serverMessage = errPayload.error || '';
-          } catch {
-            // Non-JSON error body
-          }
-          if (res.status === 401) {
-            setLastApiError('Session expired ya sign-in zaroori hai. Please Admin Google account se sign in karein.');
-          } else if (res.status === 403) {
-            setLastApiError('Is action ke liye Admin role permission chahiye.');
-          } else if (method !== 'GET') {
-            setLastApiError(serverMessage || 'Changes save nahi ho paaye. Please try again.');
-          }
-          console.error(`Admin API ${method} ${path} failed (${res.status})`);
-          return null;
-        }
-        if (method !== 'GET') {
-          setLastApiError(null);
-        }
-        return (await res.json()) as T;
-      } catch (error) {
-        if (method !== 'GET') {
-          setLastApiError('Server se connection nahi ho paaya. Please try again.');
-        }
-        console.error(`Admin API request error for ${path}:`, error);
-        return null;
-      }
-    },
-    [getAuthHeaders]
-  );
-
-  // Only active admins call /api/admin/*: anyone else would just get 401/403 (console noise) and
-  // the public lists. The server still checks every call.
-  const signedInAsAdmin = ADMIN_ROLES.includes(dbProfile?.role as AdminRole);
-
-  const hydrateFromDatabase = useCallback(async () => {
-    try {
-      const authHeaders = signedInAsAdmin ? await getAuthHeaders() : null;
-      const hasAuth = Boolean(authHeaders);
-
-      const [
-        coverageRes,
-        partnerRes,
-        auditRes,
-        rbacSummaryRes,
-      ] = await Promise.all([
-        hasAuth && authHeaders
-          ? fetch('/api/admin/seller-coverage', { headers: authHeaders })
-          : Promise.resolve(null),
-        hasAuth && authHeaders
-          ? fetch('/api/admin/delivery-partners', { headers: authHeaders })
-          : Promise.resolve(null),
-        hasAuth && authHeaders
-          ? fetch('/api/admin/audit-logs', { headers: authHeaders })
-          : Promise.resolve(null),
-        hasAuth && authHeaders
-          ? fetch('/api/admin/rbac/summary', { headers: authHeaders })
-          : Promise.resolve(null),
-      ]);
-
-      if (coverageRes && coverageRes.ok) {
-        const data = (await coverageRes.json()) as { sellerCoverage?: SellerCoverageRecord[] };
-        if (Array.isArray(data.sellerCoverage)) setSellerCoverage(data.sellerCoverage);
-      } else if (!hasAuth) {
-        setSellerCoverage([]);
-      }
-      if (partnerRes && partnerRes.ok) {
-        const data = (await partnerRes.json()) as { deliveryPartners?: DeliveryPartnerRecord[] };
-        if (Array.isArray(data.deliveryPartners)) setDeliveryPartners(data.deliveryPartners);
-      }
-      if (auditRes && auditRes.ok) {
-        const data = (await auditRes.json()) as { auditLogs?: AuditLogRecord[] };
-        if (Array.isArray(data.auditLogs)) setAuditLogs(data.auditLogs);
-      }
-      if (!hasAuth) {
-        setDeliveryPartners([]);
-        setAuditLogs([]);
-        setAdminUsers([]);
-      }
-
-      // A signed-in admin whose lists failed to load (not a 401/403, which the sign-in banner covers)
-      // gets an error with a retry instead of silently empty screens.
-      const adminLoads = [coverageRes, partnerRes, auditRes, rbacSummaryRes];
-      if (hasAuth && adminLoads.some((r) => r && !r.ok && r.status !== 401 && r.status !== 403)) {
-        setLastApiError('Some admin data could not be loaded. Please try again.');
-      }
-      if (rbacSummaryRes && rbacSummaryRes.ok) {
-        const rbacData = (await rbacSummaryRes.json()) as {
-          adminUsers?: AdminUser[];
-          rolePermissions?: RolePermissionMatrix;
-        };
-        if (Array.isArray(rbacData.adminUsers)) setAdminUsers(rbacData.adminUsers);
-        if (rbacData.rolePermissions) {
-          setRolePermissions(rbacData.rolePermissions);
-        }
-      }
-    } catch (error) {
-      console.error('Failed to hydrate admin catalog from PostgreSQL:', error);
-      setLastApiError('Could not reach the server. Please try again.');
-    } finally {
-      setHydrating(false);
-    }
-  }, [getAuthHeaders, signedInAsAdmin]);
-
-  // Admin lists that moved to queries. These observers only watch loading, errors and whether a
-  // list ever arrived (they never re-render on new data): the first-load skeleton waits for them,
-  // and a list that could not be loaded at all shows the same banner as the other lists. A failed
-  // background refresh keeps the list on screen quietly; 401 / 403 are covered by the sign-in banner.
-  const ordersStatus = useQuery({
-    ...adminOrdersQuery(signedInAsAdmin),
-    select: () => true,
-    notifyOnChangeProps: ['isPending', 'error', 'data'],
-  });
-  // The products observer selects the pending-review count, so it re-renders only when that changes.
-  const productsStatus = useQuery({
-    ...adminProductsQuery(signedInAsAdmin),
-    select: (list) => list.filter((p) => p.moderationStatus === 'PENDING_REVIEW').length,
-    notifyOnChangeProps: ['isPending', 'error', 'data'],
-  });
-  const pendingProductsCount = signedInAsAdmin ? (productsStatus.data ?? 0) : 0;
-  const sellersStatus = useQuery({
-    ...adminSellersQuery(signedInAsAdmin),
-    select: () => true,
-    notifyOnChangeProps: ['isPending', 'error', 'data'],
-  });
-  const applicationsStatus = useQuery({
-    ...adminApplicationsQuery(signedInAsAdmin),
-    select: (list) => list.filter((a) => a.status === 'PENDING_REVIEW' || a.status === 'DRAFT').length,
-    notifyOnChangeProps: ['isPending', 'error', 'data'],
-  });
-  const pendingApplicationsCount = signedInAsAdmin ? (applicationsStatus.data ?? 0) : 0;
-  const customersStatus = useQuery({
-    ...adminCustomersQuery(signedInAsAdmin),
-    select: () => true,
-    notifyOnChangeProps: ['isPending', 'error', 'data'],
-  });
-  // The finance observer selects the count of payouts not settled yet (sidebar badges).
-  const financeStatus = useQuery({
-    ...adminFinanceQuery(signedInAsAdmin),
-    select: (finance) => finance.payouts.filter((p) => p.status !== 'SETTLED').length,
-    notifyOnChangeProps: ['isPending', 'error', 'data'],
-  });
-  const pendingPayoutsCount = signedInAsAdmin ? (financeStatus.data ?? 0) : 0;
-  // The public catalog masters: admin screens (product forms, filters) need them on first load too.
-  const mastersStatus = useQuery({ ...catalogMastersQuery(), select: () => true, notifyOnChangeProps: ['isPending', 'error', 'data'] });
-  const categoriesStatus = useQuery({ ...catalogCategoriesQuery(), select: () => true, notifyOnChangeProps: ['isPending', 'error', 'data'] });
-  // The engagement observer selects the two badge counts (open support cases, flagged reviews).
-  const engagementStatus = useQuery({
-    ...engagementQuery(true),
-    enabled: signedInAsAdmin,
-    select: (e) => ({
-      openSupport: e.supportCases.filter((c) => c.status === 'OPEN' || c.status === 'INVESTIGATING').length,
-      flaggedReviews: e.reviews.filter((r) => r.status === 'FLAGGED').length,
-    }),
-    notifyOnChangeProps: ['isPending', 'error', 'data'],
-  });
-  const openSupportCasesCount = signedInAsAdmin ? (engagementStatus.data?.openSupport ?? 0) : 0;
-  const flaggedReviewsCount = signedInAsAdmin ? (engagementStatus.data?.flaggedReviews ?? 0) : 0;
-  const listStatuses = [ordersStatus, productsStatus, sellersStatus, applicationsStatus, customersStatus, financeStatus, mastersStatus, categoriesStatus, engagementStatus];
-  const listLoadError = signedInAsAdmin ? (listStatuses.find((q) => q.data === undefined && q.error)?.error ?? null) : null;
-  useEffect(() => {
-    if (!listLoadError) return;
-    if (!(listLoadError instanceof ApiError)) setLastApiError('Could not reach the server. Please try again.');
-    else if (listLoadError.status !== 401 && listLoadError.status !== 403) {
-      setLastApiError('Some admin data could not be loaded. Please try again.');
-    }
-  }, [listLoadError]);
-  const isInitialLoading = hydrating || (signedInAsAdmin && listStatuses.some((q) => q.isPending));
-
-  const refreshAdminData = useCallback(async () => {
-    await Promise.all([
-      hydrateFromDatabase(),
-      queryClient.invalidateQueries({ queryKey: ['admin'] }),
-      queryClient.invalidateQueries({ queryKey: ['catalog'] }),
-    ]);
-  }, [hydrateFromDatabase, queryClient]);
-
-  useEffect(() => {
-    void hydrateFromDatabase();
-  }, [hydrateFromDatabase, authUser?.uid]);
-
-
-  const logAuditEvent = (
-    actionType: string,
-    targetEntity: string,
-    targetId: string,
-    details: string,
-    reason?: string,
-    metadata?: Record<string, unknown>
-  ) => {
-    const id = `aud_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    const newLog: AuditLogRecord = {
-      id,
-      actor: currentAdmin.name,
-      actorRole: currentAdmin.role,
-      actionType,
-      targetEntity,
-      targetId,
-      timestamp: new Date().toISOString(),
-      ipAddress: 'server',
-      details,
-      reason,
-      metadata,
-    };
-    setAuditLogs((prev) => [newLog, ...prev]);
-    void adminRequest<{ auditLog?: AuditLogRecord }>('/api/admin/audit-logs', {
-      method: 'POST',
-      body: JSON.stringify({
-        id,
-        actor: currentAdmin.name,
-        actionType,
-        targetEntity,
-        targetId,
-        details,
-        reason,
-        metadata,
-      }),
-    }).then((res) => {
-      if (res?.auditLog) {
-        setAuditLogs((prev) => prev.map((l) => (l.id === id ? res.auditLog! : l)));
-      }
-    });
-  };
-
-  // RBAC Helpers
-  const hasPermission = (
-    module: AdminModuleKey,
-    action: 'view' | 'manage' | 'approve' | 'export' = 'view'
-  ): boolean => {
+  const hasPermission = (module: AdminModuleKey, action: 'view' | 'manage' | 'approve' | 'export' = 'view'): boolean => {
     if (!currentAdmin.id || currentAdmin.status === 'SUSPENDED') return false;
     if (currentAdmin.role === 'SUPER_ADMIN') return true;
     const roleMap = rolePermissions[currentAdmin.role];
@@ -667,156 +318,144 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return Boolean(entry[action]);
   };
 
-  const addAdminUser = async (user: AdminUserInput): Promise<boolean> => {
-    const res = await adminRequest<{ adminUser?: AdminUser }>('/api/admin/rbac/users', {
-      method: 'POST',
-      body: JSON.stringify({ ...user, assignedAreas: user.assignedAreas ?? 'ALL' }),
-    });
-    if (!res?.adminUser) return false;
-    const created = res.adminUser;
-    setAdminUsers((prev) => [created, ...prev.filter((u) => u.id !== created.id)]);
-    return true;
-  };
+  const setRbac = (fn: (d: RbacSummary) => RbacSummary) =>
+    queryClient.setQueryData<RbacSummary>(queryKeys.adminRbac, (d) => (d ? fn(d) : d));
 
-  const updateAdminUser = async (
-    adminId: string,
-    patch: Partial<Pick<AdminUser, 'name' | 'role' | 'status' | 'assignedAreas'>>
-  ): Promise<boolean> => {
-    const res = await adminRequest<{ adminUser?: AdminUser }>(
-      `/api/admin/rbac/users/${encodeURIComponent(adminId)}`,
-      { method: 'PATCH', body: JSON.stringify(patch) }
+  /** A Super Admin write to the admin users; the server's record goes into the list. */
+  const saveAdminUser = async (url: string, method: 'POST' | 'PATCH', body: unknown, apply: (users: AdminUser[], saved: AdminUser) => AdminUser[]) => {
+    try {
+      const { adminUser } = await apiSend<{ adminUser?: AdminUser }>(url, method, body, SAVE_FAILED);
+      if (!adminUser) throw new ApiError(SAVE_FAILED, 500);
+      await queryClient.cancelQueries({ queryKey: queryKeys.adminRbac });
+      setRbac((d) => ({ ...d, adminUsers: apply(d.adminUsers, adminUser) }));
+      setLastApiError(null);
+      return true;
+    } catch (error) {
+      setLastApiError(errorText(error));
+      return false;
+    }
+  };
+  const addAdminUser = (user: AdminUserInput) =>
+    saveAdminUser('/api/admin/rbac/users', 'POST', { ...user, assignedAreas: user.assignedAreas ?? 'ALL' }, (users, created) => [
+      created,
+      ...users.filter((u) => u.id !== created.id),
+    ]);
+  const updateAdminUser = (adminId: string, patch: Partial<Pick<AdminUser, 'name' | 'role' | 'status' | 'assignedAreas'>>) =>
+    saveAdminUser(`/api/admin/rbac/users/${encodeURIComponent(adminId)}`, 'PATCH', patch, (users, updated) =>
+      users.map((u) => (u.id === adminId ? updated : u))
     );
-    if (!res?.adminUser) return false;
-    const updated = res.adminUser;
-    setAdminUsers((prev) => prev.map((u) => (u.id === adminId ? updated : u)));
-    return true;
-  };
 
-  const updateRolePermission = (
-    role: AdminRole,
-    module: AdminModuleKey,
-    key: 'view' | 'manage' | 'approve' | 'export',
-    value: boolean
-  ) => {
-    if (role === 'SUPER_ADMIN') return; // Super Admin always retains full access
-    setRolePermissions((prev) => ({
-      ...prev,
-      [role]: {
-        ...prev[role],
-        [module]: {
-          ...prev[role][module],
-          [key]: value,
-        },
-      },
-    }));
-    void adminRequest<{ rolePermissions?: RolePermissionMatrix }>('/api/admin/rbac/permissions', {
-      method: 'PATCH',
-      body: JSON.stringify({ role, module, key, value }),
-    }).then((res) => {
-      if (res?.rolePermissions) {
-        setRolePermissions(res.rolePermissions);
-      } else {
-        void hydrateFromDatabase();
+  /** Shows the change at once; the server's matrix replaces it, or the old one comes back. The server audits it. */
+  const updateRolePermission = (role: AdminRole, module: AdminModuleKey, key: 'view' | 'manage' | 'approve' | 'export', value: boolean) => {
+    if (role === 'SUPER_ADMIN') return; // Super Admin always keeps full access
+    void (async () => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.adminRbac });
+      const before = queryClient.getQueryData<RbacSummary>(queryKeys.adminRbac)?.rolePermissions;
+      setRbac((d) => ({
+        ...d,
+        rolePermissions: { ...d.rolePermissions, [role]: { ...d.rolePermissions[role], [module]: { ...d.rolePermissions[role][module], [key]: value } } },
+      }));
+      try {
+        const reply = await apiSend<{ rolePermissions?: RolePermissionMatrix }>('/api/admin/rbac/permissions', 'PATCH', { role, module, key, value }, SAVE_FAILED);
+        if (!reply.rolePermissions) throw new ApiError(SAVE_FAILED, 500);
+        setRbac((d) => ({ ...d, rolePermissions: reply.rolePermissions! }));
+        setLastApiError(null);
+      } catch (error) {
+        setLastApiError(errorText(error));
+        if (before) setRbac((d) => ({ ...d, rolePermissions: before }));
+        void queryClient.invalidateQueries({ queryKey: queryKeys.adminRbac });
       }
-    });
-    logAuditEvent('RBAC_PERMISSION_UPDATED', 'RolePermission', `${role}:${module}`, `Set ${role}.${module}.${key} = ${value}`);
+    })();
   };
 
-  // Seller coverage (replaces the retired village service areas and inter-village routes)
-  const updateSellerCoverage = async (
-    sellerId: string,
-    input: { deliveryRadiusKm: number | null; servicePincodes: string[] }
-  ): Promise<boolean> => {
-    const res = await adminRequest<{ coverage?: SellerCoverageRecord }>(
-      `/api/admin/sellers/${encodeURIComponent(sellerId)}/coverage`,
-      { method: 'PATCH', body: JSON.stringify(input) }
-    );
-    if (!res?.coverage) return false;
-    const coverage = res.coverage;
-    setSellerCoverage((prev) => prev.map((c) => (c.id === sellerId ? coverage : c)));
-    return true;
-  };
+  // Status-only observers of the admin lists (they re-render only when loading, an error or a
+  // badge count changes): the first-load skeleton waits for them, and a list that could not be
+  // loaded at all shows the banner. A failed background refresh keeps the list on screen quietly;
+  // 401 / 403 are covered by the sign-in banner.
+  const watch = { select: () => true, notifyOnChangeProps: ['isPending', 'error', 'data'] as ('isPending' | 'error' | 'data')[] };
+  const ordersStatus = useQuery({ ...adminOrdersQuery(signedInAsAdmin), ...watch });
+  const productsStatus = useQuery({
+    ...adminProductsQuery(signedInAsAdmin),
+    ...watch,
+    select: (list) => list.filter((p) => p.moderationStatus === 'PENDING_REVIEW').length,
+  });
+  const sellersStatus = useQuery({ ...adminSellersQuery(signedInAsAdmin), ...watch });
+  const applicationsStatus = useQuery({
+    ...adminApplicationsQuery(signedInAsAdmin),
+    ...watch,
+    select: (list) => list.filter((a) => a.status === 'PENDING_REVIEW' || a.status === 'DRAFT').length,
+  });
+  const customersStatus = useQuery({ ...adminCustomersQuery(signedInAsAdmin), ...watch });
+  const financeStatus = useQuery({
+    ...adminFinanceQuery(signedInAsAdmin),
+    ...watch,
+    select: (finance) => finance.payouts.filter((p) => p.status !== 'SETTLED').length,
+  });
+  // The public catalog masters: admin screens (product forms, filters) need them on first load too.
+  const mastersStatus = useQuery({ ...catalogMastersQuery(), ...watch });
+  const categoriesStatus = useQuery({ ...catalogCategoriesQuery(), ...watch });
+  const engagementStatus = useQuery({
+    ...engagementQuery(true),
+    enabled: signedInAsAdmin,
+    ...watch,
+    select: (e) => ({
+      openSupport: e.supportCases.filter((c) => c.status === 'OPEN' || c.status === 'INVESTIGATING').length,
+      flaggedReviews: e.reviews.filter((r) => r.status === 'FLAGGED').length,
+    }),
+  });
+  const coverageStatus = useQuery({ ...adminCoverageQuery(signedInAsAdmin), ...watch });
+  const fleetStatus = useQuery({ ...adminFleetQuery(signedInAsAdmin), ...watch });
+  const auditStatus = useQuery({ ...adminAuditLogsQuery(signedInAsAdmin), ...watch });
 
-  const checkPincodeCoverage = async (
-    pincode: string,
-    point?: { latitude: number; longitude: number }
-  ): Promise<CoverageCheckResult | null> =>
-    adminRequest<CoverageCheckResult>('/api/admin/coverage/check', {
-      method: 'POST',
-      body: JSON.stringify({ pincode, ...(point ?? {}) }),
-    });
+  const count = (n: number | undefined) => (signedInAsAdmin ? (n ?? 0) : 0);
+  const pendingProductsCount = count(productsStatus.data);
+  const pendingApplicationsCount = count(applicationsStatus.data);
+  const pendingPayoutsCount = count(financeStatus.data);
+  const openSupportCasesCount = count(engagementStatus.data?.openSupport);
+  const flaggedReviewsCount = count(engagementStatus.data?.flaggedReviews);
 
-  // Audit Log Maintenance (PostgreSQL-backed)
-  const clearAuditLogs = () => {
-    const freshLog: AuditLogRecord = {
-      id: `aud_${Date.now()}`,
-      actor: currentAdmin.name,
-      actorRole: currentAdmin.role,
-      actionType: 'AUDIT_LOGS_PURGED',
-      targetEntity: 'AuditLog',
-      targetId: 'all',
-      timestamp: new Date().toISOString(),
-      ipAddress: 'server',
-      details: 'Audit trail purged and archived by Super Admin authorization.',
-      reason: 'Administrative purge',
-    };
-    setAuditLogs([freshLog]);
-    void adminRequest<{ auditLog?: AuditLogRecord }>('/api/admin/audit-logs', {
-      method: 'DELETE',
-    }).then((res) => {
-      if (res?.auditLog) {
-        setAuditLogs([res.auditLog]);
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-  };
+  const listStatuses = [
+    rbac,
+    ordersStatus,
+    productsStatus,
+    sellersStatus,
+    applicationsStatus,
+    customersStatus,
+    financeStatus,
+    mastersStatus,
+    categoriesStatus,
+    engagementStatus,
+    coverageStatus,
+    fleetStatus,
+    auditStatus,
+  ];
+  const listLoadError = signedInAsAdmin ? (listStatuses.find((q) => q.data === undefined && q.error)?.error ?? null) : null;
+  useEffect(() => {
+    if (!listLoadError) return;
+    if (!(listLoadError instanceof ApiError)) setLastApiError('Could not reach the server. Please try again.');
+    else if (listLoadError.status !== 401 && listLoadError.status !== 403) {
+      setLastApiError('Some admin data could not be loaded. Please try again.');
+    }
+  }, [listLoadError]);
+  const isInitialLoading = signedInAsAdmin && listStatuses.some((q) => q.isPending);
 
-  // --- EXTENDED ENTERPRISE ADMIN ACTIONS (PostgreSQL-backed) ---
-
-
-  // Delivery fleet: the server validates, stores and audits; the list updates from its reply.
-  const addDeliveryPartner = async (partner: DeliveryPartnerInput): Promise<boolean> => {
-    const res = await adminRequest<{ deliveryPartner?: DeliveryPartnerRecord }>('/api/admin/delivery-partners', {
-      method: 'POST',
-      body: JSON.stringify(partner),
-    });
-    if (!res?.deliveryPartner) return false;
-    const created = res.deliveryPartner;
-    setDeliveryPartners((prev) => [created, ...prev]);
-    return true;
-  };
-
-  const updateDeliveryPartner = async (partnerId: string, patch: Partial<DeliveryPartnerInput>): Promise<boolean> => {
-    const res = await adminRequest<{ deliveryPartner?: DeliveryPartnerRecord }>(
-      `/api/admin/delivery-partners/${encodeURIComponent(partnerId)}`,
-      { method: 'PATCH', body: JSON.stringify(patch) }
-    );
-    if (!res?.deliveryPartner) return false;
-    const updated = res.deliveryPartner;
-    setDeliveryPartners((prev) => prev.map((d) => (d.id === partnerId ? updated : d)));
-    return true;
-  };
-
-  const deleteDeliveryPartner = async (partnerId: string): Promise<boolean> => {
-    const res = await adminRequest<{ deleted?: boolean }>(
-      `/api/admin/delivery-partners/${encodeURIComponent(partnerId)}`,
-      { method: 'DELETE' }
-    );
-    if (!res?.deleted) return false;
-    setDeliveryPartners((prev) => prev.filter((d) => d.id !== partnerId));
-    return true;
-  };
+  const refreshAdminData = useCallback(async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['admin'] }),
+      queryClient.invalidateQueries({ queryKey: ['catalog'] }),
+    ]);
+  }, [queryClient]);
 
   const resetAdminData = () => {
     Object.values(STORAGE_KEYS).forEach((k) => {
-      try { localStorage.removeItem(k); } catch {}
+      try {
+        localStorage.removeItem(k);
+      } catch {
+        // Storage unavailable: nothing to remove.
+      }
     });
-    setRolePermissions(INITIAL_ROLE_PERMISSIONS);
-    void hydrateFromDatabase();
+    void refreshAdminData();
   };
-
-  // Drafts count too: the team may need to help those partners finish.
 
   return (
     <AdminContext.Provider
@@ -830,20 +469,9 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         hasPermission,
         pendingApplicationsCount,
         pendingProductsCount,
-        sellerCoverage,
-        updateSellerCoverage,
-        checkPincodeCoverage,
-        serviceAreas,
-        openSupportCasesCount,
         pendingPayoutsCount,
+        openSupportCasesCount,
         flaggedReviewsCount,
-        deliveryPartners,
-        addDeliveryPartner,
-        updateDeliveryPartner,
-        deleteDeliveryPartner,
-        auditLogs,
-        logAuditEvent,
-        clearAuditLogs,
         resetAdminData,
         refreshAdminData,
         lastApiError,

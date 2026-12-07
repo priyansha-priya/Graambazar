@@ -9,6 +9,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useAdminCoverage } from './queries/useAdminOps';
 import { useEngagement } from './queries/useEngagement';
 import { useCatalogMasters } from './queries/useCatalogMasters';
 import { useAdminSellers } from './queries/useAdminPartners';
@@ -30,9 +31,9 @@ const DEFAULT_BANNER_COLOR: string = brandScales.tangerine[700];
 
 export const AdminCmsBannersView: React.FC = () => {
   const {
-    serviceAreas,
     hasPermission,
   } = useAdmin();
+  const { serviceAreas } = useAdminCoverage();
   const { cmsBanners, addCmsBanner, updateCmsBanner, toggleCmsBannerStatus, deleteCmsBanner, featuredSellerIds, toggleFeaturedSeller, cmsPolicies, updateCmsPolicy } = useEngagement();
   const { verticalConfigs } = useCatalogMasters();
   const { sellers } = useAdminSellers();
