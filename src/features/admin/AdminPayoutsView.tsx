@@ -25,6 +25,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useAdminFinance } from './queries/useAdminFinance';
 import { useAdminOrders } from './queries/useAdminOrders';
 import {
   PaymentTransactionRecord,
@@ -79,14 +80,9 @@ const DATE_PRESET_OPTIONS: { value: FinanceDatePreset; label: string }[] = [
 
 export const AdminPayoutsView: React.FC = () => {
   const {
-    payouts,
-    paymentTransactions,
-    refundLedger,
-    settleSellerPayout,
-    markPayoutProcessing,
-    updateRefundStatus,
     hasPermission,
   } = useAdmin();
+  const { payouts, paymentTransactions, refundLedger, settleSellerPayout, markPayoutProcessing, updateRefundStatus } = useAdminFinance();
 
   const { lastApiError } = useAdmin();
   const { adminOrders: orders } = useAdminOrders();

@@ -26,6 +26,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useAdminFinance } from './queries/useAdminFinance';
 import { useAdminSellers } from './queries/useAdminPartners';
 import { useAdminOrders } from './queries/useAdminOrders';
 import { MasterSellerRecord } from '../../types/admin';
@@ -96,10 +97,9 @@ export const AdminSellerDirectoryView: React.FC = () => {
   const {
     verticalConfigs,
     serviceAreas,
-    payouts,
-    refundLedger,
     hasPermission,
   } = useAdmin();
+  const { payouts, refundLedger } = useAdminFinance();
   const { sellers, updateSellerStatus, requestSellerKycChanges } = useAdminSellers();
   const { adminOrders: orders } = useAdminOrders();
 

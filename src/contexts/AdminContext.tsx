@@ -12,6 +12,7 @@ import { adminOrdersQuery } from '../features/admin/queries/adminOrdersQuery';
 import { adminProductsQuery } from '../features/admin/queries/adminProductsQuery';
 import { adminApplicationsQuery, adminSellersQuery } from '../features/admin/queries/adminPartnersQuery';
 import { adminCustomersQuery } from '../features/admin/queries/adminCustomersQuery';
+import { adminFinanceQuery } from '../features/admin/queries/adminFinanceQuery';
 import type { Order, OrderEvent, OrderItemSnapshot, OrderStatus, PaymentMethod, PaymentStatus } from '../types/order';
 import type {
   AdminCancelOrderPayload,
@@ -170,19 +171,7 @@ interface AdminContextType {
    */
   serviceAreas: ServiceAreaRecord[];
 
-  // Fee & Commission Rules Master
-  feeRules: FeeRuleRecord[];
-  togglePilotShadowMode: (ruleId: string) => Promise<boolean>;
-  createFeeRule: (rule: Omit<FeeRuleRecord, 'id' | 'status'>) => Promise<boolean>;
-  updateFeeRule: (ruleId: string, patch: Partial<FeeRuleRecord>) => Promise<boolean>;
-  deprecateFeeRule: (ruleId: string) => Promise<boolean>;
-
-  // Offers & Coupons Master
-  offers: OfferCouponRecord[];
-  addOffer: (offer: Omit<OfferCouponRecord, 'id' | 'usedCount'>) => Promise<boolean>;
-  updateOffer: (offerId: string, patch: Partial<OfferCouponRecord>) => Promise<boolean>;
-  toggleOfferStatus: (offerId: string) => Promise<boolean>;
-  deleteOffer: (offerId: string) => Promise<boolean>;
+  // Finance (fee rules, offers, tax, cancellation rules, payouts, refunds) moved to useAdminFinance.
 
   // Support & Disputes
   supportCases: SupportCaseRecord[];
@@ -200,21 +189,8 @@ interface AdminContextType {
 
   // Customers Management
 
-  // Payouts, Payments & Refunds
-  payouts: SellerPayoutRecord[];
+  /** Payouts not settled yet (admin sidebar badges). */
   pendingPayoutsCount: number;
-  settleSellerPayout: (
-    payoutId: string,
-    payload: { paymentMode: SellerPayoutRecord['paymentMode']; utrNumber: string; notes?: string }
-  ) => Promise<boolean>;
-  markPayoutProcessing: (payoutId: string) => Promise<boolean>;
-  paymentTransactions: PaymentTransactionRecord[];
-  refundLedger: RefundLedgerRecord[];
-  updateRefundStatus: (
-    refundId: string,
-    status: RefundLedgerRecord['status'],
-    reason?: string
-  ) => Promise<boolean>;
 
   // CMS Banners, Featured Sellers & Legal Policies
   cmsBanners: CmsBannerRecord[];
@@ -237,18 +213,6 @@ interface AdminContextType {
   broadcasts: BroadcastMessageRecord[];
   sendBroadcast: (broadcast: Omit<BroadcastMessageRecord, 'id' | 'sentAt' | 'createdBy' | 'deliveredCount'>) => Promise<boolean>;
   deleteBroadcast: (broadcastId: string) => Promise<boolean>;
-
-  // Tax/GST Slabs & Cancellation Policies
-  taxSlabs: TaxSlabRecord[];
-  addTaxSlab: (slab: Omit<TaxSlabRecord, 'id'>) => Promise<boolean>;
-  updateTaxSlab: (slabId: string, patch: Partial<TaxSlabRecord>) => Promise<boolean>;
-  toggleTaxSlabStatus: (slabId: string) => Promise<boolean>;
-  deleteTaxSlab: (slabId: string) => Promise<boolean>;
-  cancellationRules: CancellationPolicyRuleRecord[];
-  addCancellationRule: (rule: Omit<CancellationPolicyRuleRecord, 'id'>) => Promise<boolean>;
-  updateCancellationRule: (ruleId: string, patch: Partial<CancellationPolicyRuleRecord>) => Promise<boolean>;
-  toggleCancellationRuleStatus: (ruleId: string) => Promise<boolean>;
-  deleteCancellationRule: (ruleId: string) => Promise<boolean>;
 
   // Delivery Partners & Fleet
   deliveryPartners: DeliveryPartnerRecord[];
@@ -526,22 +490,15 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
     return [...byPincode.values()].sort((a, b) => a.id.localeCompare(b.id));
   }, [sellerCoverage]);
-  const [feeRules, setFeeRules] = useState<FeeRuleRecord[]>([]);
-  const [offers, setOffers] = useState<OfferCouponRecord[]>([]);
   const [supportCases, setSupportCases] = useState<SupportCaseRecord[]>([]);
   const [platformSettings, setPlatformSettings] = useState<PlatformSettingsRecord>(
     DEFAULT_PLATFORM_SETTINGS
   );
-  const [payouts, setPayouts] = useState<SellerPayoutRecord[]>([]);
-  const [paymentTransactions, setPaymentTransactions] = useState<PaymentTransactionRecord[]>([]);
-  const [refundLedger, setRefundLedger] = useState<RefundLedgerRecord[]>([]);
   const [cmsBanners, setCmsBanners] = useState<CmsBannerRecord[]>([]);
   const [featuredSellerIds, setFeaturedSellerIds] = useState<string[]>([]);
   const [cmsPolicies, setCmsPolicies] = useState<CmsPolicyPageRecord[]>([]);
   const [reviews, setReviews] = useState<CustomerReviewRecord[]>([]);
   const [broadcasts, setBroadcasts] = useState<BroadcastMessageRecord[]>([]);
-  const [taxSlabs, setTaxSlabs] = useState<TaxSlabRecord[]>([]);
-  const [cancellationRules, setCancellationRules] = useState<CancellationPolicyRuleRecord[]>([]);
   const [deliveryPartners, setDeliveryPartners] = useState<DeliveryPartnerRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
   const [lastApiError, setLastApiError] = useState<string | null>(null);
@@ -636,7 +593,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         coverageRes,
         partnerRes,
         auditRes,
-        financeSummaryRes,
         engagementSummaryRes,
         rbacSummaryRes,
       ] = await Promise.all([
@@ -650,9 +606,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           : Promise.resolve(null),
         hasAuth && authHeaders
           ? fetch('/api/admin/audit-logs', { headers: authHeaders })
-          : Promise.resolve(null),
-        hasAuth && authHeaders
-          ? fetch('/api/admin/finance/summary', { headers: authHeaders })
           : Promise.resolve(null),
         hasAuth && authHeaders
           ? fetch('/api/admin/engagement/summary', { headers: authHeaders })
@@ -702,51 +655,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setDeliveryPartners([]);
         setAuditLogs([]);
         setAdminUsers([]);
-      }
-
-      if (financeSummaryRes && financeSummaryRes.ok) {
-        const financeData = (await financeSummaryRes.json()) as {
-          feeRules?: FeeRuleRecord[];
-          offers?: OfferCouponRecord[];
-          taxSlabs?: TaxSlabRecord[];
-          cancellationRules?: CancellationPolicyRuleRecord[];
-          payouts?: SellerPayoutRecord[];
-          paymentTransactions?: PaymentTransactionRecord[];
-          refundLedger?: RefundLedgerRecord[];
-        };
-        if (Array.isArray(financeData.feeRules)) setFeeRules(financeData.feeRules);
-        if (Array.isArray(financeData.offers)) setOffers(financeData.offers);
-        if (Array.isArray(financeData.taxSlabs)) setTaxSlabs(financeData.taxSlabs);
-        if (Array.isArray(financeData.cancellationRules)) setCancellationRules(financeData.cancellationRules);
-        if (Array.isArray(financeData.payouts)) setPayouts(financeData.payouts);
-        if (Array.isArray(financeData.paymentTransactions)) {
-          setPaymentTransactions(financeData.paymentTransactions);
-        }
-        if (Array.isArray(financeData.refundLedger)) setRefundLedger(financeData.refundLedger);
-      } else {
-        const [pubOffersRes, pubTaxRes, pubCancelRes] = await Promise.all([
-          fetch('/api/catalog/offers'),
-          fetch('/api/catalog/tax-slabs'),
-          fetch('/api/catalog/cancellation-rules'),
-        ]);
-        if (pubOffersRes.ok) {
-          const data = (await pubOffersRes.json()) as { offers?: OfferCouponRecord[] };
-          if (Array.isArray(data.offers)) setOffers(data.offers);
-        }
-        if (pubTaxRes.ok) {
-          const data = (await pubTaxRes.json()) as { taxSlabs?: TaxSlabRecord[] };
-          if (Array.isArray(data.taxSlabs)) setTaxSlabs(data.taxSlabs);
-        }
-        if (pubCancelRes.ok) {
-          const data = (await pubCancelRes.json()) as { cancellationRules?: CancellationPolicyRuleRecord[] };
-          if (Array.isArray(data.cancellationRules)) setCancellationRules(data.cancellationRules);
-        }
-        if (!hasAuth) {
-          setFeeRules([]);
-          setPayouts([]);
-          setPaymentTransactions([]);
-          setRefundLedger([]);
-        }
       }
 
       if (engagementSummaryRes && engagementSummaryRes.ok) {
@@ -843,7 +751,14 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     select: () => true,
     notifyOnChangeProps: ['isPending', 'error', 'data'],
   });
-  const listStatuses = [ordersStatus, productsStatus, sellersStatus, applicationsStatus, customersStatus];
+  // The finance observer selects the count of payouts not settled yet (sidebar badges).
+  const financeStatus = useQuery({
+    ...adminFinanceQuery(signedInAsAdmin),
+    select: (finance) => finance.payouts.filter((p) => p.status !== 'SETTLED').length,
+    notifyOnChangeProps: ['isPending', 'error', 'data'],
+  });
+  const pendingPayoutsCount = signedInAsAdmin ? (financeStatus.data ?? 0) : 0;
+  const listStatuses = [ordersStatus, productsStatus, sellersStatus, applicationsStatus, customersStatus, financeStatus];
   const listLoadError = listStatuses.find((q) => q.data === undefined && q.error)?.error ?? null;
   useEffect(() => {
     if (!listLoadError) return;
@@ -1522,77 +1437,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       body: JSON.stringify({ pincode, ...(point ?? {}) }),
     });
 
-  // Finance writes are server-first: the server validates, stores, audits and returns the record,
-  // and only that reply changes the lists. Each resolves true when the server accepted the change;
-  // when it refused, adminRequest has put its message in lastApiError.
-  const writeRecord = useCallback(
-    async <T,>(path: string, method: string, key: string, body?: unknown): Promise<T | null> => {
-      const res = await adminRequest<Record<string, unknown>>(path, {
-        method,
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      });
-      return (res?.[key] as T | undefined) ?? null;
-    },
-    [adminRequest]
-  );
-
-  // Fee Rules
-  const togglePilotShadowMode = async (ruleId: string): Promise<boolean> => {
-    const rule = await writeRecord<FeeRuleRecord>(`/api/admin/fee-rules/${encodeURIComponent(ruleId)}/toggle-shadow`, 'PATCH', 'feeRule');
-    if (!rule) return false;
-    setFeeRules((prev) => prev.map((r) => (r.id === ruleId ? rule : r)));
-    return true;
-  };
-
-  const createFeeRule = async (rule: Omit<FeeRuleRecord, 'id' | 'status'>): Promise<boolean> => {
-    const created = await writeRecord<FeeRuleRecord>('/api/admin/fee-rules', 'POST', 'feeRule', rule);
-    if (!created) return false;
-    setFeeRules((prev) => [created, ...prev]);
-    return true;
-  };
-
-  const updateFeeRule = async (ruleId: string, patch: Partial<FeeRuleRecord>): Promise<boolean> => {
-    const rule = await writeRecord<FeeRuleRecord>(`/api/admin/fee-rules/${encodeURIComponent(ruleId)}`, 'PATCH', 'feeRule', patch);
-    if (!rule) return false;
-    setFeeRules((prev) => prev.map((r) => (r.id === ruleId ? rule : r)));
-    return true;
-  };
-
-  const deprecateFeeRule = async (ruleId: string): Promise<boolean> => {
-    const rule = await writeRecord<FeeRuleRecord>(`/api/admin/fee-rules/${encodeURIComponent(ruleId)}/toggle-status`, 'PATCH', 'feeRule');
-    if (!rule) return false;
-    setFeeRules((prev) => prev.map((r) => (r.id === ruleId ? rule : r)));
-    return true;
-  };
-
-  // Offers & Coupons
-  const addOffer = async (offer: Omit<OfferCouponRecord, 'id' | 'usedCount'>): Promise<boolean> => {
-    const created = await writeRecord<OfferCouponRecord>('/api/admin/offers', 'POST', 'offer', { ...offer, code: offer.code.trim().toUpperCase() });
-    if (!created) return false;
-    setOffers((prev) => [created, ...prev]);
-    return true;
-  };
-
-  const updateOffer = async (offerId: string, patch: Partial<OfferCouponRecord>): Promise<boolean> => {
-    const offer = await writeRecord<OfferCouponRecord>(`/api/admin/offers/${encodeURIComponent(offerId)}`, 'PATCH', 'offer', patch);
-    if (!offer) return false;
-    setOffers((prev) => prev.map((o) => (o.id === offerId ? offer : o)));
-    return true;
-  };
-
-  const toggleOfferStatus = async (offerId: string): Promise<boolean> => {
-    const offer = await writeRecord<OfferCouponRecord>(`/api/admin/offers/${encodeURIComponent(offerId)}/toggle`, 'PATCH', 'offer');
-    if (!offer) return false;
-    setOffers((prev) => prev.map((o) => (o.id === offerId ? offer : o)));
-    return true;
-  };
-
-  const deleteOffer = async (offerId: string): Promise<boolean> => {
-    if (!(await writeRecord<boolean>(`/api/admin/offers/${encodeURIComponent(offerId)}`, 'DELETE', 'deleted'))) return false;
-    setOffers((prev) => prev.filter((o) => o.id !== offerId));
-    return true;
-  };
-
   // Support Cases (PostgreSQL-backed)
   const updateSupportCaseStatus = async (
     caseId: string,
@@ -1659,37 +1503,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // --- EXTENDED ENTERPRISE ADMIN ACTIONS (PostgreSQL-backed) ---
 
-
-  // Payouts and refunds: the server records the history entry and the audit row.
-  const settleSellerPayout = async (
-    payoutId: string,
-    payload: { paymentMode: SellerPayoutRecord['paymentMode']; utrNumber: string; notes?: string }
-  ): Promise<boolean> => {
-    const payout = await writeRecord<SellerPayoutRecord>(`/api/admin/payouts/${encodeURIComponent(payoutId)}/settle`, 'POST', 'payout', payload);
-    if (!payout) return false;
-    setPayouts((prev) => prev.map((p) => (p.id === payoutId ? payout : p)));
-    return true;
-  };
-
-  const markPayoutProcessing = async (payoutId: string): Promise<boolean> => {
-    const payout = await writeRecord<SellerPayoutRecord>(`/api/admin/payouts/${encodeURIComponent(payoutId)}/processing`, 'PATCH', 'payout');
-    if (!payout) return false;
-    setPayouts((prev) => prev.map((p) => (p.id === payoutId ? payout : p)));
-    return true;
-  };
-
-  const updateRefundStatus = async (
-    refundId: string,
-    status: RefundLedgerRecord['status'],
-    reason?: string
-  ): Promise<boolean> => {
-    const refund = await writeRecord<RefundLedgerRecord>(`/api/admin/refunds/${encodeURIComponent(refundId)}/status`, 'PATCH', 'refund', { status, reason });
-    if (!refund) return false;
-    setRefundLedger((prev) => prev.map((r) => (r.id === refundId ? refund : r)));
-    // Any status change can move the order's payment status and refundedPaise on the server.
-    void queryClient.invalidateQueries({ queryKey: queryKeys.adminOrders });
-    return true;
-  };
 
   const addCmsBanner = async (banner: Omit<CmsBannerRecord, 'id'>): Promise<boolean> => {
     const res = await adminRequest<{ banner?: CmsBannerRecord }>('/api/admin/cms/banners', {
@@ -1805,60 +1618,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return true;
   };
 
-  const addTaxSlab = async (slab: Omit<TaxSlabRecord, 'id'>): Promise<boolean> => {
-    const created = await writeRecord<TaxSlabRecord>('/api/admin/tax-slabs', 'POST', 'taxSlab', slab);
-    if (!created) return false;
-    setTaxSlabs((prev) => [created, ...prev]);
-    return true;
-  };
-
-  const updateTaxSlab = async (slabId: string, patch: Partial<TaxSlabRecord>): Promise<boolean> => {
-    const slab = await writeRecord<TaxSlabRecord>(`/api/admin/tax-slabs/${encodeURIComponent(slabId)}`, 'PATCH', 'taxSlab', patch);
-    if (!slab) return false;
-    setTaxSlabs((prev) => prev.map((t) => (t.id === slabId ? slab : t)));
-    return true;
-  };
-
-  const toggleTaxSlabStatus = async (slabId: string): Promise<boolean> => {
-    const slab = await writeRecord<TaxSlabRecord>(`/api/admin/tax-slabs/${encodeURIComponent(slabId)}/toggle`, 'PATCH', 'taxSlab');
-    if (!slab) return false;
-    setTaxSlabs((prev) => prev.map((t) => (t.id === slabId ? slab : t)));
-    return true;
-  };
-
-  const deleteTaxSlab = async (slabId: string): Promise<boolean> => {
-    if (!(await writeRecord<boolean>(`/api/admin/tax-slabs/${encodeURIComponent(slabId)}`, 'DELETE', 'deleted'))) return false;
-    setTaxSlabs((prev) => prev.filter((t) => t.id !== slabId));
-    return true;
-  };
-
-  const addCancellationRule = async (rule: Omit<CancellationPolicyRuleRecord, 'id'>): Promise<boolean> => {
-    const created = await writeRecord<CancellationPolicyRuleRecord>('/api/admin/cancellation-rules', 'POST', 'cancellationRule', { ...rule, code: rule.code.trim().toUpperCase() });
-    if (!created) return false;
-    setCancellationRules((prev) => [created, ...prev]);
-    return true;
-  };
-
-  const updateCancellationRule = async (ruleId: string, patch: Partial<CancellationPolicyRuleRecord>): Promise<boolean> => {
-    const rule = await writeRecord<CancellationPolicyRuleRecord>(`/api/admin/cancellation-rules/${encodeURIComponent(ruleId)}`, 'PATCH', 'cancellationRule', patch);
-    if (!rule) return false;
-    setCancellationRules((prev) => prev.map((r) => (r.id === ruleId ? rule : r)));
-    return true;
-  };
-
-  const toggleCancellationRuleStatus = async (ruleId: string): Promise<boolean> => {
-    const rule = await writeRecord<CancellationPolicyRuleRecord>(`/api/admin/cancellation-rules/${encodeURIComponent(ruleId)}/toggle`, 'PATCH', 'cancellationRule');
-    if (!rule) return false;
-    setCancellationRules((prev) => prev.map((r) => (r.id === ruleId ? rule : r)));
-    return true;
-  };
-
-  const deleteCancellationRule = async (ruleId: string): Promise<boolean> => {
-    if (!(await writeRecord<boolean>(`/api/admin/cancellation-rules/${encodeURIComponent(ruleId)}`, 'DELETE', 'deleted'))) return false;
-    setCancellationRules((prev) => prev.filter((r) => r.id !== ruleId));
-    return true;
-  };
-
   // Delivery fleet: the server validates, stores and audits; the list updates from its reply.
   const addDeliveryPartner = async (partner: DeliveryPartnerInput): Promise<boolean> => {
     const res = await adminRequest<{ deliveryPartner?: DeliveryPartnerRecord }>('/api/admin/delivery-partners', {
@@ -1904,7 +1663,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const openSupportCasesCount = supportCases.filter(
     (c) => c.status === 'OPEN' || c.status === 'INVESTIGATING'
   ).length;
-  const pendingPayoutsCount = payouts.filter((p) => p.status !== 'SETTLED').length;
   const flaggedReviewsCount = reviews.filter((r) => r.status === 'FLAGGED').length;
 
   return (
@@ -1964,28 +1722,12 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         updateSellerCoverage,
         checkPincodeCoverage,
         serviceAreas,
-        feeRules,
-        togglePilotShadowMode,
-        createFeeRule,
-        updateFeeRule,
-        deprecateFeeRule,
-        offers,
-        addOffer,
-        updateOffer,
-        toggleOfferStatus,
-        deleteOffer,
         supportCases,
         openSupportCasesCount,
         updateSupportCaseStatus,
         platformSettings,
         updatePlatformSettings,
-        payouts,
         pendingPayoutsCount,
-        settleSellerPayout,
-        markPayoutProcessing,
-        paymentTransactions,
-        refundLedger,
-        updateRefundStatus,
         cmsBanners,
         addCmsBanner,
         updateCmsBanner,
@@ -2002,16 +1744,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         broadcasts,
         sendBroadcast,
         deleteBroadcast,
-        taxSlabs,
-        addTaxSlab,
-        updateTaxSlab,
-        toggleTaxSlabStatus,
-        deleteTaxSlab,
-        cancellationRules,
-        addCancellationRule,
-        updateCancellationRule,
-        toggleCancellationRuleStatus,
-        deleteCancellationRule,
         deliveryPartners,
         addDeliveryPartner,
         updateDeliveryPartner,
