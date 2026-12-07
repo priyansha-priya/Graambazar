@@ -14,7 +14,7 @@ export const CartBar: React.FC<{ verticalId: string; onOpenCart: () => void }> =
   const count = itemCount(verticalId);
   const cart = getCart(verticalId);
   const visible = Boolean(cart) && count > 0;
-  const [animateIn] = useState(() => !cartBarHasShown);
+  const [animateIn, setAnimateIn] = useState(() => !cartBarHasShown);
   useEffect(() => {
     if (visible) cartBarHasShown = true;
   }, [visible]);
@@ -26,6 +26,7 @@ export const CartBar: React.FC<{ verticalId: string; onOpenCart: () => void }> =
       <button
         type="button"
         onClick={onOpenCart}
+        onAnimationEnd={() => setAnimateIn(false)}
         className={`${animateIn ? 'cart-bar-in ' : ''}pointer-events-auto mx-auto flex min-h-14 w-full max-w-lg items-center gap-3 rounded-2xl bg-brand px-4 py-2.5 text-left text-on-brand shadow-lg transition-[scale,background-color] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] hover:bg-brand-hover active:scale-[0.98] cursor-pointer`}
       >
         <ShoppingBag className="h-5 w-5 shrink-0" aria-hidden="true" />
