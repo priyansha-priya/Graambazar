@@ -10,6 +10,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useAdminFleet } from './queries/useAdminOps';
 import { DeliveryPartnerInput, DeliveryPartnerRecord } from '../../types/admin';
 import { KPICard } from '../../components/data-display/KPICard';
 import { Button } from '../../components/ui/Button';
@@ -22,13 +23,10 @@ import { PageHeader } from '../../components/layout/PageHeader';
 
 export const AdminDeliveryFleetView: React.FC = () => {
   const {
-    deliveryPartners,
-    addDeliveryPartner,
-    updateDeliveryPartner,
-    deleteDeliveryPartner,
     hasPermission,
     lastApiError,
   } = useAdmin();
+  const { deliveryPartners, addDeliveryPartner, updateDeliveryPartner, deleteDeliveryPartner } = useAdminFleet();
 
   const canManage = hasPermission('DELIVERY_FLEET', 'manage');
   const [modalOpen, setModalOpen] = useState(false);
@@ -38,7 +36,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
   const [formError, setFormError] = useState('');
   const [saveFailed, setSaveFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  // The server's message is read live from context (adminRequest sets it on a refused save).
+  // The server's message is read live from context (the hook reports it on a refused save).
   const modalError = formError || (saveFailed ? lastApiError || 'Could not save. Please try again.' : '');
   const [form, setForm] = useState({
     name: '',

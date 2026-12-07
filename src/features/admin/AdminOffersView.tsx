@@ -16,6 +16,8 @@ import {
   Truck,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useCatalogMasters } from './queries/useCatalogMasters';
+import { useAdminFinance } from './queries/useAdminFinance';
 import { OfferCouponRecord } from '../../types/admin';
 import { formatPaiseToINR } from '../../utils/currency';
 import { Button } from '../../components/ui/Button';
@@ -30,15 +32,11 @@ import { PageHeader } from '../../components/layout/PageHeader';
 
 export const AdminOffersView: React.FC = () => {
   const {
-    offers,
-    verticalConfigs,
-    addOffer,
-    updateOffer,
-    toggleOfferStatus,
-    deleteOffer,
     hasPermission,
     lastApiError,
   } = useAdmin();
+  const { verticalConfigs } = useCatalogMasters();
+  const { offers, addOffer, updateOffer, toggleOfferStatus, deleteOffer } = useAdminFinance();
 
   const canManage = hasPermission('OFFERS', 'manage');
   const [searchQuery, setSearchQuery] = useState('');

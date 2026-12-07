@@ -27,6 +27,13 @@ import {
 } from '../../../../types/admin';
 import { Order } from '../../../../types/order';
 import { useAdmin } from '../../../../contexts/AdminContext';
+import { useAdminAuditLogs } from '../../queries/useAdminOps';
+import { useEngagement } from '../../queries/useEngagement';
+import { useCatalogMasters } from '../../queries/useCatalogMasters';
+import { useAdminFinance } from '../../queries/useAdminFinance';
+import { useAdminSellers } from '../../queries/useAdminPartners';
+import { useAdminProducts } from '../../queries/useAdminProducts';
+import { useAdminOrders } from '../../queries/useAdminOrders';
 import { Drawer } from '../../../../components/ui/Drawer';
 import { Badge } from '../../../../components/ui/Badge';
 import { Button } from '../../../../components/ui/Button';
@@ -88,26 +95,16 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
   onShowFeedback,
 }) => {
   const {
-    products,
-    categories,
-    payouts,
-    refundLedger,
-    reviews,
-    supportCases,
-    auditLogs,
-    verticalConfigs,
     currentAdmin,
     hasPermission,
-    updateSellerConfig,
-    updateSellerKycDocument,
-    toggleProductAvailability,
-    moderateProduct,
-    moderateReview,
-    adminOrders: orders,
-    adminCancelOrder,
-    recordOrderReturn,
-    processOrderRefund,
   } = useAdmin();
+  const { auditLogs } = useAdminAuditLogs();
+  const { reviews, supportCases, moderateReview } = useEngagement();
+  const { categories, verticalConfigs } = useCatalogMasters();
+  const { payouts, refundLedger } = useAdminFinance();
+  const { updateSellerConfig, updateSellerKycDocument } = useAdminSellers();
+  const { products, toggleProductAvailability, moderateProduct } = useAdminProducts();
+  const { adminOrders: orders, adminCancelOrder, recordOrderReturn, processOrderRefund } = useAdminOrders();
 
   const [activeTab, setActiveTab] = useState<Seller360TabKey>('OVERVIEW');
   const [inspectingOrderId, setInspectingOrderId] = useState<string | null>(null);

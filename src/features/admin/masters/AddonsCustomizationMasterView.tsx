@@ -6,6 +6,7 @@
 import React, { useMemo, useState } from 'react';
 import { ListPlus, Plus, Trash2, Copy, AlertCircle } from 'lucide-react';
 import { useAdmin } from '../../../contexts/AdminContext';
+import { useCatalogMasters } from '../queries/useCatalogMasters';
 import { OptionGroupItem, OptionGroupMasterRecord } from '../../../types/admin';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
@@ -32,16 +33,9 @@ interface OptionDraft {
 
 export const AddonsCustomizationMasterView: React.FC = () => {
   const {
-    optionGroups,
-    verticalConfigs,
-    categories,
-    addOptionGroup,
-    updateOptionGroup,
-    duplicateOptionGroup,
-    toggleOptionGroupStatus,
-    deleteOptionGroup,
     hasPermission,
   } = useAdmin();
+  const { optionGroups, verticalConfigs, categories, addOptionGroup, updateOptionGroup, duplicateOptionGroup, toggleOptionGroupStatus, deleteOptionGroup } = useCatalogMasters();
 
   const canManage = hasPermission('MASTER_ADDONS', 'manage');
 

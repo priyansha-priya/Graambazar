@@ -9,6 +9,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useEngagement } from './queries/useEngagement';
 import { CustomerReviewRecord } from '../../types/admin';
 import { KPICard } from '../../components/data-display/KPICard';
 import { Button } from '../../components/ui/Button';
@@ -19,7 +20,8 @@ import { VerticalBadge } from './components/VerticalBadge';
 import { PageHeader } from '../../components/layout/PageHeader';
 
 export const AdminReviewsView: React.FC = () => {
-  const { reviews, moderateReview, deleteReview, hasPermission } = useAdmin();
+  const { hasPermission } = useAdmin();
+  const { reviews, moderateReview, deleteReview } = useEngagement();
   const canManage = hasPermission('REVIEWS', 'manage');
 
   const [searchQuery, setSearchQuery] = useState('');

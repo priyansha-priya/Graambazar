@@ -9,6 +9,10 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useAdminCoverage } from './queries/useAdminOps';
+import { useEngagement } from './queries/useEngagement';
+import { useCatalogMasters } from './queries/useCatalogMasters';
+import { useAdminSellers } from './queries/useAdminPartners';
 import { CmsBannerRecord, CmsPolicyPageRecord } from '../../types/admin';
 import { Tabs } from '../../components/ui/Tabs';
 import { Button } from '../../components/ui/Button';
@@ -27,20 +31,12 @@ const DEFAULT_BANNER_COLOR: string = brandScales.tangerine[700];
 
 export const AdminCmsBannersView: React.FC = () => {
   const {
-    cmsBanners,
-    addCmsBanner,
-    updateCmsBanner,
-    toggleCmsBannerStatus,
-    deleteCmsBanner,
-    sellers,
-    featuredSellerIds,
-    toggleFeaturedSeller,
-    cmsPolicies,
-    updateCmsPolicy,
-    verticalConfigs,
-    serviceAreas,
     hasPermission,
   } = useAdmin();
+  const { serviceAreas } = useAdminCoverage();
+  const { cmsBanners, addCmsBanner, updateCmsBanner, toggleCmsBannerStatus, deleteCmsBanner, featuredSellerIds, toggleFeaturedSeller, cmsPolicies, updateCmsPolicy } = useEngagement();
+  const { verticalConfigs } = useCatalogMasters();
+  const { sellers } = useAdminSellers();
 
   const canManage = hasPermission('CMS_BANNERS', 'manage');
   const [activeTab, setActiveTab] = useState<'BANNERS' | 'FEATURED' | 'POLICIES'>('BANNERS');

@@ -16,6 +16,11 @@ import {
   X,
 } from 'lucide-react';
 import { useAdmin } from '../../../contexts/AdminContext';
+import { useAdminCoverage } from '../queries/useAdminOps';
+import { useAdminCustomers } from '../queries/useAdminCustomers';
+import { useAdminSellers } from '../queries/useAdminPartners';
+import { useAdminProducts } from '../queries/useAdminProducts';
+import { useAdminOrders } from '../queries/useAdminOrders';
 import { AdminViewType } from '../../../components/layout/AdminSidebar';
 
 interface AdminHeaderToolsProps {
@@ -32,10 +37,6 @@ interface QuickResult {
 
 export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView }) => {
   const {
-    sellers,
-    customers,
-    products,
-    serviceAreas,
     pendingApplicationsCount,
     pendingProductsCount,
     openSupportCasesCount,
@@ -43,7 +44,11 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
     flaggedReviewsCount,
     hasPermission,
   } = useAdmin();
-  const { adminOrders: orders } = useAdmin();
+  const { serviceAreas } = useAdminCoverage();
+  const { customers } = useAdminCustomers();
+  const { sellers } = useAdminSellers();
+  const { products } = useAdminProducts();
+  const { adminOrders: orders } = useAdminOrders();
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');

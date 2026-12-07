@@ -8,6 +8,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useEngagement } from './queries/useEngagement';
 import { BroadcastMessageRecord } from '../../types/admin';
 import { KPICard } from '../../components/data-display/KPICard';
 import { Button } from '../../components/ui/Button';
@@ -18,7 +19,8 @@ import { Select } from '../../components/ui/Select';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 
 export const AdminBroadcastsView: React.FC = () => {
-  const { broadcasts, sendBroadcast, deleteBroadcast, hasPermission } = useAdmin();
+  const { hasPermission } = useAdmin();
+  const { broadcasts, sendBroadcast, deleteBroadcast } = useEngagement();
   const canManage = hasPermission('BROADCASTS', 'manage');
 
   const [composeOpen, setComposeOpen] = useState(false);

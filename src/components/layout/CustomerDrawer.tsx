@@ -36,9 +36,10 @@ import type { UserPortalRole } from '../../routing/routes';
 import { useTheme, type ColorSchemePreference } from '../../contexts/ThemeContext';
 import { formatLocation, useLocation } from '../../contexts/LocationContext';
 import { useCart } from '../../contexts/CartContext';
-import { useCustomerOrders } from '../../contexts/CustomerOrdersContext';
+import { useCustomerOrders } from '../../features/orders/useCustomerOrders';
 import { useUdhari } from '../../contexts/UdhariContext';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useEngagement } from '../../features/admin/queries/useEngagement';
 import { formatINR } from '../../utils/currency';
 import { formatDateTime } from '../../utils/dates';
 import type { PublicVertical } from '../../types/verticals';
@@ -93,7 +94,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
   const { getCustomerLedgersGrouped } = useUdhari();
   const { colorScheme, setColorScheme } = useTheme();
   // Tagline and support numbers come from Admin → Settings (platform_settings, public to everyone).
-  const { platformSettings } = useAdmin();
+  const { platformSettings } = useEngagement();
   const tagline = platformSettings.tagline.trim() || 'Fresh food. Fast essentials.';
   const helpline = platformSettings.supportPhone.trim();
   const whatsapp = platformSettings.whatsappSupport.trim();

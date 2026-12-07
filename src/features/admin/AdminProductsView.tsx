@@ -22,6 +22,9 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useCatalogMasters } from './queries/useCatalogMasters';
+import { useAdminSellers } from './queries/useAdminPartners';
+import { useAdminProducts } from './queries/useAdminProducts';
 import {
   InventoryMode,
   ProductModerationStatus,
@@ -56,21 +59,12 @@ const PAGE_SIZE = 8;
 
 export const AdminProductsView: React.FC = () => {
   const {
-    products,
-    verticalConfigs,
-    categories,
-    attributes,
-    units,
-    optionGroups,
-    brands,
-    sellers,
-    addProduct,
-    updateProduct,
-    moderateProduct,
-    updateProductInventory,
     hasPermission,
     lastApiError,
   } = useAdmin();
+  const { verticalConfigs, categories, attributes, units, optionGroups, brands } = useCatalogMasters();
+  const { sellers } = useAdminSellers();
+  const { products, addProduct, updateProduct, moderateProduct, updateProductInventory } = useAdminProducts();
 
   const canManage = hasPermission('PRODUCTS', 'manage');
   const canApprove = hasPermission('PRODUCTS', 'approve');

@@ -57,7 +57,7 @@ import { AdminViewType } from './AdminSidebar';
 import { AuthScreenType } from '../../features/auth/types';
 import { useAdmin } from '../../contexts/AdminContext';
 import { useCart } from '../../contexts/CartContext';
-import { useCustomerOrders } from '../../contexts/CustomerOrdersContext';
+import { useCustomerOrders } from '../../features/orders/useCustomerOrders';
 import { useSellerOrders } from '../../contexts/SellerOrdersContext';
 import { sellerOrderGroup } from '../../types/sellerOrders';
 import { useUdhari } from '../../contexts/UdhariContext';

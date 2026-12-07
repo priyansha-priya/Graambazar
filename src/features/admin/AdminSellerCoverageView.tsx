@@ -6,6 +6,7 @@
 import React, { useMemo, useState } from 'react';
 import { Edit2, MapPin, RefreshCw, Search, Store, Truck } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useAdminCoverage } from './queries/useAdminOps';
 import { useAuth } from '../../contexts/AuthContext';
 import { CoverageCheckResult, SellerCoverageRecord } from '../../types/admin';
 import { Button } from '../../components/ui/Button';
@@ -31,14 +32,12 @@ const describeRadius = (shop: SellerCoverageRecord) =>
 
 export const AdminSellerCoverageView: React.FC = () => {
   const {
-    sellerCoverage,
-    updateSellerCoverage,
-    checkPincodeCoverage,
     refreshAdminData,
     hasPermission,
     lastApiError,
     clearApiError,
   } = useAdmin();
+  const { sellerCoverage, updateSellerCoverage, checkPincodeCoverage } = useAdminCoverage();
   const { authUser } = useAuth();
   const canManage = hasPermission('SELLER_COVERAGE', 'manage');
 
@@ -59,7 +58,7 @@ export const AdminSellerCoverageView: React.FC = () => {
   const [formError, setFormError] = useState('');
   const [saveFailed, setSaveFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  // The server's message (set by adminRequest) is read live, not from the closure of save().
+  // The server's message (set by the hook) is read live, not from the closure of save().
   const listedPincodes = parsePincodes(pincodesText).pincodes;
   const missesOwnPincode =
     Boolean(editing) && listedPincodes.length > 0 && !listedPincodes.includes(editing?.pincode ?? '');

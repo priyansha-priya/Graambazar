@@ -43,7 +43,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { formatLocation, LocationProvider, useLocation } from './contexts/LocationContext';
 import { CartProvider, useCart } from './contexts/CartContext';
 import { OrderProvider } from './contexts/OrderContext';
-import { CustomerOrdersProvider, useCustomerOrders } from './contexts/CustomerOrdersContext';
+import { useCustomerOrders } from './features/orders/useCustomerOrders';
 import { SellerOrdersProvider, useSellerOrders } from './contexts/SellerOrdersContext';
 import { sellerOrderGroup } from './types/sellerOrders';
 import { SellerProvider } from './contexts/SellerContext';
@@ -190,9 +190,6 @@ function MainMarketplaceApp() {
     pendingApplicationsCount,
     openSupportCasesCount,
     hasPermission,
-    products: adminProducts,
-    categories: adminCategories,
-    units: adminUnits,
     lastApiError,
     clearApiError,
     refreshAdminData,
@@ -1167,7 +1164,6 @@ export default function App() {
     <ThemeProvider>
     <Suspense fallback={<PageSkeleton />}>
       <AuthProvider>
-        <CustomerOrdersProvider>
         <LocationProvider>
           <SellerProvider>
           <SellerOrdersProvider>
@@ -1185,7 +1181,6 @@ export default function App() {
           </SellerOrdersProvider>
           </SellerProvider>
         </LocationProvider>
-        </CustomerOrdersProvider>
       </AuthProvider>
     </Suspense>
     </ThemeProvider>

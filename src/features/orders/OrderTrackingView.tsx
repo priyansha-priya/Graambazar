@@ -1,17 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Clock, MapPin, Phone, Store, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { useCustomerOrders } from '../../contexts/CustomerOrdersContext';
+import { useCustomerOrders } from './useCustomerOrders';
 import { Button } from '../../components/ui/Button';
 import { BackLink } from '../../components/ui/BackLink';
 import { Modal } from '../../components/ui/Modal';
 import { OrderTrackingSkeleton } from '../../components/feedback/Skeletons';
 import { formatINR } from '../../utils/currency';
-import { isActiveOrder, type CustomerOrder } from '../../types/customerOrders';
+import type { CustomerOrder } from '../../types/customerOrders';
 import { formatOrderTime, orderStatusTone, paymentMethodLabel } from './orderDisplay';
-
-/** How often an active order is refreshed while its page is open. */
-const REFRESH_MS = 20_000;
 
 export interface OrderTrackingViewProps {
   /** Order id or order number. */
@@ -24,16 +21,9 @@ export interface OrderTrackingViewProps {
 /** One order's live status, items and bill, all from GET /api/orders. */
 export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({ orderKey, onBackToOrders, onBackToHome, onRequireAuth }) => {
   const { authUser, authLoading } = useAuth();
-  const { findOrder, loading, error, refresh } = useCustomerOrders();
+  // An active order refreshes every 20 s while this page is open.
+  const { findOrder, loading, error, refresh } = useCustomerOrders({ trackOrderKey: orderKey });
   const order = findOrder(orderKey);
-  const active = order ? isActiveOrder(order) : false;
-
-  // Keep an active order fresh while its page is open.
-  useEffect(() => {
-    if (!active) return;
-    const timer = window.setInterval(() => void refresh(), REFRESH_MS);
-    return () => window.clearInterval(timer);
-  }, [active, refresh]);
 
   const back = <BackLink onClick={onBackToOrders}>My orders</BackLink>;
 

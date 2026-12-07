@@ -21,6 +21,14 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useAdminAuditLogs, useAdminCoverage } from './queries/useAdminOps';
+import { useEngagement } from './queries/useEngagement';
+import { useCatalogMasters } from './queries/useCatalogMasters';
+import { useAdminFinance } from './queries/useAdminFinance';
+import { useAdminCustomers } from './queries/useAdminCustomers';
+import { useAdminApplications, useAdminSellers } from './queries/useAdminPartners';
+import { useAdminProducts } from './queries/useAdminProducts';
+import { useAdminOrders } from './queries/useAdminOrders';
 import { MasterSellerRecord } from '../../types/admin';
 import { Order } from '../../types/order';
 import { Button } from '../../components/ui/Button';
@@ -78,27 +86,19 @@ interface DashboardKpiTile {
 export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNavigate }) => {
   const {
     currentAdmin,
-    sellers,
-    verticalConfigs,
-    categories,
-    products,
-    customers,
-    payouts,
-    paymentTransactions,
-    refundLedger,
-    applications,
     pendingProductsCount,
-    serviceAreas,
     openSupportCasesCount,
-    reviews,
-    auditLogs,
-    updateSellerStatus,
-    requestSellerKycChanges,
-    adminOrders: orders,
-    adminCancelOrder,
-    recordOrderReturn,
-    processOrderRefund,
   } = useAdmin();
+  const { auditLogs } = useAdminAuditLogs();
+  const { serviceAreas } = useAdminCoverage();
+  const { reviews } = useEngagement();
+  const { verticalConfigs, categories } = useCatalogMasters();
+  const { payouts, paymentTransactions, refundLedger } = useAdminFinance();
+  const { customers } = useAdminCustomers();
+  const { sellers, updateSellerStatus, requestSellerKycChanges } = useAdminSellers();
+  const { applications } = useAdminApplications();
+  const { products } = useAdminProducts();
+  const { adminOrders: orders, adminCancelOrder, recordOrderReturn, processOrderRefund } = useAdminOrders();
 
   // Dynamic Trend Date Filter state (default Last 7 Days for real live orders)
   const [datePreset, setDatePreset] = useState<DashboardDatePreset>('7D');

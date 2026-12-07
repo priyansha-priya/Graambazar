@@ -44,6 +44,7 @@ import { PortalViewSwitch } from './PortalViewSwitch';
 import { PortalSidebarFrame, SidebarGroupLabel, SidebarItem } from './PortalSidebarFrame';
 import type { UserPortalRole } from '../../routing/routes';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useAdminSellers } from '../../features/admin/queries/useAdminPartners';
 import { computeSellerSafetyMetrics, useSafety } from '../../contexts/SafetyContext';
 import { AdminModuleKey } from '../../types/admin';
 
@@ -101,8 +102,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     pendingPayoutsCount,
     flaggedReviewsCount,
     hasPermission,
-    sellers,
   } = useAdmin();
+  const { sellers } = useAdminSellers();
   const { profiles: safetyProfiles } = useSafety();
 
   // Server safety records (/api/safety/profiles) that need action. The server also lists each

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Save,
   RotateCcw,
@@ -15,6 +15,8 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useEngagement } from './queries/useEngagement';
+import { useCatalogMasters } from './queries/useCatalogMasters';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
@@ -24,15 +26,19 @@ import { PageHeader } from '../../components/layout/PageHeader';
 
 export const AdminSettingsView: React.FC = () => {
   const {
-    platformSettings,
-    updatePlatformSettings,
-    verticalConfigs,
     resetAdminData,
     hasPermission,
   } = useAdmin();
+  const { platformSettings, updatePlatformSettings, isLoaded } = useEngagement();
+  const { verticalConfigs } = useCatalogMasters();
 
   const canManage = hasPermission('SETTINGS', 'manage');
   const [form, setForm] = useState(platformSettings);
+  // The form starts from the defaults when the data is not loaded yet: take the real settings once they arrive
+  // (only on that first load, so a cache update never overwrites what the admin is typing).
+  useEffect(() => {
+    if (isLoaded) setForm(platformSettings);
+  }, [isLoaded]);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
 
@@ -63,7 +69,7 @@ export const AdminSettingsView: React.FC = () => {
                 >
                   Reset Demo Data
                 </Button>
-                <Button variant="primary" size="sm" onClick={handleSave} leftIcon={<Save className="w-4 h-4" />}>
+                <Button variant="primary" size="sm" onClick={handleSave} disabled={!isLoaded} leftIcon={<Save className="w-4 h-4" />}>
                   Save Settings
                 </Button>
               </div>
