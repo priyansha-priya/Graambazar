@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../../contexts/AuthContext';
 import { ADMIN_ROLES, useAdmin } from '../../../contexts/AdminContext';
 import type { AdminCustomerRecord, AdminRole } from '../../../types/admin';
-import { apiSend } from '../../../lib/api';
+import { ApiError, apiSend } from '../../../lib/api';
 import { queryKeys } from '../../../lib/queryKeys';
 import { adminCustomersQuery, normalizeAdminCustomer } from './adminCustomersQuery';
 import { adminErrorMessage } from './adminOrdersQuery';
@@ -30,7 +30,7 @@ export function useAdminCustomers() {
         body,
         'Changes save nahi ho paaye. Please try again.'
       );
-      if (!customer) throw new Error('Changes save nahi ho paaye. Please try again.');
+      if (!customer) throw new ApiError('Changes save nahi ho paaye. Please try again.', 500);
       const saved = normalizeAdminCustomer(customer);
       // A refresh already on its way would put the old record back, so it is cancelled first.
       await queryClient.cancelQueries({ queryKey: queryKeys.adminCustomers });

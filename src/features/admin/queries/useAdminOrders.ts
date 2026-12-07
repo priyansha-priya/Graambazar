@@ -32,7 +32,12 @@ export function useAdminOrders() {
   const { mutateAsync } = useMutation({
     mutationFn: ({ orderNumber, action, body }: { orderNumber: string; action: OrderAction; body: object }) =>
       apiSend(`/api/admin/orders/${encodeURIComponent(orderNumber)}/${action}`, 'POST', body, 'Changes save nahi ho paaye. Please try again.'),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.adminOrders }),
+    // A cancel, return or refund can add payment and refund rows too.
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.adminOrders }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.adminFinance }),
+      ]),
   });
 
   const run = useCallback(

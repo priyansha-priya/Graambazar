@@ -1,5 +1,5 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
-import { apiSend } from '../../../lib/api';
+import { ApiError, apiSend } from '../../../lib/api';
 import { adminErrorMessage } from './adminOrdersQuery';
 
 const SAVE_FAILED = 'Changes save nahi ho paaye. Please try again.';
@@ -25,9 +25,11 @@ export async function adminWrite<D, R>(opts: {
   try {
     const data = await apiSend<Record<string, unknown>>(url, method, body, SAVE_FAILED);
     const record = data[field] as R | undefined;
-    if (record === undefined || record === null || record === false) throw new Error(SAVE_FAILED);
+    if (record === undefined || record === null || record === false) throw new ApiError(SAVE_FAILED, 500);
     await queryClient.cancelQueries({ queryKey: key });
-    queryClient.setQueryData<D>(key, (current) => (current === undefined ? current : apply(current, record)));
+    // With no list loaded (its first load failed) there is nothing to apply to: load it again.
+    if (queryClient.getQueryData<D>(key) === undefined) void queryClient.invalidateQueries({ queryKey: key });
+    else queryClient.setQueryData<D>(key, (current) => (current === undefined ? current : apply(current, record)));
     reportApiError(null);
     return true;
   } catch (error) {
