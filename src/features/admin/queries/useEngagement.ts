@@ -41,7 +41,8 @@ export function useEngagement() {
   const { reportApiError } = useAdmin();
   const queryClient = useQueryClient();
   const isAdmin = ADMIN_ROLES.includes(dbProfile?.role as AdminRole);
-  const data = useQuery(engagementQuery(isAdmin)).data ?? EMPTY;
+  const loaded = useQuery(engagementQuery(isAdmin)).data;
+  const data = loaded ?? EMPTY;
   const key = queryKeys.adminEngagement;
 
   const write = <R,>(url: string, method: 'POST' | 'PATCH' | 'DELETE', field: string, body: unknown, apply: (d: Engagement, record: R) => Engagement) =>
@@ -70,7 +71,8 @@ export function useEngagement() {
     try {
       const reply = await apiSend<{ platformSettings?: PlatformSettingsRecord }>('/api/admin/platform-settings', 'PATCH', patch, 'Changes save nahi ho paaye. Please try again.');
       if (!reply.platformSettings) throw new ApiError('Changes save nahi ho paaye. Please try again.', 500);
-      setSettings(reply.platformSettings);
+      if (queryClient.getQueryData(key) === undefined) void queryClient.invalidateQueries({ queryKey: key });
+      else setSettings(reply.platformSettings);
       reportApiError(null);
     } catch (error) {
       reportApiError(adminErrorMessage(error));
@@ -100,6 +102,8 @@ export function useEngagement() {
 
   return {
     ...data,
+    /** False until the engagement data has loaded: a settings form must not save the defaults. */
+    isLoaded: loaded !== undefined,
     updateSupportCaseStatus,
     updatePlatformSettings,
     addCmsBanner,

@@ -24,7 +24,7 @@ export async function adminWrite<D, R>(opts: {
   const { queryClient, key, reportApiError, url, method, body, field, apply } = opts;
   try {
     const data = await apiSend<Record<string, unknown>>(url, method, body, SAVE_FAILED);
-    const record = data[field] as R | undefined;
+    const record = data?.[field] as R | undefined; // some routes reply null for a missing record
     if (record === undefined || record === null || record === false) throw new ApiError(SAVE_FAILED, 500);
     await queryClient.cancelQueries({ queryKey: key });
     // With no list loaded (its first load failed) there is nothing to apply to: load it again.

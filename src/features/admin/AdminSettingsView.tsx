@@ -29,7 +29,7 @@ export const AdminSettingsView: React.FC = () => {
     resetAdminData,
     hasPermission,
   } = useAdmin();
-  const { platformSettings, updatePlatformSettings } = useEngagement();
+  const { platformSettings, updatePlatformSettings, isLoaded } = useEngagement();
   const { verticalConfigs } = useCatalogMasters();
 
   const canManage = hasPermission('SETTINGS', 'manage');
@@ -64,7 +64,7 @@ export const AdminSettingsView: React.FC = () => {
                 >
                   Reset Demo Data
                 </Button>
-                <Button variant="primary" size="sm" onClick={handleSave} leftIcon={<Save className="w-4 h-4" />}>
+                <Button variant="primary" size="sm" onClick={handleSave} disabled={!isLoaded} leftIcon={<Save className="w-4 h-4" />}>
                   Save Settings
                 </Button>
               </div>
