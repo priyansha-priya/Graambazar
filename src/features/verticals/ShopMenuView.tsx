@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Clock, Minus, PauseCircle, Plus, Search, X } from 'lucide-react';
+import { ArrowLeft, Clock, Minus, PauseCircle, Plus, Search, UtensilsCrossed, X } from 'lucide-react';
 import { MenuSkeleton } from '../../components/feedback/Skeletons';
 import { useCart } from '../../contexts/CartContext';
 import type { MenuItem, PublicShop, PublicVertical, ShopMenu } from '../../types/verticals';
@@ -236,9 +236,7 @@ export const ShopMenuView: React.FC<{
                         </p>
                       </div>
                       <div className="flex w-28 shrink-0 flex-col items-stretch gap-1.5">
-                        {item.imageUrl && (
-                          <img src={item.imageUrl} alt="" loading="lazy" className="aspect-square w-full rounded-xl bg-surface-muted object-cover" />
-                        )}
+                        <MenuItemImage src={item.imageUrl} />
                         {!item.inStock ? (
                           <span className="flex h-11 items-center justify-center rounded-xl border border-line text-xs font-bold text-ink-subtle">Out of stock</span>
                         ) : !choices && simpleLine ? (
@@ -297,5 +295,22 @@ export const ShopMenuView: React.FC<{
         </p>
       )}
     </section>
+  );
+};
+
+/** Fixed square slot so every row lines up; a dish icon until the Partner adds a photo (or it fails to load). */
+const MenuItemImage: React.FC<{ src?: string }> = ({ src }) => {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showImage = Boolean(src) && failedSrc !== src;
+  return (
+    <div className="aspect-square w-full overflow-hidden rounded-xl bg-surface-muted">
+      {showImage ? (
+        <img src={src} alt="" loading="lazy" onError={() => setFailedSrc(src ?? null)} className="h-full w-full object-cover" />
+      ) : (
+        <span className="flex h-full w-full items-center justify-center text-ink-subtle">
+          <UtensilsCrossed className="h-8 w-8" aria-hidden="true" />
+        </span>
+      )}
+    </div>
   );
 };

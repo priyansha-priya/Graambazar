@@ -347,10 +347,10 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
               ))}
             </div>
 
-            {/* Section 2: Cart, Orders & Credit */}
+            {/* Section 2: Cart & Orders */}
             <div className="space-y-1 pt-2 border-t border-line">
               <p className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-ink-muted">
-                Cart, Orders &amp; Credit
+                Cart &amp; Orders
               </p>
               {accountOrderItems.map((item, idx) => (
                 <button
