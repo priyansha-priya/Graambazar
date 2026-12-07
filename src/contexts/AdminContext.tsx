@@ -944,20 +944,24 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [getAuthHeaders, signedInAsAdmin]);
 
-  // Admin lists that moved to queries. This observer only watches loading and errors (it never
-  // re-renders on new data): the first-load skeleton waits for them, and a failed load shows the
-  // same banner as the other lists (401 / 403 are covered by the sign-in banner).
+  // Admin lists that moved to queries. This observer only watches loading, errors and whether a
+  // list ever arrived (it never re-renders on new data): the first-load skeleton waits for them,
+  // and a list that could not be loaded at all shows the same banner as the other lists. A failed
+  // background refresh keeps the list on screen quietly; 401 / 403 are covered by the sign-in banner.
   const ordersStatus = useQuery({
     ...adminOrdersQuery(signedInAsAdmin),
-    select: () => null,
-    notifyOnChangeProps: ['isPending', 'error'],
+    select: () => true,
+    notifyOnChangeProps: ['isPending', 'error', 'data'],
   });
   const ordersError = ordersStatus.error;
+  const ordersLoaded = ordersStatus.data === true;
   useEffect(() => {
-    if (ordersError && !(ordersError instanceof ApiError && (ordersError.status === 401 || ordersError.status === 403))) {
+    if (!ordersError || ordersLoaded) return;
+    if (!(ordersError instanceof ApiError)) setLastApiError('Could not reach the server. Please try again.');
+    else if (ordersError.status !== 401 && ordersError.status !== 403) {
       setLastApiError('Some admin data could not be loaded. Please try again.');
     }
-  }, [ordersError]);
+  }, [ordersError, ordersLoaded]);
   const isInitialLoading = hydrating || (signedInAsAdmin && ordersStatus.isPending);
 
   const refreshAdminData = useCallback(async () => {

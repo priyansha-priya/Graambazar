@@ -72,14 +72,8 @@ export function useAdminOrders() {
     [run]
   );
 
-  const { refetch } = query;
-  const refreshAdminOrders = useCallback(async () => {
-    if (enabled) await refetch();
-  }, [enabled, refetch]);
-
   return {
     adminOrders: enabled ? (query.data ?? NO_ORDERS) : NO_ORDERS,
-    refreshAdminOrders,
     adminCancelOrder,
     recordOrderReturn,
     processOrderRefund,
