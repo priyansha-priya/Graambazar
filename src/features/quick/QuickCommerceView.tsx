@@ -35,7 +35,7 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
 };
 const categoryIcon = (name?: string): LucideIcon => (name && CATEGORY_ICONS[name]) || Package;
 
-/** Photo per quick category id (public/categories: 256 px WebP for phones, 512 px PNG from 768 px). */
+/** Photo per quick category id (public/categories/*.webp, 256 px). */
 const CATEGORY_IMAGES: Record<string, string> = {
   cat_groc_atta: 'atta_rice_grains',
   cat_groc_dal: 'dal_pulses',
@@ -61,10 +61,7 @@ const CategoryTileArt: React.FC<{ id: string; icon?: string; eager: boolean }> =
     const Icon = categoryIcon(icon);
     return <Icon className="h-7 w-7" aria-hidden="true"/>;
   }
-  return <picture className="h-full w-full">
-    <source media="(min-width: 768px)" srcSet={`/categories/desktop/${image}.png`} type="image/png"/>
-    <img src={`/categories/mobile/${image}.webp`} alt="" width={256} height={256} loading={eager ? 'eager' : 'lazy'} decoding="async" className="h-full w-full object-cover"/>
-  </picture>;
+  return <img src={`/categories/${image}.webp`} alt="" width={256} height={256} loading={eager ? 'eager' : 'lazy'} decoding="async" className="h-full w-full object-cover"/>;
 };
 
 export const QuickCommerceView: React.FC<{ vertical: CartVertical; page: HomePage; onChooseLocation: () => void }> = ({ vertical, page, onChooseLocation }) => {
