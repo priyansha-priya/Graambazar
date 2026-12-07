@@ -28,6 +28,8 @@ export const queryKeys = {
   catalogCategories: ['catalog', 'categories'] as const,
   storefrontContent: ['catalog', 'storefront-content'] as const,
   publicSafetyProfiles: ['catalog', 'safety-profiles'] as const,
+  /** Home sections for a location (`GET /api/catalog/verticals`). */
+  verticals: (locationParams: string) => ['catalog', 'verticals', locationParams] as const,
   /** One search across every section for a location (`GET /api/search`). */
   search: (locationParams: string, q: string) => ['catalog', 'search', locationParams, q] as const,
 };
