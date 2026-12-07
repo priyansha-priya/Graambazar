@@ -168,6 +168,22 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
     }
   };
 
+  const showTab = (id: KycDocType) => {
+    setActiveDoc(id);
+    setZoomLevel(100);
+    setRotation(0);
+    // A half-typed reason belongs to the document it was opened on.
+    setRejectReason(null);
+    setToggleError(null);
+  };
+
+  /** After a decision, move to the next document; the last one closes the viewer. */
+  const goNext = () => {
+    const next = docTabs[docTabs.findIndex((t) => t.id === currentTab.id) + 1];
+    if (next) showTab(next.id);
+    else onClose();
+  };
+
   const handleToggle = async () => {
     if (!onToggleVerified || toggling) return;
     setToggling(true);
@@ -175,6 +191,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
     const res = await onToggleVerified(application.id, currentTab.id);
     setToggling(false);
     if (!res.success) setToggleError(res.message);
+    else if (!isCurrentVerified) goNext(); // "Mark Pending" stays on this document
   };
 
   const handleReject = async () => {
@@ -188,7 +205,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
     setToggleError(null);
     const res = await onReject(application.id, currentTab.id, reason);
     setToggling(false);
-    if (res.success) setRejectReason(null);
+    if (res.success) goNext();
     else setToggleError(res.message);
   };
 
@@ -297,14 +314,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
               return (
                 <button
                   key={tab.id}
-                  onClick={() => {
-                    setActiveDoc(tab.id);
-                    setZoomLevel(100);
-                    setRotation(0);
-                    // A half-typed reason belongs to the document it was opened on.
-                    setRejectReason(null);
-                    setToggleError(null);
-                  }}
+                  onClick={() => showTab(tab.id)}
                   className={`shrink-0 min-h-10 px-3 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
                     isSelected
                       ? 'bg-brand-soft text-brand-ink border border-brand'
