@@ -61,9 +61,7 @@ const CategoryTileArt: React.FC<{ id: string; icon?: string; eager: boolean }> =
     const Icon = categoryIcon(icon);
     return <Icon className="h-7 w-7" aria-hidden="true"/>;
   }
-  // The photos carry a white rounded frame (up to ~25 px of 256, mostly at the top): the zoom,
-  // centred a little low, pushes it outside the tile's clip. shortcut: re-crop the files to drop this.
-  return <img src={`/categories/${image}.webp`} alt="" width={256} height={256} loading={eager ? 'eager' : 'lazy'} decoding="async" className="h-full w-full scale-[1.18] object-cover origin-[50%_65%]"/>;
+  return <img src={`/categories/${image}.webp`} alt="" width={384} height={384} loading={eager ? 'eager' : 'lazy'} decoding="async" className="h-full w-full object-cover"/>;
 };
 
 export const QuickCommerceView: React.FC<{ vertical: CartVertical; page: HomePage; onChooseLocation: () => void }> = ({ vertical, page, onChooseLocation }) => {
