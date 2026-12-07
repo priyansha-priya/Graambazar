@@ -8,14 +8,11 @@ import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './AuthContext';
 import { queryKeys } from '../lib/queryKeys';
 import { ApiError, apiGet, apiSend } from '../lib/api';
-import { adminErrorMessage as errorText, adminOrdersQuery } from '../features/admin/queries/adminOrdersQuery';
+import { adminErrorMessage as errorText } from '../features/admin/queries/adminOrdersQuery';
 import { adminProductsQuery } from '../features/admin/queries/adminProductsQuery';
-import { adminApplicationsQuery, adminSellersQuery } from '../features/admin/queries/adminPartnersQuery';
-import { adminCustomersQuery } from '../features/admin/queries/adminCustomersQuery';
+import { adminApplicationsQuery } from '../features/admin/queries/adminPartnersQuery';
 import { adminFinanceQuery } from '../features/admin/queries/adminFinanceQuery';
-import { catalogCategoriesQuery, catalogMastersQuery } from '../features/admin/queries/catalogMastersQuery';
 import { engagementQuery } from '../features/admin/queries/engagementQuery';
-import { adminAuditLogsQuery, adminCoverageQuery, adminFleetQuery } from '../features/admin/queries/adminOpsQuery';
 import type { AdminModuleKey, AdminRole, AdminUser, RolePermissionMatrix } from '../types/admin';
 
 /**
@@ -68,6 +65,9 @@ interface AdminContextType {
   reportApiError: (message: string | null) => void;
   /** True until the admin lists have loaded once: screens show shimmer loaders. */
   isInitialLoading: boolean;
+  /** True once the first screen's lists are in; the sidebar badge lists load from then on. */
+  badgesOn: boolean;
+  startBadges: () => void;
   clearApiError: () => void;
 }
 
@@ -266,6 +266,13 @@ const adminRbacQuery = (enabled: boolean) =>
     enabled,
   });
 
+/** The banner text for an admin list that could not be loaded at all; none for 401 / 403 (the sign-in banner covers those). */
+export const adminLoadErrorMessage = (error: unknown): string | null => {
+  if (!error) return null;
+  if (!(error instanceof ApiError)) return 'Could not reach the server. Please try again.';
+  return error.status === 401 || error.status === 403 ? null : 'Some admin data could not be loaded. Please try again.';
+};
+
 const AdminContext = createContext<AdminContextType | null>(null);
 const SAVE_FAILED = 'Changes save nahi ho paaye. Please try again.';
 
@@ -375,44 +382,39 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     })();
   };
 
-  // Status-only observers of the admin lists (they re-render only when loading, an error or a
-  // badge count changes): the first-load skeleton waits for them, and a list that could not be
-  // loaded at all shows the banner. A failed background refresh keeps the list on screen quietly;
-  // 401 / 403 are covered by the sign-in banner.
-  const watch = { select: () => true, notifyOnChangeProps: ['isPending', 'error', 'data'] as ('isPending' | 'error' | 'data')[] };
-  const ordersStatus = useQuery({ ...adminOrdersQuery(signedInAsAdmin), ...watch });
+  // The lists behind the sidebar badges load after the open screen's own lists (AdminViewGate calls
+  // startBadges): the browser runs only a few requests at a time, so loading everything at once
+  // made the screen wait behind the badges. A badge list that could not be loaded at all shows the
+  // banner. A failed background refresh keeps the list on screen quietly; 401 / 403 are covered by
+  // the sign-in banner.
+  const [badgesStarted, setBadgesStarted] = useState(false);
+  const startBadges = useCallback(() => setBadgesStarted(true), []);
+  const badgesOn = signedInAsAdmin && badgesStarted;
+  const watch = { notifyOnChangeProps: ['isPending', 'error', 'data'] as ('isPending' | 'error' | 'data')[] };
   const productsStatus = useQuery({
-    ...adminProductsQuery(signedInAsAdmin),
+    ...adminProductsQuery(badgesOn),
     ...watch,
     select: (list) => list.filter((p) => p.moderationStatus === 'PENDING_REVIEW').length,
   });
-  const sellersStatus = useQuery({ ...adminSellersQuery(signedInAsAdmin), ...watch });
   const applicationsStatus = useQuery({
-    ...adminApplicationsQuery(signedInAsAdmin),
+    ...adminApplicationsQuery(badgesOn),
     ...watch,
     select: (list) => list.filter((a) => a.status === 'PENDING_REVIEW' || a.status === 'DRAFT').length,
   });
-  const customersStatus = useQuery({ ...adminCustomersQuery(signedInAsAdmin), ...watch });
   const financeStatus = useQuery({
-    ...adminFinanceQuery(signedInAsAdmin),
+    ...adminFinanceQuery(badgesOn),
     ...watch,
     select: (finance) => finance.payouts.filter((p) => p.status !== 'SETTLED').length,
   });
-  // The public catalog masters: admin screens (product forms, filters) need them on first load too.
-  const mastersStatus = useQuery({ ...catalogMastersQuery(), ...watch });
-  const categoriesStatus = useQuery({ ...catalogCategoriesQuery(), ...watch });
   const engagementStatus = useQuery({
     ...engagementQuery(true),
-    enabled: signedInAsAdmin,
+    enabled: badgesOn,
     ...watch,
     select: (e) => ({
       openSupport: e.supportCases.filter((c) => c.status === 'OPEN' || c.status === 'INVESTIGATING').length,
       flaggedReviews: e.reviews.filter((r) => r.status === 'FLAGGED').length,
     }),
   });
-  const coverageStatus = useQuery({ ...adminCoverageQuery(signedInAsAdmin), ...watch });
-  const fleetStatus = useQuery({ ...adminFleetQuery(signedInAsAdmin), ...watch });
-  const auditStatus = useQuery({ ...adminAuditLogsQuery(signedInAsAdmin), ...watch });
 
   const count = (n: number | undefined) => (signedInAsAdmin ? (n ?? 0) : 0);
   const pendingProductsCount = count(productsStatus.data);
@@ -421,30 +423,14 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const openSupportCasesCount = count(engagementStatus.data?.openSupport);
   const flaggedReviewsCount = count(engagementStatus.data?.flaggedReviews);
 
-  const listStatuses = [
-    rbac,
-    ordersStatus,
-    productsStatus,
-    sellersStatus,
-    applicationsStatus,
-    customersStatus,
-    financeStatus,
-    mastersStatus,
-    categoriesStatus,
-    engagementStatus,
-    coverageStatus,
-    fleetStatus,
-    auditStatus,
-  ];
+  const listStatuses = [rbac, productsStatus, applicationsStatus, financeStatus, engagementStatus];
   const listLoadError = signedInAsAdmin ? (listStatuses.find((q) => q.data === undefined && q.error)?.error ?? null) : null;
   useEffect(() => {
-    if (!listLoadError) return;
-    if (!(listLoadError instanceof ApiError)) setLastApiError('Could not reach the server. Please try again.');
-    else if (listLoadError.status !== 401 && listLoadError.status !== 403) {
-      setLastApiError('Some admin data could not be loaded. Please try again.');
-    }
+    const message = adminLoadErrorMessage(listLoadError);
+    if (message) setLastApiError(message);
   }, [listLoadError]);
-  const isInitialLoading = signedInAsAdmin && listStatuses.some((q) => q.isPending);
+  // Only the roles hold up the portal: every screen needs them to decide what it shows.
+  const isInitialLoading = signedInAsAdmin && rbac.isPending;
 
   const refreshAdminData = useCallback(async () => {
     await Promise.all([
@@ -486,6 +472,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         lastApiError,
         reportApiError: setLastApiError,
         isInitialLoading,
+        badgesOn,
+        startBadges,
         clearApiError,
       }}
     >

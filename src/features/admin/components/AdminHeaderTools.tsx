@@ -44,14 +44,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
     flaggedReviewsCount,
     hasPermission,
   } = useAdmin();
-  const { serviceAreas } = useAdminCoverage();
-  const { customers } = useAdminCustomers();
-  const { sellers } = useAdminSellers();
-  const { products } = useAdminProducts();
-  const { adminOrders: orders } = useAdminOrders();
-
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
   const [isBellOpen, setIsBellOpen] = useState(false);
   const bellRef = useRef<HTMLDivElement>(null);
 
@@ -68,11 +61,6 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
-
-  useEffect(() => {
-    if (!isSearchOpen) return;
-    return lockBodyScroll();
-  }, [isSearchOpen]);
 
   useEffect(() => {
     if (!isBellOpen) return;
@@ -129,6 +117,97 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
   ].filter((a) => a.count > 0 && hasPermission(a.view, 'view'));
 
   const totalAlerts = alerts.reduce((sum, a) => sum + a.count, 0);
+
+  return (
+    <>
+      {/* Global Quick Search Trigger */}
+      <button
+        type="button"
+        onClick={() => setIsSearchOpen(true)}
+        className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium bg-page hover:bg-surface-muted text-ink-muted border border-line transition-colors cursor-pointer"
+        title="Global Admin Search (Ctrl+K)"
+      >
+        <Search className="w-3.5 h-3.5 text-brand-ink" />
+        <span className="hidden lg:inline">Quick Search...</span>
+        <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-xs font-semibold bg-card border border-line rounded text-ink-muted">
+          ⌘K
+        </kbd>
+      </button>
+
+      {/* Unified Notification Bell Dropdown */}
+      <div ref={bellRef} className="relative">
+        <button
+          type="button"
+          onClick={() => setIsBellOpen((prev) => !prev)}
+          aria-label="Admin notifications"
+          className="relative w-9 h-9 rounded-full bg-card hover:bg-page border border-line flex items-center justify-center text-ink-muted transition-colors cursor-pointer"
+        >
+          <Bell className="w-4 h-4" />
+          {totalAlerts > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-error-fill text-on-inverse text-xs font-bold flex items-center justify-center">
+              {totalAlerts}
+            </span>
+          )}
+        </button>
+
+        {isBellOpen && (
+          <div className="popover-in absolute right-0 mt-2 w-80 bg-card border border-line rounded-2xl shadow-lg overflow-hidden z-50 text-left">
+            <div className="px-4 py-3 bg-page border-b border-line flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-warning" />
+                <span className="text-xs font-bold text-ink">Admin Action Queue</span>
+              </div>
+              <span className="text-xs font-semibold text-ink-muted">{totalAlerts} pending</span>
+            </div>
+
+            <div className="p-2 max-h-80 overflow-y-auto divide-y divide-line">
+              {alerts.length === 0 ? (
+                <p className="p-4 text-xs text-center text-ink-muted">
+                  All clear — no pending operational alerts.
+                </p>
+              ) : (
+                alerts.map((alert) => (
+                  <button
+                    key={alert.id}
+                    type="button"
+                    onClick={() => {
+                      setIsBellOpen(false);
+                      onSelectView(alert.view);
+                    }}
+                    className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-page transition-colors cursor-pointer text-left"
+                  >
+                    <div className="w-8 h-8 rounded-xl bg-page border border-line flex items-center justify-center shrink-0">
+                      {alert.icon}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold text-ink">{alert.title}</p>
+                      <p className="text-xs text-ink-muted">{alert.subtitle}</p>
+                    </div>
+                    <ArrowRight className="w-3.5 h-3.5 text-ink-subtle mt-1 shrink-0" />
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {isSearchOpen && <QuickSearchDialog onClose={() => setIsSearchOpen(false)} onSelectView={onSelectView} />}
+    </>
+  );
+};
+
+/** The Ctrl+K search. Its five lists load only once it is opened, not on every admin page load. */
+const QuickSearchDialog: React.FC<{ onClose: () => void; onSelectView: (view: AdminViewType) => void }> = ({ onClose, onSelectView }) => {
+  const { pendingPayoutsCount, hasPermission } = useAdmin();
+  const { serviceAreas } = useAdminCoverage();
+  const { customers } = useAdminCustomers();
+  const { sellers } = useAdminSellers();
+  const { products } = useAdminProducts();
+  const { adminOrders: orders } = useAdminOrders();
+  const [query, setQuery] = useState('');
+
+  useEffect(() => lockBodyScroll(), []);
 
   const searchResults = useMemo<QuickResult[]>(() => {
     const q = query.trim().toLowerCase();
@@ -209,85 +288,11 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
 
   return (
     <>
-      {/* Global Quick Search Trigger */}
-      <button
-        type="button"
-        onClick={() => setIsSearchOpen(true)}
-        className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium bg-page hover:bg-surface-muted text-ink-muted border border-line transition-colors cursor-pointer"
-        title="Global Admin Search (Ctrl+K)"
-      >
-        <Search className="w-3.5 h-3.5 text-brand-ink" />
-        <span className="hidden lg:inline">Quick Search...</span>
-        <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-xs font-semibold bg-card border border-line rounded text-ink-muted">
-          ⌘K
-        </kbd>
-      </button>
-
-      {/* Unified Notification Bell Dropdown */}
-      <div ref={bellRef} className="relative">
-        <button
-          type="button"
-          onClick={() => setIsBellOpen((prev) => !prev)}
-          aria-label="Admin notifications"
-          className="relative w-9 h-9 rounded-full bg-card hover:bg-page border border-line flex items-center justify-center text-ink-muted transition-colors cursor-pointer"
-        >
-          <Bell className="w-4 h-4" />
-          {totalAlerts > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-error-fill text-on-inverse text-xs font-bold flex items-center justify-center">
-              {totalAlerts}
-            </span>
-          )}
-        </button>
-
-        {isBellOpen && (
-          <div className="popover-in absolute right-0 mt-2 w-80 bg-card border border-line rounded-2xl shadow-lg overflow-hidden z-50 text-left">
-            <div className="px-4 py-3 bg-page border-b border-line flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-warning" />
-                <span className="text-xs font-bold text-ink">Admin Action Queue</span>
-              </div>
-              <span className="text-xs font-semibold text-ink-muted">{totalAlerts} pending</span>
-            </div>
-
-            <div className="p-2 max-h-80 overflow-y-auto divide-y divide-line">
-              {alerts.length === 0 ? (
-                <p className="p-4 text-xs text-center text-ink-muted">
-                  All clear — no pending operational alerts.
-                </p>
-              ) : (
-                alerts.map((alert) => (
-                  <button
-                    key={alert.id}
-                    type="button"
-                    onClick={() => {
-                      setIsBellOpen(false);
-                      onSelectView(alert.view);
-                    }}
-                    className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-page transition-colors cursor-pointer text-left"
-                  >
-                    <div className="w-8 h-8 rounded-xl bg-page border border-line flex items-center justify-center shrink-0">
-                      {alert.icon}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-ink">{alert.title}</p>
-                      <p className="text-xs text-ink-muted">{alert.subtitle}</p>
-                    </div>
-                    <ArrowRight className="w-3.5 h-3.5 text-ink-subtle mt-1 shrink-0" />
-                  </button>
-                ))
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Global Search Modal */}
-      {isSearchOpen &&
-        typeof document !== 'undefined' &&
+      {typeof document !== 'undefined' &&
         createPortal(
           <div
             className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 pb-6 bg-overlay backdrop-blur-xs overflow-hidden"
-            onClick={() => setIsSearchOpen(false)}
+            onClick={onClose}
             role="dialog"
             aria-modal="true"
             aria-label="Global Admin Search"
@@ -308,7 +313,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
                 />
                 <button
                   type="button"
-                  onClick={() => setIsSearchOpen(false)}
+                  onClick={onClose}
                   className="p-1 text-ink-muted hover:text-ink rounded-xl cursor-pointer"
                 >
                   <X className="w-4 h-4" />
@@ -326,7 +331,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
                       key={res.id}
                       type="button"
                       onClick={() => {
-                        setIsSearchOpen(false);
+                        onClose();
                         setQuery('');
                         onSelectView(res.targetView);
                       }}

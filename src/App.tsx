@@ -58,6 +58,7 @@ import { AllSectionsMenuModal } from './components/layout/AllSectionsMenuModal';
 import { AddressPickerModal, type AddressPickerPurpose } from './features/addresses/AddressPickerModal';
 import { CustomerHome } from './features/verticals/CustomerHome';
 import { LiveOrdersSkeleton, PageSkeleton, PortalPageSkeleton } from './components/feedback/Skeletons';
+import { AdminViewGate } from './features/admin/AdminViewGate';
 const CartView = lazy(() => import('./features/cart/CartView').then((module) => ({ default: module.CartView })));
 const CheckoutView = lazy(() => import('./features/checkout/CheckoutView').then((module) => ({ default: module.CheckoutView })));
 const OrderTrackingView = lazy(() => import('./features/orders/OrderTrackingView').then((module) => ({ default: module.OrderTrackingView })));
@@ -951,6 +952,7 @@ function MainMarketplaceApp() {
                 <PortalPageSkeleton />
               ) : (
                 <Suspense fallback={<PortalPageSkeleton />}>
+                <AdminViewGate view={adminView}>
               {adminView === 'DASHBOARD' && (
                 <AdminDashboardView onNavigate={setAdminView} />
               )}
@@ -983,6 +985,7 @@ function MainMarketplaceApp() {
               {adminView === 'ROLES' && <AdminRolesView />}
               {adminView === 'SETTINGS' && <AdminSettingsView />}
               {adminView === 'AUDIT_LOGS' && <AdminAuditLogsView />}
+                </AdminViewGate>
                 </Suspense>
               )}
             </div>
