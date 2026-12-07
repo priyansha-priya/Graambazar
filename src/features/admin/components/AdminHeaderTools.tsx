@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAdmin } from '../../../contexts/AdminContext';
+import { useAdminCustomers } from '../queries/useAdminCustomers';
 import { useAdminSellers } from '../queries/useAdminPartners';
 import { useAdminProducts } from '../queries/useAdminProducts';
 import { useAdminOrders } from '../queries/useAdminOrders';
@@ -35,7 +36,6 @@ interface QuickResult {
 
 export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView }) => {
   const {
-    customers,
     serviceAreas,
     pendingApplicationsCount,
     pendingProductsCount,
@@ -44,6 +44,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
     flaggedReviewsCount,
     hasPermission,
   } = useAdmin();
+  const { customers } = useAdminCustomers();
   const { sellers } = useAdminSellers();
   const { products } = useAdminProducts();
   const { adminOrders: orders } = useAdminOrders();

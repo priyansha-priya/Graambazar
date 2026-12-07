@@ -11,6 +11,7 @@ import { ApiError } from '../lib/api';
 import { adminOrdersQuery } from '../features/admin/queries/adminOrdersQuery';
 import { adminProductsQuery } from '../features/admin/queries/adminProductsQuery';
 import { adminApplicationsQuery, adminSellersQuery } from '../features/admin/queries/adminPartnersQuery';
+import { adminCustomersQuery } from '../features/admin/queries/adminCustomersQuery';
 import type { Order, OrderEvent, OrderItemSnapshot, OrderStatus, PaymentMethod, PaymentStatus } from '../types/order';
 import type {
   AdminCancelOrderPayload,
@@ -49,7 +50,6 @@ import {
   AuditLogRecord,
   VerticalConfigRecord,
   ApplicationStatus,
-  AdminCustomerRecord,
   SellerPayoutRecord,
   PaymentTransactionRecord,
   RefundLedgerRecord,
@@ -61,14 +61,6 @@ import {
   CancellationPolicyRuleRecord,
   DeliveryPartnerRecord,
 } from '../types/admin';
-
-function normalizeAdminCustomer(customer: AdminCustomerRecord): AdminCustomerRecord {
-  return {
-    ...customer,
-    pincode: customer.pincode || customer.villageId,
-    city: customer.city || customer.villageName,
-  };
-}
 
 interface AdminContextType {
   // Admin Users & RBAC
@@ -207,9 +199,6 @@ interface AdminContextType {
   updatePlatformSettings: (patch: Partial<PlatformSettingsRecord>) => void;
 
   // Customers Management
-  customers: AdminCustomerRecord[];
-  toggleCustomerBlock: (customerId: string, block: boolean, reason: string) => Promise<boolean>;
-  updateCustomerNotes: (customerId: string, notes: string) => Promise<boolean>;
 
   // Payouts, Payments & Refunds
   payouts: SellerPayoutRecord[];
@@ -543,7 +532,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [platformSettings, setPlatformSettings] = useState<PlatformSettingsRecord>(
     DEFAULT_PLATFORM_SETTINGS
   );
-  const [customers, setCustomers] = useState<AdminCustomerRecord[]>([]);
   const [payouts, setPayouts] = useState<SellerPayoutRecord[]>([]);
   const [paymentTransactions, setPaymentTransactions] = useState<PaymentTransactionRecord[]>([]);
   const [refundLedger, setRefundLedger] = useState<RefundLedgerRecord[]>([]);
@@ -764,7 +752,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (engagementSummaryRes && engagementSummaryRes.ok) {
         const engData = (await engagementSummaryRes.json()) as {
           supportCases?: SupportCaseRecord[];
-          customers?: AdminCustomerRecord[];
           platformSettings?: PlatformSettingsRecord;
           cmsBanners?: CmsBannerRecord[];
           featuredSellerIds?: string[];
@@ -773,7 +760,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           broadcasts?: BroadcastMessageRecord[];
         };
         if (Array.isArray(engData.supportCases)) setSupportCases(engData.supportCases);
-        if (Array.isArray(engData.customers)) setCustomers(engData.customers.map(normalizeAdminCustomer));
         if (engData.platformSettings) setPlatformSettings(engData.platformSettings);
         if (Array.isArray(engData.cmsBanners)) setCmsBanners(engData.cmsBanners);
         if (Array.isArray(engData.featuredSellerIds)) setFeaturedSellerIds(engData.featuredSellerIds);
@@ -798,7 +784,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
         if (!hasAuth) {
           setSupportCases([]);
-          setCustomers([]);
           setBroadcasts([]);
         }
       }
@@ -853,7 +838,12 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     notifyOnChangeProps: ['isPending', 'error', 'data'],
   });
   const pendingApplicationsCount = signedInAsAdmin ? (applicationsStatus.data ?? 0) : 0;
-  const listStatuses = [ordersStatus, productsStatus, sellersStatus, applicationsStatus];
+  const customersStatus = useQuery({
+    ...adminCustomersQuery(signedInAsAdmin),
+    select: () => true,
+    notifyOnChangeProps: ['isPending', 'error', 'data'],
+  });
+  const listStatuses = [ordersStatus, productsStatus, sellersStatus, applicationsStatus, customersStatus];
   const listLoadError = listStatuses.find((q) => q.data === undefined && q.error)?.error ?? null;
   useEffect(() => {
     if (!listLoadError) return;
@@ -1668,33 +1658,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   // --- EXTENDED ENTERPRISE ADMIN ACTIONS (PostgreSQL-backed) ---
-  const toggleCustomerBlock = async (customerId: string, block: boolean, reason: string): Promise<boolean> => {
-    const res = await adminRequest<{ customer?: AdminCustomerRecord }>(
-      `/api/admin/customers/${encodeURIComponent(customerId)}/status`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({ block, reason }),
-      }
-    );
-    if (!res?.customer) return false;
-    const customer = normalizeAdminCustomer(res.customer);
-    setCustomers((prev) => prev.map((c) => (c.id === customerId ? customer : c)));
-    return true;
-  };
-
-  const updateCustomerNotes = async (customerId: string, notes: string): Promise<boolean> => {
-    const res = await adminRequest<{ customer?: AdminCustomerRecord }>(
-      `/api/admin/customers/${encodeURIComponent(customerId)}/notes`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({ notes }),
-      }
-    );
-    if (!res?.customer) return false;
-    const customer = normalizeAdminCustomer(res.customer);
-    setCustomers((prev) => prev.map((c) => (c.id === customerId ? customer : c)));
-    return true;
-  };
 
 
   // Payouts and refunds: the server records the history entry and the audit row.
@@ -2016,9 +1979,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         updateSupportCaseStatus,
         platformSettings,
         updatePlatformSettings,
-        customers,
-        toggleCustomerBlock,
-        updateCustomerNotes,
         payouts,
         pendingPayoutsCount,
         settleSellerPayout,

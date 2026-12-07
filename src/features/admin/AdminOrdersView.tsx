@@ -64,7 +64,6 @@ const ADMIN_ORDER_ACTIONS: WorkflowStatusKey[] = ['cancelled', 'returned', 'refu
 
 export const AdminOrdersView: React.FC = () => {
   const {
-    logAuditEvent,
     verticalConfigs,
     platformSettings,
     hasPermission,
@@ -152,14 +151,7 @@ export const AdminOrdersView: React.FC = () => {
   const handleAdminCancelOrder = async (orderId: string, payload: AdminCancelOrderPayload) => {
     if (!canManage) return;
     if (!(await adminCancelOrder(orderId, payload))) return;
-    // The cancel endpoint does not write an audit row itself (return and refund do).
-    logAuditEvent(
-      'ORDER_CANCELLED',
-      'Order',
-      orderId,
-      'Order cancelled by admin',
-      payload.reason
-    );
+    // The server writes the ORDER_CANCELLED audit row with the signed-in admin.
     showToast('Order cancelled.');
   };
 
