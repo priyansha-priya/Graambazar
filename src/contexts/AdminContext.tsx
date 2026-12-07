@@ -13,6 +13,7 @@ import { adminProductsQuery } from '../features/admin/queries/adminProductsQuery
 import { adminApplicationsQuery, adminSellersQuery } from '../features/admin/queries/adminPartnersQuery';
 import { adminCustomersQuery } from '../features/admin/queries/adminCustomersQuery';
 import { adminFinanceQuery } from '../features/admin/queries/adminFinanceQuery';
+import { catalogCategoriesQuery, catalogMastersQuery } from '../features/admin/queries/catalogMastersQuery';
 import type { Order, OrderEvent, OrderItemSnapshot, OrderStatus, PaymentMethod, PaymentStatus } from '../types/order';
 import type {
   AdminCancelOrderPayload,
@@ -668,8 +669,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     notifyOnChangeProps: ['isPending', 'error', 'data'],
   });
   const pendingPayoutsCount = signedInAsAdmin ? (financeStatus.data ?? 0) : 0;
-  const listStatuses = [ordersStatus, productsStatus, sellersStatus, applicationsStatus, customersStatus, financeStatus];
-  const listLoadError = listStatuses.find((q) => q.data === undefined && q.error)?.error ?? null;
+  // The public catalog masters: admin screens (product forms, filters) need them on first load too.
+  const mastersStatus = useQuery({ ...catalogMastersQuery(), select: () => true, notifyOnChangeProps: ['isPending', 'error', 'data'] });
+  const categoriesStatus = useQuery({ ...catalogCategoriesQuery(), select: () => true, notifyOnChangeProps: ['isPending', 'error', 'data'] });
+  const listStatuses = [ordersStatus, productsStatus, sellersStatus, applicationsStatus, customersStatus, financeStatus, mastersStatus, categoriesStatus];
+  const listLoadError = signedInAsAdmin ? (listStatuses.find((q) => q.data === undefined && q.error)?.error ?? null) : null;
   useEffect(() => {
     if (!listLoadError) return;
     if (!(listLoadError instanceof ApiError)) setLastApiError('Could not reach the server. Please try again.');
@@ -680,7 +684,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const isInitialLoading = hydrating || (signedInAsAdmin && listStatuses.some((q) => q.isPending));
 
   const refreshAdminData = useCallback(async () => {
-    await Promise.all([hydrateFromDatabase(), queryClient.invalidateQueries({ queryKey: ['admin'] })]);
+    await Promise.all([
+      hydrateFromDatabase(),
+      queryClient.invalidateQueries({ queryKey: ['admin'] }),
+      queryClient.invalidateQueries({ queryKey: ['catalog'] }),
+    ]);
   }, [hydrateFromDatabase, queryClient]);
 
   useEffect(() => {
