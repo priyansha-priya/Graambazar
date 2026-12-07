@@ -43,6 +43,10 @@ body {
     user-select: none;
     touch-action: manipulation;
   }
+  /* Links: no double-tap zoom wait either (text stays selectable). */
+  a {
+    touch-action: manipulation;
+  }
 }
 
 /* Headings and brand display text use Plus Jakarta Sans; body and UI text use Inter. */

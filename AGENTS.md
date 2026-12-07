@@ -254,6 +254,11 @@ town or village. This repo is the React app; the API lives in the separate `back
       touch); finance decisions hidden on phones; admin Hide / Show of a product sets `isActive`;
       support "Close case" sets `CLOSED`. Login, sign-up and password screens: slim brand bar on phones,
       Sign in above the fold at 360 x 640, no dev screen switcher
+- [x] **Customer filters, search help, wide checkout**: shop lists get a Sort & filter sheet (nearest,
+      top rated, lowest minimum order; taking orders, rated 4+, pickup; removable chips; in the
+      browser only), search shows the last 5 searches per account (localStorage, guests share one
+      key) and section tiles when nothing matches, checkout has two columns from 1024 px with the
+      bill sticky; one toast timer, `theme-color` per scheme, `touch-action` on links
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt
@@ -370,6 +375,27 @@ You did not write this code. Find real bugs, not style issues.
 - **Checklist:** one line per item (OK / N/A / fixed).
 - **Review:** the findings and how each was fixed.
 - **Skipped / unsure:** anything not done, and questions for the owner.
+
+## Skills (use without being asked)
+These Claude Code skills are installed. Use them as below; the rules and workflow in this file still
+win where they disagree (e.g. plan and wait for approval, no client-computed totals).
+- **ponytail** (`/ponytail:ponytail`, level `full`): the default for every coding step. Make the
+  smallest change that fully solves the task; no new dependencies or abstractions without a reason.
+- **impeccable** (`/impeccable:impeccable`): any screen or component that is added or restyled.
+  Check hierarchy, spacing, typography, colour, states and accessibility before self-review.
+- **emil** skills, by task:
+  - adding or changing motion → `emil:animate` (several elements together → `emil:choreograph`);
+  - drawers, sheets, swipe → `emil:gestures`;
+  - mobile feel (360 px, taps, safe areas, inputs zooming) → `emil:mobile-native`;
+  - new list / card / table screens → `emil:break-ui` (long names, zero items, huge counts);
+  - content jumping on load → `emil:fix-layout-shift`;
+  - toasts → `emil:ask-sonner`.
+- **design-taste-frontend** (`/design-taste-frontend:design-taste-frontend`): only for marketing or
+  landing pages, not for the app's working screens.
+- **Playwright** (browser tools, not a slash command): use it for the "flow tested in the browser"
+  check. Click through the changed flow at 360 px and desktop against the running dev server, check
+  the console, and attach a screenshot to the report.
+- **caveman**: only when the owner asks for short replies.
 
 ## How to start a session
 Follow "Workflow for every step" from step 1. If the owner only says "continue", continue the
