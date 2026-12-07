@@ -193,8 +193,12 @@ export const AddressSkeleton: React.FC = () => (
 );
 
 /** Customer order cards (My Orders). */
-export const OrderListSkeleton: React.FC<{ count?: number; label?: string }> = ({ count = 4, label = 'Loading your orders…' }) => (
-  <LoadingRegion label={label} className="space-y-3">
+export const OrderListSkeleton: React.FC<{ count?: number; label?: string; announce?: boolean }> = ({
+  count = 4,
+  label = 'Loading your orders…',
+  announce,
+}) => (
+  <LoadingRegion label={label} announce={announce} className="space-y-3">
     {repeat(count).map((i) => (
       <div key={i} className="space-y-2.5 rounded-2xl border border-line bg-card p-4">
         <div className="flex items-start justify-between gap-3">
@@ -211,6 +215,27 @@ export const OrderListSkeleton: React.FC<{ count?: number; label?: string }> = (
         </div>
       </div>
     ))}
+  </LoadingRegion>
+);
+
+/** Partner live orders, same shape as the screen: store header, order group tabs, order cards. */
+export const LiveOrdersSkeleton: React.FC = () => (
+  <LoadingRegion label="Loading orders…" className="space-y-4">
+    <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-line bg-card p-4">
+      {/* The real StorePicker (caption + store picker, 54 px) fills the row on phones, so the
+          Updated / Refresh row (40 px) wraps under it. */}
+      <div className="w-full sm:w-auto">
+        <Skeleton className="my-0.5 h-3 w-20 rounded-md" />
+        <Skeleton className="mt-2 h-8 w-56 max-w-full rounded-lg" />
+      </div>
+      <Skeleton className="h-10 w-40 rounded-xl" />
+    </div>
+    <div className="flex gap-2 overflow-hidden pb-1">
+      {['w-16', 'w-28', 'w-28', 'w-28', 'w-24'].map((width, i) => (
+        <Skeleton key={i} className={`h-10 shrink-0 rounded-full pointer-coarse:h-11 ${width}`} />
+      ))}
+    </div>
+    <OrderListSkeleton count={3} announce={false} />
   </LoadingRegion>
 );
 

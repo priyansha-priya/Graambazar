@@ -67,7 +67,7 @@ import { AllSectionsMenuModal } from './components/layout/AllSectionsMenuModal';
 // Customer Feature Views
 import { AddressPickerModal, type AddressPickerPurpose } from './features/addresses/AddressPickerModal';
 import { CustomerHome } from './features/verticals/CustomerHome';
-import { PageSkeleton, PortalPageSkeleton } from './components/feedback/Skeletons';
+import { LiveOrdersSkeleton, PageSkeleton, PortalPageSkeleton } from './components/feedback/Skeletons';
 const CartView = lazy(() => import('./features/cart/CartView').then((module) => ({ default: module.CartView })));
 const CheckoutView = lazy(() => import('./features/checkout/CheckoutView').then((module) => ({ default: module.CheckoutView })));
 const OrderTrackingView = lazy(() => import('./features/orders/OrderTrackingView').then((module) => ({ default: module.OrderTrackingView })));
@@ -1025,7 +1025,7 @@ function MainMarketplaceApp() {
                 ]}
               />
 
-              <Suspense fallback={<PortalPageSkeleton />}>
+              <Suspense fallback={sellerView === 'TERMINAL' ? <LiveOrdersSkeleton /> : <PortalPageSkeleton />}>
               {sellerView === 'DASHBOARD' && (
                 <SellerDashboardView
                   onOpenTerminal={() => setSellerView('TERMINAL')}
