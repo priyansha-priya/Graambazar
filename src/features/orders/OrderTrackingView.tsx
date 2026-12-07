@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Clock, MapPin, Phone, Store, X } from 'lucide-react';
+import { Check, Phone, Store, X } from 'lucide-react';
+import { Tz } from '../../components/ui/TzIcon';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCustomerOrders } from './useCustomerOrders';
 import { Button } from '../../components/ui/Button';
@@ -117,7 +118,7 @@ const AcceptCountdown: React.FC<{ order: CustomerOrder }> = ({ order }) => {
   const seconds = Math.floor((left % 60000) / 1000);
   return (
     <p className="mt-3 flex items-center gap-2 rounded-xl bg-warning-soft p-3 text-sm text-warning-ink">
-      <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <Tz.Pending className="h-4 w-4" />
       {left > 0 ? (
         <span className="min-w-0 flex-1">
           Waiting for the shop to accept ·{' '}
@@ -239,7 +240,7 @@ const OrderDetails: React.FC<{ order: CustomerOrder }> = ({ order }) => {
     <section className="mt-4 space-y-3 rounded-2xl border border-line bg-card p-4 text-sm shadow-xs sm:p-5">
       {order.fulfilmentMode === 'DELIVERY' ? (
         <div className="flex gap-2">
-          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" aria-hidden="true" />
+          <Tz.Location className="mt-0.5 h-4 w-4 text-brand-ink" />
           <div className="min-w-0 break-words">
             <p className="font-semibold text-ink">Delivering to</p>
             <p className="text-ink">

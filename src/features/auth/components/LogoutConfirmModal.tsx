@@ -57,7 +57,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
 
         {/* Active Account Summary Row */}
         <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-page border border-line">
-          <div className="w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center text-xs font-bold shrink-0">
+          <div className="w-9 h-9 rounded-full bg-brand text-on-brand flex items-center justify-center text-xs font-bold shrink-0">
             {account.initials}
           </div>
           <div className="min-w-0 flex-1 text-left">

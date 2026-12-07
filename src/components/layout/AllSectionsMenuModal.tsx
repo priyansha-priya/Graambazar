@@ -867,14 +867,14 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
                   onClick={() => setActiveFilter(tab.key)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-brand text-white'
+                      ? 'bg-brand text-on-brand'
                       : 'bg-card text-ink-muted border border-line hover:text-ink hover:bg-surface-muted'
                   }`}
                 >
                   <span>{tab.label}</span>
                   <span
                     className={`tabular-nums text-xs ${
-                      isSelected ? 'text-white/85' : 'text-ink-muted'
+                      isSelected ? 'text-on-brand/85' : 'text-ink-muted'
                     }`}
                   >
                     ({tab.count})
@@ -904,7 +904,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
                   setSearchQuery('');
                   setActiveFilter('ALL');
                 }}
-                className="inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-semibold bg-brand text-white hover:bg-brand-hover transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-semibold bg-brand text-on-brand hover:bg-brand-hover transition-colors cursor-pointer"
               >
                 Reset Search &amp; Filters
               </button>
