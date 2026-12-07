@@ -1,9 +1,9 @@
 import React, { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { TazgoLoader } from '../../components/feedback/TazgoLoader';
 import {
   AlertTriangle,
   ArrowLeft,
   Clock,
-  Loader2,
   PartyPopper,
   PhoneCall,
   RotateCcw,
@@ -325,8 +325,8 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
 
       <main className="max-w-2xl mx-auto px-3 sm:px-6 py-5 space-y-4">
         {(authLoading && !loaded) || (loading && !blockedByPhone) || (signedIn && !storeKnown && !hasStore) ? (
-          <div className="flex items-center justify-center gap-2 py-20 text-sm text-ink-muted" role="status">
-            <Loader2 className="w-4 h-4 animate-spin" /> Loading your partner registration…
+          <div className="flex justify-center py-16">
+            <TazgoLoader messages={['Loading your partner registration…']} />
           </div>
         ) : !signedIn || sessionExpired ? (
           <Card className="text-center space-y-3">
