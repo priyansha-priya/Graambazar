@@ -6,6 +6,7 @@
 import React, { useMemo, useState } from 'react';
 import { Layers, CornerDownRight, AlertCircle } from 'lucide-react';
 import { useAdmin } from '../../../contexts/AdminContext';
+import { useAdminProducts } from '../queries/useAdminProducts';
 import { CategoryRecord } from '../../../types/admin';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
@@ -27,13 +28,13 @@ export const CategorySubcategoryMasterView: React.FC = () => {
     verticalConfigs,
     attributes,
     units,
-    products,
     addCategory,
     updateCategory,
     toggleCategoryStatus,
     deleteCategory,
     hasPermission,
   } = useAdmin();
+  const { products } = useAdminProducts();
 
   const canManage = hasPermission('MASTER_CATEGORIES', 'manage');
 

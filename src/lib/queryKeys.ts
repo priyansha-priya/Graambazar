@@ -10,4 +10,5 @@ export const queryKeys = {
   storeProducts: (storeId: string, withListings: boolean) => ['seller', storeId, 'products', withListings] as const,
   /** Admin lists are not per user: AuthContext clears the cache when the user changes. */
   adminOrders: ['admin', 'orders'] as const,
+  adminProducts: ['admin', 'products'] as const,
 };

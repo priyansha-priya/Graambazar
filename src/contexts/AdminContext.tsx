@@ -9,6 +9,7 @@ import { useAuth } from './AuthContext';
 import { queryKeys } from '../lib/queryKeys';
 import { ApiError } from '../lib/api';
 import { adminOrdersQuery } from '../features/admin/queries/adminOrdersQuery';
+import { adminProductsQuery } from '../features/admin/queries/adminProductsQuery';
 import type { Order, OrderEvent, OrderItemSnapshot, OrderStatus, PaymentMethod, PaymentStatus } from '../types/order';
 import type {
   AdminCancelOrderPayload,
@@ -59,20 +60,6 @@ import {
   CancellationPolicyRuleRecord,
   DeliveryPartnerRecord,
 } from '../types/admin';
-
-/**
- * `/api/catalog/products` (the fallback for non-admins) omits private fields. Every public item
- * is approved and active, so those defaults are true; the SKU stays empty.
- */
-function withPublicDefaults(p: UniversalProductRecord): UniversalProductRecord {
-  return {
-    ...p,
-    sku: p.sku ?? '',
-    moderationStatus: p.moderationStatus ?? 'APPROVED',
-    isActive: p.isActive ?? true,
-    variants: (p.variants ?? []).map((v) => ({ ...v, sku: v.sku ?? '' })),
-  };
-}
 
 function normalizeAdminCustomer(customer: AdminCustomerRecord): AdminCustomerRecord {
   return {
@@ -208,40 +195,9 @@ interface AdminContextType {
   toggleAvailabilityConfigStatus: (cfgId: string) => void;
   deleteAvailabilityConfig: (cfgId: string) => void;
 
-  // Universal Product, Variant, Moderation & Inventory Master
-  products: UniversalProductRecord[];
+  // Products moved to useAdminProducts (features/admin/queries).
+  /** Products waiting for review (admin sidebar badges). */
   pendingProductsCount: number;
-  addProduct: (product: Omit<UniversalProductRecord, 'id' | 'createdAt' | 'updatedAt'>) => void;
-  /** PATCH /api/admin/products/:id; resolves false when the server refused it (message in lastApiError). */
-  updateProduct: (productId: string, patch: Partial<UniversalProductRecord>) => Promise<boolean>;
-  deleteProduct: (productId: string) => void;
-  moderateProduct: (
-    productId: string,
-    status: ProductModerationStatus,
-    notes: string
-  ) => void;
-  updateProductInventory: (
-    productId: string,
-    stockQuantity: number,
-    variantStocks?: Record<string, number>
-  ) => void;
-  toggleProductAvailability: (productId: string) => void;
-  sellerCreateProduct: (
-    sellerCode: string,
-    product: Omit<UniversalProductRecord, 'id' | 'createdAt' | 'updatedAt'>
-  ) => void;
-  sellerUpdateProduct: (
-    sellerCode: string,
-    productId: string,
-    patch: Partial<UniversalProductRecord>
-  ) => void;
-  sellerUpdateProductInventory: (
-    sellerCode: string,
-    productId: string,
-    stockQuantity: number,
-    variantStocks?: Record<string, number>
-  ) => void;
-  sellerToggleProductAvailability: (sellerCode: string, productId: string) => void;
 
   // Seller coverage (GET /api/admin/seller-coverage)
   sellerCoverage: SellerCoverageRecord[];
@@ -599,7 +555,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [brands, setBrands] = useState<BrandMasterRecord[]>([]);
   const [variantMasters, setVariantMasters] = useState<VariantSizeMasterRecord[]>([]);
   const [availabilityConfigs, setAvailabilityConfigs] = useState<AvailabilityStockConfigRecord[]>([]);
-  const [products, setProducts] = useState<UniversalProductRecord[]>([]);
   const [sellerCoverage, setSellerCoverage] = useState<SellerCoverageRecord[]>([]);
   const serviceAreas = useMemo<ServiceAreaRecord[]>(() => {
     const byPincode = new Map<string, ServiceAreaRecord>();
@@ -732,7 +687,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const [
         mastersRes,
         catRes,
-        prodRes,
         sellerRes,
         coverageRes,
         appRes,
@@ -744,11 +698,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       ] = await Promise.all([
         fetch('/api/catalog/masters'),
         fetch('/api/catalog/categories'),
-        // Admins (session cookie) get every product; everyone else the public, approved list.
-        // Signed out: straight to the public list (asking the admin route first only logs a 401).
-        hasAuth
-          ? fetch('/api/admin/products').then((r) => (r.ok ? r : fetch('/api/catalog/products')))
-          : fetch('/api/catalog/products'),
         hasAuth && authHeaders
           ? fetch('/api/admin/sellers', { headers: authHeaders }).then((r) =>
               r.ok ? r : fetch('/api/catalog/admin-sellers')
@@ -798,12 +747,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (catRes.ok) {
         const data = (await catRes.json()) as { categories?: CategoryRecord[] };
         if (Array.isArray(data.categories)) setCategories(data.categories);
-      }
-      if (prodRes.ok) {
-        const data = (await prodRes.json()) as { products?: UniversalProductRecord[] };
-        if (Array.isArray(data.products)) {
-          setProducts(data.products.map(withPublicDefaults));
-        }
       }
       if (sellerRes.ok) {
         const data = (await sellerRes.json()) as { sellers?: MasterSellerRecord[] };
@@ -944,8 +887,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [getAuthHeaders, signedInAsAdmin]);
 
-  // Admin lists that moved to queries. This observer only watches loading, errors and whether a
-  // list ever arrived (it never re-renders on new data): the first-load skeleton waits for them,
+  // Admin lists that moved to queries. These observers only watch loading, errors and whether a
+  // list ever arrived (they never re-render on new data): the first-load skeleton waits for them,
   // and a list that could not be loaded at all shows the same banner as the other lists. A failed
   // background refresh keeps the list on screen quietly; 401 / 403 are covered by the sign-in banner.
   const ordersStatus = useQuery({
@@ -953,16 +896,23 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     select: () => true,
     notifyOnChangeProps: ['isPending', 'error', 'data'],
   });
-  const ordersError = ordersStatus.error;
-  const ordersLoaded = ordersStatus.data === true;
+  // The products observer selects the pending-review count, so it re-renders only when that changes.
+  const productsStatus = useQuery({
+    ...adminProductsQuery(signedInAsAdmin),
+    select: (list) => list.filter((p) => p.moderationStatus === 'PENDING_REVIEW').length,
+    notifyOnChangeProps: ['isPending', 'error', 'data'],
+  });
+  const pendingProductsCount = signedInAsAdmin ? (productsStatus.data ?? 0) : 0;
+  const listLoadError =
+    (ordersStatus.data === undefined && ordersStatus.error) || (productsStatus.data === undefined && productsStatus.error) || null;
   useEffect(() => {
-    if (!ordersError || ordersLoaded) return;
-    if (!(ordersError instanceof ApiError)) setLastApiError('Could not reach the server. Please try again.');
-    else if (ordersError.status !== 401 && ordersError.status !== 403) {
+    if (!listLoadError) return;
+    if (!(listLoadError instanceof ApiError)) setLastApiError('Could not reach the server. Please try again.');
+    else if (listLoadError.status !== 401 && listLoadError.status !== 403) {
       setLastApiError('Some admin data could not be loaded. Please try again.');
     }
-  }, [ordersError, ordersLoaded]);
-  const isInitialLoading = hydrating || (signedInAsAdmin && ordersStatus.isPending);
+  }, [listLoadError]);
+  const isInitialLoading = hydrating || (signedInAsAdmin && (ordersStatus.isPending || productsStatus.isPending));
 
   const refreshAdminData = useCallback(async () => {
     await Promise.all([hydrateFromDatabase(), queryClient.invalidateQueries({ queryKey: ['admin'] })]);
@@ -2023,301 +1973,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     });
   };
 
-  // Universal Products Master (PostgreSQL-backed CRUD)
-  const addProduct = (product: Omit<UniversalProductRecord, 'id' | 'createdAt' | 'updatedAt'>) => {
-    const id = `prod_${Date.now()}`;
-    const now = new Date().toISOString();
-    setProducts((prev) => [{ ...product, id, createdAt: now, updatedAt: now }, ...prev]);
-    void adminRequest<{ product?: UniversalProductRecord }>('/api/admin/products', {
-      method: 'POST',
-      body: JSON.stringify({ ...product, id }),
-    }).then((res) => {
-      if (res?.product) {
-        setProducts((prev) => prev.map((p) => (p.id === id ? res.product! : p)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('PRODUCT_CREATED', 'Product', id, `Created universal product ${product.name} (${product.vertical}) for ${product.sellerName}`);
-  };
-
-  const updateProduct = (productId: string, patch: Partial<UniversalProductRecord>) => {
-    setProducts((prev) =>
-      prev.map((p) => (p.id === productId ? { ...p, ...patch, updatedAt: new Date().toISOString() } : p))
-    );
-    logAuditEvent('PRODUCT_UPDATED', 'Product', productId, `Updated product ${productId}`);
-    return adminRequest<{ product?: UniversalProductRecord }>(
-      `/api/admin/products/${encodeURIComponent(productId)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      }
-    ).then((res) => {
-      if (res?.product) {
-        setProducts((prev) => prev.map((p) => (p.id === productId ? res.product! : p)));
-        return true;
-      }
-      void hydrateFromDatabase();
-      return false;
-    });
-  };
-
-  const deleteProduct = (productId: string) => {
-    const target = products.find((p) => p.id === productId);
-    setProducts((prev) => prev.filter((p) => p.id !== productId));
-    void adminRequest<{ deleted?: boolean }>(
-      `/api/admin/products/${encodeURIComponent(productId)}`,
-      { method: 'DELETE' }
-    ).then((res) => {
-      if (!res?.deleted) {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('PRODUCT_DELETED', 'Product', productId, `Deleted product ${target?.name || productId}`);
-  };
-
-  const moderateProduct = (productId: string, status: ProductModerationStatus, notes: string) => {
-    const target = products.find((p) => p.id === productId);
-    setProducts((prev) =>
-      prev.map((p) =>
-        p.id === productId
-          ? {
-              ...p,
-              moderationStatus: status,
-              moderationNotes: notes,
-              isAvailable: status === 'APPROVED' ? true : p.isAvailable,
-              updatedAt: new Date().toISOString(),
-            }
-          : p
-      )
-    );
-    void adminRequest<{ product?: UniversalProductRecord }>(
-      `/api/admin/products/${encodeURIComponent(productId)}/moderate`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({ status, notes }),
-      }
-    ).then((res) => {
-      if (res?.product) {
-        setProducts((prev) => prev.map((p) => (p.id === productId ? res.product! : p)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent(
-      `PRODUCT_${status}`,
-      'Product',
-      productId,
-      `Product "${target?.name}" moderation set to ${status}. Notes: ${notes}`,
-      notes
-    );
-  };
-
-  const updateProductInventory = (
-    productId: string,
-    stockQuantity: number,
-    variantStocks?: Record<string, number>
-  ) => {
-    const target = products.find((p) => p.id === productId);
-    setProducts((prev) =>
-      prev.map((p) => {
-        if (p.id !== productId) return p;
-        const updatedVariants = variantStocks
-          ? p.variants.map((v) =>
-              variantStocks[v.id] !== undefined
-                ? { ...v, stockQuantity: Math.max(0, variantStocks[v.id]), isAvailable: variantStocks[v.id] > 0 }
-                : v
-            )
-          : p.variants;
-        const totalStock =
-          p.inventoryMode === 'VARIANT_STOCK' && updatedVariants.length > 0
-            ? updatedVariants.reduce((sum, v) => sum + v.stockQuantity, 0)
-            : Math.max(0, stockQuantity);
-        return {
-          ...p,
-          stockQuantity: totalStock,
-          variants: updatedVariants,
-          isAvailable: totalStock > 0 || p.inventoryMode === 'PREPARED_FOOD' || p.inventoryMode === 'MADE_TO_ORDER',
-          updatedAt: new Date().toISOString(),
-        };
-      })
-    );
-    void adminRequest<{ product?: UniversalProductRecord }>(
-      `/api/admin/products/${encodeURIComponent(productId)}/inventory`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({ stockQuantity, variantStocks }),
-      }
-    ).then((res) => {
-      if (res?.product) {
-        setProducts((prev) => prev.map((p) => (p.id === productId ? res.product! : p)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('INVENTORY_UPDATED', 'Product', productId, `Updated stock for "${target?.name}" to ${stockQuantity}`);
-  };
-
-  const sellerRequest = useCallback(
-    async <T,>(path: string, init?: RequestInit): Promise<T | null> => {
-      const authHeaders = await getAuthHeaders();
-      if (!authHeaders) return null;
-      try {
-        const res = await fetch(path, {
-          ...init,
-          headers: {
-            ...authHeaders,
-            ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
-            ...(init?.headers ?? {}),
-          },
-        });
-        if (!res.ok) return null;
-        return (await res.json()) as T;
-      } catch {
-        return null;
-      }
-    },
-    [getAuthHeaders]
-  );
-
-  const sellerCreateProduct = (
-    sellerCode: string,
-    product: Omit<UniversalProductRecord, 'id' | 'createdAt' | 'updatedAt'>
-  ) => {
-    const id = `prod_${Date.now()}`;
-    const now = new Date().toISOString();
-    const optimistic: UniversalProductRecord = {
-      ...product,
-      id,
-      sellerId: sellerCode,
-      moderationStatus: 'PENDING_REVIEW',
-      createdAt: now,
-      updatedAt: now,
-    };
-    setProducts((prev) => [optimistic, ...prev]);
-    void sellerRequest<{ product?: UniversalProductRecord }>(
-      `/api/seller/${encodeURIComponent(sellerCode)}/products`,
-      {
-        method: 'POST',
-        body: JSON.stringify({ ...product, id }),
-      }
-    ).then((res) => {
-      if (res?.product) {
-        setProducts((prev) => prev.map((p) => (p.id === id ? res.product! : p)));
-      }
-    });
-  };
-
-  const sellerUpdateProduct = (
-    sellerCode: string,
-    productId: string,
-    patch: Partial<UniversalProductRecord>
-  ) => {
-    setProducts((prev) =>
-      prev.map((p) =>
-        p.id === productId ? { ...p, ...patch, updatedAt: new Date().toISOString() } : p
-      )
-    );
-    void sellerRequest<{ product?: UniversalProductRecord }>(
-      `/api/seller/${encodeURIComponent(sellerCode)}/products/${encodeURIComponent(productId)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      }
-    ).then((res) => {
-      if (res?.product) {
-        setProducts((prev) => prev.map((p) => (p.id === productId ? res.product! : p)));
-      }
-    });
-  };
-
-  const sellerUpdateProductInventory = (
-    sellerCode: string,
-    productId: string,
-    stockQuantity: number,
-    variantStocks?: Record<string, number>
-  ) => {
-    setProducts((prev) =>
-      prev.map((p) => {
-        if (p.id !== productId) return p;
-        const updatedVariants = variantStocks
-          ? p.variants.map((v) =>
-              variantStocks[v.id] !== undefined
-                ? {
-                    ...v,
-                    stockQuantity: Math.max(0, variantStocks[v.id]),
-                    isAvailable: variantStocks[v.id] > 0,
-                  }
-                : v
-            )
-          : p.variants;
-        const totalStock =
-          p.inventoryMode === 'VARIANT_STOCK' && updatedVariants.length > 0
-            ? updatedVariants.reduce((sum, v) => sum + v.stockQuantity, 0)
-            : Math.max(0, stockQuantity);
-        return {
-          ...p,
-          stockQuantity: totalStock,
-          variants: updatedVariants,
-          isAvailable:
-            totalStock > 0 ||
-            p.inventoryMode === 'PREPARED_FOOD' ||
-            p.inventoryMode === 'MADE_TO_ORDER',
-          updatedAt: new Date().toISOString(),
-        };
-      })
-    );
-    void sellerRequest<{ product?: UniversalProductRecord }>(
-      `/api/seller/${encodeURIComponent(sellerCode)}/products/${encodeURIComponent(productId)}/inventory`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({ stockQuantity, variantStocks }),
-      }
-    ).then((res) => {
-      if (res?.product) {
-        setProducts((prev) => prev.map((p) => (p.id === productId ? res.product! : p)));
-      }
-    });
-  };
-
-  const sellerToggleProductAvailability = (sellerCode: string, productId: string) => {
-    setProducts((prev) =>
-      prev.map((p) =>
-        p.id === productId
-          ? { ...p, isAvailable: !p.isAvailable, updatedAt: new Date().toISOString() }
-          : p
-      )
-    );
-    void sellerRequest<{ product?: UniversalProductRecord }>(
-      `/api/seller/${encodeURIComponent(sellerCode)}/products/${encodeURIComponent(productId)}/availability`,
-      { method: 'PATCH' }
-    ).then((res) => {
-      if (res?.product) {
-        setProducts((prev) => prev.map((p) => (p.id === productId ? res.product! : p)));
-      }
-    });
-  };
-
-  const toggleProductAvailability = (productId: string) => {
-    const target = products.find((p) => p.id === productId);
-    setProducts((prev) =>
-      prev.map((p) =>
-        p.id === productId ? { ...p, isAvailable: !p.isAvailable, updatedAt: new Date().toISOString() } : p
-      )
-    );
-    void adminRequest<{ product?: UniversalProductRecord }>(
-      `/api/admin/products/${encodeURIComponent(productId)}/toggle-availability`,
-      { method: 'PATCH' }
-    ).then((res) => {
-      if (res?.product) {
-        setProducts((prev) => prev.map((p) => (p.id === productId ? res.product! : p)));
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('PRODUCT_AVAILABILITY_TOGGLED', 'Product', productId, `Toggled availability for "${target?.name}" to ${!target?.isAvailable}`);
-  };
-
   // Seller coverage (replaces the retired village service areas and inter-village routes)
   const updateSellerCoverage = async (
     sellerId: string,
@@ -2749,7 +2404,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Drafts count too: the team may need to help those partners finish.
   const pendingApplicationsCount = applications.filter((a) => a.status === 'PENDING_REVIEW' || a.status === 'DRAFT').length;
-  const pendingProductsCount = products.filter((p) => p.moderationStatus === 'PENDING_REVIEW').length;
   const openSupportCasesCount = supportCases.filter(
     (c) => c.status === 'OPEN' || c.status === 'INVESTIGATING'
   ).length;
@@ -2820,18 +2474,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         updateAvailabilityConfig,
         toggleAvailabilityConfigStatus,
         deleteAvailabilityConfig,
-        products,
         pendingProductsCount,
-        addProduct,
-        updateProduct,
-        deleteProduct,
-        moderateProduct,
-        updateProductInventory,
-        toggleProductAvailability,
-        sellerCreateProduct,
-        sellerUpdateProduct,
-        sellerUpdateProductInventory,
-        sellerToggleProductAvailability,
         sellerCoverage,
         updateSellerCoverage,
         checkPincodeCoverage,

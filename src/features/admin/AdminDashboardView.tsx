@@ -21,6 +21,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useAdminProducts } from './queries/useAdminProducts';
 import { useAdminOrders } from './queries/useAdminOrders';
 import { MasterSellerRecord } from '../../types/admin';
 import { Order } from '../../types/order';
@@ -82,7 +83,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     sellers,
     verticalConfigs,
     categories,
-    products,
     customers,
     payouts,
     paymentTransactions,
@@ -96,6 +96,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     updateSellerStatus,
     requestSellerKycChanges,
   } = useAdmin();
+  const { products } = useAdminProducts();
   const { adminOrders: orders, adminCancelOrder, recordOrderReturn, processOrderRefund } = useAdminOrders();
 
   // Dynamic Trend Date Filter state (default Last 7 Days for real live orders)

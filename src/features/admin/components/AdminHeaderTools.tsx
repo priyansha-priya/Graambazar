@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAdmin } from '../../../contexts/AdminContext';
+import { useAdminProducts } from '../queries/useAdminProducts';
 import { useAdminOrders } from '../queries/useAdminOrders';
 import { AdminViewType } from '../../../components/layout/AdminSidebar';
 
@@ -35,7 +36,6 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
   const {
     sellers,
     customers,
-    products,
     serviceAreas,
     pendingApplicationsCount,
     pendingProductsCount,
@@ -44,6 +44,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
     flaggedReviewsCount,
     hasPermission,
   } = useAdmin();
+  const { products } = useAdminProducts();
   const { adminOrders: orders } = useAdminOrders();
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);

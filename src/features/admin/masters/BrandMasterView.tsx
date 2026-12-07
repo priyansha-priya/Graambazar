@@ -6,6 +6,7 @@
 import React, { useMemo, useState } from 'react';
 import { Award, ShieldCheck, AlertCircle } from 'lucide-react';
 import { useAdmin } from '../../../contexts/AdminContext';
+import { useAdminProducts } from '../queries/useAdminProducts';
 import { BrandMasterRecord } from '../../../types/admin';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
@@ -25,7 +26,6 @@ export const BrandMasterView: React.FC = () => {
   const {
     brands,
     verticalConfigs,
-    products,
     addBrand,
     updateBrand,
     toggleBrandVerified,
@@ -33,6 +33,7 @@ export const BrandMasterView: React.FC = () => {
     deleteBrand,
     hasPermission,
   } = useAdmin();
+  const { products } = useAdminProducts();
 
   const canManage = hasPermission('MASTER_BRANDS', 'manage');
 

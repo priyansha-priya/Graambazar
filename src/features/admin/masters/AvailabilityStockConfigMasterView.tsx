@@ -6,6 +6,7 @@
 import React, { useMemo, useState } from 'react';
 import { Clock, AlertCircle, Plus, X } from 'lucide-react';
 import { useAdmin } from '../../../contexts/AdminContext';
+import { useAdminProducts } from '../queries/useAdminProducts';
 import {
   AvailabilityStockConfigRecord,
   AvailabilityWorkflowMode,
@@ -61,13 +62,13 @@ export const AvailabilityStockConfigMasterView: React.FC = () => {
     availabilityConfigs,
     verticalConfigs,
     categories,
-    products,
     addAvailabilityConfig,
     updateAvailabilityConfig,
     toggleAvailabilityConfigStatus,
     deleteAvailabilityConfig,
     hasPermission,
   } = useAdmin();
+  const { products } = useAdminProducts();
 
   const canManage = hasPermission('MASTER_AVAILABILITY', 'manage');
 

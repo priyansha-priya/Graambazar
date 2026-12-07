@@ -190,7 +190,6 @@ function MainMarketplaceApp() {
     pendingApplicationsCount,
     openSupportCasesCount,
     hasPermission,
-    products: adminProducts,
     categories: adminCategories,
     units: adminUnits,
     lastApiError,

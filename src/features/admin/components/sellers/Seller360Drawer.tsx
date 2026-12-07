@@ -27,6 +27,7 @@ import {
 } from '../../../../types/admin';
 import { Order } from '../../../../types/order';
 import { useAdmin } from '../../../../contexts/AdminContext';
+import { useAdminProducts } from '../../queries/useAdminProducts';
 import { useAdminOrders } from '../../queries/useAdminOrders';
 import { Drawer } from '../../../../components/ui/Drawer';
 import { Badge } from '../../../../components/ui/Badge';
@@ -89,7 +90,6 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
   onShowFeedback,
 }) => {
   const {
-    products,
     categories,
     payouts,
     refundLedger,
@@ -101,10 +101,9 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
     hasPermission,
     updateSellerConfig,
     updateSellerKycDocument,
-    toggleProductAvailability,
-    moderateProduct,
     moderateReview,
   } = useAdmin();
+  const { products, toggleProductAvailability, moderateProduct } = useAdminProducts();
   const { adminOrders: orders, adminCancelOrder, recordOrderReturn, processOrderRefund } = useAdminOrders();
 
   const [activeTab, setActiveTab] = useState<Seller360TabKey>('OVERVIEW');
