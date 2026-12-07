@@ -13,7 +13,6 @@ import {
   Home,
   ShoppingBag,
   ClipboardList,
-  BookOpen,
   MapPin,
   Phone,
   ShieldCheck,
@@ -29,6 +28,7 @@ import {
   Sun,
   Moon,
   Monitor,
+  Search,
   type LucideIcon,
 } from 'lucide-react';
 import { PortalViewSwitch } from './PortalViewSwitch';
@@ -37,7 +37,6 @@ import { useTheme, type ColorSchemePreference } from '../../contexts/ThemeContex
 import { formatLocation, useLocation } from '../../contexts/LocationContext';
 import { useCart } from '../../contexts/CartContext';
 import { useCustomerOrders } from '../../features/orders/useCustomerOrders';
-import { useUdhari } from '../../contexts/UdhariContext';
 import { useAdmin } from '../../contexts/AdminContext';
 import { useEngagement } from '../../features/admin/queries/useEngagement';
 import { formatINR } from '../../utils/currency';
@@ -52,7 +51,7 @@ interface CustomerDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   onNavigate: (
-    view: 'MARKETPLACE' | 'CART' | 'CHECKOUT' | 'ORDER_HISTORY' | 'MY_UDHAR',
+    view: 'MARKETPLACE' | 'CART' | 'CHECKOUT' | 'ORDER_HISTORY' | 'SEARCH',
     /** A section (vertical id from GET /api/catalog/verticals) to open; the current one when absent. */
     verticalId?: string
   ) => void;
@@ -91,7 +90,6 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
   const locationLabel = location ? formatLocation(location) : 'Add delivery location';
   const { totalItemCount: cartItemCount } = useCart();
   const { orders, activeOrders, pastOrders } = useCustomerOrders();
-  const { getCustomerLedgersGrouped } = useUdhari();
   const { colorScheme, setColorScheme } = useTheme();
   // Tagline and support numbers come from Admin → Settings (platform_settings, public to everyone).
   const { platformSettings } = useEngagement();
@@ -147,18 +145,18 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
 
   if (!isOpen) return null;
 
-  const customerLedgers = getCustomerLedgersGrouped('user_cust_1');
-  const totalCustomerUdharOwed = customerLedgers.reduce(
-    (acc, curr) => acc + curr.profile.outstandingBalancePaise,
-    0
-  );
-
   const shopMenuItems = [
     {
       label: 'Home & Explore',
       hindiLabel: 'मुख्य पृष्ठ व दुकानें',
       icon: <Home className="w-4 h-4 text-brand-ink" />,
       action: () => onNavigate('MARKETPLACE'),
+    },
+    {
+      label: 'Search',
+      hindiLabel: 'खोजें',
+      icon: <Search className="w-4 h-4 text-brand-ink" />,
+      action: () => onNavigate('SEARCH'),
     },
     ...verticals.map((vertical) => {
       const Icon = verticalIcon(vertical);
@@ -186,17 +184,6 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
       badge: activeOrders.length > 0 ? `${activeOrders.length} active` : undefined,
       badgeColor: 'bg-accent text-on-accent',
       action: () => onNavigate('ORDER_HISTORY'),
-    },
-    {
-      label: 'Mera Udhar Khata',
-      hindiLabel: 'दुकानदार क्रेडिट बहीखाता',
-      icon: <BookOpen className="w-4 h-4 text-warning" />,
-      badge: totalCustomerUdharOwed > 0 ? formatINR(totalCustomerUdharOwed) : 'Clean',
-      badgeColor:
-        totalCustomerUdharOwed > 0
-          ? 'bg-error-soft text-error font-bold'
-          : 'bg-success-soft text-success-ink font-bold',
-      action: () => onNavigate('MY_UDHAR'),
     },
   ];
 
@@ -360,10 +347,10 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
               ))}
             </div>
 
-            {/* Section 2: Cart, Orders & Credit */}
+            {/* Section 2: Cart & Orders */}
             <div className="space-y-1 pt-2 border-t border-line">
               <p className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-ink-muted">
-                Cart, Orders &amp; Credit
+                Cart &amp; Orders
               </p>
               {accountOrderItems.map((item, idx) => (
                 <button

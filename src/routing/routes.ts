@@ -10,7 +10,7 @@ import type { AdminModuleKey } from '../types/admin';
 import type { AuthScreenType } from '../features/auth/types';
 
 export type UserPortalRole = 'CUSTOMER' | 'SELLER' | 'ADMIN';
-export type CustomerView = 'MARKETPLACE' | 'CART' | 'CHECKOUT' | 'ORDER_TRACKING' | 'ORDER_HISTORY' | 'MY_UDHAR';
+export type CustomerView = 'MARKETPLACE' | 'SEARCH' | 'CART' | 'CHECKOUT' | 'ORDER_TRACKING' | 'ORDER_HISTORY' | 'MY_UDHAR';
 
 const SELLER_SEGMENTS: Record<SellerViewType, string> = {
   DASHBOARD: '',
@@ -68,11 +68,16 @@ const AUTH_PATHS: Record<AuthScreenType, string> = {
 /** Customer screens that have a fixed path (tracking is /orders/:orderNumber). */
 const CUSTOMER_PATHS: Record<Exclude<CustomerView, 'ORDER_TRACKING'>, string> = {
   MARKETPLACE: '/',
+  /** One search across every section (`?q=`). */
+  SEARCH: '/search',
   CART: '/cart',
   CHECKOUT: '/checkout',
   ORDER_HISTORY: '/orders',
   MY_UDHAR: '/udhar',
 };
+
+/** The quick-commerce section's vertical id. */
+export const QUICK_VERTICAL_ID = 'QUICK';
 
 export const PROFILE_PATH = '/profile';
 /** Partner self-registration (a customer-side page, outside the partner portal). */
