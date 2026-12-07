@@ -8,6 +8,7 @@ import { Button } from '../../components/ui/Button';
 import { BackLink } from '../../components/ui/BackLink';
 import { cartItemCount, type CartQuote, type VerticalCart } from './cartTypes';
 import { useCartQuote } from './useCartQuote';
+import { TickNumber } from '../../components/ui/TickNumber';
 
 export interface CartViewProps {
   /** The vertical (home tab) whose cart is shown. */
@@ -123,7 +124,7 @@ export const CartView: React.FC<CartViewProps> = ({
                         <Minus className="h-4 w-4" aria-hidden="true" />
                       </button>
                       <span className="flex-1 text-center text-sm font-bold tabular-nums" aria-live="polite">
-                        {line.quantity}
+                        <TickNumber value={line.quantity} />
                       </span>
                       <button
                         type="button"

@@ -4,6 +4,7 @@ import type { MenuItem } from '../../types/verticals';
 import { formatINR } from '../../utils/currency';
 import { Button } from '../../components/ui/Button';
 import { Sheet } from '../../components/ui/Sheet';
+import { TickNumber } from '../../components/ui/TickNumber';
 
 export interface ItemChoice {
   variantId?: string;
@@ -156,7 +157,7 @@ export const ItemOptionsSheet: React.FC<{
             >
               <Minus className="h-4 w-4" />
             </button>
-            <span className="min-w-8 text-center font-bold tabular-nums">{quantity}</span>
+            <span className="min-w-8 text-center font-bold tabular-nums"><TickNumber value={quantity} /></span>
             <button
               type="button"
               aria-label="Increase quantity"

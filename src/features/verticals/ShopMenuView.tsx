@@ -7,6 +7,7 @@ import { formatPrice } from '../../utils/currency';
 import { cartLineKey, type CartVertical, type NewCartLine } from '../cart/cartTypes';
 import { ItemOptionsSheet, type ItemChoice } from './ItemOptionsSheet';
 import { isAbort } from './verticalApi';
+import { TickNumber } from '../../components/ui/TickNumber';
 
 const DIET_STYLES: Record<string, { label: string; color: string }> = {
   VEG: { label: 'Veg', color: '#16A34A' },
@@ -249,7 +250,7 @@ export const ShopMenuView: React.FC<{
                             >
                               <Minus className="h-4 w-4" />
                             </button>
-                            <span aria-live="polite" className="min-w-0 flex-1 text-center text-sm font-bold tabular-nums">{simpleLine.quantity}</span>
+                            <span aria-live="polite" className="min-w-0 flex-1 text-center text-sm font-bold tabular-nums"><TickNumber value={simpleLine.quantity} /></span>
                             <button
                               type="button"
                               aria-label={`Increase ${item.name}`}
