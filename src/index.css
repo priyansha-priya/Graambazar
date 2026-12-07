@@ -318,7 +318,18 @@ h3,
   animation-fill-mode: both;
 }
 
+/* Quantity steppers: the new number drops in a little, so a tap visibly counted. */
+@keyframes qtyTick {
+  from { opacity: 0.4; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.qty-tick {
+  display: inline-block;
+  animation: qtyTick var(--tz-dur-fast) var(--tz-ease-out);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .qty-tick,
   .order-success-badge,
   .order-success-check,
   .order-success-ring,
