@@ -21,6 +21,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useEngagement } from './queries/useEngagement';
 import { useCatalogMasters } from './queries/useCatalogMasters';
 import { useAdminFinance } from './queries/useAdminFinance';
 import { useAdminCustomers } from './queries/useAdminCustomers';
@@ -87,9 +88,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onNaviga
     pendingProductsCount,
     serviceAreas,
     openSupportCasesCount,
-    reviews,
     auditLogs,
   } = useAdmin();
+  const { reviews } = useEngagement();
   const { verticalConfigs, categories } = useCatalogMasters();
   const { payouts, paymentTransactions, refundLedger } = useAdminFinance();
   const { customers } = useAdminCustomers();

@@ -27,6 +27,7 @@ import {
 } from '../../../../types/admin';
 import { Order } from '../../../../types/order';
 import { useAdmin } from '../../../../contexts/AdminContext';
+import { useEngagement } from '../../queries/useEngagement';
 import { useCatalogMasters } from '../../queries/useCatalogMasters';
 import { useAdminFinance } from '../../queries/useAdminFinance';
 import { useAdminSellers } from '../../queries/useAdminPartners';
@@ -93,13 +94,11 @@ export const Seller360Drawer: React.FC<Seller360DrawerProps> = ({
   onShowFeedback,
 }) => {
   const {
-    reviews,
-    supportCases,
     auditLogs,
     currentAdmin,
     hasPermission,
-    moderateReview,
   } = useAdmin();
+  const { reviews, supportCases, moderateReview } = useEngagement();
   const { categories, verticalConfigs } = useCatalogMasters();
   const { payouts, refundLedger } = useAdminFinance();
   const { updateSellerConfig, updateSellerKycDocument } = useAdminSellers();

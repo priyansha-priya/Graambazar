@@ -15,6 +15,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useEngagement } from './queries/useEngagement';
 import { useCatalogMasters } from './queries/useCatalogMasters';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -25,11 +26,10 @@ import { PageHeader } from '../../components/layout/PageHeader';
 
 export const AdminSettingsView: React.FC = () => {
   const {
-    platformSettings,
-    updatePlatformSettings,
     resetAdminData,
     hasPermission,
   } = useAdmin();
+  const { platformSettings, updatePlatformSettings } = useEngagement();
   const { verticalConfigs } = useCatalogMasters();
 
   const canManage = hasPermission('SETTINGS', 'manage');

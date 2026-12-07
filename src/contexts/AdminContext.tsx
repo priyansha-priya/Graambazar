@@ -14,6 +14,7 @@ import { adminApplicationsQuery, adminSellersQuery } from '../features/admin/que
 import { adminCustomersQuery } from '../features/admin/queries/adminCustomersQuery';
 import { adminFinanceQuery } from '../features/admin/queries/adminFinanceQuery';
 import { catalogCategoriesQuery, catalogMastersQuery } from '../features/admin/queries/catalogMastersQuery';
+import { engagementQuery } from '../features/admin/queries/engagementQuery';
 import type { Order, OrderEvent, OrderItemSnapshot, OrderStatus, PaymentMethod, PaymentStatus } from '../types/order';
 import type {
   AdminCancelOrderPayload,
@@ -118,46 +119,15 @@ interface AdminContextType {
 
   // Finance (fee rules, offers, tax, cancellation rules, payouts, refunds) moved to useAdminFinance.
 
-  // Support & Disputes
-  supportCases: SupportCaseRecord[];
+  // Engagement (support, settings, banners, policies, reviews, broadcasts) moved to useEngagement.
+  /** Open or investigating support cases (admin badges). */
   openSupportCasesCount: number;
-  updateSupportCaseStatus: (
-    caseId: string,
-    status: SupportCaseRecord['status'],
-    resolutionNotes: string,
-    approvedRefundPaise?: number
-  ) => Promise<boolean>;
-
-  // Platform Settings Master
-  platformSettings: PlatformSettingsRecord;
-  updatePlatformSettings: (patch: Partial<PlatformSettingsRecord>) => void;
-
-  // Customers Management
 
   /** Payouts not settled yet (admin sidebar badges). */
   pendingPayoutsCount: number;
 
-  // CMS Banners, Featured Sellers & Legal Policies
-  cmsBanners: CmsBannerRecord[];
-  addCmsBanner: (banner: Omit<CmsBannerRecord, 'id'>) => Promise<boolean>;
-  updateCmsBanner: (bannerId: string, patch: Partial<CmsBannerRecord>) => Promise<boolean>;
-  toggleCmsBannerStatus: (bannerId: string) => Promise<boolean>;
-  deleteCmsBanner: (bannerId: string) => Promise<boolean>;
-  featuredSellerIds: string[];
-  toggleFeaturedSeller: (sellerId: string) => Promise<boolean>;
-  cmsPolicies: CmsPolicyPageRecord[];
-  updateCmsPolicy: (policyId: string, patch: Pick<CmsPolicyPageRecord, 'version' | 'summary' | 'content'>) => Promise<boolean>;
-
-  // Reviews & Ratings Moderation
-  reviews: CustomerReviewRecord[];
+  /** Reviews flagged for moderation (admin badges). */
   flaggedReviewsCount: number;
-  moderateReview: (reviewId: string, status: CustomerReviewRecord['status'], notes?: string) => Promise<boolean>;
-  deleteReview: (reviewId: string) => Promise<boolean>;
-
-  // Notifications & Village Broadcasts
-  broadcasts: BroadcastMessageRecord[];
-  sendBroadcast: (broadcast: Omit<BroadcastMessageRecord, 'id' | 'sentAt' | 'createdBy' | 'deliveredCount'>) => Promise<boolean>;
-  deleteBroadcast: (broadcastId: string) => Promise<boolean>;
 
   // Delivery Partners & Fleet
   deliveryPartners: DeliveryPartnerRecord[];
@@ -342,21 +312,6 @@ export type AdminUserInput = Pick<AdminUser, 'name' | 'email' | 'phone' | 'role'
 // audit logs, fee rules, offers, tax slabs, cancellation rules, payouts, transactions, and refunds
 // are hydrated directly from PostgreSQL.
 
-const DEFAULT_PLATFORM_SETTINGS: PlatformSettingsRecord = {
-  platformName: 'Tazgo',
-  tagline: 'Fresh food. Fast essentials.',
-  supportPhone: '',
-  whatsappSupport: '',
-  supportEmail: '',
-  defaultDeliveryEnabled: true,
-  defaultPickupEnabled: true,
-  allowMultiVerticalSellers: true,
-  autoCancelUnacceptedMins: 15,
-  foodPrepSlaMins: 35,
-  maintenanceMode: false,
-  maintenanceMessage: '',
-};
-
 // Audit logs are stored and queried from PostgreSQL (/api/admin/audit-logs).
 
 const STORAGE_KEYS = {
@@ -427,15 +382,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
     return [...byPincode.values()].sort((a, b) => a.id.localeCompare(b.id));
   }, [sellerCoverage]);
-  const [supportCases, setSupportCases] = useState<SupportCaseRecord[]>([]);
-  const [platformSettings, setPlatformSettings] = useState<PlatformSettingsRecord>(
-    DEFAULT_PLATFORM_SETTINGS
-  );
-  const [cmsBanners, setCmsBanners] = useState<CmsBannerRecord[]>([]);
-  const [featuredSellerIds, setFeaturedSellerIds] = useState<string[]>([]);
-  const [cmsPolicies, setCmsPolicies] = useState<CmsPolicyPageRecord[]>([]);
-  const [reviews, setReviews] = useState<CustomerReviewRecord[]>([]);
-  const [broadcasts, setBroadcasts] = useState<BroadcastMessageRecord[]>([]);
   const [deliveryPartners, setDeliveryPartners] = useState<DeliveryPartnerRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
   const [lastApiError, setLastApiError] = useState<string | null>(null);
@@ -528,7 +474,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         coverageRes,
         partnerRes,
         auditRes,
-        engagementSummaryRes,
         rbacSummaryRes,
       ] = await Promise.all([
         hasAuth && authHeaders
@@ -539,9 +484,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           : Promise.resolve(null),
         hasAuth && authHeaders
           ? fetch('/api/admin/audit-logs', { headers: authHeaders })
-          : Promise.resolve(null),
-        hasAuth && authHeaders
-          ? fetch('/api/admin/engagement/summary', { headers: authHeaders })
           : Promise.resolve(null),
         hasAuth && authHeaders
           ? fetch('/api/admin/rbac/summary', { headers: authHeaders })
@@ -568,44 +510,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setAdminUsers([]);
       }
 
-      if (engagementSummaryRes && engagementSummaryRes.ok) {
-        const engData = (await engagementSummaryRes.json()) as {
-          supportCases?: SupportCaseRecord[];
-          platformSettings?: PlatformSettingsRecord;
-          cmsBanners?: CmsBannerRecord[];
-          featuredSellerIds?: string[];
-          cmsPolicies?: CmsPolicyPageRecord[];
-          reviews?: CustomerReviewRecord[];
-          broadcasts?: BroadcastMessageRecord[];
-        };
-        if (Array.isArray(engData.supportCases)) setSupportCases(engData.supportCases);
-        if (engData.platformSettings) setPlatformSettings(engData.platformSettings);
-        if (Array.isArray(engData.cmsBanners)) setCmsBanners(engData.cmsBanners);
-        if (Array.isArray(engData.featuredSellerIds)) setFeaturedSellerIds(engData.featuredSellerIds);
-        if (Array.isArray(engData.cmsPolicies)) setCmsPolicies(engData.cmsPolicies);
-        if (Array.isArray(engData.reviews)) setReviews(engData.reviews);
-        if (Array.isArray(engData.broadcasts)) setBroadcasts(engData.broadcasts);
-      } else {
-        const pubContentRes = await fetch('/api/catalog/storefront-content');
-        if (pubContentRes.ok) {
-          const pubData = (await pubContentRes.json()) as {
-            platformSettings?: PlatformSettingsRecord;
-            cmsBanners?: CmsBannerRecord[];
-            featuredSellerIds?: string[];
-            cmsPolicies?: CmsPolicyPageRecord[];
-            reviews?: CustomerReviewRecord[];
-          };
-          if (pubData.platformSettings) setPlatformSettings(pubData.platformSettings);
-          if (Array.isArray(pubData.cmsBanners)) setCmsBanners(pubData.cmsBanners);
-          if (Array.isArray(pubData.featuredSellerIds)) setFeaturedSellerIds(pubData.featuredSellerIds);
-          if (Array.isArray(pubData.cmsPolicies)) setCmsPolicies(pubData.cmsPolicies);
-          if (Array.isArray(pubData.reviews)) setReviews(pubData.reviews);
-        }
-        if (!hasAuth) {
-          setSupportCases([]);
-          setBroadcasts([]);
-        }
-      }
       // A signed-in admin whose lists failed to load (not a 401/403, which the sign-in banner covers)
       // gets an error with a retry instead of silently empty screens.
       const adminLoads = [coverageRes, partnerRes, auditRes, rbacSummaryRes];
@@ -672,7 +576,19 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // The public catalog masters: admin screens (product forms, filters) need them on first load too.
   const mastersStatus = useQuery({ ...catalogMastersQuery(), select: () => true, notifyOnChangeProps: ['isPending', 'error', 'data'] });
   const categoriesStatus = useQuery({ ...catalogCategoriesQuery(), select: () => true, notifyOnChangeProps: ['isPending', 'error', 'data'] });
-  const listStatuses = [ordersStatus, productsStatus, sellersStatus, applicationsStatus, customersStatus, financeStatus, mastersStatus, categoriesStatus];
+  // The engagement observer selects the two badge counts (open support cases, flagged reviews).
+  const engagementStatus = useQuery({
+    ...engagementQuery(true),
+    enabled: signedInAsAdmin,
+    select: (e) => ({
+      openSupport: e.supportCases.filter((c) => c.status === 'OPEN' || c.status === 'INVESTIGATING').length,
+      flaggedReviews: e.reviews.filter((r) => r.status === 'FLAGGED').length,
+    }),
+    notifyOnChangeProps: ['isPending', 'error', 'data'],
+  });
+  const openSupportCasesCount = signedInAsAdmin ? (engagementStatus.data?.openSupport ?? 0) : 0;
+  const flaggedReviewsCount = signedInAsAdmin ? (engagementStatus.data?.flaggedReviews ?? 0) : 0;
+  const listStatuses = [ordersStatus, productsStatus, sellersStatus, applicationsStatus, customersStatus, financeStatus, mastersStatus, categoriesStatus, engagementStatus];
   const listLoadError = signedInAsAdmin ? (listStatuses.find((q) => q.data === undefined && q.error)?.error ?? null) : null;
   useEffect(() => {
     if (!listLoadError) return;
@@ -830,44 +746,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       body: JSON.stringify({ pincode, ...(point ?? {}) }),
     });
 
-  // Support Cases (PostgreSQL-backed)
-  const updateSupportCaseStatus = async (
-    caseId: string,
-    status: SupportCaseRecord['status'],
-    resolutionNotes: string,
-    approvedRefundPaise?: number
-  ): Promise<boolean> => {
-    const res = await adminRequest<{ supportCase?: SupportCaseRecord }>(
-      `/api/admin/support-cases/${encodeURIComponent(caseId)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({ status, resolutionNotes, approvedRefundPaise }),
-      }
-    );
-    if (!res?.supportCase) return false;
-    setSupportCases((prev) => prev.map((c) => (c.id === caseId ? res.supportCase! : c)));
-    return true;
-  };
-
-  // Platform Settings (PostgreSQL-backed)
-  const updatePlatformSettings = (patch: Partial<PlatformSettingsRecord>) => {
-    setPlatformSettings((prev) => ({ ...prev, ...patch }));
-    void adminRequest<{ platformSettings?: PlatformSettingsRecord }>(
-      '/api/admin/platform-settings',
-      {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      }
-    ).then((res) => {
-      if (res?.platformSettings) {
-        setPlatformSettings(res.platformSettings);
-      } else {
-        void hydrateFromDatabase();
-      }
-    });
-    logAuditEvent('PLATFORM_SETTINGS_UPDATED', 'PlatformSettings', 'global', 'Updated global platform settings', undefined, patch as Record<string, unknown>);
-  };
-
   // Audit Log Maintenance (PostgreSQL-backed)
   const clearAuditLogs = () => {
     const freshLog: AuditLogRecord = {
@@ -896,120 +774,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // --- EXTENDED ENTERPRISE ADMIN ACTIONS (PostgreSQL-backed) ---
 
-
-  const addCmsBanner = async (banner: Omit<CmsBannerRecord, 'id'>): Promise<boolean> => {
-    const res = await adminRequest<{ banner?: CmsBannerRecord }>('/api/admin/cms/banners', {
-      method: 'POST',
-      body: JSON.stringify(banner),
-    });
-    if (!res?.banner) return false;
-    setCmsBanners((prev) => [res.banner!, ...prev]);
-    return true;
-  };
-
-  const updateCmsBanner = async (bannerId: string, patch: Partial<CmsBannerRecord>): Promise<boolean> => {
-    const res = await adminRequest<{ banner?: CmsBannerRecord }>(
-      `/api/admin/cms/banners/${encodeURIComponent(bannerId)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      }
-    );
-    if (!res?.banner) return false;
-    setCmsBanners((prev) => prev.map((b) => (b.id === bannerId ? res.banner! : b)));
-    return true;
-  };
-
-  const toggleCmsBannerStatus = async (bannerId: string): Promise<boolean> => {
-    const res = await adminRequest<{ banner?: CmsBannerRecord }>(
-      `/api/admin/cms/banners/${encodeURIComponent(bannerId)}/toggle`,
-      { method: 'PATCH' }
-    );
-    if (!res?.banner) return false;
-    setCmsBanners((prev) => prev.map((b) => (b.id === bannerId ? res.banner! : b)));
-    return true;
-  };
-
-  const deleteCmsBanner = async (bannerId: string): Promise<boolean> => {
-    const res = await adminRequest<{ deleted?: boolean }>(
-      `/api/admin/cms/banners/${encodeURIComponent(bannerId)}`,
-      { method: 'DELETE' }
-    );
-    if (!res?.deleted) return false;
-    setCmsBanners((prev) => prev.filter((b) => b.id !== bannerId));
-    return true;
-  };
-
-  const toggleFeaturedSeller = async (sellerId: string): Promise<boolean> => {
-    const res = await adminRequest<{ featuredSellerIds?: string[] }>(
-      `/api/admin/cms/featured-sellers/${encodeURIComponent(sellerId)}/toggle`,
-      { method: 'POST' }
-    );
-    if (!Array.isArray(res?.featuredSellerIds)) return false;
-    setFeaturedSellerIds(res.featuredSellerIds);
-    return true;
-  };
-
-  const updateCmsPolicy = async (
-    policyId: string,
-    patch: Pick<CmsPolicyPageRecord, 'version' | 'summary' | 'content'>
-  ): Promise<boolean> => {
-    const res = await adminRequest<{ policy?: CmsPolicyPageRecord }>(
-      `/api/admin/cms/policies/${encodeURIComponent(policyId)}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      }
-    );
-    if (!res?.policy) return false;
-    setCmsPolicies((prev) => prev.map((p) => (p.id === policyId ? res.policy! : p)));
-    return true;
-  };
-
-  const moderateReview = async (reviewId: string, status: CustomerReviewRecord['status'], notes?: string): Promise<boolean> => {
-    const res = await adminRequest<{ review?: CustomerReviewRecord }>(
-      `/api/admin/reviews/${encodeURIComponent(reviewId)}/moderate`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({ status, notes }),
-      }
-    );
-    if (!res?.review) return false;
-    setReviews((prev) => prev.map((r) => (r.id === reviewId ? res.review! : r)));
-    return true;
-  };
-
-  const deleteReview = async (reviewId: string): Promise<boolean> => {
-    const res = await adminRequest<{ deleted?: boolean }>(
-      `/api/admin/reviews/${encodeURIComponent(reviewId)}`,
-      { method: 'DELETE' }
-    );
-    if (!res?.deleted) return false;
-    setReviews((prev) => prev.filter((r) => r.id !== reviewId));
-    return true;
-  };
-
-  const sendBroadcast = async (
-    broadcast: Omit<BroadcastMessageRecord, 'id' | 'sentAt' | 'createdBy' | 'deliveredCount'>
-  ): Promise<boolean> => {
-    const res = await adminRequest<{ broadcast?: BroadcastMessageRecord }>('/api/admin/broadcasts', {
-      method: 'POST',
-      body: JSON.stringify(broadcast),
-    });
-    if (!res?.broadcast) return false;
-    setBroadcasts((prev) => [res.broadcast!, ...prev]);
-    return true;
-  };
-
-  const deleteBroadcast = async (broadcastId: string): Promise<boolean> => {
-    const res = await adminRequest<{ deleted?: boolean }>(
-      `/api/admin/broadcasts/${encodeURIComponent(broadcastId)}`,
-      { method: 'DELETE' }
-    );
-    if (!res?.deleted) return false;
-    setBroadcasts((prev) => prev.filter((b) => b.id !== broadcastId));
-    return true;
-  };
 
   // Delivery fleet: the server validates, stores and audits; the list updates from its reply.
   const addDeliveryPartner = async (partner: DeliveryPartnerInput): Promise<boolean> => {
@@ -1053,10 +817,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   // Drafts count too: the team may need to help those partners finish.
-  const openSupportCasesCount = supportCases.filter(
-    (c) => c.status === 'OPEN' || c.status === 'INVESTIGATING'
-  ).length;
-  const flaggedReviewsCount = reviews.filter((r) => r.status === 'FLAGGED').length;
 
   return (
     <AdminContext.Provider
@@ -1074,28 +834,9 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         updateSellerCoverage,
         checkPincodeCoverage,
         serviceAreas,
-        supportCases,
         openSupportCasesCount,
-        updateSupportCaseStatus,
-        platformSettings,
-        updatePlatformSettings,
         pendingPayoutsCount,
-        cmsBanners,
-        addCmsBanner,
-        updateCmsBanner,
-        toggleCmsBannerStatus,
-        deleteCmsBanner,
-        featuredSellerIds,
-        toggleFeaturedSeller,
-        cmsPolicies,
-        updateCmsPolicy,
-        reviews,
         flaggedReviewsCount,
-        moderateReview,
-        deleteReview,
-        broadcasts,
-        sendBroadcast,
-        deleteBroadcast,
         deliveryPartners,
         addDeliveryPartner,
         updateDeliveryPartner,

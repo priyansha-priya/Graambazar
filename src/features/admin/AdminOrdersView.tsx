@@ -24,6 +24,7 @@ import {
   ProcessOrderRefundPayload,
 } from '../../contexts/OrderContext';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useEngagement } from './queries/useEngagement';
 import { useCatalogMasters } from './queries/useCatalogMasters';
 import { useAdminOrders } from './queries/useAdminOrders';
 import { Order, PaymentMethod, PaymentStatus } from '../../types/order';
@@ -65,10 +66,10 @@ const ADMIN_ORDER_ACTIONS: WorkflowStatusKey[] = ['cancelled', 'returned', 'refu
 
 export const AdminOrdersView: React.FC = () => {
   const {
-    platformSettings,
     hasPermission,
     currentAdmin,
   } = useAdmin();
+  const { platformSettings } = useEngagement();
   const { verticalConfigs } = useCatalogMasters();
   const { adminOrders, adminCancelOrder, recordOrderReturn, processOrderRefund } = useAdminOrders();
 
