@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { authClient, authErrorMessage, toIndianE164 } from '../lib/authClient';
 import { useQueryClient } from '@tanstack/react-query';
+import { forgetPushTokenOnSignOut, syncPushToken } from '../lib/push';
 
 /** App user from GET /api/auth/me (public.users + role). */
 export interface DbUserProfile {
@@ -264,6 +265,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const signOutUser = useCallback(async () => {
+    // While the session still exists: this browser stops getting the account's notifications.
+    await forgetPushTokenOnSignOut();
     await authClient.signOut();
     setDbProfile(null);
     setNeedsPhoneVerification(false);
@@ -281,6 +284,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       void queryClient.invalidateQueries({ queryKey: ['me', userId] });
     }
   }, [userId, needsPhoneVerification, queryClient]);
+
+  // Signed in on a browser that already allows notifications: register it for this account.
+  const hasAppProfile = Boolean(dbProfile);
+  useEffect(() => {
+    if (userId && hasAppProfile) void syncPushToken();
+  }, [userId, hasAppProfile]);
 
   // New function only when the account or its phone verification changes, so screens that load
   // on it reload after a mobile number is verified, but not on every session refetch.

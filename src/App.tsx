@@ -5,6 +5,7 @@
 
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation as useRouterLocation, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   adminPath,
   authPath,
@@ -123,6 +124,8 @@ import { AuthAccountSummary, AuthScreenType } from './features/auth/types';
 
 import { SellerOrderBell } from './features/seller/components/SellerOrderBell';
 import { PartnerPhoneBar } from './features/seller/components/PartnerPhoneBar';
+import { onForegroundPush, pushConfigured } from './lib/push';
+import { queryKeys } from './lib/queryKeys';
 
 const ADMIN_VIEW_LABELS: Record<AdminViewType, string> = {
   DASHBOARD: 'Overview & Metrics',
@@ -193,6 +196,7 @@ function MainMarketplaceApp() {
   // account screens and Profile. The setters below navigate; the old names are kept.
   const routerLocation = useRouterLocation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const route = useMemo(() => parseRoute(routerLocation.pathname), [routerLocation.pathname]);
   const activePortalRole: UserPortalRole = portalOf(route);
   const customerView: CustomerView = route.kind === 'customer' ? route.view : 'MARKETPLACE';
@@ -482,17 +486,34 @@ function MainMarketplaceApp() {
 
   // Notification toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  // Optional "View" link on the toast (push notifications that arrive while Tazgo is open).
+  const [toastLink, setToastLink] = useState<string | null>(null);
   // The order just placed: its success screen shows, then the order page opens.
   const [placedOrderNumber, setPlacedOrderNumber] = useState<string | null>(null);
 
   // One timer: a new toast restarts it, so an older one can't hide the new message early.
   const toastTimer = useRef<number | undefined>(undefined);
-  const showToast = (msg: string, durationMs = 3000) => {
+  const showToast = (msg: string, durationMs = 3000, link: string | null = null) => {
     setToastMessage(msg);
+    setToastLink(link);
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToastMessage(null), durationMs);
   };
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+
+  // Push notifications that arrive while Tazgo is open: a toast instead of a system
+  // notification, and the order lists it is about refresh at once.
+  const showToastRef = useRef(showToast);
+  showToastRef.current = showToast;
+  const pushUserId = authUser?.uid ?? null;
+  useEffect(() => {
+    if (!pushConfigured || !pushUserId) return undefined;
+    return onForegroundPush((push) => {
+      showToastRef.current(push.body ? `${push.title}: ${push.body}` : push.title, 6000, push.url);
+      if (push.url.startsWith('/partner')) void queryClient.invalidateQueries({ queryKey: ['seller'] });
+      if (push.url.startsWith('/orders')) void queryClient.invalidateQueries({ queryKey: queryKeys.customerOrders(pushUserId) });
+    });
+  }, [pushUserId, queryClient]);
 
   // Back from the email change link (/profile?email=changed, or &error=…): say how it went and
   // tidy the address bar.
@@ -1208,6 +1229,18 @@ function MainMarketplaceApp() {
         <div className={`fixed ${showCustomerTabs ? 'bottom-[calc(10.5rem+env(safe-area-inset-bottom))] md:bottom-6' : activePortalRole === 'SELLER' ? 'bottom-24 md:bottom-6' : 'bottom-6'} right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-inverse text-white text-xs font-semibold rounded-full shadow-2xl animate-fade-in border border-slate-700`}>
           <Tz.Success className="w-4 h-4 text-green-300 [&_.tz-icon-accent]:stroke-current" />
           <span>{toastMessage}</span>
+          {toastLink && (
+            <button
+              type="button"
+              onClick={() => {
+                setToastMessage(null);
+                navigate(toastLink);
+              }}
+              className="-my-2 -mr-2 min-h-10 rounded-full px-3 font-bold text-accent underline-offset-2 hover:underline cursor-pointer"
+            >
+              View
+            </button>
+          )}
         </div>
       )}
     </div>

@@ -6,6 +6,13 @@
     <!-- Phone status bar = the header colour (bg-card); ThemeContext follows the in-app choice. -->
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#282C34" />
+    <!-- Installable app: needed for push notifications on iPhone (Add to Home Screen). -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Tazgo" />
     <title>Tazgo — Fresh food. Fast essentials.</title>
     <meta name="description" content="A multi-village hyper-local food and grocery marketplace supporting partner-managed delivery and modular multi-vertical expansion." />
     <meta property="og:title" content="Tazgo — Fresh food. Fast essentials." />
