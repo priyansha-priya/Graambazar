@@ -441,8 +441,18 @@ function MainMarketplaceApp() {
   // One effect, so a landing and the area check never both navigate in the same update. A page
   // outside the account's area goes to its home; a guest opening a partner or admin page signs in
   // first.
+  /** The first known account of this page load (null until then). */
+  const firstKind = useRef<AccountKind | null>(null);
   useEffect(() => {
     if (accountKind === 'LOADING') return;
+    // A super admin may open every area, so opening the site's root goes to their own dashboard;
+    // the View switch still opens the shopping side.
+    const opening = firstKind.current === null;
+    firstKind.current ??= accountKind;
+    if (opening && pendingLanding.current === null && accountKind === 'SUPER_ADMIN' && currentPath === '/') {
+      navigate(homePathOf(accountKind), { replace: true });
+      return;
+    }
     if (pendingLanding.current !== null) {
       // Still on the sign-in screen, or the new session has not reached the app yet.
       if (route.kind === 'auth') return;
