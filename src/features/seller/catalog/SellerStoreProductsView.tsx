@@ -103,7 +103,7 @@ export const SellerStoreProductsView: React.FC<{ mode: Mode; onRequireAuth?: () 
       </header>
 
       <div className="flex flex-wrap gap-2">
-        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-card px-3 py-2.5 sm:max-w-sm">
+        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-card px-3 py-2.5 focus-within:border-brand sm:max-w-sm">
           <Search className="h-4 w-4 text-ink-muted" aria-hidden="true" />
           <input
             aria-label="Search products"

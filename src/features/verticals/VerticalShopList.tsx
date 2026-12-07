@@ -122,7 +122,7 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, sh
       <DeliveryHeader location={location} onChooseLocation={onChooseLocation} />
 
       {!loading && !error && shops.length > 0 && (
-        <label className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-card px-3">
+        <label className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-card px-3 focus-within:border-brand">
           <Search className="h-4 w-4 text-ink-muted" aria-hidden="true" />
           <input
             aria-label={`Search ${vertical.name} shops`}
