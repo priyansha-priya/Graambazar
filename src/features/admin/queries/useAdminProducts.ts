@@ -14,8 +14,8 @@ type NewProduct = Omit<UniversalProductRecord, 'id' | 'createdAt' | 'updatedAt'>
 
 /**
  * Admin products and their writes (`/api/admin/products…`). Each write shows its change at once,
- * then puts the server's record in its place. A refused write shows the server's message in the
- * admin error banner and reloads the list. The product routes don't audit, so the audit rows are
+ * then puts the server's record in its place. A refused write is undone, shows the server's
+ * message in the admin error banner and reloads the list. The product routes don't audit, so the audit rows are
  * still written from here (logAuditEvent), as before.
  */
 export function useAdminProducts() {
@@ -38,6 +38,7 @@ export function useAdminProducts() {
       const key = queryKeys.adminProducts;
       // A refresh already on its way must not overwrite the change shown below.
       await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<UniversalProductRecord[]>(key);
       queryClient.setQueryData<UniversalProductRecord[]>(key, (list) => change(list ?? []));
       try {
         const res = await apiSend<{ product?: UniversalProductRecord }>(url, method, body, SAVE_FAILED);
@@ -48,6 +49,8 @@ export function useAdminProducts() {
         return true;
       } catch (error) {
         reportApiError(adminErrorMessage(error));
+        // Undo at once, then reload in case the server changed something anyway.
+        queryClient.setQueryData(key, previous);
         void queryClient.invalidateQueries({ queryKey: key });
         return false;
       }
