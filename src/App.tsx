@@ -374,6 +374,13 @@ function MainMarketplaceApp() {
     : customerView === 'ORDER_HISTORY' || customerView === 'ORDER_TRACKING' ? 'ORDERS'
     : null;
   const showCustomerTabs = route.kind === 'customer' && customerTab !== null;
+  const selectCustomerTab = (tab: CustomerTab) => {
+    if (tab === 'HOME') setCustomerView('MARKETPLACE');
+    else if (tab === 'SEARCH') setCustomerView('SEARCH');
+    else if (tab === 'ORDERS') setCustomerView('ORDER_HISTORY');
+    else if (authUser) setIsProfileOpen(true);
+    else setAuthScreen('LOGIN');
+  };
 
   // Seller notification dropdown
 
@@ -406,6 +413,12 @@ function MainMarketplaceApp() {
     resolvedKind === 'LOADING' && authUser && knownKind.current?.uid === authUser.uid ? knownKind.current.kind : resolvedKind;
   const isSuperAdmin = accountKind === 'SUPER_ADMIN';
   const routeAllowed = mayOpen(accountKind, route);
+  // Profile keeps the customer tab bar when it was opened from the customer side (or, opened
+  // directly, by a guest or customer account); a Partner or Admin gets their own Profile without it.
+  const profileReturnPortal = returnTo ? portalOf(parseRoute(returnTo.split(/[?#]/)[0] || '/')) : null;
+  const showProfileTabs = profileReturnPortal
+    ? profileReturnPortal === 'CUSTOMER'
+    : accountKind === 'CUSTOMER' || accountKind === 'GUEST';
 
   // The sidebar's partner entry follows the customer's registration (reloaded on leaving that page).
   const partnerRegistration = usePartnerRegistration(
@@ -602,7 +615,7 @@ function MainMarketplaceApp() {
   }
 
   if (isProfileOpen && authScreen === null) {
-    return (
+    const profile = (
       <ProfileScreen
         notice={profileNotice}
         onPhoneSaved={returnToPartnerSignup ? closeOverlay : undefined}
@@ -612,6 +625,19 @@ function MainMarketplaceApp() {
         }}
         onRequireLogin={openLoginFromProfile}
       />
+    );
+    if (!showProfileTabs) return profile;
+    return (
+      // Room for the phone tab bar under the page (64 px + safe area); none from 768 px up.
+      <div className="pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+        {profile}
+        <CustomerBottomNav
+          active="ACCOUNT"
+          activeOrderCount={customerActiveOrders.length}
+          signedIn={Boolean(authUser)}
+          onSelect={(tab) => { if (tab !== 'ACCOUNT') selectCustomerTab(tab); }}
+        />
+      </div>
     );
   }
 
@@ -1084,13 +1110,7 @@ function MainMarketplaceApp() {
           active={customerTab}
           activeOrderCount={customerActiveOrders.length}
           signedIn={Boolean(authUser)}
-          onSelect={(tab) => {
-            if (tab === 'HOME') setCustomerView('MARKETPLACE');
-            else if (tab === 'SEARCH') setCustomerView('SEARCH');
-            else if (tab === 'ORDERS') setCustomerView('ORDER_HISTORY');
-            else if (authUser) setIsProfileOpen(true);
-            else setAuthScreen('LOGIN');
-          }}
+          onSelect={selectCustomerTab}
         />
       )}
 

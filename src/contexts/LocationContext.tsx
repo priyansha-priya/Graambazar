@@ -124,17 +124,22 @@ export function formatLocation(location: LocationContextValue, form: 'long' | 's
   return [...new Set(parts.map((part) => part?.trim()).filter(Boolean))].join(', ');
 }
 
+function readStoredLocation(key: string): LocationContextValue | null {
+  try {
+    const stored = localStorage.getItem(key);
+    return stored ? JSON.parse(stored) as LocationContextValue : null;
+  } catch {
+    return null;
+  }
+}
+
 export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { authUser } = useAuth();
   const signedIn = Boolean(authUser);
-  const [location, setLocation] = useState<LocationContextValue | null>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      return stored ? JSON.parse(stored) as LocationContextValue : null;
-    } catch {
-      return null;
-    }
-  });
+  // A signed-in account's last typed pincode (not a saved address), kept per account so a reload
+  // keeps it and no other account or guest on this device ever gets it.
+  const accountKey = authUser ? `${STORAGE_KEY}.account.${authUser.uid}` : null;
+  const [location, setLocation] = useState<LocationContextValue | null>(() => readStoredLocation(STORAGE_KEY));
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
   const [addressesLoading, setAddressesLoading] = useState(false);
   const [addressError, setAddressError] = useState<string | null>(null);
@@ -146,9 +151,14 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const selectLocation = useCallback((next: LocationContextValue) => {
     setLocation(next);
-    if (signedIn) localStorage.removeItem(STORAGE_KEY);
-    else localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  }, [signedIn]);
+    if (!accountKey) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      return;
+    }
+    localStorage.removeItem(STORAGE_KEY);
+    if (next.savedAddressId) localStorage.removeItem(accountKey);
+    else localStorage.setItem(accountKey, JSON.stringify(next));
+  }, [accountKey]);
 
   // Each load gets a number; a reply that is no longer the latest (the user signed out or another
   // account signed in meanwhile) is ignored, so it can never put an old account's address back.
@@ -180,9 +190,11 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       // through the cart check.
       const guest = locationRef.current && !locationRef.current.savedAddressId ? locationRef.current : null;
       const askInstead = Boolean(chosen && guest && guest.pincode !== chosen.pincode);
+      // Without a default address, the pincode this account typed last time comes back.
+      const remembered = !chosen && accountKey ? readStoredLocation(accountKey) : null;
       if (chosen && !askInstead) selectLocation(addressToLocation(chosen));
-      else setLocation(null);
-      setNeedsAddressChoice(askInstead || (!chosen && addresses.length > 1));
+      else setLocation(askInstead ? null : remembered);
+      setNeedsAddressChoice(askInstead || (!chosen && !remembered && addresses.length > 1));
     } catch (error) {
       if (request !== addressRequest.current) return;
       setAddressError(error instanceof Error ? error.message : 'Unable to load saved addresses.');
@@ -192,7 +204,7 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } finally {
       if (request === addressRequest.current) setAddressesLoading(false);
     }
-  }, [signedIn, selectLocation]);
+  }, [signedIn, accountKey, selectLocation]);
 
   useEffect(() => { void refreshAddresses(); }, [refreshAddresses]);
   useEffect(() => { if (signedIn) localStorage.removeItem(STORAGE_KEY); }, [signedIn]);
