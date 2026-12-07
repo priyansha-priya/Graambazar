@@ -32,6 +32,8 @@ export function useAdminCustomers() {
       );
       if (!customer) throw new Error('Changes save nahi ho paaye. Please try again.');
       const saved = normalizeAdminCustomer(customer);
+      // A refresh already on its way would put the old record back, so it is cancelled first.
+      await queryClient.cancelQueries({ queryKey: queryKeys.adminCustomers });
       queryClient.setQueryData<AdminCustomerRecord[]>(queryKeys.adminCustomers, (list) =>
         list?.map((c) => (c.id === customerId ? saved : c))
       );

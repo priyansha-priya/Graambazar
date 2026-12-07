@@ -126,7 +126,7 @@ export function useAdminSellers() {
       }),
       '/status',
       'PATCH',
-      { status, reason, actorName: currentAdmin.name }
+      { status, reason }
     );
     return { success: true, message: `Partner ${seller.name} updated to ${status.replace(/_/g, ' ')}.` };
   };
@@ -142,10 +142,7 @@ export function useAdminSellers() {
       },
       'cfg'
     );
-    write(sellerId, (s) => ({ ...s, ...patch, activityHistory: [event, ...(s.activityHistory || [])] }), '/config', 'PATCH', {
-      patch,
-      actorName: currentAdmin.name,
-    });
+    write(sellerId, (s) => ({ ...s, ...patch, activityHistory: [event, ...(s.activityHistory || [])] }), '/config', 'PATCH', { patch });
     return { success: true, message: `Updated ${seller.name} configuration.` };
   };
 
@@ -206,7 +203,7 @@ export function useAdminSellers() {
       }),
       `/kyc-documents/${encodeURIComponent(docId)}`,
       'PATCH',
-      { status, note: finalNote, actorName: currentAdmin.name }
+      { status, note: finalNote }
     );
     return { success: true, message: `${doc.label} marked as ${status.replace(/_/g, ' ')}.` };
   };
@@ -226,7 +223,7 @@ export function useAdminSellers() {
       }),
       '/kyc-changes',
       'POST',
-      { reason, actorName: currentAdmin.name }
+      { reason }
     );
     return { success: true, message: `KYC change request sent to ${seller.name}.` };
   };
@@ -258,11 +255,14 @@ export function useAdminApplications() {
   const query = useQuery(adminApplicationsQuery(enabled));
   const applications = enabled ? (query.data ?? NO_APPLICATIONS) : NO_APPLICATIONS;
 
+  // A refresh already on its way would put the old record back, so it is cancelled first.
   const replaceApplication = useCallback(
-    (application: SellerApplication) =>
+    async (application: SellerApplication) => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.adminApplications });
       queryClient.setQueryData<SellerApplication[]>(queryKeys.adminApplications, (list) =>
         (list ?? []).map((a) => (a.id === application.id ? application : a))
-      ),
+      );
+    },
     [queryClient]
   );
   const appUrl = (id: string, rest: string) => `/api/admin/applications/${encodeURIComponent(id)}${rest}`;
@@ -284,7 +284,7 @@ export function useAdminApplications() {
   /** Sends a decision; on success puts the returned application in the list, else reloads it. */
   const decide = async <T extends { application?: SellerApplication }>(url: string, body?: unknown) => {
     const data = await apiSend<T>(url, 'PATCH', body, SAVE_FAILED);
-    if (data.application) replaceApplication(data.application);
+    if (data.application) await replaceApplication(data.application);
     else void queryClient.invalidateQueries({ queryKey: queryKeys.adminApplications });
     return data;
   };
@@ -340,7 +340,7 @@ export function useAdminApplications() {
     try {
       const data = await apiSend<{ application?: SellerApplication }>(appUrl(applicationId, '/assist-notes'), 'PATCH', { notes }, SAVE_FAILED);
       if (!data.application) return false;
-      replaceApplication(data.application);
+      await replaceApplication(data.application);
       reportApiError(null);
       return true;
     } catch (error) {
