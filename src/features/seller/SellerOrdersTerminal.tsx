@@ -12,6 +12,7 @@ import { formatINR } from '../../utils/currency';
 import { formatOrderTime, paymentMethodLabel } from '../orders/orderDisplay';
 import { sellerOrderGroup, type SellerAction, type SellerOrder, type SellerOrderGroup } from '../../types/sellerOrders';
 import { BecomePartnerButton } from '../partnerSignup/BecomePartnerButton';
+import { PushPromptCard } from '../push/PushPromptCard';
 
 const TABS: Array<{ key: SellerOrderGroup; label: string }> = [
   { key: 'NEW', label: 'New' },
@@ -171,6 +172,10 @@ export const SellerOrdersTerminal: React.FC<{ onRequireAuth?: () => void }> = ({
           </button>
         </div>
       </header>
+
+      {store?.isOwner && (
+        <PushPromptCard title="Get new-order alerts" body="Hear about new orders even when Tazgo is closed or your phone is locked." />
+      )}
 
       {/* Phones scroll the tabs sideways; the fade on the right says there are more. The end
           padding lets the last tab scroll clear of the fade. */}

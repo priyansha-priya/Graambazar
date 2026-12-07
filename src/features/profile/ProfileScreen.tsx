@@ -1,6 +1,7 @@
 import React, { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  Bell,
   Camera,
   CheckCircle2,
   KeyRound,
@@ -17,6 +18,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { AuthPasswordField } from '../auth/components/AuthPasswordField';
 import { PhoneOtpForm } from '../auth/components/PhoneOtpForm';
 import { toIndianE164 } from '../../lib/authClient';
+import { usePush } from '../push/usePush';
 import {
   changePassword,
   fetchProfile,
@@ -196,6 +198,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ notice, onPhoneSav
             />
             <EmailSection profile={profile} features={features} />
             <PasswordSection profile={profile} phoneOtp={features.phoneOtp} onChanged={refreshAll} />
+            <NotificationsSection />
           </>
         )}
       </main>
@@ -686,6 +689,40 @@ const PasswordSection: React.FC<{ profile: ProfileSummary; phoneOtp: boolean; on
           </Button>
         </div>
       </form>
+    </Section>
+  );
+};
+
+const PUSH_TEXT: Record<'install' | 'unsupported' | 'blocked' | 'ask' | 'on' | 'paused', string> = {
+  install: 'On iPhone and iPad: tap Share, then "Add to Home Screen", and open Tazgo from there to turn on notifications.',
+  unsupported: 'This browser can’t show notifications. Try Chrome, Edge, Firefox or Safari.',
+  blocked: 'Notifications are blocked for Tazgo. Allow them in your browser’s site settings (the icon next to the address), then reload.',
+  ask: 'Off on this device.',
+  on: 'On for this device.',
+  paused: 'Off on this device.',
+};
+
+/** Push notifications for this browser (orders, Partner alerts). Hidden when push isn't set up. */
+const NotificationsSection: React.FC = () => {
+  const { state, busy, error, turnOn, turnOff } = usePush();
+  if (state === 'off') return null;
+  const canToggle = state === 'ask' || state === 'on' || state === 'paused';
+  return (
+    <Section icon={<Bell className="w-4 h-4" />} title="Notifications" hint="Order updates and alerts, even when Tazgo is closed.">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Notice tone={state === 'on' ? 'success' : 'info'}>{PUSH_TEXT[state]}</Notice>
+        {canToggle && (
+          <Button
+            size="sm"
+            variant={state === 'on' ? 'secondary' : 'primary'}
+            disabled={busy}
+            onClick={() => void (state === 'on' ? turnOff() : turnOn())}
+          >
+            {busy ? 'Please wait…' : state === 'on' ? 'Turn off' : 'Turn on'}
+          </Button>
+        )}
+      </div>
+      {error && <Notice tone="error">{error}</Notice>}
     </Section>
   );
 };

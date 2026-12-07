@@ -28,6 +28,8 @@ export const queryKeys = {
   catalogCategories: ['catalog', 'categories'] as const,
   storefrontContent: ['catalog', 'storefront-content'] as const,
   publicSafetyProfiles: ['catalog', 'safety-profiles'] as const,
+  /** `GET /api/push/config`: whether the server can send push notifications. */
+  pushConfig: ['push', 'config'] as const,
   /** Home sections for a location (`GET /api/catalog/verticals`). */
   verticals: (locationParams: string) => ['catalog', 'verticals', locationParams] as const,
   /** One search across every section for a location (`GET /api/search`). */
