@@ -107,7 +107,7 @@ export const AdminRolesView: React.FC = () => {
   });
   const [saveFailed, setSaveFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  // The server's message is read live (adminRequest stores it when a save is refused).
+  // The server's message is read live (the context stores it when a save is refused).
   const modalError = formError || (saveFailed ? lastApiError || 'Could not save. Please try again.' : '');
 
   const showToast = (msg: string) => {

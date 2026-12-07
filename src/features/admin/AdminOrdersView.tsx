@@ -24,6 +24,9 @@ import {
   ProcessOrderRefundPayload,
 } from '../../contexts/OrderContext';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useEngagement } from './queries/useEngagement';
+import { useCatalogMasters } from './queries/useCatalogMasters';
+import { useAdminOrders } from './queries/useAdminOrders';
 import { Order, PaymentMethod, PaymentStatus } from '../../types/order';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -63,16 +66,12 @@ const ADMIN_ORDER_ACTIONS: WorkflowStatusKey[] = ['cancelled', 'returned', 'refu
 
 export const AdminOrdersView: React.FC = () => {
   const {
-    adminOrders,
-    adminCancelOrder,
-    recordOrderReturn,
-    processOrderRefund,
-    logAuditEvent,
-    verticalConfigs,
-    platformSettings,
     hasPermission,
     currentAdmin,
   } = useAdmin();
+  const { platformSettings } = useEngagement();
+  const { verticalConfigs } = useCatalogMasters();
+  const { adminOrders, adminCancelOrder, recordOrderReturn, processOrderRefund } = useAdminOrders();
 
   // Every platform order from GET /api/admin/orders, newest first.
   const orders = useMemo(
@@ -154,14 +153,7 @@ export const AdminOrdersView: React.FC = () => {
   const handleAdminCancelOrder = async (orderId: string, payload: AdminCancelOrderPayload) => {
     if (!canManage) return;
     if (!(await adminCancelOrder(orderId, payload))) return;
-    // The cancel endpoint does not write an audit row itself (return and refund do).
-    logAuditEvent(
-      'ORDER_CANCELLED',
-      'Order',
-      orderId,
-      'Order cancelled by admin',
-      payload.reason
-    );
+    // The server writes the ORDER_CANCELLED audit row with the signed-in admin.
     showToast('Order cancelled.');
   };
 

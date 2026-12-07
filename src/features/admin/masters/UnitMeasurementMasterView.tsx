@@ -6,6 +6,7 @@
 import React, { useMemo, useState } from 'react';
 import { Scale, ArrowRightLeft, AlertCircle } from 'lucide-react';
 import { useAdmin } from '../../../contexts/AdminContext';
+import { useCatalogMasters } from '../queries/useCatalogMasters';
 import { UnitFamily, UnitMasterRecord } from '../../../types/admin';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
@@ -33,14 +34,9 @@ const UNIT_FAMILIES: { value: UnitFamily; label: string; defaultBase: string }[]
 
 export const UnitMeasurementMasterView: React.FC = () => {
   const {
-    units,
-    verticalConfigs,
-    addUnit,
-    updateUnit,
-    toggleUnitStatus,
-    deleteUnit,
     hasPermission,
   } = useAdmin();
+  const { units, verticalConfigs, addUnit, updateUnit, toggleUnitStatus, deleteUnit } = useCatalogMasters();
 
   const canManage = hasPermission('MASTER_UNITS', 'manage');
 

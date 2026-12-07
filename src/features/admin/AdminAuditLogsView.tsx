@@ -15,6 +15,7 @@ import {
   Code2,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useAdminAuditLogs } from './queries/useAdminOps';
 import { AuditLogRecord } from '../../types/admin';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -29,7 +30,8 @@ import { PageHeader } from '../../components/layout/PageHeader';
 const PAGE_SIZE = 25;
 
 export const AdminAuditLogsView: React.FC = () => {
-  const { auditLogs, clearAuditLogs, hasPermission } = useAdmin();
+  const { hasPermission } = useAdmin();
+  const { auditLogs, clearAuditLogs } = useAdminAuditLogs();
 
   const canManage = hasPermission('AUDIT_LOGS', 'manage');
   const canExport = hasPermission('AUDIT_LOGS', 'export');

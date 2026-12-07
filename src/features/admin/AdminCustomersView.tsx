@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useAdminCustomers } from './queries/useAdminCustomers';
 import { AdminCustomerRecord } from '../../types/admin';
 import { KPICard } from '../../components/data-display/KPICard';
 import { Pagination } from '../../components/data-display/Pagination';
@@ -35,10 +36,9 @@ const PAGE_SIZE = 25;
 
 export const AdminCustomersView: React.FC = () => {
   const {
-    customers,
-    toggleCustomerBlock,
     hasPermission,
   } = useAdmin();
+  const { customers, toggleCustomerBlock } = useAdminCustomers();
 
   const canManage = hasPermission('CUSTOMERS', 'manage');
   const canExport = hasPermission('CUSTOMERS', 'export');

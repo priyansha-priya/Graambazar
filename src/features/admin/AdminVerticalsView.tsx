@@ -20,6 +20,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useCatalogMasters } from './queries/useCatalogMasters';
+import { useAdminSellers } from './queries/useAdminPartners';
 import { KycDocCode, VerticalConfigRecord, VerticalWorkflowType } from '../../types/admin';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -57,7 +59,9 @@ const ICON_OPTIONS = [
 ];
 
 export const AdminVerticalsView: React.FC = () => {
-  const { verticalConfigs, sellers, toggleVerticalEnabled, addVertical, updateVertical, hasPermission } = useAdmin();
+  const { hasPermission } = useAdmin();
+  const { verticalConfigs, toggleVerticalEnabled, addVertical, updateVertical } = useCatalogMasters();
+  const { sellers } = useAdminSellers();
   const canManage = hasPermission('VERTICALS', 'manage');
 
   const [toastMsg, setToastMsg] = useState<string | null>(null);

@@ -19,13 +19,15 @@ import {
 } from 'lucide-react';
 import { useSafety } from '../../contexts/SafetyContext';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useAdminSellers } from './queries/useAdminPartners';
 import { CertificationBadgeLevel, InspectionOutcome } from '../../types/safety';
 import { formatDateTime } from '../../utils/dates';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 
 export const AdminSafetyQualityView: React.FC = () => {
-  const { currentAdmin, sellers } = useAdmin();
+  const { currentAdmin } = useAdmin();
+  const { sellers } = useAdminSellers();
   const {
     getSellerProfile,
     getSellerMetrics,

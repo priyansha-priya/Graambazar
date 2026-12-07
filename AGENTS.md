@@ -34,7 +34,19 @@ town or village. This repo is the React app; the API lives in the separate `back
 - Start the backend first (`npm run dev` in `../backend`, Neon `dev` branch).
 - Auth: Better Auth react client (`src/lib/authClient.ts`, `src/contexts/AuthContext.tsx`),
   `LoginScreen`, `SignUpScreen`, `VerifyPhoneScreen`, `PhoneOtpForm`, `GoogleSignInButton`.
-- State lives in contexts under `src/contexts/` (Cart, Order, Seller, Admin, Safety, Udhari, Village).
+- Server data lives in TanStack Query (`src/lib/queryClient.ts`): every key in `src/lib/queryKeys.ts`,
+  fetches through `apiGet` / `apiSend` (`src/lib/api.ts`, throwing `ApiError` with the status). Hooks:
+  `useCustomerOrders`, `useStoreProducts`, and the admin ones in `src/features/admin/queries/`
+  (`useAdminOrders`, `useAdminProducts`, `useAdminSellers`, `useAdminApplications`,
+  `useAdminCustomers`, `useAdminFinance`, `useCatalogMasters`, `useEngagement`,
+  `useAdminCoverage`, `useAdminFleet`, `useAdminAuditLogs`). Admin writes go through
+  `optimisticWrite` (show at once, undo on a refusal) or `adminWrite` (server first) and update the
+  cache; the server writes the audit log, so never add a browser audit call. New server data gets a
+  key and a hook, not context state.
+- Client state lives in contexts under `src/contexts/` (Auth, Cart, Location, Order (demo), Seller,
+  SellerOrders, Safety, Theme, Udhari). `AdminContext` keeps only the admin's identity and
+  permissions (users and the role matrix), badge counts, `isInitialLoading` and the error banner
+  (`lastApiError`, `reportApiError`).
 - `authUser` (memoized) changes only when the signed-in user's fields do, and `getAuthHeaders` only when
   the account or its phone verification does, so loaders may depend on them. Call protected routes only
   when signed in, `/api/admin/*` only for an admin role in `dbProfile`, and store routes only for the
@@ -59,12 +71,12 @@ town or village. This repo is the React app; the API lives in the separate `back
   `placeCartOrder`), `useCartQuote`, and the shared `CartView` / `CheckoutView` (each tab's header has the Cart button), all given
   the active tab's `verticalId`. A new vertical needs no cart code. Payment is COD only; online is
   shown as "coming soon".
-- **Admin:** `AdminContext` loads the admin lists with the session cookie when signed in
-  (`refreshAdminData` reloads them). Orders: `adminOrders` + `adminCancelOrder` /
-  `recordOrderReturn` / `processOrderRefund` (`POST /api/admin/orders/:orderNumber/cancel|return|refund`,
-  each reloads from the server). Coverage: `sellerCoverage`, `updateSellerCoverage`,
-  `checkPincodeCoverage`. Admin screens never use the demo `OrderContext`.
-- **Customer orders:** `GET /api/orders` (session cookie) through `CustomerOrdersContext`
+- **Admin:** the admin query hooks load only for an admin role (`refreshAdminData` reloads every
+  admin and catalog query). Orders: `useAdminOrders` (`adminOrders`, `adminCancelOrder` /
+  `recordOrderReturn` / `processOrderRefund` → `POST /api/admin/orders/:orderNumber/cancel|return|refund`,
+  each reloads from the server). Coverage: `useAdminCoverage` (`sellerCoverage`, `serviceAreas`,
+  `updateSellerCoverage`, `checkPincodeCoverage`). Admin screens never use the demo `OrderContext`.
+- **Customer orders:** `GET /api/orders` (session cookie) through `useCustomerOrders`
   (`orders`, `activeOrders`, `pastOrders`, `refresh`, `findOrder`, `cancelOrder` →
   `PATCH /api/orders/:orderNumber/status`). Each order has `progress` (steps with labels and
   states from the server) and `canCancel`; never hard-code order steps or cancel rules. The demo
@@ -250,18 +262,17 @@ town or village. This repo is the React app; the API lives in the separate `back
   the cap (send `null`, not `undefined`, when the field is emptied: `AdminOffersView.tsx` handleSave).
   Finance creates and updates now return 409 for duplicate coupon / cancellation rule codes and 400 with
   a readable `error` for invalid values or an unknown vertical (was 500 "Unable to …"). Masters writes
-  are audited on the server; duplicate client `logAuditEvent` calls were removed from the masters in
-  `src/contexts/AdminContext.tsx`.
+  are audited on the server, like every admin write.
 - **Reverse geocoding (adopted):** `GET /api/location/reverse?lat=&lng=` returns `{ location: { pincode, city,
   state, area, latitude, longitude } }` (400 outside India, 404 no pincode, 429 too many, 502/503 unavailable;
   `error` is a message to show). Used by `lookupPlace` / `locateMe` in `src/contexts/LocationContext.tsx`: the
   picker's "Use my current location" and the address form fill empty pincode / city / state.
 
-- **Adopted:** `GET /api/catalog/masters` returns `packagingMasters: []`; the admin packaging master is retired. `variantMasters` represents `catalog_items` (UUID `id`, schema `categoryId`/`unitId`, `family_key` in `productId`, shared catalog MRP), with per-store selling price and stock read from store products. Consumers: `src/contexts/AdminContext.tsx` and `src/features/admin/masters/ProductVariantSizeMasterView.tsx`.
+- **Adopted:** `GET /api/catalog/masters` returns `packagingMasters: []`; the admin packaging master is retired. `variantMasters` represents `catalog_items` (UUID `id`, schema `categoryId`/`unitId`, `family_key` in `productId`, shared catalog MRP), with per-store selling price and stock read from store products. Consumers: `src/features/admin/queries/useCatalogMasters.ts` and `src/features/admin/masters/ProductVariantSizeMasterView.tsx`.
 
 ### Phase 6 backend shape changes to adopt
 
-- **Adopted for engagement:** `GET /api/admin/customers` keeps `villageId` / `villageName` but returns pincode / city; banners and broadcasts keep `targetVillage` but return pincode, city, or state. Engagement record UUIDs and server-confirmed writes are consumed by `src/contexts/AdminContext.tsx` and the customer, banner, broadcast, support and review views. Broadcast audience targeting still needs backend enum/schema alignment before it can be used.
+- **Adopted for engagement:** `GET /api/admin/customers` keeps `villageId` / `villageName` but returns pincode / city; banners and broadcasts keep `targetVillage` but return pincode, city, or state. Engagement record UUIDs and server-confirmed writes are consumed by `useAdminCustomers` / `useEngagement` and the customer, banner, broadcast, support and review views. Broadcast audience targeting still needs backend enum/schema alignment before it can be used.
 - Safety profile keys continue to accept legacy seller aliases such as `seller_gupta_kirana`; `sellerId` matches the requested alias or actual slug. Admin inspection outcome `WARNING` maps to schema value `WARNING_ISSUED` and back to `WARNING` in the response. `GET /api/safety/sellers/:sellerCode/assessment` provides the track, checklist and answer-key-free exam questions. Checklist submissions send only checked IDs and notes; exam submissions send answers and elapsed seconds, with scores and certificate issuance returned by the server. The exam response includes server-derived review details. Consumers: `src/contexts/SafetyContext.tsx`, `src/features/seller/SellerSafetyQualityView.tsx` and `src/features/admin/AdminSafetyQualityView.tsx`.
 
 ### Seller portal & guard backend shape changes to adopt
@@ -269,19 +280,19 @@ town or village. This repo is the React app; the API lives in the separate `back
 - `/api/seller/:sellerCode/orders` and `PATCH /api/seller/:sellerCode/orders/:orderNumber/status`: order `id` is now a UUID (replacing `ord_db_<n>`), `villageId` is removed, and records include `deliveryPincode`, `deliveryCity`, `deliveryState`, `deliveryDistanceKm`, `vertical`, `orderFlow`, `statusLabel`, `handlingFeePaise`, `smallCartFeePaise`, `taxPaise`, and `items[].id`/`selectedOptions`/`variantId`/`variantLabel`. Status transitions enforce vertical policies and `orders.seller_id = guarded store` (returning `{ order: { id, orderNumber, status, statusLabel, paymentStatus } }`). Consumers: `src/contexts/SellerContext.tsx`, `src/features/seller/SellerOrdersTerminal.tsx`.
 - `/api/seller/:sellerCode/products` (`POST`, `PATCH /:id`, `PATCH /:id/inventory`, `PATCH /:id/availability`): product `id`, `unitId`, and `brandId` are schema UUIDs, `sellerId` is the store slug, `categoryId` is a category slug, and `stockQuantity` is absent when untracked. Seller creates ignore `id`/`sellerId`/`moderationStatus` and start `PENDING_REVIEW`; seller edits cannot change `sellerId` or `moderationStatus`, and wrong-store/missing product IDs return `404`. Consumers: `src/contexts/SellerContext.tsx`, `src/features/seller/SellerCatalogView.tsx`.
 
-### Catalog lock-down (adopted in `AdminContext` / `SellerCatalogView`; keep in mind for new screens)
+### Catalog lock-down (adopted in the admin query hooks / `SellerCatalogView`; keep in mind for new screens)
 
 - `GET /api/catalog/products` now returns only active, APPROVED products of active shops and drops
   `sku`, `stockQuantity`, `lowStockThreshold`, `moderationStatus`, `moderationNotes`, `isActive`,
   `searchKeywords` (and variant `sku` / `stockQuantity`); it adds `inStock` and `onlyLeft`.
-  `AdminContext` loads `/api/admin/products` first (session cookie) and fills safe defaults on the
-  public fallback (`withPublicDefaults`).
+  Admin screens load `/api/admin/products` (`useAdminProducts`); never read admin-only fields from
+  the public list.
 - `GET /api/catalog/inventory/:sellerCode` needs the store owner or an admin (401 / 404 otherwise).
 - New `GET /api/seller/:sellerCode/products`: the store's own products in every moderation state;
   the seller products and stock screens load it through `useStoreProducts`
   (`src/features/seller/catalog/`).
 - `getAuthHeaders()` never returns `Authorization`: treat a non-null result as "signed in" and rely on
-  the session cookie (`AdminContext` does). The demo `OrderContext.refreshSellerOrders` still checks
+  the session cookie (`apiGet` / `apiSend` do). The demo `OrderContext.refreshSellerOrders` still checks
   for `Authorization` and so never runs; the real seller screens use `SellerOrdersContext`.
 
 When a backend shape change has been adopted in the frontend, remove it from these lists in the same commit.
@@ -335,6 +346,8 @@ including checking its own work. Don't skip steps.
   - `npm run lint` and `npm run build` pass;
   - the flow is tested in the browser against the running backend (`dev` data);
   - there are no console errors.
+- **Server data:** loaded through a query hook and key (no new context state or ad-hoc `fetch` in
+  effects); writes update or invalidate the cache; no browser audit calls.
 - **Hygiene:** no leftover debug code or commented-out blocks, and `git diff --check` is clean.
 
 ### Review (for a fresh reviewer session)

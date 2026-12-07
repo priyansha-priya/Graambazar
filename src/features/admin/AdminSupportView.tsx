@@ -15,6 +15,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
+import { useEngagement } from './queries/useEngagement';
 import { SupportCaseRecord, SupportIssueType } from '../../types/admin';
 import { Button } from '../../components/ui/Button';
 import { Badge, BadgeVariant } from '../../components/ui/Badge';
@@ -62,7 +63,8 @@ const caseStatusLabel = (status: SupportCaseRecord['status']) => {
 const issueLabel = (issue: SupportIssueType) => ISSUE_TYPE_LABELS[issue] || issue.replace(/_/g, ' ');
 
 export const AdminSupportView: React.FC = () => {
-  const { supportCases, updateSupportCaseStatus, hasPermission, lastApiError } = useAdmin();
+  const { hasPermission, lastApiError } = useAdmin();
+  const { supportCases, updateSupportCaseStatus } = useEngagement();
 
   const canManage = hasPermission('SUPPORT', 'manage');
   const canApproveRefund = hasPermission('SUPPORT', 'approve');
