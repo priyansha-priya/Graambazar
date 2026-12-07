@@ -26,6 +26,9 @@ export type CatalogMasters = {
 export const catalogMastersQuery = () =>
   queryOptions({
     queryKey: queryKeys.catalogMasters,
+    // Changes only through admin writes, which update the cache; Retry reloads it.
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
     queryFn: async (): Promise<CatalogMasters> => {
       const d = await apiGet<Partial<CatalogMasters>>('/api/catalog/masters', 'Unable to load the catalog masters.');
       return {
@@ -44,6 +47,8 @@ export const catalogMastersQuery = () =>
 export const catalogCategoriesQuery = () =>
   queryOptions({
     queryKey: queryKeys.catalogCategories,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
     queryFn: () =>
       apiGet<{ categories?: CategoryRecord[] }>('/api/catalog/categories', 'Unable to load categories.').then((d) => d.categories ?? []),
   });

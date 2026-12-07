@@ -69,11 +69,15 @@ export function useCatalogMasters() {
       const reply = await apiSend<Record<string, unknown>>(url, method, body, SAVE_FAILED);
       const saved = reply[field];
       if (!saved) throw new ApiError(SAVE_FAILED, 500);
-      if (field !== 'deleted') update((rows) => rows.map((r) => (r.id === id ? (saved as Row) : r)));
+      // A refresh during the request may have dropped the new row or brought the deleted one back.
+      await queryClient.cancelQueries({ queryKey: key });
+      if (queryClient.getQueryData(key) === undefined) void queryClient.invalidateQueries({ queryKey: key });
+      else if (field === 'deleted') update(change);
+      else update((rows) => (rows.some((r) => r.id === id) ? rows.map((r) => (r.id === id ? (saved as Row) : r)) : [saved as Row, ...rows]));
       reportApiError(null);
     } catch (error) {
       reportApiError(adminErrorMessage(error));
-      // Undo only this record, then reload the list.
+      // Undo only this record (a deleted category's subcategories come back with the reload).
       update((rows) =>
         !before ? rows.filter((r) => r.id !== id) : rows.some((r) => r.id === id) ? rows.map((r) => (r.id === id ? before : r)) : [before, ...rows]
       );

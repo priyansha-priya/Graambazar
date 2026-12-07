@@ -49,7 +49,6 @@ import { sellerOrderGroup } from './types/sellerOrders';
 import { SellerProvider } from './contexts/SellerContext';
 import { UdhariProvider, useUdhari } from './contexts/UdhariContext';
 import { AdminProvider, useAdmin } from './contexts/AdminContext';
-import { useCatalogMasters } from './features/admin/queries/useCatalogMasters';
 import { SafetyProvider } from './contexts/SafetyContext';
 import { ThemeProvider, brandModeForVertical, useTheme } from './contexts/ThemeContext';
 
@@ -196,7 +195,6 @@ function MainMarketplaceApp() {
     refreshAdminData,
     isInitialLoading: isAdminDataLoading,
   } = useAdmin();
-  const { categories: adminCategories, units: adminUnits } = useCatalogMasters();
 
   // The screen comes from the URL (src/routing/routes.ts): the portal, each portal's screen, the
   // account screens and Profile. The setters below navigate; the old names are kept.
