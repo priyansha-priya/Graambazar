@@ -21,8 +21,15 @@ const FOCUSABLE =
 export const Sheet: React.FC<SheetProps> = ({ onClose, label, className = '', children }) => {
   const panelRef = useRef<HTMLElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
+  // Closes once: Escape or a backdrop tap during the drag-close slide must not close twice
+  // (some callers go back in history to close).
+  const closedRef = useRef(false);
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  onCloseRef.current = () => {
+    if (closedRef.current) return;
+    closedRef.current = true;
+    onClose();
+  };
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -65,7 +72,7 @@ export const Sheet: React.FC<SheetProps> = ({ onClose, label, className = '', ch
       ref={backdropRef}
       className="fixed inset-0 z-50 flex items-end justify-center bg-overlay animate-fade-in sm:items-center sm:p-4"
       role="presentation"
-      onClick={onClose}
+      onClick={() => onCloseRef.current()}
     >
       <section
         ref={panelRef}
@@ -160,9 +167,12 @@ function useDragToClose(
           if (Math.abs(dx) + Math.abs(dy) > 4) state = 'idle';
           return;
         }
-        event.preventDefault(); // keep the browser from claiming the downward pan
+        if (dy <= 2) return; // jitter: no intent yet, so don't cancel the browser's scroll
+        event.preventDefault(); // a clear downward pull: keep the browser from claiming it
         if (dy < DRAG_START_PX) return;
         state = 'drag';
+        // The backdrop's fade-in (fill-mode both) would pin its opacity: drop it to follow the drag.
+        backdrop.style.animation = 'none';
       }
       event.preventDefault();
       const elapsed = event.timeStamp - lastTime;
@@ -172,11 +182,12 @@ function useDragToClose(
       moveTo(Math.max(0, dy - DRAG_START_PX), false);
     };
 
-    const onEnd = () => {
+    const onEnd = (event: TouchEvent) => {
       if (state !== 'drag') {
         if (state === 'maybe') state = 'idle';
         return;
       }
+      if (event.cancelable) event.preventDefault(); // a drag is not a tap on the button under it
       if (offset > panel.offsetHeight * CLOSE_SHARE || speed > CLOSE_SPEED) {
         state = 'closing';
         moveTo(panel.offsetHeight, true);
@@ -189,7 +200,7 @@ function useDragToClose(
 
     panel.addEventListener('touchstart', onStart, { passive: true });
     panel.addEventListener('touchmove', onMove, { passive: false });
-    panel.addEventListener('touchend', onEnd);
+    panel.addEventListener('touchend', onEnd, { passive: false });
     panel.addEventListener('touchcancel', onEnd);
     return () => {
       window.clearTimeout(closeTimer);
