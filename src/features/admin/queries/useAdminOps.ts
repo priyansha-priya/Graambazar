@@ -127,7 +127,8 @@ export function useAdminAuditLogs() {
   const enabled = useIsAdmin();
   const { reportApiError } = useAdmin();
   const queryClient = useQueryClient();
-  const data = useQuery(adminAuditLogsQuery(enabled)).data;
+  // Every admin write adds a server audit row: screens showing the log load it fresh when they open.
+  const data = useQuery({ ...adminAuditLogsQuery(enabled), refetchOnMount: 'always' }).data;
   const auditLogs = enabled ? (data ?? NO_LOGS) : NO_LOGS;
 
   const clearAuditLogs = () =>

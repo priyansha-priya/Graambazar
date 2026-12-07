@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './AuthContext';
 import { queryKeys } from '../lib/queryKeys';
@@ -344,25 +344,33 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       users.map((u) => (u.id === adminId ? updated : u))
     );
 
-  /** Shows the change at once; the server's matrix replaces it, or the old one comes back. The server audits it. */
+  // Permission toggles still waiting for the server: only the last reply replaces the whole matrix,
+  // so a quick second toggle does not flip back while the first one's reply arrives.
+  const pendingToggles = useRef(0);
+  /** Shows the change at once; the server's matrix replaces it, or only this cell goes back. The server audits it. */
   const updateRolePermission = (role: AdminRole, module: AdminModuleKey, key: 'view' | 'manage' | 'approve' | 'export', value: boolean) => {
     if (role === 'SUPER_ADMIN') return; // Super Admin always keeps full access
-    void (async () => {
-      await queryClient.cancelQueries({ queryKey: queryKeys.adminRbac });
-      const before = queryClient.getQueryData<RbacSummary>(queryKeys.adminRbac)?.rolePermissions;
+    const setCell = (v: boolean) =>
       setRbac((d) => ({
         ...d,
-        rolePermissions: { ...d.rolePermissions, [role]: { ...d.rolePermissions[role], [module]: { ...d.rolePermissions[role][module], [key]: value } } },
+        rolePermissions: { ...d.rolePermissions, [role]: { ...d.rolePermissions[role], [module]: { ...d.rolePermissions[role][module], [key]: v } } },
       }));
+    pendingToggles.current += 1;
+    void (async () => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.adminRbac });
+      const before = queryClient.getQueryData<RbacSummary>(queryKeys.adminRbac)?.rolePermissions[role]?.[module]?.[key];
+      setCell(value);
       try {
         const reply = await apiSend<{ rolePermissions?: RolePermissionMatrix }>('/api/admin/rbac/permissions', 'PATCH', { role, module, key, value }, SAVE_FAILED);
         if (!reply.rolePermissions) throw new ApiError(SAVE_FAILED, 500);
-        savedRbac((d) => ({ ...d, rolePermissions: reply.rolePermissions! }));
+        pendingToggles.current -= 1;
+        if (pendingToggles.current === 0) savedRbac((d) => ({ ...d, rolePermissions: reply.rolePermissions! }));
         setLastApiError(null);
       } catch (error) {
+        pendingToggles.current -= 1;
         setLastApiError(errorText(error));
-        if (before) setRbac((d) => ({ ...d, rolePermissions: before }));
-        void queryClient.invalidateQueries({ queryKey: queryKeys.adminRbac });
+        if (before !== undefined) setCell(before);
+        if (pendingToggles.current === 0) void queryClient.invalidateQueries({ queryKey: queryKeys.adminRbac });
       }
     })();
   };
