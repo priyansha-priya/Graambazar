@@ -168,7 +168,8 @@ const WelcomePanel: React.FC<{
               <button
                 type="button"
                 onClick={() => onPickVertical(vertical.id)}
-                className="flex min-h-16 w-full items-center gap-3 rounded-2xl border border-line bg-card p-3 text-left cursor-pointer transition-[background-color,scale] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] hover:bg-surface-muted active:scale-[0.98]"
+                // h-full: cards in a row match the tallest one.
+                className="flex h-full min-h-16 w-full items-center gap-3 rounded-2xl border border-line bg-card p-3 text-left cursor-pointer transition-[background-color,scale] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] hover:bg-surface-muted active:scale-[0.98]"
               >
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-ink">
                   <Icon className="h-6 w-6" aria-hidden="true" />
