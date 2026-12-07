@@ -127,6 +127,8 @@ export const AdminSellerApplicationsView: React.FC = () => {
   }, [applications, statusFilter, verticalFilter, searchQuery]);
 
   const neverSubmitted = Boolean(selectedApp && !selectedApp.submittedAt);
+  // The server approves only when every required document is checked (409 DOCUMENTS_NOT_VERIFIED).
+  const docsLeft = selectedApp ? getRequiredDocs(selectedApp).filter((d) => !selectedApp.verifiedDocs?.[d]).length : 0;
 
   const handleSaveAssistNotes = async () => {
     if (!selectedApp || assistState === 'saving') return;
@@ -477,12 +479,14 @@ export const AdminSellerApplicationsView: React.FC = () => {
                 <Button
                   variant="primary"
                   size="sm"
-                  disabled={deciding !== null}
+                  disabled={deciding !== null || docsLeft > 0}
                   isLoading={deciding === 'APPROVED'}
                   onClick={() => void handleDecision('APPROVED')}
                   leftIcon={<Check className="w-3.5 h-3.5" />}
                 >
-                  Approve and open store (paused)
+                  {docsLeft > 0
+                    ? `Check ${docsLeft} more document${docsLeft === 1 ? '' : 's'} to approve`
+                    : 'Approve and open store (paused)'}
                 </Button>
               )}
             </>
