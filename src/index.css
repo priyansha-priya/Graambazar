@@ -145,11 +145,16 @@ h3,
 }
 
 .animate-slide-right {
-  animation: slideRight 0.22s ease-out both;
+  animation: slideRight var(--tz-dur-sheet) var(--tz-ease-out) both;
 }
 
 .animate-slide-up {
-  animation: slideUp 0.2s ease-out both;
+  animation: slideUp var(--tz-dur-base) var(--tz-ease-out) both;
+}
+
+/* The cart bar rises in like a sheet, the first time it shows (CartBar). */
+.cart-bar-in {
+  animation: slideUp var(--tz-dur-sheet) var(--tz-ease-out) both;
 }
 
 /* A table wider than its card scrolls sideways inside it: a soft shadow shows on the side that has
@@ -341,6 +346,7 @@ h3,
   .animate-fade-in,
   .animate-slide-right,
   .animate-slide-up,
+  .cart-bar-in,
   .sheet-panel,
   .popover-in,
   .drawer-panel,
