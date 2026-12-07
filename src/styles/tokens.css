@@ -94,6 +94,9 @@
   --tz-accent-ink: #8A5A00;
   --tz-accent-soft: #FFF8E1;
   --tz-on-accent: #181A1F;
+  /* Tazgo icon set: the line is currentColor, details are saffron. */
+  --tz-icon-accent: #FFB703;
+  --tz-icon-accent-fill: #FFB703;
 
   --tz-success: #15803D;
   --tz-success-ink: #166534;
@@ -167,6 +170,8 @@
 
   --tz-accent-ink: #FFC933;
   --tz-accent-soft: rgba(255, 184, 0, 0.14);
+  /* Filled icon details become an indigo cut-out on dark surfaces. */
+  --tz-icon-accent-fill: #1E1B4B;
 
   --tz-success: #4ADE80;
   --tz-success-ink: #86EFAC;
@@ -268,4 +273,13 @@
   --color-main: var(--tz-text-primary);
   --color-secondary: var(--tz-text-secondary);
   --color-border: var(--tz-border);
+}
+
+/* ---------- Tazgo icon set details (see components/ui/TzIcon.tsx) ---------- */
+.tz-icon-accent {
+  stroke: var(--tz-icon-accent);
+}
+.tz-icon-accent-fill {
+  fill: var(--tz-icon-accent-fill);
+  stroke: var(--tz-icon-accent-fill);
 }

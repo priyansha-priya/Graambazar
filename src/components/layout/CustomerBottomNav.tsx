@@ -1,5 +1,6 @@
 import React from 'react';
-import { ClipboardList, Home, Search, UserRound, type LucideIcon } from 'lucide-react';
+import type { ComponentType, SVGProps } from 'react';
+import { Tz } from '../ui/TzIcon';
 
 export type CustomerTab = 'HOME' | 'SEARCH' | 'ORDERS' | 'ACCOUNT';
 
@@ -15,11 +16,11 @@ interface CustomerBottomNavProps {
  * The cart stays on the CartBar above it and in the header.
  */
 export const CustomerBottomNav: React.FC<CustomerBottomNavProps> = ({ active, activeOrderCount, signedIn, onSelect }) => {
-  const tabs: { id: CustomerTab; label: string; icon: LucideIcon; badge?: number }[] = [
-    { id: 'HOME', label: 'Home', icon: Home },
-    { id: 'SEARCH', label: 'Search', icon: Search },
-    { id: 'ORDERS', label: 'Orders', icon: ClipboardList, badge: activeOrderCount },
-    { id: 'ACCOUNT', label: signedIn ? 'Account' : 'Sign in', icon: UserRound },
+  const tabs: { id: CustomerTab; label: string; icon: ComponentType<SVGProps<SVGSVGElement>>; badge?: number }[] = [
+    { id: 'HOME', label: 'Home', icon: Tz.Home },
+    { id: 'SEARCH', label: 'Search', icon: Tz.Search },
+    { id: 'ORDERS', label: 'Orders', icon: Tz.Orders, badge: activeOrderCount },
+    { id: 'ACCOUNT', label: signedIn ? 'Account' : 'Sign in', icon: Tz.Profile },
   ];
 
   return (
@@ -42,7 +43,7 @@ export const CustomerBottomNav: React.FC<CustomerBottomNavProps> = ({ active, ac
                 }`}
               >
                 <span className="relative">
-                  <Icon className="h-6 w-6" strokeWidth={isActive ? 2.4 : 2} aria-hidden="true" />
+                  <Icon className="h-6 w-6" strokeWidth={isActive ? 2.5 : 2.1} aria-hidden="true" />
                   {badge ? (
                     <span
                       aria-hidden="true"

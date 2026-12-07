@@ -26,18 +26,8 @@ import {
 } from './routing/routes';
 import { NotFoundScreen } from './routing/NotFoundScreen';
 import { accountKindOf, homePathOf, LANDING_KEY, landingPathOf, mayOpen, type AccountKind } from './routing/access';
-import {
-  ShoppingBag,
-  Clock,
-  CheckCircle2,
-  MapPin,
-  ChevronDown,
-  ClipboardList,
-  Menu,
-  Search,
-  LayoutGrid,
-  X,
-} from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
+import { Tz } from './components/ui/TzIcon';
 
 // Contexts & Constants
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -701,7 +691,7 @@ function MainMarketplaceApp() {
                 className="w-9 h-9 rounded-xl hover:bg-surface-muted text-ink flex items-center justify-center transition-colors cursor-pointer border border-line"
                 title="Open Side Menu"
               >
-                <Menu className="w-5 h-5" />
+                <Tz.Menu className="w-5 h-5" />
               </button>
             ) : activePortalRole === 'SELLER' ? (
               <button
@@ -710,7 +700,7 @@ function MainMarketplaceApp() {
                 aria-label="Open partner menu"
                 aria-expanded={isSellerMobileOpen}
               >
-                <Menu className="w-5 h-5" />
+                <Tz.Menu className="w-5 h-5" />
               </button>
             ) : showAdminPortal ? (
               <button
@@ -719,7 +709,7 @@ function MainMarketplaceApp() {
                 aria-label="Open admin menu"
                 aria-expanded={isAdminMobileOpen}
               >
-                <Menu className="w-5 h-5" />
+                <Tz.Menu className="w-5 h-5" />
               </button>
             ) : null}
 
@@ -753,7 +743,7 @@ function MainMarketplaceApp() {
               className={`${phoneHiddenInCustomer} items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full bg-page hover:bg-brand-soft text-ink hover:text-brand-ink border border-line hover:border-brand/40 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0`}
               title="Open All Sections Menu"
             >
-              <LayoutGrid className="w-3.5 h-3.5 text-brand-ink shrink-0" />
+              <Tz.Categories className="w-4 h-4 text-brand-ink" />
               <span className="hidden sm:inline">All Sections</span>
             </button>
           </div>
@@ -767,7 +757,7 @@ function MainMarketplaceApp() {
                   onClick={() => setAddressPicker('location')}
                   className="hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-surface-muted hover:bg-line border border-line rounded-full text-xs font-semibold text-ink transition-all cursor-pointer select-none"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-brand-ink" />
+                  <Tz.Location className="w-4 h-4 text-brand-ink" />
                   <span className="font-bold truncate max-w-[120px]">{locationLabel}</span>
                   <ChevronDown className="w-3 h-3 text-ink-muted" />
                 </button>
@@ -783,7 +773,7 @@ function MainMarketplaceApp() {
                   }`}
                   aria-label="Search"
                 >
-                  <Search className="w-3.5 h-3.5" />
+                  <Tz.Search className="w-4 h-4" />
                   <span className="hidden lg:inline">Search</span>
                 </button>
 
@@ -800,7 +790,7 @@ function MainMarketplaceApp() {
                   }`}
                   title="My Orders"
                 >
-                  <ClipboardList className="w-3.5 h-3.5" />
+                  <Tz.Orders className="w-4 h-4" />
                   <span className="hidden lg:inline">Orders</span>
                   {customerActiveOrders.length > 0 && (
                     <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-on-accent text-xs leading-none font-bold flex items-center justify-center">
@@ -822,7 +812,7 @@ function MainMarketplaceApp() {
                   title="Cart for this section"
                   aria-label={`Cart, ${activeCartCount} ${activeCartCount === 1 ? 'item' : 'items'}`}
                 >
-                  <ShoppingBag className="w-3.5 h-3.5 text-brand-ink" />
+                  <Tz.Cart className="w-4 h-4 text-brand-ink" />
                   <span>{activeCartCount}</span>
                 </button>
               </>
@@ -841,7 +831,7 @@ function MainMarketplaceApp() {
                       : 'bg-card text-ink-muted border-line hover:bg-surface-muted'
                   }`}
                 >
-                  <Clock className="w-3.5 h-3.5" />
+                  <Tz.Pending className="w-4 h-4" />
                   <span className="hidden sm:inline">Live orders</span>
                   {sellerPendingCount > 0 && (
                     <span className="min-w-5 h-5 px-1 rounded-full bg-error-fill text-white text-xs font-semibold flex items-center justify-center tabular-nums">
@@ -1202,7 +1192,7 @@ function MainMarketplaceApp() {
       {/* Notification Toast */}
       {toastMessage && (
         <div className={`fixed ${showCustomerTabs ? 'bottom-[calc(10.5rem+env(safe-area-inset-bottom))] md:bottom-6' : activePortalRole === 'SELLER' ? 'bottom-24 md:bottom-6' : 'bottom-6'} right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-inverse text-white text-xs font-semibold rounded-full shadow-2xl animate-fade-in border border-slate-700`}>
-          <CheckCircle2 className="w-4 h-4 text-green-300" />
+          <Tz.Success className="w-4 h-4 text-green-300" />
           <span>{toastMessage}</span>
         </div>
       )}

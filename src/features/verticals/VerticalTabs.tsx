@@ -1,11 +1,16 @@
 import React, { useEffect, useRef } from 'react';
-import { Shirt, Sofa, Store, Utensils, Zap, type LucideIcon } from 'lucide-react';
+import type { ComponentType, SVGProps } from 'react';
+import { Sofa, Store } from 'lucide-react';
+import { Tz } from '../../components/ui/TzIcon';
 import type { PublicVertical } from '../../types/verticals';
 
-/** Icon names stored in the `verticals` table; unknown names fall back to a shop icon. */
-const ICONS: Record<string, LucideIcon> = { Zap, Utensils, Shirt, Sofa, Store };
+type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
-export const verticalIcon = (vertical: PublicVertical): LucideIcon =>
+/** Icon names stored in the `verticals` table; unknown names fall back to a shop icon.
+ *  Tazgo icons where the set has one; furniture and generic shops keep Lucide. */
+const ICONS: Record<string, IconComponent> = { Zap: Tz.Fast, Utensils: Tz.Food, Shirt: Tz.Apparel, Sofa, Store };
+
+export const verticalIcon = (vertical: PublicVertical): IconComponent =>
   (vertical.icon && ICONS[vertical.icon]) || Store;
 
 interface VerticalTabsProps {

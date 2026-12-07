@@ -10,27 +10,19 @@ import {
   Mail,
   MessageCircle,
   X,
-  Home,
-  ShoppingBag,
-  ClipboardList,
-  MapPin,
   Phone,
-  ShieldCheck,
   ChevronRight,
   Globe,
   Store,
   Calendar,
-  History,
-  Menu as MenuIcon,
   ArrowRight,
   CreditCard,
-  LayoutGrid,
   Sun,
   Moon,
   Monitor,
-  Search,
   type LucideIcon,
 } from 'lucide-react';
+import { Tz } from '../ui/TzIcon';
 import { PortalViewSwitch } from './PortalViewSwitch';
 import type { UserPortalRole } from '../../routing/routes';
 import { useTheme, type ColorSchemePreference } from '../../contexts/ThemeContext';
@@ -149,13 +141,13 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
     {
       label: 'Home & Explore',
       hindiLabel: 'मुख्य पृष्ठ व दुकानें',
-      icon: <Home className="w-4 h-4 text-brand-ink" />,
+      icon: <Tz.Home className="w-4 h-4 text-brand-ink" />,
       action: () => onNavigate('MARKETPLACE'),
     },
     {
       label: 'Search',
       hindiLabel: 'खोजें',
-      icon: <Search className="w-4 h-4 text-brand-ink" />,
+      icon: <Tz.Search className="w-4 h-4 text-brand-ink" />,
       action: () => onNavigate('SEARCH'),
     },
     ...verticals.map((vertical) => {
@@ -173,14 +165,14 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
     {
       label: 'My Cart',
       hindiLabel: 'मेरी खरीदारी की टोकरी',
-      icon: <ShoppingBag className="w-4 h-4 text-info" />,
+      icon: <Tz.Cart className="w-4 h-4 text-info" />,
       badge: cartItemCount > 0 ? `${cartItemCount} items` : undefined,
       action: () => onNavigate('CART'),
     },
     {
       label: 'My Orders & Live Tracking',
       hindiLabel: 'मेरे आर्डर व लाइव ट्रैकिंग',
-      icon: <ClipboardList className="w-4 h-4 text-brand-ink" />,
+      icon: <Tz.Orders className="w-4 h-4 text-brand-ink" />,
       badge: activeOrders.length > 0 ? `${activeOrders.length} active` : undefined,
       badgeColor: 'bg-accent text-on-accent',
       action: () => onNavigate('ORDER_HISTORY'),
@@ -224,7 +216,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
         {/* Current delivery location */}
         <div className="px-4 py-1.5 bg-page border-b border-line flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2 overflow-hidden">
-            <MapPin className="w-4 h-4 text-brand-ink shrink-0" />
+            <Tz.Location className="w-4 h-4 text-brand-ink" />
             <div className="truncate">
               <p className="text-sm font-bold text-ink truncate">{locationLabel}</p>
               <p className="text-xs text-ink-muted truncate">{location ? `Pincode ${location.pincode}` : 'Choose a pincode'}</p>
@@ -260,7 +252,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                   : 'text-ink-muted hover:text-ink'
               }`}
             >
-              <MenuIcon className="w-3.5 h-3.5 shrink-0" />
+              <Tz.Menu className="w-4 h-4" />
               <span>Menu</span>
             </button>
 
@@ -275,7 +267,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                   : 'text-ink-muted hover:text-ink'
               }`}
             >
-              <History className="w-3.5 h-3.5 shrink-0" />
+              <Tz.History className="w-4 h-4" />
               <span>Orders</span>
               <span
                 className={`text-xs px-1.5 py-0.5 rounded-full font-bold leading-none tabular-nums ${
@@ -305,7 +297,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
               >
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-lg bg-brand text-white flex items-center justify-center shrink-0">
-                    <LayoutGrid className="w-4 h-4" />
+                    <Tz.Categories className="w-4 h-4" />
                   </div>
                   <div>
                     <p className="text-sm font-bold text-brand-ink">All sections</p>
@@ -453,7 +445,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
 
               <div className="p-3 bg-page rounded-xl border border-line space-y-2">
                 <div className="flex items-center gap-2 text-xs font-semibold text-ink">
-                  <ShieldCheck className="w-4 h-4 text-brand-ink" />
+                  <Tz.Security className="w-4 h-4 text-brand-ink" />
                   <span>Straight from shops near you</span>
                 </div>
                 <p className="text-xs text-ink-muted leading-relaxed">
@@ -542,7 +534,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
               {sortedOrders.length === 0 ? (
                 <div className="bg-card rounded-2xl border border-line p-6 text-center space-y-2.5 mt-4">
                   <div className="w-11 h-11 rounded-full bg-surface-muted text-ink-muted flex items-center justify-center mx-auto">
-                    <ClipboardList className="w-5 h-5" />
+                    <Tz.Orders className="w-5 h-5" />
                   </div>
                   <p className="text-sm font-bold text-ink">
                     {orderFilter === 'PAST'

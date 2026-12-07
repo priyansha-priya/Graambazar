@@ -5,24 +5,14 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  LayoutDashboard,
   UserCheck,
   Store,
-  Layers,
-  MapPin,
   Percent,
-  ClipboardList,
-  History,
   Grid3X3,
   ChevronDown,
-  ShieldCheck,
   Building2,
-  Headphones,
   Sliders,
-  Package,
-  Tag,
   Users,
-  Settings,
   Database,
   Award,
   Scale,
@@ -31,15 +21,11 @@ import {
   PackageCheck,
   Clock,
   BarChart3,
-  UserRound,
-  Wallet,
   Image as ImageIcon,
   Star,
-  Megaphone,
   Receipt,
-  Bike,
-  LayoutGrid,
 } from 'lucide-react';
+import { Tz } from '../ui/TzIcon';
 import { PortalViewSwitch } from './PortalViewSwitch';
 import { PortalSidebarFrame, SidebarGroupLabel, SidebarItem } from './PortalSidebarFrame';
 import type { UserPortalRole } from '../../routing/routes';
@@ -130,7 +116,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     {
       id: 'MASTER_CATEGORIES',
       label: 'Category & Subcategory',
-      icon: <Layers className="w-4 h-4 shrink-0" />,
+      icon: <Tz.Categories className="w-4 h-4" />,
     },
     {
       id: 'MASTER_BRANDS',
@@ -176,7 +162,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           id: 'DASHBOARD',
           label: 'Overview & Metrics',
           hindiLabel: 'डैशबोर्ड और रिपोर्ट',
-          icon: <LayoutDashboard className="w-4 h-4 shrink-0" />,
+          icon: <Tz.Home className="w-4 h-4" />,
         },
         {
           id: 'ANALYTICS',
@@ -200,7 +186,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           id: 'PRODUCTS',
           label: 'Products & Inventory',
           hindiLabel: 'प्रोडक्ट और इन्वेंटरी स्टॉक',
-          icon: <Package className="w-4 h-4 shrink-0" />,
+          icon: <Tz.Package className="w-4 h-4" />,
           badge: pendingProductsCount,
           badgeVariant: 'warning',
         },
@@ -227,7 +213,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           id: 'SAFETY_QUALITY',
           label: 'Safety, Quality & Audits',
           hindiLabel: 'सुरक्षा, गुणवत्ता व परीक्षा',
-          icon: <ShieldCheck className="w-4 h-4 shrink-0" />,
+          icon: <Tz.Security className="w-4 h-4" />,
           badge: safetyActionCount,
           badgeVariant: 'warning',
         },
@@ -235,7 +221,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           id: 'CUSTOMERS',
           label: 'Customers Directory',
           hindiLabel: 'ग्राहक प्रबंधन',
-          icon: <UserRound className="w-4 h-4 shrink-0" />,
+          icon: <Tz.Profile className="w-4 h-4" />,
         },
       ],
     },
@@ -246,25 +232,25 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           id: 'SELLER_COVERAGE',
           label: 'Partner Coverage',
           hindiLabel: 'डिलीवरी क्षेत्र',
-          icon: <MapPin className="w-4 h-4 shrink-0" />,
+          icon: <Tz.Location className="w-4 h-4" />,
         },
         {
           id: 'ORDERS',
           label: 'Marketplace Orders',
           hindiLabel: 'लाइव आर्डर निगरानी',
-          icon: <ClipboardList className="w-4 h-4 shrink-0" />,
+          icon: <Tz.Orders className="w-4 h-4" />,
         },
         {
           id: 'DELIVERY_FLEET',
           label: 'Delivery Partners & Fleet',
           hindiLabel: 'डिलीवरी पार्टनर्स',
-          icon: <Bike className="w-4 h-4 shrink-0" />,
+          icon: <Tz.TrackOrder className="w-4 h-4" />,
         },
         {
           id: 'SUPPORT',
           label: 'Disputes & Support',
           hindiLabel: 'शिकायतें और रिफंड',
-          icon: <Headphones className="w-4 h-4 shrink-0" />,
+          icon: <Tz.Support className="w-4 h-4" />,
           badge: openSupportCasesCount,
           badgeVariant: 'warning',
         },
@@ -277,7 +263,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           id: 'OFFERS',
           label: 'Offers & Coupons',
           hindiLabel: 'ऑफर्स और कूपन',
-          icon: <Tag className="w-4 h-4 shrink-0" />,
+          icon: <Tz.Offers className="w-4 h-4" />,
         },
         {
           id: 'CMS_BANNERS',
@@ -297,7 +283,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           id: 'BROADCASTS',
           label: 'Notifications & Broadcasts',
           hindiLabel: 'अलर्ट और संदेश',
-          icon: <Megaphone className="w-4 h-4 shrink-0" />,
+          icon: <Tz.Notifications className="w-4 h-4" />,
         },
       ],
     },
@@ -308,7 +294,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           id: 'PAYOUTS',
           label: 'Payments & Partner Payouts',
           hindiLabel: 'भुगतान और सेटलमेंट',
-          icon: <Wallet className="w-4 h-4 shrink-0" />,
+          icon: <Tz.Payment className="w-4 h-4" />,
           badge: pendingPayoutsCount,
           badgeVariant: 'warning',
         },
@@ -339,13 +325,13 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           id: 'SETTINGS',
           label: 'Platform Settings',
           hindiLabel: 'प्लेटफॉर्म सेटिंग्स',
-          icon: <Settings className="w-4 h-4 shrink-0" />,
+          icon: <Tz.Settings className="w-4 h-4" />,
         },
         {
           id: 'AUDIT_LOGS',
           label: 'Audit Log',
           hindiLabel: 'सुरक्षा ऑडिट लॉग',
-          icon: <History className="w-4 h-4 shrink-0" />,
+          icon: <Tz.History className="w-4 h-4" />,
         },
       ],
     },
@@ -410,7 +396,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           )}
           {onOpenAllSections && (
             <SidebarItem
-              icon={<LayoutGrid className="w-4 h-4" />}
+              icon={<Tz.Categories className="w-4 h-4" />}
               label="All Sections Menu"
               active={false}
               collapsed={collapsed}
