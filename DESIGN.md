@@ -7,9 +7,11 @@ The partner and admin portals use the same tokens and rules, plus the "Portals" 
 
 ## Colour
 Three layers (see the comment at the top of `tokens.css`):
-1. Brand scales: `tangerine` (food / shops, 500 = #FF5A1F), `taaza` (quick, 500 = #00B16A),
-   `turmeric` (promo, ratings), `charcoal`, `alabaster`. Illustrations and one-off moments only.
-2. Runtime variables `--tz-*`, switched by `[data-mode="food" | "quick"]` on `<html>` and `.dark`.
+1. Brand scales: `indigo` (the brand, 950 = Deep Indigo #1E1B4B) and `saffron` (accent,
+   500 = Saffron Gold #FFB703), one brand for every section and portal; `turmeric` (ratings),
+   `charcoal`, `alabaster`. `tangerine` and `taaza` stay only as section markers (admin Food /
+   Grocery badges). Illustrations and one-off moments only.
+2. Runtime variables `--tz-*`, switched by `.dark`.
 3. Semantic Tailwind colours used by components: `bg-page`, `bg-card`, `bg-surface-muted`,
    `text-ink`, `text-ink-muted`, `text-ink-subtle`, `border-line`, `bg-brand`, `text-brand-ink`,
    `text-on-brand`, `bg-brand-soft`, `success / warning / error / info` (each with `-ink`, `-soft`,
@@ -17,7 +19,11 @@ Three layers (see the comment at the top of `tokens.css`):
 - Components use only layer 3: no raw hex, no `bg-white`, no `text-gray-*`, no `bg-red-600`.
 - Brand colour marks actions and the current state. Status words use status colours: "Delivers to
   you" and "Free" are success; a paused shop is neutral muted; problems are error.
-- Filled brand buttons use the 700 step (AA with white text). Never violet.
+- Light: filled brand = indigo-950 with white text; brand text and the current state =
+  indigo-700, so they read apart from body text. Dark: the brand turns saffron and text on a fill
+  turns indigo. So text on a brand fill is always `text-on-brand` (tints: `bg-on-brand/15`), never
+  `text-white`. Saffron on white is for accents and icon details only, never for text.
+- Icons: the Tazgo two-colour set (`Tz.*` from `components/ui/TzIcon.tsx`), Lucide where it has none.
 
 ## Type
 - Inter for body and UI, Plus Jakarta Sans (600–800) for h1–h3. Tabular digits app-wide.

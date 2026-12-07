@@ -1,22 +1,20 @@
 /*
  * Tazgo Dual-Mode Design System: colour and font tokens.
  *
+ * Brand (2026-12-07): Deep Indigo #1E1B4B + Saffron Gold #FFB703, one brand for every section and
+ * portal (the Tazgo icon set uses the same two colours).
+ *
  * Three layers:
- *  1. Brand scales (@theme): tangerine, taaza, turmeric, charcoal, alabaster. They give utilities
- *     such as bg-tangerine-500. Use them for illustrations and one-off brand moments only.
- *  2. Semantic runtime variables (--tz-*), set per section on [data-mode] and per scheme on .dark.
+ *  1. Scales (@theme): indigo, saffron, charcoal, alabaster; tangerine and taaza stay only as
+ *     section markers (the admin Food / Grocery badges). Illustrations and one-off moments only.
+ *  2. Semantic runtime variables (--tz-*), set per scheme on .dark.
  *  3. Semantic Tailwind colours (@theme inline): bg-brand, text-ink, bg-card, border-line, ... .
- *     Components use only these, so a section switch or dark mode recolours them without edits.
+ *     Components use only these, so dark mode recolours them without edits.
  *
- * Section modes (ThemeProvider sets data-mode on <html>; ThemeScope can set it on any subtree):
- *  - food   (default): Tazgo Tangerine. Food, every other shop section, and the seller and
- *                      admin portals.
- *  - quick:            Taaza Emerald. Quick commerce.
- *
- * Contrast (WCAG AA): the pure brand colours #FF5A1F and #00B16A are too light for white text
- * (3.1:1 and 2.8:1), so filled buttons use the 700 step (5.5:1 and 5.9:1) and brand text on dark
- * surfaces uses the 400 step. The pure 500 colour stays available as `brand-vivid` for icons,
- * illustrations, large display text and decorative fills.
+ * Light: filled brand = indigo-950 with white text (16:1); brand text and the current state =
+ * indigo-700 (7.9:1 on white), so it reads apart from body text. Dark: indigo vanishes on charcoal,
+ * so the brand turns saffron with indigo text on fills (10:1), as the icon set's dark variant does.
+ * Text on a brand fill is always `text-on-brand`, never `text-white`.
  */
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -48,6 +46,26 @@
   --color-taaza-900: #004B32;
   --color-taaza-950: #002A1C;
 
+  /* Tazgo Deep Indigo (the brand). 950 = #1E1B4B */
+  --color-indigo-50: #EEF2FF;
+  --color-indigo-100: #E0E7FF;
+  --color-indigo-200: #C7D2FE;
+  --color-indigo-300: #A5B4FC;
+  --color-indigo-400: #818CF8;
+  --color-indigo-500: #6366F1;
+  --color-indigo-600: #4F46E5;
+  --color-indigo-700: #4338CA;
+  --color-indigo-800: #3730A3;
+  --color-indigo-900: #312E81;
+  --color-indigo-950: #1E1B4B;
+
+  /* Tazgo Saffron Gold (accent; the brand on dark surfaces). 500 = #FFB703 */
+  --color-saffron-50: #FFF8E1;
+  --color-saffron-100: #FFEDB3;
+  --color-saffron-300: #FFC933;
+  --color-saffron-500: #FFB703;
+  --color-saffron-800: #8A5A00;
+
   /* Turmeric Gold (promo, ratings). Text on it is charcoal; as text on white use accent-ink. */
   --color-turmeric-50: #FFF8E1;
   --color-turmeric-100: #FFEDB3;
@@ -65,7 +83,7 @@
   --font-display: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
 }
 
-/* ---------- Light scheme, food mode (the default) ---------- */
+/* ---------- Light scheme (the default) ---------- */
 :root {
   color-scheme: light;
 
@@ -82,18 +100,18 @@
   --tz-on-inverse: #FFFFFF;
   --tz-overlay: rgba(24, 26, 31, 0.6);
 
-  --tz-brand-primary: var(--color-tangerine-700);
-  --tz-brand-primary-hover: var(--color-tangerine-800);
-  --tz-brand-ink: var(--color-tangerine-700);
-  --tz-brand-vivid: var(--color-tangerine-500);
-  --tz-brand-soft-bg: var(--color-tangerine-50);
-  --tz-brand-soft-border: var(--color-tangerine-200);
+  --tz-brand-primary: var(--color-indigo-950);
+  --tz-brand-primary-hover: var(--color-indigo-900);
+  --tz-brand-ink: var(--color-indigo-700);
+  --tz-brand-vivid: var(--color-indigo-600);
+  --tz-brand-soft-bg: var(--color-indigo-50);
+  --tz-brand-soft-border: var(--color-indigo-200);
   --tz-on-brand: #FFFFFF;
 
-  --tz-accent: #FFB800;
-  --tz-accent-ink: #8A5A00;
-  --tz-accent-soft: #FFF8E1;
-  --tz-on-accent: #181A1F;
+  --tz-accent: var(--color-saffron-500);
+  --tz-accent-ink: var(--color-saffron-800);
+  --tz-accent-soft: var(--color-saffron-50);
+  --tz-on-accent: var(--color-indigo-950);
   /* Tazgo icon set: the line is currentColor, details are saffron. */
   --tz-icon-accent: #FFB703;
   --tz-icon-accent-fill: #FFB703;
@@ -131,25 +149,6 @@
   --tz-dur-sheet: 280ms;
 }
 
-/* ---------- Section modes ---------- */
-[data-mode='quick'] {
-  --tz-brand-primary: var(--color-taaza-700);
-  --tz-brand-primary-hover: var(--color-taaza-800);
-  --tz-brand-ink: var(--color-taaza-700);
-  --tz-brand-vivid: var(--color-taaza-500);
-  --tz-brand-soft-bg: var(--color-taaza-50);
-  --tz-brand-soft-border: var(--color-taaza-200);
-}
-
-[data-mode='food'] {
-  --tz-brand-primary: var(--color-tangerine-700);
-  --tz-brand-primary-hover: var(--color-tangerine-800);
-  --tz-brand-ink: var(--color-tangerine-700);
-  --tz-brand-vivid: var(--color-tangerine-500);
-  --tz-brand-soft-bg: var(--color-tangerine-50);
-  --tz-brand-soft-border: var(--color-tangerine-200);
-}
-
 /* ---------- Dark scheme ---------- */
 .dark {
   color-scheme: dark;
@@ -168,8 +167,8 @@
   --tz-on-inverse: #FFFFFF;
   --tz-overlay: rgba(0, 0, 0, 0.7);
 
-  --tz-accent-ink: #FFC933;
-  --tz-accent-soft: rgba(255, 184, 0, 0.14);
+  --tz-accent-ink: var(--color-saffron-300);
+  --tz-accent-soft: rgba(255, 183, 3, 0.14);
   /* Filled icon details become an indigo cut-out on dark surfaces. */
   --tz-icon-accent-fill: #1E1B4B;
 
@@ -196,20 +195,15 @@
   --tz-scrollbar-hover: #7C8493;
 }
 
-/* Brand ink and soft tints get lighter on dark surfaces. Fills keep the 700 step for white text. */
-.dark,
-.dark [data-mode='food'],
-.dark[data-mode='food'] {
-  --tz-brand-ink: var(--color-tangerine-400);
-  --tz-brand-soft-bg: rgba(255, 90, 31, 0.16);
-  --tz-brand-soft-border: rgba(255, 90, 31, 0.4);
-}
-
-.dark [data-mode='quick'],
-.dark[data-mode='quick'] {
-  --tz-brand-ink: var(--color-taaza-400);
-  --tz-brand-soft-bg: rgba(0, 177, 106, 0.16);
-  --tz-brand-soft-border: rgba(0, 177, 106, 0.4);
+/* On dark surfaces the brand turns saffron; text on a brand fill turns indigo. */
+.dark {
+  --tz-brand-primary: var(--color-saffron-500);
+  --tz-brand-primary-hover: var(--color-saffron-300);
+  --tz-brand-ink: var(--color-saffron-300);
+  --tz-brand-vivid: var(--color-saffron-500);
+  --tz-brand-soft-bg: rgba(255, 183, 3, 0.14);
+  --tz-brand-soft-border: rgba(255, 183, 3, 0.4);
+  --tz-on-brand: var(--color-indigo-950);
 }
 
 /* ---------- Semantic Tailwind colours (bg-brand, text-ink, border-line, ...) ---------- */

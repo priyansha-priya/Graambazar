@@ -101,7 +101,7 @@ export const GroceryItemCard: React.FC<GroceryItemCardProps> = ({
       <div className="shrink-0 flex flex-col items-end justify-center gap-1">
         {quantityInCart > 0 ? (
           <div
-            className="inline-flex items-center bg-brand text-white rounded-xl shadow-xs overflow-hidden border border-brand-hover"
+            className="inline-flex items-center bg-brand text-on-brand rounded-xl shadow-xs overflow-hidden border border-brand-hover"
             aria-label={`Quantity of ${item.name}`}
           >
             <button

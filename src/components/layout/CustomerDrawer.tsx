@@ -192,14 +192,14 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
         {/* Header */}
         <div className="p-4 bg-brand text-on-brand flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-xs flex items-center justify-center font-black text-lg">
+            <div className="w-10 h-10 rounded-full bg-on-brand/15 backdrop-blur-xs flex items-center justify-center font-black text-lg">
               TZ
             </div>
             <div>
               <h3 className="font-extrabold text-base tracking-tight leading-none">
                 Tazgo
               </h3>
-              <p className="text-xs text-white/85 mt-1">{tagline}</p>
+              <p className="text-xs text-on-brand/85 mt-1">{tagline}</p>
             </div>
           </div>
 
@@ -207,7 +207,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close drawer"
-            className="-m-1.5 w-11 h-11 shrink-0 rounded-full hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
+            className="-m-1.5 w-11 h-11 shrink-0 rounded-full hover:bg-on-brand/15 flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -272,7 +272,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
               <span
                 className={`text-xs px-1.5 py-0.5 rounded-full font-bold leading-none tabular-nums ${
                   activeTab === 'ORDER_HISTORY'
-                    ? 'bg-white/20 text-white'
+                    ? 'bg-on-brand/15 text-on-brand'
                     : 'bg-line text-ink'
                 }`}
               >
@@ -296,7 +296,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                 className="w-full flex items-center justify-between p-3 rounded-xl bg-brand-soft hover:bg-brand-soft/70 border border-brand/30 transition-colors cursor-pointer text-left"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-brand text-white flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-brand text-on-brand flex items-center justify-center shrink-0">
                     <Tz.Categories className="w-4 h-4" />
                   </div>
                   <div>
@@ -619,7 +619,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                           <span className="text-sm font-bold text-ink tabular-nums">
                             {formatINR(order.totalPaise)}
                           </span>
-                          <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-soft text-brand-ink group-hover:bg-brand group-hover:text-white transition-colors">
+                          <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-soft text-brand-ink group-hover:bg-brand group-hover:text-on-brand transition-colors">
                             <ChevronRight className="w-3.5 h-3.5" />
                           </span>
                         </div>

@@ -27,7 +27,7 @@ import { brandScales } from '../../config/theme';
 import { PageHeader } from '../../components/layout/PageHeader';
 
 /** Banner fill when none is chosen: Tangerine 700 keeps white banner text at WCAG AA. */
-const DEFAULT_BANNER_COLOR: string = brandScales.tangerine[700];
+const DEFAULT_BANNER_COLOR: string = brandScales.indigo[950];
 
 export const AdminCmsBannersView: React.FC = () => {
   const {

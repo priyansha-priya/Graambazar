@@ -82,7 +82,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
       ? 'bg-indigo-950 text-white'
       : account.portal === 'SELLER'
       ? 'bg-inverse text-on-inverse'
-      : 'bg-brand text-white';
+      : 'bg-brand text-on-brand';
 
   const handleNavigate = (screen: AuthScreenType) => {
     setIsOpen(false);

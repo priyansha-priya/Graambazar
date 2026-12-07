@@ -496,9 +496,9 @@ function MainMarketplaceApp() {
     navigate(PROFILE_PATH, { replace: true, state: routerLocation.state });
   }, [route.kind, routerLocation.search, routerLocation.state, navigate]);
 
-  // Section colours follow the home tab (Quick = emerald, other sections = tangerine); the seller
-  // and admin portals use tangerine. The Udhari screens still use hardcoded light colours, so they
-  // force the light scheme.
+  // data-mode still follows the home tab, but every section now shares one brand (tokens.css has no
+  // per-mode colours). The Udhari screens still use hardcoded light colours, so they force the
+  // light scheme.
   const { setMode: setThemeMode, setLightOnly } = useTheme();
   useEffect(() => {
     const inPortal = activePortalRole !== 'CUSTOMER';
@@ -726,7 +726,7 @@ function MainMarketplaceApp() {
               }}
               className="flex items-center gap-2.5 cursor-pointer text-left"
             >
-              <div className="w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center font-black text-base shadow-xs">
+              <div className="w-9 h-9 rounded-full bg-brand text-on-brand flex items-center justify-center font-black text-base shadow-xs">
                 TZ
               </div>
               <div className="hidden xs:block">
@@ -768,7 +768,7 @@ function MainMarketplaceApp() {
                   aria-current={customerView === 'SEARCH' ? 'page' : undefined}
                   className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 pointer-coarse:min-h-11 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                     customerView === 'SEARCH'
-                      ? 'bg-brand text-white border-brand'
+                      ? 'bg-brand text-on-brand border-brand'
                       : 'bg-card text-ink-muted border-line hover:bg-page'
                   }`}
                   aria-label="Search"
@@ -785,7 +785,7 @@ function MainMarketplaceApp() {
                   aria-current={customerView === 'ORDER_HISTORY' ? 'page' : undefined}
                   className={`hidden md:flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 pointer-coarse:min-h-11 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                     customerView === 'ORDER_HISTORY'
-                      ? 'bg-brand text-white border-brand'
+                      ? 'bg-brand text-on-brand border-brand'
                       : 'bg-card text-ink-muted border-line hover:bg-page'
                   }`}
                   title="My Orders"

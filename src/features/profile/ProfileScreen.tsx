@@ -248,7 +248,7 @@ const PhotoSection: React.FC<{ profile: ProfileSummary; features: ProfileFeature
         {profile.image ? (
           <img src={profile.image} alt="Your profile photo" className="w-20 h-20 rounded-full object-cover border border-line" />
         ) : (
-          <span className="w-20 h-20 rounded-full bg-brand text-white flex items-center justify-center text-xl font-bold">
+          <span className="w-20 h-20 rounded-full bg-brand text-on-brand flex items-center justify-center text-xl font-bold">
             {initialsOf(profile.name || 'Tazgo')}
           </span>
         )}
