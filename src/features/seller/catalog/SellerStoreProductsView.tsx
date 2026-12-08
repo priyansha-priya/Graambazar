@@ -172,7 +172,7 @@ export const SellerStoreProductsView: React.FC<{ mode: Mode; onRequireAuth?: () 
         <EditProductDialog product={editing} onClose={() => setEditing(null)} onSave={(edit) => update(editing, edit)} photoActions={photoActions} />
       )}
       {adding === 'PRODUCT' && (
-        <AddProductDialog verticals={shopVerticals} onClose={() => setAdding(null)} onCreate={create} photoActions={photoActions} />
+        <AddProductDialog storeId={store.id} verticals={shopVerticals} onClose={() => setAdding(null)} onCreate={create} photoActions={photoActions} />
       )}
       {adding === 'CATALOG' && (
         <AddFromCatalogDialog

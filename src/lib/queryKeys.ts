@@ -11,6 +11,8 @@ export const queryKeys = {
   safetyAssessment: (uid: string, storeId: string) => ['me', uid, 'safety-assessment', storeId] as const,
   sellerOrders: (storeId: string) => ['seller', storeId, 'orders'] as const,
   storeProducts: (storeId: string, withListings: boolean) => ['seller', storeId, 'products', withListings] as const,
+  /** Tazgo catalog items matching what the partner types in Add product. */
+  catalogSuggest: (storeId: string, vertical: string, q: string) => ['seller', storeId, 'catalog-suggest', vertical, q] as const,
   /** Admin lists are not per user: AuthContext clears the cache when the user changes. */
   adminOrders: ['admin', 'orders'] as const,
   adminProducts: ['admin', 'products'] as const,
@@ -23,6 +25,10 @@ export const queryKeys = {
   adminFleet: ['admin', 'fleet'] as const,
   adminAuditLogs: ['admin', 'audit-logs'] as const,
   adminRbac: ['admin', 'rbac'] as const,
+  /** Catalog items a product under review could link to. */
+  adminCatalogMatches: (productId: string) => ['admin', 'catalog-matches', productId] as const,
+  /** Approved products several stores sell under one name (grouping tool). */
+  adminCatalogGroups: ['admin', 'catalog-groups'] as const,
   /** Public catalog masters (read by admin and partner screens). */
   catalogMasters: ['catalog', 'masters'] as const,
   catalogCategories: ['catalog', 'categories'] as const,
