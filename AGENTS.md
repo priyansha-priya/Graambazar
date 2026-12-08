@@ -290,6 +290,12 @@ town or village. This repo is the React app; the API lives in the separate `back
       dark; `tone="onDark"` for photo panels), `variant="mark"` app-icon tile, `BrandGlyph.*` section icons
       via CSS mask (take the text colour). App icons swapped at the same `/icons/` paths, manifest "any" (not
       maskable). Push badge and receipt PDF unchanged. Audit: `../plans/brand-assets-audit.md`.
+- [x] **Brand assets v1.2**: separate manifest `maskable` entry (`tazgo-app-icon-maskable-512.png`); push
+      `badge` in `firebase-messaging-sw.js` is `push-badge/tazgo-push-badge-android-96.png` (old
+      `/icons/badge-96.png` kept on disk); `og:image`/`twitter:image` in `index.html` use the full
+      `https://tazgo.vercel.app/...` URL (share apps ignore relative ones; change it if the domain changes);
+      `BrandGlyph.Storefront` is the section fallback. Saffron outlined wordmark and large tagline lockups
+      are in `brandAssets.ts` only (not on a screen yet).
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt

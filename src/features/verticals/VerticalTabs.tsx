@@ -1,23 +1,22 @@
 import React, { useEffect, useRef } from 'react';
 import type { ComponentType } from 'react';
-import { Store } from 'lucide-react';
 import { BrandGlyph } from '../../components/ui/BrandLogo';
 import type { PublicVertical } from '../../types/verticals';
 
 type IconComponent = ComponentType<{ className?: string }>;
 
-/** Icon names stored in the `verticals` table, mapped to the Tazgo section glyphs (brand pack v1.1).
- *  Unknown names fall back to a generic shop icon. */
+/** Icon names stored in the `verticals` table, mapped to the Tazgo section glyphs (brand packs v1.1, v1.2).
+ *  Unknown names fall back to the Tazgo storefront glyph. */
 const ICONS: Record<string, IconComponent> = {
   Zap: BrandGlyph.Quick,
   Utensils: BrandGlyph.Food,
   Shirt: BrandGlyph.Clothing,
   Sofa: BrandGlyph.Furniture,
-  Store,
+  Store: BrandGlyph.Storefront,
 };
 
 export const verticalIcon = (vertical: PublicVertical): IconComponent =>
-  (vertical.icon && ICONS[vertical.icon]) || Store;
+  (vertical.icon && ICONS[vertical.icon]) || BrandGlyph.Storefront;
 
 interface VerticalTabsProps {
   verticals: PublicVertical[];
