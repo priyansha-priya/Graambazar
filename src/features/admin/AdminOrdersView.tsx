@@ -56,6 +56,7 @@ import {
 } from './components/orderManagementHelpers';
 import { formatINR } from '../../utils/currency';
 import { exportToCsv } from '../../utils/exportCsv';
+import { TopNotice } from '../../components/feedback/TopNotice';
 
 type DateRangeFilter = 'ALL' | 'TODAY' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'CUSTOM';
 
@@ -390,24 +391,7 @@ export const AdminOrdersView: React.FC = () => {
       />
 
       {/* Feedback Toast */}
-      {toast && (
-        <div
-          role="status"
-          className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-2"
-        >
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
-            <span>{toast.message}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setToast(null)}
-            className="min-h-10 px-2 text-success-ink text-xs font-bold cursor-pointer"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
+      {toast && <TopNotice message={toast.message} action={{ label: 'Dismiss', onClick: () => setToast(null) }} />}
 
       <div className="bg-card rounded-2xl border border-line shadow-xs">
         {/* Search + status inline, the rest behind "Filters" */}

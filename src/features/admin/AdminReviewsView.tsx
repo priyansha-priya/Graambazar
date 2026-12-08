@@ -18,6 +18,7 @@ import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { VerticalBadge } from './components/VerticalBadge';
 import { PageHeader } from '../../components/layout/PageHeader';
+import { TopNotice } from '../../components/feedback/TopNotice';
 
 export const AdminReviewsView: React.FC = () => {
   const { hasPermission } = useAdmin();
@@ -65,12 +66,7 @@ export const AdminReviewsView: React.FC = () => {
         description="Moderate customer ratings, hide spam or abusive comments and catch low ratings early."
       />
 
-      {toastMsg && (
-        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{toastMsg}</span>
-        </div>
-      )}
+      {toastMsg && <TopNotice message={toastMsg} />}
 
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

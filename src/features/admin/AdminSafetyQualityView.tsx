@@ -24,6 +24,7 @@ import { CertificationBadgeLevel, InspectionOutcome } from '../../types/safety';
 import { formatDateTime } from '../../utils/dates';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
+import { TopNotice } from '../../components/feedback/TopNotice';
 
 export const AdminSafetyQualityView: React.FC = () => {
   const { currentAdmin } = useAdmin();
@@ -170,21 +171,7 @@ export const AdminSafetyQualityView: React.FC = () => {
         </div>
       </div>
 
-      {toastMsg && (
-        <div className="px-4 py-3 rounded-xl bg-success-soft border border-success-line text-xs font-semibold text-success-ink flex items-center justify-between">
-          <span className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-success" />
-            {toastMsg}
-          </span>
-          <button
-            type="button"
-            onClick={() => setToastMsg(null)}
-            className="font-bold hover:underline cursor-pointer"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
+      {toastMsg && <TopNotice message={toastMsg} action={{ label: 'Dismiss', onClick: () => setToastMsg(null) }} />}
 
       {/* 4 Enterprise KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

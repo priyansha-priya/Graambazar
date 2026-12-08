@@ -19,6 +19,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
+import { TopNotice } from '../../components/feedback/TopNotice';
 
 const AUDIENCE_LABELS: Record<BroadcastMessageRecord['audience'], string> = {
   ALL_CUSTOMERS: 'All customers',
@@ -142,12 +143,7 @@ export const AdminBroadcastsView: React.FC = () => {
         )}
       </div>
 
-      {toastMsg && (
-        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{toastMsg}</span>
-        </div>
-      )}
+      {toastMsg && <TopNotice message={toastMsg} />}
 
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

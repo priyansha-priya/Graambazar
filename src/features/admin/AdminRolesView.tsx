@@ -21,6 +21,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { PageHeader } from '../../components/layout/PageHeader';
+import { TopNotice } from '../../components/feedback/TopNotice';
 
 const ROLE_LABELS: Record<AdminRole, string> = {
   SUPER_ADMIN: 'Super Admin',
@@ -210,12 +211,7 @@ export const AdminRolesView: React.FC = () => {
         }
       />
 
-      {toastMsg && (
-        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{toastMsg}</span>
-        </div>
-      )}
+      {toastMsg && <TopNotice message={toastMsg} />}
 
       {/* Active Operator Banner */}
       <div className="bg-card rounded-2xl border border-line p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">

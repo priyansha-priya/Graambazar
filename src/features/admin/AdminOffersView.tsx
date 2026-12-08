@@ -29,6 +29,7 @@ import { EmptyState } from '../../components/feedback/EmptyState';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { VerticalBadge } from './components/VerticalBadge';
 import { PageHeader } from '../../components/layout/PageHeader';
+import { TopNotice } from '../../components/feedback/TopNotice';
 
 export const AdminOffersView: React.FC = () => {
   const {
@@ -198,12 +199,7 @@ export const AdminOffersView: React.FC = () => {
         }
       />
 
-      {toastMsg && (
-        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{toastMsg}</span>
-        </div>
-      )}
+      {toastMsg && <TopNotice message={toastMsg} />}
 
       {/* Search & Filter */}
       <div className="bg-card rounded-2xl border border-line p-4 flex flex-col sm:flex-row gap-3 shadow-xs">

@@ -127,6 +127,7 @@ import { SellerOrderBell } from './features/seller/components/SellerOrderBell';
 import { PartnerPhoneBar } from './features/seller/components/PartnerPhoneBar';
 import { onForegroundPush, pushConfigured } from './lib/push';
 import { queryKeys } from './lib/queryKeys';
+import { TopNotice } from './components/feedback/TopNotice';
 
 const ADMIN_VIEW_LABELS: Record<AdminViewType, string> = {
   DASHBOARD: 'Overview & Metrics',
@@ -1226,28 +1227,10 @@ function MainMarketplaceApp() {
       {/* Notification Toast: drops in at the top like a phone banner (over the header on phones,
           below it on wider screens, top-right), the same place in every portal. */}
       {toastMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.5rem)] z-50 flex justify-center px-3 md:top-[calc(env(safe-area-inset-top)+4.75rem)] md:justify-end md:px-6"
-        >
-          <div className="toast-in pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl border border-slate-700 bg-inverse px-4 py-3 dark:border-white/15 text-sm font-semibold leading-snug text-white shadow-2xl md:w-auto md:max-w-sm">
-          <Tz.Success className="h-5 w-5 shrink-0 text-green-300 [&_.tz-icon-accent]:stroke-current" />
-          <span className="min-w-0 flex-1">{toastMessage}</span>
-          {toastLink && (
-            <button
-              type="button"
-              onClick={() => {
-                setToastMessage(null);
-                navigate(toastLink);
-              }}
-              className="-my-2 -mr-2 min-h-10 rounded-full px-3 font-bold text-accent underline-offset-2 hover:underline cursor-pointer"
-            >
-              View
-            </button>
-          )}
-          </div>
-        </div>
+        <TopNotice
+          message={toastMessage}
+          action={toastLink ? { label: 'View', onClick: () => { setToastMessage(null); navigate(toastLink); } } : undefined}
+        />
       )}
     </div>
   );
