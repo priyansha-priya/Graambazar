@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronRight, LogIn, RefreshCw, Store } from 'lucide-react';
+import { ChevronRight, Download, LogIn, RefreshCw, Store } from 'lucide-react';
 import { Tz } from '../../components/ui/TzIcon';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCustomerOrders } from './useCustomerOrders';
@@ -9,6 +9,7 @@ import { OrderListSkeleton } from '../../components/feedback/Skeletons';
 import { formatINR } from '../../utils/currency';
 import { isActiveOrder, type CustomerOrder } from '../../types/customerOrders';
 import { orderStatusTone, formatOrderTime } from './orderDisplay';
+import { downloadReceipt, receiptReady } from './receiptDownload';
 
 export interface OrderHistoryViewProps {
   onBackToHome: () => void;
@@ -125,12 +126,29 @@ const OrderCard: React.FC<{ order: CustomerOrder; onOpen: () => void }> = ({ ord
     .map((i) => `${i.productName} × ${i.requestedQuantity}`)
     .join(', ');
   const active = isActiveOrder(order);
+  const [receiptBusy, setReceiptBusy] = useState(false);
+  const [receiptError, setReceiptError] = useState('');
+  const getReceipt = async () => {
+    if (receiptBusy) return;
+    setReceiptBusy(true);
+    setReceiptError('');
+    try {
+      await downloadReceipt(order.orderNumber);
+    } catch (err) {
+      setReceiptError(err instanceof Error ? err.message : 'Could not download the receipt.');
+    } finally {
+      setReceiptBusy(false);
+    }
+  };
+  // The whole card opens the order (the button's ::after covers it); the Receipt link sits above it.
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="block w-full select-text rounded-2xl border border-line bg-card p-4 text-left shadow-xs cursor-pointer transition-[border-color,translate,scale] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] motion-safe:hover:-translate-y-0.5 hover:border-brand/50 active:scale-[0.99]"
-    >
+    <div className="relative rounded-2xl border border-line bg-card p-4 text-left shadow-xs transition-[border-color,translate,scale] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] motion-safe:hover:-translate-y-0.5 hover:border-brand/50 has-[>button:active]:scale-[0.99]">
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`${order.sellerName}, ${order.orderNumber}, ${order.statusLabel}`}
+        className="absolute inset-0 rounded-2xl cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 font-bold text-ink">
@@ -149,10 +167,27 @@ const OrderCard: React.FC<{ order: CustomerOrder; onOpen: () => void }> = ({ ord
       </p>
       <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-sm">
         <span className="font-bold tabular-nums text-ink">{formatINR(order.totalPaise)}</span>
-        <span className="flex items-center gap-0.5 font-semibold text-brand-ink">
-          {active ? 'Track order' : 'View details'} <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        <span className="flex items-center gap-3">
+          {receiptReady(order.status) && (
+            <button
+              type="button"
+              onClick={() => void getReceipt()}
+              disabled={receiptBusy}
+              className="relative z-10 inline-flex min-h-11 items-center gap-1 font-semibold text-brand-ink underline-offset-2 hover:underline cursor-pointer disabled:opacity-60"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" /> {receiptBusy ? 'Saving…' : 'Receipt'}
+            </button>
+          )}
+          <span className="pointer-events-none flex items-center gap-0.5 font-semibold text-brand-ink">
+            {active ? 'Track order' : 'View details'} <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </span>
         </span>
       </div>
-    </button>
+      {receiptError && (
+        <p role="alert" className="relative z-10 mt-2 text-xs text-error-ink">
+          {receiptError}
+        </p>
+      )}
+    </div>
   );
 };
