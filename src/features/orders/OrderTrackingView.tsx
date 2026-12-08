@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Phone, Store, X } from 'lucide-react';
+import { Check, Download, Phone, Store, X } from 'lucide-react';
 import { Tz } from '../../components/ui/TzIcon';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCustomerOrders } from './useCustomerOrders';
@@ -11,6 +11,7 @@ import { formatINR } from '../../utils/currency';
 import { isActiveOrder, type CustomerOrder } from '../../types/customerOrders';
 import { PushPromptCard } from '../push/PushPromptCard';
 import { formatOrderTime, orderStatusTone, paymentMethodLabel } from './orderDisplay';
+import { downloadReceipt, receiptReady } from './receiptDownload';
 
 export interface OrderTrackingViewProps {
   /** Order id or order number. */
@@ -75,6 +76,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({ orderKey, 
       <ProgressSteps order={order} />
       <OrderItems order={order} />
       <OrderDetails order={order} />
+      {receiptReady(order.status) && <ReceiptDownload order={order} hasEmail={Boolean(authUser?.email)} />}
       {order.canCancel && <CancelOrder order={order} />}
     </div>
   );
@@ -293,6 +295,37 @@ const OrderDetails: React.FC<{ order: CustomerOrder }> = ({ order }) => {
           {formatOrderTime(refund.updatedAt)}
         </p>
       ))}
+    </section>
+  );
+};
+
+/** Delivered orders: the receipt PDF. Also emailed once on delivery when the account has an email. */
+const ReceiptDownload: React.FC<{ order: CustomerOrder; hasEmail: boolean }> = ({ order, hasEmail }) => {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const download = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await downloadReceipt(order.orderNumber);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not download the receipt.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="mt-4">
+      <Button variant="outline" className="w-full" isLoading={busy} leftIcon={<Download className="h-4 w-4" />} onClick={() => void download()}>
+        Download receipt
+      </Button>
+      {error && (
+        <p role="alert" className="mt-2 text-center text-sm text-error-ink">
+          {error}
+        </p>
+      )}
+      {!hasEmail && <p className="mt-2 text-center text-xs text-ink-muted">Add an email in Profile to get receipts by email.</p>}
     </section>
   );
 };

@@ -279,6 +279,12 @@ town or village. This repo is the React app; the API lives in the separate `back
 - [x] **Push notifications (FCM)**: service worker, manifest and icons, turn-on cards (order tracking,
       Partner Live Orders), Profile switch, foreground toasts with View, token sync on sign-in / removal on
       sign-out
+- [x] **Customer receipt** (backend `GET /api/orders/:orderNumber/receipt`, PDF): `features/orders/receiptDownload.ts`
+      (`receiptReady` = status `completed`, `downloadReceipt` saves `TZR-<order>.pdf`, readable errors for
+      409 / 401 / 429). "Download receipt" on the order page (plus "Add an email in Profile…" when the
+      account has no email), a "Receipt" link on delivered rows in My orders (the card is a stretched
+      button, so the link is not nested in it) and "Download receipt" next to Print in the admin order
+      drawer. The backend also emails it once on delivery when the account has an email
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt
