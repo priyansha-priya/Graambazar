@@ -9,6 +9,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { AuthAccountSummary, AuthScreenType } from '../types';
+import { AppearanceSwitch } from '../../../components/ui/AppearanceSwitch';
 
 export interface AccountDropdownProps {
   account: AuthAccountSummary;
@@ -170,6 +171,9 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
             </div>
             )}
           </div>
+
+          {/* Partner and admin portals: customers have this row in their side drawer. */}
+          {account.portal !== 'CUSTOMER' && <AppearanceSwitch className="py-2" />}
 
           {account.isSignedIn ? (
             /* Signed in: account settings and signing out. */

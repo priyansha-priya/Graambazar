@@ -17,16 +17,12 @@ import {
   Calendar,
   ArrowRight,
   CreditCard,
-  Sun,
-  Moon,
-  Monitor,
-  type LucideIcon,
 } from 'lucide-react';
 import { Tz } from '../ui/TzIcon';
 import { BrandLogo } from '../ui/BrandLogo';
 import { PortalViewSwitch } from './PortalViewSwitch';
 import type { UserPortalRole } from '../../routing/routes';
-import { useTheme, type ColorSchemePreference } from '../../contexts/ThemeContext';
+import { AppearanceSwitch } from '../ui/AppearanceSwitch';
 import { formatLocation, useLocation } from '../../contexts/LocationContext';
 import { useCart } from '../../contexts/CartContext';
 import { useCustomerOrders } from '../../features/orders/useCustomerOrders';
@@ -59,12 +55,6 @@ interface CustomerDrawerProps {
   partnerEntry?: { title: string; subtitle: string; attention: boolean };
 }
 
-const APPEARANCE_OPTIONS: { value: ColorSchemePreference; label: string; Icon: LucideIcon }[] = [
-  { value: 'light', label: 'Light', Icon: Sun },
-  { value: 'dark', label: 'Dark', Icon: Moon },
-  { value: 'system', label: 'System', Icon: Monitor },
-];
-
 type DrawerTab = 'MENU' | 'ORDER_HISTORY';
 type OrderListFilter = 'ALL' | 'ACTIVE' | 'PAST';
 
@@ -83,7 +73,6 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
   const locationLabel = location ? formatLocation(location) : 'Add delivery location';
   const { totalItemCount: cartItemCount } = useCart();
   const { orders, activeOrders, pastOrders } = useCustomerOrders();
-  const { colorScheme, setColorScheme } = useTheme();
   // Tagline and support numbers come from Admin → Settings (platform_settings, public to everyone).
   const { platformSettings } = useEngagement();
   const tagline = platformSettings.tagline.trim() || 'Fresh food. Fast essentials.';
@@ -410,31 +399,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
             )}
 
             {/* Appearance: light / dark / follow the phone */}
-            <div className="pt-3 border-t border-line space-y-1">
-              <p id="drawer-appearance-label" className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-ink-muted">
-                Appearance
-              </p>
-              <div role="radiogroup" aria-labelledby="drawer-appearance-label" className="mx-3 grid grid-cols-3 gap-1 rounded-xl bg-surface-muted p-1">
-                {APPEARANCE_OPTIONS.map(({ value, label, Icon }) => {
-                  const selected = colorScheme === value;
-                  return (
-                    <button
-                      key={value}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => setColorScheme(value)}
-                      className={`flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                        selected ? 'bg-card text-brand-ink shadow-sm' : 'text-ink-muted hover:text-ink'
-                      }`}
-                    >
-                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <AppearanceSwitch className="pt-3 border-t border-line" />
 
             {/* Quick Help Section */}
             <div className="pt-3 border-t border-line space-y-1">
