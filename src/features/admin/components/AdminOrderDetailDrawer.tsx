@@ -27,6 +27,7 @@ import {
   History,
   FileText,
   ArrowRight,
+  Download,
 } from 'lucide-react';
 import { Order, OrderStatus } from '../../../types/order';
 import {
@@ -37,6 +38,7 @@ import {
 import { Drawer } from '../../../components/ui/Drawer';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
+import { downloadReceipt, receiptReady } from '../../orders/receiptDownload';
 import { Tabs } from '../../../components/ui/Tabs';
 import { VerticalBadge } from './VerticalBadge';
 import { AdminOrderTimeline } from './AdminOrderTimeline';
@@ -85,6 +87,8 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
   const [activeTab, setActiveTab] = useState<DrawerTab>('OVERVIEW');
   const [copiedId, setCopiedId] = useState(false);
   const [copiedSlip, setCopiedSlip] = useState(false);
+  const [receiptBusy, setReceiptBusy] = useState(false);
+  const [receiptError, setReceiptError] = useState('');
   const [showStatusChanger, setShowStatusChanger] = useState(false);
   const [selectedNextStatus, setSelectedNextStatus] = useState<OrderStatus>('completed');
   const [statusChangeReason, setStatusChangeReason] = useState('');
@@ -225,6 +229,19 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
     window.print();
   };
 
+  const handleReceipt = async () => {
+    if (receiptBusy) return;
+    setReceiptBusy(true);
+    setReceiptError('');
+    try {
+      await downloadReceipt(order.orderNumber);
+    } catch (err) {
+      setReceiptError(err instanceof Error ? err.message : 'Could not download the receipt.');
+    } finally {
+      setReceiptBusy(false);
+    }
+  };
+
   const handleApplyStatusChange = () => {
     if (onStatusChange && selectedNextStatus !== order.status) {
       onStatusChange(
@@ -274,6 +291,22 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
               >
                 Print
               </Button>
+              {receiptReady(order.status) && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  isLoading={receiptBusy}
+                  onClick={() => void handleReceipt()}
+                  leftIcon={<Download className="w-3.5 h-3.5" />}
+                >
+                  Download receipt
+                </Button>
+              )}
+              {receiptError && (
+                <span role="alert" className="text-error-ink">
+                  {receiptError}
+                </span>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2">
