@@ -312,7 +312,6 @@ export const AdminVerticalsView: React.FC = () => {
         size="lg"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setAddOpen(false)}>Cancel</Button>
             <Button variant="primary" onClick={handleCreateVertical}>Create Vertical</Button>
           </>
         }
@@ -398,7 +397,6 @@ export const AdminVerticalsView: React.FC = () => {
         width="max-w-lg"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setConfigTarget(null)}>Cancel</Button>
             <Button variant="primary" onClick={handleSaveConfig}>Save Configuration</Button>
           </>
         }

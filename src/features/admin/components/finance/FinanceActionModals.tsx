@@ -91,6 +91,7 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
 
   return (
     <Modal
+      hideClose
       isOpen={isOpen}
       onClose={onClose}
       title="Confirm Partner Settlement & Record UTR"
@@ -216,6 +217,7 @@ export const MarkProcessingModal: React.FC<MarkProcessingModalProps> = ({
 
   return (
     <Modal
+      hideClose
       isOpen={isOpen}
       onClose={onClose}
       title="Move Batch to Processing?"
@@ -342,6 +344,7 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
 
   return (
     <Modal
+      hideClose
       isOpen={isOpen}
       onClose={onClose}
       title={isReject ? 'Reject Refund Request' : 'Approve & Complete Refund'}

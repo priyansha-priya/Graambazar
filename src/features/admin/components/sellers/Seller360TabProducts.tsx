@@ -376,11 +376,6 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
         title={viewingProduct?.name || 'Product Details'}
         description={viewingProduct ? `SKU ${viewingProduct.sku} • ${viewingProduct.vertical}` : undefined}
         size="md"
-        footer={
-          <Button variant="secondary" size="sm" onClick={() => setViewingProduct(null)}>
-            Close
-          </Button>
-        }
       >
         {viewingProduct && (
           <div className="space-y-3 text-left text-xs">
@@ -437,6 +432,7 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
 
       {/* Reject Product Confirmation Modal */}
       <Modal
+        hideClose
         isOpen={Boolean(rejectingProduct)}
         onClose={() => setRejectingProduct(null)}
         title={`Reject Product: ${rejectingProduct?.name || ''}`}

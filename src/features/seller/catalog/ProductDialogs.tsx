@@ -7,6 +7,7 @@ import { Button } from '../../../components/ui/Button';
 import { formatINR } from '../../../utils/currency';
 import type { StoreProduct } from '../../../types/storeProducts';
 import type { NewProduct, ProductEdit } from './useStoreProducts';
+import { ProductPhotos, type ProductPhotoActions } from './ProductPhotos';
 
 /** "199.50" → 19950 paise; empty → undefined. The server checks the values (price ≤ MRP, …). */
 const toPaise = (rupees: string) => (rupees.trim() === '' ? undefined : Math.round(Number(rupees) * 100));
@@ -43,17 +44,13 @@ function useSubmit(onDone: () => void) {
   return { busy, error, submit };
 }
 
-const Footer: React.FC<{ busy: boolean; label: string; onCancel: () => void; onSubmit: () => void; disabled?: boolean }> = ({
+const Footer: React.FC<{ busy: boolean; label: string; onSubmit: () => void; disabled?: boolean }> = ({
   busy,
   label,
-  onCancel,
   onSubmit,
   disabled,
 }) => (
   <div className="flex justify-end gap-2">
-    <Button variant="secondary" size="sm" disabled={busy} onClick={onCancel}>
-      Cancel
-    </Button>
     <Button variant="primary" size="sm" isLoading={busy} disabled={disabled} onClick={onSubmit}>
       {label}
     </Button>
@@ -64,7 +61,8 @@ export const EditProductDialog: React.FC<{
   product: StoreProduct;
   onClose: () => void;
   onSave: (edit: ProductEdit) => Promise<void>;
-}> = ({ product, onClose, onSave }) => {
+  photoActions: ProductPhotoActions;
+}> = ({ product, onClose, onSave, photoActions }) => {
   const listing = Boolean(product.listing);
   const food = product.vertical === 'FOOD';
   const tracked = product.stockQuantity !== undefined;
@@ -99,10 +97,18 @@ export const EditProductDialog: React.FC<{
       isOpen
       onClose={() => !busy && onClose()}
       title={`Edit ${product.name}`}
-      size="sm"
-      footer={<Footer busy={busy} label="Save changes" onCancel={onClose} onSubmit={() => void save()} />}
+      size="md"
+      footer={<Footer busy={busy} label="Save changes" onSubmit={() => void save()} />}
     >
       <div className="space-y-3">
+        <ProductPhotos
+          productId={product.id}
+          productName={product.name}
+          images={product.images ?? []}
+          catalogImageUrl={product.listing?.imageUrl}
+          actions={photoActions}
+        />
+        <p className="text-xs text-ink-muted">Photos save as soon as they upload. Use Save changes for the details below.</p>
         {!listing && (
           <>
             <Field label="Name">
@@ -156,8 +162,11 @@ export const EditProductDialog: React.FC<{
 export const AddProductDialog: React.FC<{
   verticals: string[];
   onClose: () => void;
-  onCreate: (product: NewProduct) => Promise<void>;
-}> = ({ verticals, onClose, onCreate }) => {
+  onCreate: (product: NewProduct) => Promise<StoreProduct>;
+  photoActions: ProductPhotoActions;
+}> = ({ verticals, onClose, onCreate, photoActions }) => {
+  // After the product is created, the dialog moves on to its photos (the upload needs its id).
+  const [created, setCreated] = useState<StoreProduct | null>(null);
   const { categories, units } = useCatalogMasters();
   const [form, setForm] = useState({
     vertical: verticals[0] ?? '',
@@ -182,12 +191,12 @@ export const AddProductDialog: React.FC<{
   const verticalUnits = useMemo(() => units.filter((u) => u.isActive && u.verticals.includes(form.vertical)), [units, form.vertical]);
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [key]: event.target.value }));
-  const { busy, error, submit } = useSubmit(onClose);
+  const { busy, error, submit } = useSubmit(() => undefined);
   const ready = form.name.trim() && form.categoryId && form.unitId && form.price && form.mrp && (!form.trackStock || form.stock !== '');
 
   const save = () =>
-    submit(() =>
-      onCreate({
+    submit(async () => {
+      const product = await onCreate({
         name: form.name.trim(),
         hindiName: form.hindiName.trim() || undefined,
         description: form.description.trim() || undefined,
@@ -201,8 +210,30 @@ export const AddProductDialog: React.FC<{
         lowStockThreshold: form.trackStock ? toNumber(form.lowStock) : undefined,
         dietType: food ? form.dietType : undefined,
         prepTimeMinutes: food ? toNumber(form.prep) : undefined,
-      })
+      });
+      setCreated(product);
+    });
+
+  if (created) {
+    return (
+      <Modal
+        isOpen
+        onClose={onClose}
+        title="Add photos"
+        description={`${created.name} is sent for review. Add up to 5 photos now, or later from Edit.`}
+        size="md"
+        footer={
+          <div className="flex justify-end">
+            <Button variant="primary" size="sm" onClick={onClose}>
+              Done
+            </Button>
+          </div>
+        }
+      >
+        <ProductPhotos productId={created.id} productName={created.name} images={[]} actions={photoActions} />
+      </Modal>
     );
+  }
 
   return (
     <Modal
@@ -211,7 +242,7 @@ export const AddProductDialog: React.FC<{
       title="Add a product"
       description="New products go to an admin for review before customers can see them."
       size="md"
-      footer={<Footer busy={busy} label="Submit for review" onCancel={onClose} onSubmit={() => void save()} disabled={!ready} />}
+      footer={<Footer busy={busy} label="Submit for review" onSubmit={() => void save()} disabled={!ready} />}
     >
       <div className="space-y-3">
         {verticals.length > 1 && (
@@ -345,7 +376,7 @@ export const AddFromCatalogDialog: React.FC<{
       onClose={() => !busy && onClose()}
       title="Add from the Tazgo catalog"
       size="md"
-      footer={<Footer busy={busy} label="List in my store" onCancel={onClose} onSubmit={() => void save()} disabled={!chosen || !form.price} />}
+      footer={<Footer busy={busy} label="List in my store" onSubmit={() => void save()} disabled={!chosen || !form.price} />}
     >
       {!chosen ? (
         <div className="space-y-3">

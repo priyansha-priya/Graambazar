@@ -459,6 +459,7 @@ export const AdminCustomersView: React.FC = () => {
 
       {/* Preserved Block / Unblock Modal */}
       <Modal
+        hideClose
         isOpen={Boolean(blockTarget)}
         onClose={() => setBlockTarget(null)}
         title={

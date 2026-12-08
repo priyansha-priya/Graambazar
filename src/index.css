@@ -151,6 +151,22 @@ h1,
   animation: slideUp var(--tz-dur-base) var(--tz-ease-out) both;
 }
 
+/* The app toast drops in from the top edge, like a phone notification banner (App.tsx). */
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.toast-in {
+  animation: toastIn var(--tz-dur-sheet) var(--tz-ease-out) both;
+}
+
 /* The cart bar rises in like a sheet, the first time it shows (CartBar). */
 .cart-bar-in {
   animation: slideUp var(--tz-dur-sheet) var(--tz-ease-out) both;
@@ -341,6 +357,8 @@ h1,
     animation: none;
   }
   .order-success-check { stroke-dashoffset: 0; }
+  /* The toast still appears, with a short fade and no drop. */
+  .toast-in { animation: fadeIn 150ms linear both; }
 
   .animate-fade-in,
   .animate-slide-right,

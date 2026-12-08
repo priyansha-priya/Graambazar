@@ -212,6 +212,7 @@ export const SellerGovernanceModal: React.FC<SellerGovernanceModalProps> = ({
 
   return (
     <Modal
+      hideClose
       isOpen={isOpen}
       onClose={onClose}
       title={cfg.title}
@@ -329,6 +330,7 @@ export const DocumentReviewModal: React.FC<DocumentReviewModalProps> = ({
 
   return (
     <Modal
+      hideClose
       isOpen={isOpen}
       onClose={onClose}
       title={
@@ -633,9 +635,6 @@ export const SellerKycDocPreviewModal: React.FC<SellerKycDocPreviewModalProps> =
               </>
             )}
           </div>
-          <Button variant="secondary" size="sm" onClick={onClose}>
-            Close
-          </Button>
         </div>
       </div>
     </div>

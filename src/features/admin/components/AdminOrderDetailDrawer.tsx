@@ -332,9 +332,6 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                   {showStatusChanger ? 'Cancel Override' : 'Override Status'}
                 </Button>
               )}
-              <Button variant="secondary" size="sm" onClick={onClose}>
-                Close
-              </Button>
             </div>
           </div>
         }

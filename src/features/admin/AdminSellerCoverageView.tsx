@@ -337,9 +337,6 @@ export const AdminSellerCoverageView: React.FC = () => {
         description={editing ? `Shop pincode ${editing.pincode}.` : undefined}
         footer={
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setEditing(null)} disabled={saving}>
-              Cancel
-            </Button>
             <Button variant="primary" size="sm" onClick={() => void save()} isLoading={saving}>
               Save coverage
             </Button>

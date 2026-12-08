@@ -168,7 +168,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ notice, onPhoneSav
             their messages on screen. */}
         {!profile && (loading || authLoading) ? (
           <div className="flex justify-center py-16">
-            <TazgoLoader messages={['Loading your profile…']} />
+            <TazgoLoader inline size={96} messages={['Loading your profile…']} />
           </div>
         ) : !profile || !features ? (
           <div className="bg-card border border-line rounded-2xl p-6 text-center space-y-3">

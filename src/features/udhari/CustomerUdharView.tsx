@@ -275,9 +275,6 @@ export const CustomerUdharView: React.FC<CustomerUdharViewProps> = ({
           description="If you notice an incorrect entry, submit a dispute for shopkeeper verification."
           footer={
             <>
-              <Button variant="secondary" size="md" onClick={() => setDisputeEntryId(null)}>
-                Cancel
-              </Button>
               <Button variant="destructive" size="md" onClick={handleConfirmDispute}>
                 Submit Dispute
               </Button>

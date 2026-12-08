@@ -62,7 +62,7 @@ export const SellerSafetyQualityView: React.FC = () => {
   if (!store || !currentSeller || currentSeller.id !== store.id) {
     return (
       <div className="flex justify-center py-16">
-        <TazgoLoader messages={['Loading your store…']} />
+        <TazgoLoader inline size={96} messages={['Loading your store…']} />
       </div>
     );
   }
@@ -1315,9 +1315,6 @@ const SafetyBody: React.FC<{ seller: Seller }> = ({ seller: activeSeller }) => {
         size="lg"
         footer={
           <div className="flex items-center justify-end gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setIsCertificateOpen(false)}>
-              Close
-            </Button>
             <Button
               variant="primary"
               size="sm"

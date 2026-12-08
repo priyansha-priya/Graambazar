@@ -382,7 +382,6 @@ export const AdminRolesView: React.FC = () => {
         size="md"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
             <Button variant="primary" onClick={() => void handleSave()} isLoading={saving}>Save Account</Button>
           </>
         }

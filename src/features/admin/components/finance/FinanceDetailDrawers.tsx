@@ -86,9 +86,6 @@ export const TransactionDetailDrawer: React.FC<TransactionDetailDrawerProps> = (
           ) : (
             <span />
           )}
-          <Button variant="secondary" size="sm" onClick={onClose}>
-            Close
-          </Button>
         </div>
       }
     >
@@ -292,9 +289,6 @@ export const SettlementDetailDrawer: React.FC<SettlementDetailDrawerProps> = ({
               </Button>
             )}
           </div>
-          <Button variant="secondary" size="sm" onClick={onClose}>
-            Close
-          </Button>
         </div>
       }
     >
@@ -523,9 +517,6 @@ export const RefundDetailDrawer: React.FC<RefundDetailDrawerProps> = ({
               </>
             )}
           </div>
-          <Button variant="secondary" size="sm" onClick={onClose}>
-            Close
-          </Button>
         </div>
       }
     >
@@ -699,11 +690,6 @@ export const RelatedOrderSnapshotModal: React.FC<RelatedOrderSnapshotModalProps>
       title={`Related Order: ${orderId}`}
       description="Read-only order context linked to this payment transaction"
       size="md"
-      footer={
-        <Button variant="secondary" size="sm" onClick={onClose}>
-          Close
-        </Button>
-      }
     >
       <div className="space-y-4 text-left text-xs">
         {order ? (

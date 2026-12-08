@@ -10,6 +10,7 @@ import {
   Search,
   CheckCircle2,
   XCircle,
+  ImageOff,
   AlertTriangle,
   Download,
   Edit3,
@@ -43,6 +44,7 @@ import { Select } from '../../components/ui/Select';
 import { Pagination } from '../../components/data-display/Pagination';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { VerticalBadge } from './components/VerticalBadge';
+import { AdminProductPhotos } from './components/AdminProductPhotos';
 import { PageHeader } from '../../components/layout/PageHeader';
 
 type ProductTab = 'CATALOG' | 'MODERATION' | 'INVENTORY';
@@ -689,7 +691,6 @@ export const AdminProductsView: React.FC = () => {
         width="max-w-2xl"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setDrawerOpen(false)}>Cancel</Button>
             <Button variant="primary" onClick={handleSaveProduct}>
               {editingProduct ? 'Save Changes' : 'Create Product'}
             </Button>
@@ -699,6 +700,10 @@ export const AdminProductsView: React.FC = () => {
         <div className="space-y-6">
           {formError && (
             <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{formError}</div>
+          )}
+
+          {editingProduct && (
+            <AdminProductPhotos key={editingProduct.id} productId={editingProduct.id} productName={editingProduct.name} images={editingProduct.images ?? []} />
           )}
 
           {/* Core Identity */}
@@ -1013,12 +1018,13 @@ export const AdminProductsView: React.FC = () => {
         onClose={() => setModModalProduct(null)}
         title="Product Listing Moderation"
         description={modModalProduct ? `${modModalProduct.name} • ${modModalProduct.sellerName}` : undefined}
-        size="md"
+        size="lg"
         footer={
-          <>
-            <Button variant="secondary" onClick={() => setModModalProduct(null)}>Cancel</Button>
+          // Phones: Approve full width, then Reject + Request changes. From 640 px: one row on the right. The header × closes.
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end">
             <Button
-              variant="destructive"
+              variant="secondary"
+              className="text-error-ink! hover:bg-error-soft hover:border-error"
               onClick={() => {
                 if (!modModalProduct) return;
                 moderateProduct(modModalProduct.id, 'REJECTED', modNotes || 'Rejected by catalog moderator');
@@ -1030,7 +1036,7 @@ export const AdminProductsView: React.FC = () => {
               Reject
             </Button>
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() => {
                 if (!modModalProduct) return;
                 moderateProduct(modModalProduct.id, 'CHANGES_REQUESTED', modNotes || 'Please update specs/pricing');
@@ -1038,10 +1044,11 @@ export const AdminProductsView: React.FC = () => {
                 setModModalProduct(null);
               }}
             >
-              Request Changes
+              Request changes
             </Button>
             <Button
               variant="primary"
+              className="order-first col-span-2 sm:order-none"
               onClick={() => {
                 if (!modModalProduct) return;
                 moderateProduct(modModalProduct.id, 'APPROVED', modNotes || 'Verified pricing, specs & unit accuracy');
@@ -1052,22 +1059,34 @@ export const AdminProductsView: React.FC = () => {
             >
               Approve
             </Button>
-          </>
+          </div>
         }
       >
         {modModalProduct && (
           <div className="space-y-4">
-            <div className="p-4 rounded-xl bg-page border border-line space-y-2 text-xs">
-              <div className="flex items-center justify-between">
-                <VerticalBadge vertical={modModalProduct.vertical} />
-                <span className="font-mono text-ink-muted">{modModalProduct.sku}</span>
+            <div className="flex gap-4 p-4 rounded-xl bg-page border border-line text-xs">
+              <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-surface-muted text-ink-subtle">
+                {modModalProduct.images?.[0] ? (
+                  <img src={modModalProduct.images[0].url} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <ImageOff className="h-6 w-6" aria-hidden="true" />
+                )}
+              </span>
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <VerticalBadge vertical={modModalProduct.vertical} />
+                  <span className="font-mono text-ink-muted [overflow-wrap:anywhere]">{modModalProduct.sku}</span>
+                </div>
+                <p className="text-sm font-bold text-ink [overflow-wrap:anywhere]">{modModalProduct.name}</p>
+                <p className="text-ink-muted">
+                  Price: <strong className="text-ink tabular-nums">{formatPaiseToINR(modModalProduct.pricePaise)}</strong>{' '}
+                  <span className="tabular-nums">(MRP {formatPaiseToINR(modModalProduct.mrpPaise)})</span>
+                </p>
+                <p className="text-ink-muted">Mode: {INVENTORY_MODE_LABELS[modModalProduct.inventoryMode]}</p>
               </div>
-              <p className="text-sm font-bold text-ink">{modModalProduct.name}</p>
-              <p className="text-ink-muted">
-                Price: <strong>{formatPaiseToINR(modModalProduct.pricePaise)}</strong> (MRP {formatPaiseToINR(modModalProduct.mrpPaise)})
-              </p>
-              <p className="text-ink-muted">Mode: {INVENTORY_MODE_LABELS[modModalProduct.inventoryMode]}</p>
             </div>
+
+            <AdminProductPhotos key={modModalProduct.id} productId={modModalProduct.id} productName={modModalProduct.name} images={modModalProduct.images ?? []} />
 
             <div>
               <label className="text-xs font-semibold uppercase tracking-wider text-ink block mb-1.5">
@@ -1094,7 +1113,6 @@ export const AdminProductsView: React.FC = () => {
         size="md"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setStockModalProduct(null)}>Cancel</Button>
             <Button variant="primary" onClick={handleSaveStock}>Update Stock</Button>
           </>
         }

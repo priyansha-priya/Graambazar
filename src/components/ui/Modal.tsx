@@ -16,6 +16,8 @@ export interface ModalProps {
   footer?: ReactNode;
   /** Slides up from the bottom edge on phones (centred dialog from 640 px). */
   mobileSheet?: boolean;
+  /** Hide the header × (confirm dialogs use a Cancel button instead). Esc and the backdrop still close. */
+  hideClose?: boolean;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -27,6 +29,7 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   footer,
   mobileSheet = false,
+  hideClose = false,
 }) => {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -117,6 +120,7 @@ export const Modal: React.FC<ModalProps> = ({
               <p className="text-xs text-ink-muted mt-0.5">{description}</p>
             )}
           </div>
+          {!hideClose && (
           <button
             type="button"
             onClick={onClose}
@@ -125,6 +129,7 @@ export const Modal: React.FC<ModalProps> = ({
           >
             <X className="w-5 h-5" />
           </button>
+          )}
         </div>
 
         {/* Scrollable Content Body */}

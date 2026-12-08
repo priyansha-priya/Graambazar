@@ -35,6 +35,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       onClose={onClose}
       title={title}
       size="sm"
+      hideClose
       footer={
         <>
           <Button variant="secondary" size="md" onClick={onClose} disabled={isLoading}>

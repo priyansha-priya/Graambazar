@@ -326,7 +326,7 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
       <main className="max-w-2xl mx-auto px-3 sm:px-6 py-5 space-y-4">
         {(authLoading && !loaded) || (loading && !blockedByPhone) || (signedIn && !storeKnown && !hasStore) ? (
           <div className="flex justify-center py-16">
-            <TazgoLoader messages={['Loading your partner registration…']} />
+            <TazgoLoader inline size={96} messages={['Loading your partner registration…']} />
           </div>
         ) : !signedIn || sessionExpired ? (
           <Card className="text-center space-y-3">

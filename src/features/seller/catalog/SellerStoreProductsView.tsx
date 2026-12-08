@@ -7,7 +7,7 @@ import { useSellerOrders } from '../../../contexts/SellerOrdersContext';
 import { Button } from '../../../components/ui/Button';
 import { OrderListSkeleton } from '../../../components/feedback/Skeletons';
 import { formatINR } from '../../../utils/currency';
-import { stockState, type StockState, type StoreProduct } from '../../../types/storeProducts';
+import { coverImageUrl, stockState, type StockState, type StoreProduct } from '../../../types/storeProducts';
 import { StorePicker } from '../StorePicker';
 import { useStoreProducts } from './useStoreProducts';
 import { AddFromCatalogDialog, AddProductDialog, EditProductDialog } from './ProductDialogs';
@@ -36,7 +36,9 @@ export const SellerStoreProductsView: React.FC<{ mode: Mode; onRequireAuth?: () 
   const { authUser, authLoading } = useAuth();
   const { store, storesLoading } = useSellerOrders();
   const { categories } = useCatalogMasters();
-  const { products, loading, error, reload, update, setStock, toggleAvailability, create, addFromCatalog } = useStoreProducts(store);
+  const { products, loading, error, reload, update, setStock, toggleAvailability, create, addFromCatalog, addImage, removeImage, reorderImages } =
+    useStoreProducts(store);
+  const photoActions = { addImage, removeImage, reorderImages };
   const [search, setSearch] = useState('');
   const [approval, setApproval] = useState<ApprovalFilter>('ALL');
   const [stockFilter, setStockFilter] = useState<StockState | 'ALL'>('ALL');
@@ -166,9 +168,11 @@ export const SellerStoreProductsView: React.FC<{ mode: Mode; onRequireAuth?: () 
         </ul>
       )}
 
-      {editing && <EditProductDialog product={editing} onClose={() => setEditing(null)} onSave={(edit) => update(editing, edit)} />}
+      {editing && (
+        <EditProductDialog product={editing} onClose={() => setEditing(null)} onSave={(edit) => update(editing, edit)} photoActions={photoActions} />
+      )}
       {adding === 'PRODUCT' && (
-        <AddProductDialog verticals={shopVerticals} onClose={() => setAdding(null)} onCreate={create} />
+        <AddProductDialog verticals={shopVerticals} onClose={() => setAdding(null)} onCreate={create} photoActions={photoActions} />
       )}
       {adding === 'CATALOG' && (
         <AddFromCatalogDialog
@@ -194,11 +198,11 @@ const FilterChip: React.FC<{ active: boolean; onClick: () => void; children: Rea
   </button>
 );
 
-/** Product photo (catalog listings have one), else a calm neutral tile. */
+/** The cover customers see (the shop's photo, else the catalog's), else a calm neutral tile. */
 const ProductThumb: React.FC<{ product: StoreProduct }> = ({ product }) => {
   // A photo that fails to load falls back to the neutral tile instead of a broken-image icon.
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const url = product.listing?.imageUrl;
+  const url = coverImageUrl(product);
   return url && url !== failedUrl ? (
     <img
       src={url}
