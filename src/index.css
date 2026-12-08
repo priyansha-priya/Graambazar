@@ -49,10 +49,9 @@ body {
   }
 }
 
-/* Headings and brand display text use Plus Jakarta Sans; body and UI text use Inter. */
+/* Page and section headings (h1) and brand display text use Montserrat; everything else, including
+   card, modal and sidebar titles (h2, h3), labels, buttons, tables and badges, uses Inter. */
 h1,
-h2,
-h3,
 .font-display {
   font-family: var(--font-display);
 }
@@ -73,7 +72,7 @@ h3,
   }
 }
 
-/* Authentication UI: same Inter body and Plus Jakarta Sans display as the rest of the app */
+/* Authentication UI: same Inter body and Montserrat display as the rest of the app */
 .auth-surface {
   font-family: var(--font-sans);
 }

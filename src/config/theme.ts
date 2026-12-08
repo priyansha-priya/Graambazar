@@ -53,7 +53,7 @@ export const semanticColors = {
 
 export const fonts = {
   sans: 'Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-  display: '"Plus Jakarta Sans", Inter, system-ui, sans-serif',
+  display: 'Montserrat, Inter, system-ui, sans-serif',
 } as const;
 
 export const themeDimensions = {

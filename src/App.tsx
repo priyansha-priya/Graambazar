@@ -61,6 +61,7 @@ import { CustomerHome } from './features/verticals/CustomerHome';
 import { LiveOrdersSkeleton, PortalPageSkeleton } from './components/feedback/Skeletons';
 import { AdminViewGate } from './features/admin/AdminViewGate';
 import { FullScreenLoader } from './components/feedback/TazgoLoader';
+import { BrandGlyph, BrandLogo } from './components/ui/BrandLogo';
 const CartView = lazy(() => import('./features/cart/CartView').then((module) => ({ default: module.CartView })));
 const CheckoutView = lazy(() => import('./features/checkout/CheckoutView').then((module) => ({ default: module.CheckoutView })));
 const OrderTrackingView = lazy(() => import('./features/orders/OrderTrackingView').then((module) => ({ default: module.OrderTrackingView })));
@@ -759,14 +760,11 @@ function MainMarketplaceApp() {
               }}
               className="flex items-center gap-2.5 cursor-pointer text-left"
             >
-              <div className="w-9 h-9 rounded-full bg-brand text-on-brand flex items-center justify-center font-black text-base shadow-xs">
-                TZ
-              </div>
-              <div className="hidden xs:block">
-                <span className="font-extrabold text-base sm:text-lg text-ink tracking-tight">
-                  Tazgo
-                </span>
-              </div>
+              {/* Phones: the square mark. From 640 px: the full wordmark. */}
+              <BrandLogo variant="mark" size={36} className="sm:hidden" />
+              <span className="hidden sm:inline-flex">
+                <BrandLogo size={30} />
+              </span>
             </button>
 
             {/* Universal All Sections Menu Trigger */}
@@ -776,7 +774,7 @@ function MainMarketplaceApp() {
               className={`${phoneHiddenInCustomer} items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full bg-page hover:bg-brand-soft text-ink hover:text-brand-ink border border-line hover:border-brand/40 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0`}
               title="Open All Sections Menu"
             >
-              <Tz.Categories className="w-4 h-4 text-brand-ink" />
+              <BrandGlyph.AllSections className="w-4 h-4 text-brand-ink" />
               <span className="hidden sm:inline">All Sections</span>
             </button>
           </div>

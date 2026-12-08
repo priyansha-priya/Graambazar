@@ -2,6 +2,7 @@ import React, { ReactNode, useState } from 'react';
 import { ArrowLeft, Banknote, UtensilsCrossed, Zap } from 'lucide-react';
 import heroImg from '../../../assets/images/auth_thali_grocery_stilllife_1795426742404.jpg';
 import { AuthScreenType } from '../types';
+import { BrandLogo } from '../../../components/ui/BrandLogo';
 
 export interface AuthLayoutProps {
   activeScreen: AuthScreenType;
@@ -20,15 +21,6 @@ const TRUST_POINTS = [
   { icon: UtensilsCrossed, title: 'Food near you', text: 'Hot meals from nearby kitchens' },
   { icon: Banknote, title: 'Cash on delivery', text: 'Pay when your order arrives' },
 ];
-
-const BrandMark: React.FC = () => (
-  <span
-    className="w-9 h-9 shrink-0 rounded-full bg-brand text-on-brand flex items-center justify-center font-extrabold text-sm"
-    aria-hidden="true"
-  >
-    TZ
-  </span>
-);
 
 /**
  * Shell for the sign-in, sign-up and password screens. Phones get a slim brand bar and the form on
@@ -62,10 +54,9 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
           onClick={onReturnToMarketplace}
           className="relative z-10 m-10 self-start flex items-center gap-3 min-h-11 cursor-pointer"
         >
-          <BrandMark />
           <span className="text-left">
-            <span className="auth-display block text-lg font-extrabold tracking-tight leading-tight">Tazgo</span>
-            <span className="block text-xs text-on-inverse/85">Fresh food. Fast essentials.</span>
+            <BrandLogo tone="onDark" size={40} className="block" />
+            <span className="mt-1.5 block text-xs text-on-inverse/85">Fresh food. Fast essentials.</span>
           </span>
         </button>
 
@@ -91,8 +82,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
       {/* Phone and tablet: slim brand bar */}
       <header className="lg:hidden flex items-center justify-between gap-3 px-4 h-14 border-b border-line bg-card">
         <span className="flex items-center gap-2.5 min-w-0">
-          <BrandMark />
-          <span className="auth-display text-base font-extrabold tracking-tight">Tazgo</span>
+          <BrandLogo size={28} />
         </span>
         <button
           type="button"

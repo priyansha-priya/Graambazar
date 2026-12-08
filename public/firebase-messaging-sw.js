@@ -51,7 +51,8 @@ firebase.messaging().onBackgroundMessage((payload) => {
   return self.registration.showNotification(data.title, {
     body: data.body || '',
     icon: '/icons/icon-192.png',
-    badge: '/icons/badge-96.png',
+    // Android status-bar badge: white on clear (Android uses only the alpha).
+    badge: '/assets/brand/push-badge/tazgo-push-badge-android-96.png',
     tag: data.tag || undefined,
     renotify: Boolean(data.tag),
     data: { url: data.url || '/' },
