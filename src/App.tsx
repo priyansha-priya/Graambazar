@@ -1223,10 +1223,17 @@ function MainMarketplaceApp() {
       />
 
       {/* Notification Toast */}
+      {/* Notification Toast: drops in at the top like a phone banner (over the header on phones,
+          below it on wider screens, top-right), the same place in every portal. */}
       {toastMessage && (
-        <div className={`fixed ${showCustomerTabs ? 'bottom-[calc(10.5rem+env(safe-area-inset-bottom))] md:bottom-6' : activePortalRole === 'SELLER' ? 'bottom-24 md:bottom-6' : 'bottom-6'} right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-inverse text-white text-xs font-semibold rounded-full shadow-2xl animate-fade-in border border-slate-700`}>
-          <Tz.Success className="w-4 h-4 text-green-300 [&_.tz-icon-accent]:stroke-current" />
-          <span>{toastMessage}</span>
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.5rem)] z-50 flex justify-center px-3 md:top-[calc(env(safe-area-inset-top)+4.75rem)] md:justify-end md:px-6"
+        >
+          <div className="toast-in pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl border border-slate-700 bg-inverse px-4 py-3 dark:border-white/15 text-sm font-semibold leading-snug text-white shadow-2xl md:w-auto md:max-w-sm">
+          <Tz.Success className="h-5 w-5 shrink-0 text-green-300 [&_.tz-icon-accent]:stroke-current" />
+          <span className="min-w-0 flex-1">{toastMessage}</span>
           {toastLink && (
             <button
               type="button"
@@ -1239,6 +1246,7 @@ function MainMarketplaceApp() {
               View
             </button>
           )}
+          </div>
         </div>
       )}
     </div>
