@@ -366,9 +366,6 @@ export const Customer360Drawer: React.FC<Customer360DrawerProps> = ({
                   {customer.status === 'ACTIVE' ? 'Block Customer' : 'Unblock Customer'}
                 </Button>
               )}
-              <Button variant="secondary" size="sm" onClick={onClose}>
-                Close
-              </Button>
             </div>
           </div>
         }

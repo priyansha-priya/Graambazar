@@ -10,6 +10,7 @@ function withDefaults(p: UniversalProductRecord): UniversalProductRecord {
     sku: p.sku ?? '',
     moderationStatus: p.moderationStatus ?? 'APPROVED',
     isActive: p.isActive ?? true,
+    images: p.images ?? [],
     variants: (p.variants ?? []).map((v) => ({ ...v, sku: v.sku ?? '' })),
   };
 }

@@ -167,9 +167,6 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
         />
 
         <div className="flex justify-end gap-2 pt-3 border-t border-line">
-          <Button variant="secondary" size="sm" type="button" onClick={onClose}>
-            Cancel
-          </Button>
           <Button
             variant="primary"
             size="sm"
@@ -223,9 +220,6 @@ export const MarkProcessingModal: React.FC<MarkProcessingModalProps> = ({
       size="sm"
       footer={
         <>
-          <Button variant="secondary" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
           <Button
             variant="primary"
             size="sm"
@@ -349,9 +343,6 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
       size="md"
       footer={
         <>
-          <Button variant="secondary" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
           <Button
             variant={isReject ? 'destructive' : 'primary'}
             size="sm"

@@ -270,9 +270,6 @@ export const SellerGovernanceModal: React.FC<SellerGovernanceModalProps> = ({
         </div>
 
         <div className="flex justify-end gap-2 pt-3 border-t border-line">
-          <Button variant="secondary" size="sm" type="button" onClick={onClose}>
-            Cancel
-          </Button>
           <Button variant={cfg.buttonVariant} size="sm" type="submit">
             {cfg.confirmLabel}
           </Button>
@@ -342,9 +339,6 @@ export const DocumentReviewModal: React.FC<DocumentReviewModalProps> = ({
       size="md"
       footer={
         <>
-          <Button variant="secondary" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
           <Button
             variant={isReject ? 'destructive' : 'primary'}
             size="sm"
@@ -633,9 +627,6 @@ export const SellerKycDocPreviewModal: React.FC<SellerKycDocPreviewModalProps> =
               </>
             )}
           </div>
-          <Button variant="secondary" size="sm" onClick={onClose}>
-            Close
-          </Button>
         </div>
       </div>
     </div>

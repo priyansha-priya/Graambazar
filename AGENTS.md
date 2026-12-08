@@ -296,6 +296,16 @@ town or village. This repo is the React app; the API lives in the separate `back
       `https://tazgo.vercel.app/...` URL (share apps ignore relative ones; change it if the domain changes);
       `BrandGlyph.Storefront` is the section fallback. Saffron outlined wordmark and large tagline lockups
       are in `brandAssets.ts` only (not on a screen yet).
+- [x] **Shop product photos** (backend `product_images`, up to 5 per product, first = cover): Partner
+      edit / add dialogs show `seller/catalog/ProductPhotos.tsx` (add, remove, make cover; saves at once and
+      stays live on approved products). Upload with `components/ui/FileUpload.tsx` (common picker: shrink,
+      progress bar, Cancel, Retry; `lib/uploadWithProgress.ts` uses XHR for progress) after
+      `lib/shrinkImage.ts` (1200 px WebP, JPEG fallback). APIs: `GET|POST /api/seller/:code/products/:id/images`
+      (raw image body, 2 MB), `PATCH .../images/order` `{ imageIds }`, `DELETE .../images/:imageId`; admin
+      `DELETE /api/admin/products/:id/images/:imageId`. Product lists carry `images[]` with `uploadedBy`
+      `{ name, role: PARTNER|ADMIN }`; admins see it in `admin/components/AdminProductPhotos.tsx` (moderation
+      modal and edit drawer). Customers get the shop photos, else the catalog photos (`imageUrls` /
+      `imageUrl` are already resolved by the server); the quick item sheet swipes them (`ui/PhotoGallery.tsx`)
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt

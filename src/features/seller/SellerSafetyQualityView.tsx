@@ -1315,9 +1315,6 @@ const SafetyBody: React.FC<{ seller: Seller }> = ({ seller: activeSeller }) => {
         size="lg"
         footer={
           <div className="flex items-center justify-end gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setIsCertificateOpen(false)}>
-              Close
-            </Button>
             <Button
               variant="primary"
               size="sm"

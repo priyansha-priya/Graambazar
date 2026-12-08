@@ -350,7 +350,6 @@ export const AdminOffersView: React.FC = () => {
         size="lg"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
             <Button variant="primary" onClick={handleSave} isLoading={saving}>Save Coupon</Button>
           </>
         }

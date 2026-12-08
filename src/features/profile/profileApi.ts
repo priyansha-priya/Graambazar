@@ -2,6 +2,7 @@
  * Profile settings API. Name, email, mobile and password changes go through Better Auth
  * (authClient); the backend's /api/profile adds the summary, a first password and the photo.
  */
+import { shrinkImage } from '../../lib/shrinkImage';
 import { authClient, authErrorMessage } from '../../lib/authClient';
 
 export interface ProfileSummary {
@@ -77,33 +78,9 @@ export async function setFirstPassword(newPassword: string): Promise<void> {
 
 const AVATAR_SIDE = 512;
 
-/**
- * Shrinks a picked photo in the browser (longest side 512 px, WebP or JPEG) so uploads stay
- * small on mobile data. The server stores a 256 × 256 crop.
- */
-export async function shrinkPhoto(file: File): Promise<Blob> {
-  if (!file.type.startsWith('image/')) throw new Error('Please choose a photo (JPEG, PNG or WebP).');
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file);
-  } catch {
-    throw new Error('This photo could not be opened. Please choose a JPEG, PNG or WebP photo.');
-  }
-  const scale = Math.min(1, AVATAR_SIDE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  const context = canvas.getContext('2d');
-  if (!context) throw new Error('This photo could not be prepared.');
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const toBlob = (type: string) =>
-    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.85));
-  // Browsers without WebP encoding return a PNG instead; use JPEG then.
-  const webp = await toBlob('image/webp');
-  const blob = webp && webp.type === 'image/webp' ? webp : await toBlob('image/jpeg');
-  if (!blob) throw new Error('This photo could not be prepared.');
-  return blob;
+/** Shrinks a picked profile photo in the browser (longest side 512 px); the server stores a 256 × 256 crop. */
+export function shrinkPhoto(file: File): Promise<Blob> {
+  return shrinkImage(file, AVATAR_SIDE, 0.85);
 }
 
 export async function uploadPhoto(photo: Blob): Promise<string> {

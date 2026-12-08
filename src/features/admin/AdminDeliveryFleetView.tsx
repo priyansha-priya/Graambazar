@@ -354,9 +354,6 @@ export const AdminDeliveryFleetView: React.FC = () => {
             </p>
           )}
           <div className="flex justify-end gap-2 pt-2 border-t border-line">
-            <Button variant="secondary" size="sm" type="button" onClick={() => setModalOpen(false)} disabled={saving}>
-              Cancel
-            </Button>
             <Button variant="primary" size="sm" type="submit" isLoading={saving}>
               {editing ? 'Update Partner' : 'Register Partner'}
             </Button>

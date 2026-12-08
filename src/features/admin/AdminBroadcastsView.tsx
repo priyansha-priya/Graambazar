@@ -317,9 +317,6 @@ export const AdminBroadcastsView: React.FC = () => {
             )}
           </div>
           <div className="flex justify-end gap-2 pt-2 border-t border-line">
-            <Button variant="secondary" size="sm" type="button" onClick={() => setComposeOpen(false)}>
-              Cancel
-            </Button>
             <Button variant="primary" size="sm" type="submit" disabled={sending || !pincodeValid} leftIcon={<Send className="w-3.5 h-3.5" />}>
               {willPush ? 'Send broadcast' : form.status === 'SCHEDULED' ? 'Save scheduled' : 'Save broadcast'}
             </Button>

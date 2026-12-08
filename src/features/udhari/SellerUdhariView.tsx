@@ -478,9 +478,6 @@ export const SellerUdhariView: React.FC = () => {
         subtitle={`Shop: ${activeSeller.publicName}`}
         footer={
           <>
-            <Button variant="secondary" size="md" onClick={() => setIsRepaymentDrawerOpen(false)}>
-              Cancel
-            </Button>
             <Button variant="primary" size="md" onClick={handlePostRepayment}>
               Post Repayment & Update Ledger
             </Button>
@@ -566,9 +563,6 @@ export const SellerUdhariView: React.FC = () => {
           description={`Customer phone: +91 ${editingProfile.customerPhone}`}
           footer={
             <>
-              <Button variant="secondary" size="md" onClick={() => setEditingProfile(null)}>
-                Cancel
-              </Button>
               <Button variant="primary" size="md" onClick={handleSaveCreditLimit}>
                 Save Credit Limit
               </Button>
