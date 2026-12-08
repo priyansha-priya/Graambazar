@@ -153,6 +153,8 @@ town or village. This repo is the React app; the API lives in the separate `back
   and the Notifications row in Profile (hidden while off; iPhone needs Add to Home Screen, so there is a
   `manifest.webmanifest`). Sign-in re-registers an allowed browser (`syncPushToken`), sign-out removes it
   first. A push while Tazgo is open is a toast with View and refreshes the seller / customer order queries.
+  Profile → Notifications has a per-device language (English / हिंदी, `tazgo.pushLanguage`, default from the
+  browser language) sent with the token. The customer order page lists `refunds` (in progress / done / not done).
 - Public catalog and orders: `src/routes/publicCatalogRoutes.ts` and `orderRoutes.ts` in the backend.
 - Village endpoints were removed from the backend. Locations are now address + pincode + optional lat/lng.
 
@@ -216,9 +218,10 @@ town or village. This repo is the React app; the API lives in the separate `back
       server's ids and audit; finance screens say city, offers target a pincode). B2: masters,
       banners, broadcasts, customers, support and reviews now use the adopted server shapes, and
       admin location labels use city / pincode wording. Safety remains pending the server-authoritative
-      grading work; targeted broadcasts are blocked by a backend enum/schema mismatch. Broadcast APIs
-      currently save announcement records only; actual SMS, WhatsApp or push delivery needs a separate
-      provider integration later.
+      grading work. Broadcasts: "Send now" on App push / All channels sends a real push (FCM) to all
+      customers, all Partners, or customers / Partners in a pincode (AREA_* + `targetPincode`), after
+      a confirm; reach / delivered counts reload a few seconds later. Scheduled broadcasts are saved
+      only (no scheduler yet) and WhatsApp / SMS have no provider yet.
 - [x] **Profile & settings**: account menu item and page (photo, name, mobile, email, password), no
       role label for guests, mobile + password sign-in, forgot password by mobile OTP or email link
 - [x] **URL routing**: `react-router-dom` (`BrowserRouter` in `main.tsx`); every portal,
@@ -294,7 +297,7 @@ town or village. This repo is the React app; the API lives in the separate `back
 
 ### Phase 6 backend shape changes to adopt
 
-- **Adopted for engagement:** `GET /api/admin/customers` keeps `villageId` / `villageName` but returns pincode / city; banners and broadcasts keep `targetVillage` but return pincode, city, or state. Engagement record UUIDs and server-confirmed writes are consumed by `useAdminCustomers` / `useEngagement` and the customer, banner, broadcast, support and review views. Broadcast audience targeting still needs backend enum/schema alignment before it can be used.
+- **Adopted for engagement:** `GET /api/admin/customers` keeps `villageId` / `villageName` but returns pincode / city; banners and broadcasts keep `targetVillage` but return pincode, city, or state. Engagement record UUIDs and server-confirmed writes are consumed by `useAdminCustomers` / `useEngagement` and the customer, banner, broadcast, support and review views. Broadcast audiences are ALL_CUSTOMERS / ALL_SELLERS / AREA_CUSTOMERS / AREA_SELLERS; an AREA_* audience sends `targetPincode` (6 digits).
 - Safety profile keys continue to accept legacy seller aliases such as `seller_gupta_kirana`; `sellerId` matches the requested alias or actual slug. Admin inspection outcome `WARNING` maps to schema value `WARNING_ISSUED` and back to `WARNING` in the response. `GET /api/safety/sellers/:sellerCode/assessment` provides the track, checklist and answer-key-free exam questions. Checklist submissions send only checked IDs and notes; exam submissions send answers and elapsed seconds, with scores and certificate issuance returned by the server. The exam response includes server-derived review details. Consumers: `src/contexts/SafetyContext.tsx`, `src/features/seller/SellerSafetyQualityView.tsx` and `src/features/admin/AdminSafetyQualityView.tsx`.
 
 ### Seller portal & guard backend shape changes to adopt
