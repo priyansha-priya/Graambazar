@@ -84,7 +84,7 @@
   --color-alabaster: #F8F9FA;
 
   --font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  --font-display: Montserrat, Inter, system-ui, sans-serif;
 }
 
 /* ---------- Light scheme (the default) ---------- */

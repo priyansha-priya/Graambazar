@@ -106,7 +106,7 @@ so `App.tsx` forces light while one of them is open (`setLightOnly`).
 ## 2. Typography Hierarchy
 
 - **Body and UI**: `Inter` (`font-sans`, the default).
-- **Headings and brand display**: `Plus Jakarta Sans` (`font-display`). `h1`–`h3` use it automatically.
+- **Headings and brand display**: `Montserrat` 700–900 (`font-display`). `h1` uses it automatically; `h2`/`h3` (card, modal, sidebar titles) use Inter. Labels, nav, badges: Inter 500–600.
 - **Numbers**: `tabular-nums` is on for the whole app so ₹ prices, ETAs, timers and counts don't jump.
 - **Monospace (Order IDs, UTRs)**: `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`
 
