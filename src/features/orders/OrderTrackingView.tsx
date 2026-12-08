@@ -19,9 +19,9 @@ const DELIVERED_SEEN_KEY = 'tazgo_delivered_seen';
 /**
  * True once, when an order the customer is watching turns delivered on this page (not when an
  * already delivered order is opened). Remembered per order on this device, so a reload or a later
- * visit does not celebrate again.
+ * visit does not celebrate again. When it ends, this order page stays open.
  */
-function useDeliveredMoment(order: CustomerOrder | undefined): boolean {
+function useDeliveredMoment(order: CustomerOrder | undefined): [boolean, () => void] {
   const firstStatus = useRef<string | null>(null);
   const [show, setShow] = useState(false);
   useEffect(() => {
@@ -38,7 +38,7 @@ function useDeliveredMoment(order: CustomerOrder | undefined): boolean {
     localStorage.setItem(DELIVERED_SEEN_KEY, JSON.stringify([...seen, order.orderNumber].slice(-50)));
     setShow(true);
   }, [order]);
-  return show;
+  return [show, () => setShow(false)];
 }
 
 export interface OrderTrackingViewProps {
@@ -55,7 +55,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({ orderKey, 
   // An active order refreshes every 20 s while this page is open.
   const { findOrder, loading, error, refresh } = useCustomerOrders({ trackOrderKey: orderKey });
   const order = findOrder(orderKey);
-  const celebrating = useDeliveredMoment(order);
+  const [celebrating, endCelebration] = useDeliveredMoment(order);
 
   const back = <BackLink onClick={onBackToOrders}>My orders</BackLink>;
 
@@ -105,9 +105,9 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({ orderKey, 
               Your order from <span className="font-semibold text-ink">{order.sellerName}</span> is here. Enjoy!
             </>
           }
-          countdownLabel="Opening your orders…"
-          actionLabel="My orders"
-          onDone={onBackToOrders}
+          countdownLabel="Showing your order…"
+          actionLabel="View order"
+          onDone={endCelebration}
         />
       )}
       {back}
