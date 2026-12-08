@@ -31,6 +31,7 @@ import { formatINR } from '../../utils/currency';
 import { exportToCsv } from '../../utils/exportCsv';
 import { Customer360Drawer } from './components/customers/Customer360Drawer';
 import { getCustomerInitials } from './components/customers/customer360Helpers';
+import { TopNotice } from '../../components/feedback/TopNotice';
 
 const PAGE_SIZE = 25;
 
@@ -59,7 +60,6 @@ export const AdminCustomersView: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3200);
   };
 
   const selectedCustomer = useMemo(
@@ -204,15 +204,7 @@ export const AdminCustomersView: React.FC = () => {
         }
       />
 
-      {toastMsg && (
-        <div
-          role="status"
-          className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-xs font-semibold flex items-center gap-2"
-        >
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{toastMsg}</span>
-        </div>
-      )}
+      {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} />}
 
       {/* Figure tiles double as filters (laptop; phones search first) */}
       <div className="hidden md:grid grid-cols-3 gap-4">

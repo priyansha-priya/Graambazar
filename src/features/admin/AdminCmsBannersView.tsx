@@ -25,6 +25,7 @@ import { EmptyState } from '../../components/feedback/EmptyState';
 import { VerticalBadge } from './components/VerticalBadge';
 import { brandScales } from '../../config/theme';
 import { PageHeader } from '../../components/layout/PageHeader';
+import { TopNotice } from '../../components/feedback/TopNotice';
 
 /** Banner fill when none is chosen: brand Deep Indigo keeps white banner text at WCAG AA. */
 const DEFAULT_BANNER_COLOR: string = brandScales.indigo[950];
@@ -66,7 +67,6 @@ export const AdminCmsBannersView: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
   };
 
   const openBannerModal = (banner?: CmsBannerRecord) => {
@@ -168,12 +168,7 @@ export const AdminCmsBannersView: React.FC = () => {
         }
       />
 
-      {toastMsg && (
-        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{toastMsg}</span>
-        </div>
-      )}
+      {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} />}
 
       <Tabs
         activeTab={activeTab}

@@ -296,46 +296,57 @@ h1,
   background-color: var(--tz-scrollbar-hover);
 }
 
-/* Order placed: the badge pops in, its check draws, one ring spreads out, the text follows.
-   The bar shows the time left before the order page opens (linear: it is a clock). */
-@keyframes orderSuccessPop {
-  from { opacity: 0; transform: scale(0.8); }
-  to { opacity: 1; transform: scale(1); }
+/* Celebration screen (order placed / delivered): the badge pops in with a small overshoot, its
+   check draws, confetti (JS) and one ring spread out, then title, message and bar rise in, 60 ms
+   apart (delays inline). The bar is a clock, so linear. It leaves with a short fade. */
+@keyframes celebratePop {
+  0% { opacity: 0; transform: scale(0.8); }
+  60% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
 }
-@keyframes orderSuccessDraw {
+@keyframes celebrateDraw {
   from { stroke-dashoffset: 48; }
   to { stroke-dashoffset: 0; }
 }
-@keyframes orderSuccessRing {
+@keyframes celebrateRing {
   from { opacity: 0.5; transform: scale(1); }
   to { opacity: 0; transform: scale(1.8); }
 }
-@keyframes orderSuccessRise {
+@keyframes celebrateRise {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@keyframes orderSuccessProgress {
+@keyframes celebrateProgress {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
 }
-.order-success-badge {
-  animation: orderSuccessPop 420ms var(--tz-ease-out) both;
+@keyframes fadeOut {
+  to { opacity: 0; }
 }
-.order-success-check {
+@keyframes celebrateLeave {
+  to { opacity: 0; transform: scale(0.98); }
+}
+.celebrate-badge {
+  animation: celebratePop 460ms var(--tz-ease-out) both;
+}
+.celebrate-check {
   stroke-dasharray: 48;
-  animation: orderSuccessDraw 360ms var(--tz-ease-out) 260ms both;
+  animation: celebrateDraw 360ms var(--tz-ease-out) 260ms both;
 }
-.order-success-ring {
+.celebrate-ring {
   opacity: 0;
-  animation: orderSuccessRing 900ms var(--tz-ease-out) 420ms both;
+  animation: celebrateRing 900ms var(--tz-ease-out) 420ms both;
 }
-.order-success-text {
-  animation: orderSuccessRise 360ms var(--tz-ease-out) 360ms both;
+.celebrate-rise {
+  animation: celebrateRise 360ms var(--tz-ease-out) both;
 }
-.order-success-progress {
-  animation-name: orderSuccessProgress;
+.celebrate-progress {
+  animation-name: celebrateProgress;
   animation-timing-function: linear;
   animation-fill-mode: both;
+}
+.celebrate-leave {
+  animation: celebrateLeave 200ms var(--tz-ease-out) both;
 }
 
 /* Quantity steppers: the new number drops in a little, so a tap visibly counted. */
@@ -350,13 +361,15 @@ h1,
 
 @media (prefers-reduced-motion: reduce) {
   .qty-tick,
-  .order-success-badge,
-  .order-success-check,
-  .order-success-ring,
-  .order-success-text {
+  .celebrate-badge,
+  .celebrate-check,
+  .celebrate-ring {
     animation: none;
   }
-  .order-success-check { stroke-dashoffset: 0; }
+  .celebrate-check { stroke-dashoffset: 0; }
+  /* Text and bar still fade in (no rise); leaving is a plain fade. */
+  .celebrate-rise { animation-name: fadeIn; }
+  .celebrate-leave { animation: fadeOut 200ms linear both; }
   /* The toast still appears, with a short fade and no drop. */
   .toast-in { animation: fadeIn 150ms linear both; }
 

@@ -15,6 +15,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { PageHeader } from '../../components/layout/PageHeader';
+import { TopNotice } from '../../components/feedback/TopNotice';
 
 /** Same rule as the backend: six digits, not starting with 0. */
 const PINCODE = /^[1-9][0-9]{5}$/;
@@ -78,7 +79,6 @@ export const AdminSellerCoverageView: React.FC = () => {
 
   const showToast = (message: string) => {
     setToast(message);
-    setTimeout(() => setToast(null), 3500);
   };
 
   const refresh = async () => {
@@ -171,11 +171,7 @@ export const AdminSellerCoverageView: React.FC = () => {
         }
       />
 
-      {toast && (
-        <div role="status" className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold">
-          {toast}
-        </div>
-      )}
+      {toast && <TopNotice message={toast} onDone={() => setToast(null)} />}
 
       {/* Pincode check */}
       <form
