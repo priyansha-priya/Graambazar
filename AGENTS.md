@@ -153,6 +153,8 @@ town or village. This repo is the React app; the API lives in the separate `back
   and the Notifications row in Profile (hidden while off; iPhone needs Add to Home Screen, so there is a
   `manifest.webmanifest`). Sign-in re-registers an allowed browser (`syncPushToken`), sign-out removes it
   first. A push while Tazgo is open is a toast with View and refreshes the seller / customer order queries.
+  Profile → Notifications has a per-device language (English / हिंदी, `tazgo.pushLanguage`, default from the
+  browser language) sent with the token. The customer order page lists `refunds` (in progress / done / not done).
 - Public catalog and orders: `src/routes/publicCatalogRoutes.ts` and `orderRoutes.ts` in the backend.
 - Village endpoints were removed from the backend. Locations are now address + pincode + optional lat/lng.
 

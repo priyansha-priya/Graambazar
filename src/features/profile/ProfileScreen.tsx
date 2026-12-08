@@ -704,7 +704,7 @@ const PUSH_TEXT: Record<'install' | 'unsupported' | 'blocked' | 'ask' | 'on' | '
 
 /** Push notifications for this browser (orders, Partner alerts). Hidden when push isn't set up. */
 const NotificationsSection: React.FC = () => {
-  const { state, busy, error, turnOn, turnOff } = usePush();
+  const { state, busy, error, turnOn, turnOff, language, setLanguage } = usePush();
   if (state === 'off') return null;
   const canToggle = state === 'ask' || state === 'on' || state === 'paused';
   return (
@@ -722,6 +722,25 @@ const NotificationsSection: React.FC = () => {
           </Button>
         )}
       </div>
+      {(state === 'on' || state === 'ask') && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="text-sm text-ink" id="push-language-label">Notification language</span>
+          <div className="flex gap-2" role="group" aria-labelledby="push-language-label">
+            {([['en', 'English'], ['hi', 'हिंदी']] as const).map(([value, label]) => (
+              <Button
+                key={value}
+                size="sm"
+                variant={language === value ? 'primary' : 'secondary'}
+                aria-pressed={language === value}
+                disabled={busy}
+                onClick={() => { if (language !== value) void setLanguage(value); }}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
       {error && <Notice tone="error">{error}</Notice>}
     </Section>
   );

@@ -9,7 +9,10 @@ import {
   needsHomeScreenInstall,
   notificationPermission,
   pushConfigured,
+  pushLanguage,
   pushTurnedOffByUser,
+  setPushLanguage,
+  type PushLanguage,
 } from '../../lib/push';
 
 /**
@@ -59,6 +62,7 @@ export function usePush() {
 
   const turnOn = useCallback(() => run(enablePush), [run]);
   const turnOff = useCallback(() => run(disablePush), [run]);
+  const setLanguage = useCallback((language: PushLanguage) => run(() => setPushLanguage(language)), [run]);
 
-  return { state, busy, error, turnOn, turnOff };
+  return { state, busy, error, turnOn, turnOff, language: pushLanguage(), setLanguage };
 }
