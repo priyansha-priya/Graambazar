@@ -8,6 +8,7 @@ import { cartLineKey, type CartVertical, type NewCartLine } from '../cart/cartTy
 import { ItemOptionsSheet, type ItemChoice } from './ItemOptionsSheet';
 import { isAbort } from './verticalApi';
 import { TickNumber } from '../../components/ui/TickNumber';
+import { TopNotice } from '../../components/feedback/TopNotice';
 
 const DIET_STYLES: Record<string, { label: string; color: string }> = {
   VEG: { label: 'Veg', color: '#16A34A' },
@@ -291,9 +292,7 @@ export const ShopMenuView: React.FC<{
 
       {picking && <ItemOptionsSheet item={picking} disabled={paused} onClose={() => setPicking(null)} onAdd={(choice) => add(picking, choice)} />}
       {notice && (
-        <p role="status" className="animate-fade-in fixed bottom-[calc(10.5rem+env(safe-area-inset-bottom))] md:bottom-24 left-4 right-4 z-40 mx-auto max-w-md rounded-xl bg-inverse p-3 text-center text-sm text-on-inverse shadow-lg">
-          {notice}
-        </p>
+        <TopNotice message={notice} />
       )}
     </section>
   );

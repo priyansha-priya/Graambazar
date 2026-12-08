@@ -17,6 +17,7 @@ import { formatPrice } from '../../utils/currency';
 import { DeliveryHeader } from '../verticals/DeliveryHeader';
 import { useLocation as useRouterLocation, useNavigate } from 'react-router-dom';
 import { homePath, quickCategoryPath, quickSearchPath, withItem, type HomePage, type ReturnState } from '../../routing/routes';
+import { TopNotice } from '../../components/feedback/TopNotice';
 
 interface QuickHomeResponse {
   serviceable: boolean;
@@ -334,7 +335,7 @@ export const QuickCommerceView: React.FC<{ vertical: CartVertical; page: HomePag
         {loading ? <ProductGridSkeleton count={10} label={search ? 'Searching…' : 'Loading products…'} /> : items.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{items.map(card)}</div> : search.trim().length >= 2 ? <p className="rounded-xl bg-card p-5 text-sm text-ink-muted">No results for “{search.trim()}”.</p> : <p className="rounded-xl bg-card p-5 text-sm text-ink-muted">No products found.</p>}
       </section>}
     </>}
-    {notice && <p role="status" className="animate-fade-in fixed bottom-[calc(10.5rem+env(safe-area-inset-bottom))] md:bottom-24 left-4 right-4 z-40 mx-auto max-w-lg rounded-xl bg-inverse p-3 text-center text-sm text-on-inverse shadow-lg">{notice}</p>}
+    {notice && <TopNotice message={notice} />}
     {openingItem && !detail && <Sheet onClose={closeItem} label={openingItem} className="p-5"><h2 className="text-lg font-bold">{openingItem}</h2><LoadingRegion label="Loading pack sizes…" className="mt-3 space-y-2"><Skeleton className="h-3.5 w-11/12 rounded-md"/><Skeleton className="h-3.5 w-3/4 rounded-md"/><Skeleton className="mt-3 h-3 w-28 rounded-md"/>{[0, 1].map((i) => <Skeleton key={i} className="h-[72px] w-full"/>)}</LoadingRegion></Sheet>}
     {detail && <Sheet onClose={closeItem} label={detail.item.name} className="max-h-[90dvh] overflow-y-auto overscroll-contain p-5"><div className="flex items-start justify-between gap-3"><h2 className="min-w-0 break-words text-lg font-bold">{detail.item.name}</h2><button type="button" aria-label="Close details" onClick={closeItem} className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full cursor-pointer hover:bg-surface-muted"><X className="h-5 w-5"/></button></div><PhotoGallery urls={detail.item.imageUrls} alt={detail.item.name} className="mx-auto mt-3 w-full max-w-xs"/>{detail.description && <p className="mt-2 text-sm text-ink-muted">{detail.description}</p>}<p className="mt-3 text-xs font-semibold uppercase text-ink-muted">Choose pack size</p><div className="mt-2 space-y-2">{detail.packSizes.map((pack) => <div key={pack.productId} className="flex items-center justify-between gap-3 rounded-xl border border-line p-3"><div className="min-w-0 flex-1"><p className="break-words font-medium">{pack.packSize}</p><p className="text-sm"><span className="font-bold">{formatPrice(pack.pricePaise)}</span>{pack.mrpPaise > pack.pricePaise && <span className="ml-1.5 text-xs text-ink-subtle line-through"><span className="sr-only">MRP </span>{formatPrice(pack.mrpPaise)}</span>}</p><QuickItemStockStatus item={pack}/></div><div className="-mt-2 w-32 shrink-0"><QuickQuantityControl item={pack} quantity={quantityOf(pack)} onAdd={() => add(pack)} onDecrease={() => changeQuantity(pack, -1)} onIncrease={() => changeQuantity(pack, 1)}/></div></div>)}</div></Sheet>}
   </div>;
