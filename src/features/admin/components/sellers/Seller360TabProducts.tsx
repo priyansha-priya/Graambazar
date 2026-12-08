@@ -432,12 +432,16 @@ export const Seller360TabProducts: React.FC<Seller360TabProductsProps> = ({
 
       {/* Reject Product Confirmation Modal */}
       <Modal
+        hideClose
         isOpen={Boolean(rejectingProduct)}
         onClose={() => setRejectingProduct(null)}
         title={`Reject Product: ${rejectingProduct?.name || ''}`}
         size="sm"
         footer={
           <>
+            <Button variant="secondary" size="sm" onClick={() => setRejectingProduct(null)}>
+              Cancel
+            </Button>
             <Button
               variant="destructive"
               size="sm"

@@ -91,6 +91,7 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
 
   return (
     <Modal
+      hideClose
       isOpen={isOpen}
       onClose={onClose}
       title="Confirm Partner Settlement & Record UTR"
@@ -167,6 +168,9 @@ export const SettlePayoutModal: React.FC<SettlePayoutModalProps> = ({
         />
 
         <div className="flex justify-end gap-2 pt-3 border-t border-line">
+          <Button variant="secondary" size="sm" type="button" onClick={onClose}>
+            Cancel
+          </Button>
           <Button
             variant="primary"
             size="sm"
@@ -213,6 +217,7 @@ export const MarkProcessingModal: React.FC<MarkProcessingModalProps> = ({
 
   return (
     <Modal
+      hideClose
       isOpen={isOpen}
       onClose={onClose}
       title="Move Batch to Processing?"
@@ -220,6 +225,9 @@ export const MarkProcessingModal: React.FC<MarkProcessingModalProps> = ({
       size="sm"
       footer={
         <>
+          <Button variant="secondary" size="sm" onClick={onClose}>
+            Cancel
+          </Button>
           <Button
             variant="primary"
             size="sm"
@@ -336,6 +344,7 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
 
   return (
     <Modal
+      hideClose
       isOpen={isOpen}
       onClose={onClose}
       title={isReject ? 'Reject Refund Request' : 'Approve & Complete Refund'}
@@ -343,6 +352,9 @@ export const RefundDecisionModal: React.FC<RefundDecisionModalProps> = ({
       size="md"
       footer={
         <>
+          <Button variant="secondary" size="sm" onClick={onClose}>
+            Cancel
+          </Button>
           <Button
             variant={isReject ? 'destructive' : 'primary'}
             size="sm"

@@ -21,6 +21,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onCancel}
+      hideClose
       title="Sign out of Tazgo?"
       description="You can sign back in anytime with your mobile number or email."
       size="sm"

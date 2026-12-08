@@ -459,6 +459,7 @@ export const AdminCustomersView: React.FC = () => {
 
       {/* Preserved Block / Unblock Modal */}
       <Modal
+        hideClose
         isOpen={Boolean(blockTarget)}
         onClose={() => setBlockTarget(null)}
         title={
@@ -498,6 +499,14 @@ export const AdminCustomersView: React.FC = () => {
               </div>
             )}
             <div className="flex justify-end gap-2 pt-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                type="button"
+                onClick={() => setBlockTarget(null)}
+              >
+                Cancel
+              </Button>
               <Button
                 variant={blockTarget.status === 'ACTIVE' ? 'destructive' : 'primary'}
                 size="sm"
