@@ -238,6 +238,18 @@ const OrderItems: React.FC<{ order: CustomerOrder }> = ({ order }) => {
   );
 };
 
+type RefundStatus = NonNullable<CustomerOrder['refunds']>[number]['status'];
+const REFUND_TEXT: Record<RefundStatus, string> = {
+  IN_PROGRESS: 'in progress',
+  DONE: 'done',
+  NOT_DONE: 'not done, our team will contact you',
+};
+const REFUND_TONE: Record<RefundStatus, string> = {
+  IN_PROGRESS: 'bg-warning-soft text-warning-ink',
+  DONE: 'bg-success-soft text-success-ink',
+  NOT_DONE: 'bg-error-soft text-error-ink',
+};
+
 const OrderDetails: React.FC<{ order: CustomerOrder }> = ({ order }) => {
   const address = order.deliveryAddress;
   return (
@@ -272,6 +284,15 @@ const OrderDetails: React.FC<{ order: CustomerOrder }> = ({ order }) => {
           {order.cancellation.reason ? ` · “${order.cancellation.reason}”` : ''}
         </p>
       )}
+      {order.refunds?.map((refund, i) => (
+        <p
+          key={`${refund.updatedAt}-${i}`}
+          className={`rounded-xl p-3 ${REFUND_TONE[refund.status]}`}
+        >
+          <span className="font-semibold">Refund {formatINR(refund.amountPaise)}</span> · {REFUND_TEXT[refund.status]} ·{' '}
+          {formatOrderTime(refund.updatedAt)}
+        </p>
+      ))}
     </section>
   );
 };

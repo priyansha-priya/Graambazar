@@ -16,7 +16,12 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const path = (event.notification.data && event.notification.data.url) || '/';
   // Only pages of this site: never open another origin from a message.
-  const target = new URL(path.startsWith('/') ? path : '/', self.location.origin).href;
+  // (A check on the parsed origin: '//other.site' also starts with '/'.)
+  let target = self.location.origin + '/';
+  try {
+    const url = new URL(path, self.location.origin);
+    if (url.origin === self.location.origin) target = url.href;
+  } catch { /* keep the home page */ }
   event.waitUntil((async () => {
     const tabs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const tab = tabs.find((client) => new URL(client.url).origin === self.location.origin);

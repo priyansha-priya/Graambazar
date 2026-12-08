@@ -727,7 +727,9 @@ export interface BroadcastMessageRecord {
   title: string;
   message: string;
   channel: 'APP_PUSH' | 'WHATSAPP' | 'SMS' | 'ALL';
-  audience: 'ALL_CUSTOMERS' | 'ALL_SELLERS' | 'VILLAGE_CUSTOMERS' | 'VILLAGE_SELLERS';
+  audience: 'ALL_CUSTOMERS' | 'ALL_SELLERS' | 'AREA_CUSTOMERS' | 'AREA_SELLERS';
+  /** Sent with an AREA_* audience (6 digits); the server returns it as `targetVillage`. */
+  targetPincode?: string;
   targetVillage: string; // 'ALL' or village name
   priority: 'NORMAL' | 'FESTIVE' | 'URGENT_ALERT';
   estimatedReach: number;

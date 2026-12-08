@@ -33,6 +33,8 @@ export interface CustomerOrder {
   /** Food orders: the shop must accept before this time. */
   acceptDeadlineAt?: string;
   cancellation?: { cancelledBy: string; reason: string; cancelledAt: string; refundEligible: boolean };
+  /** Refunds on this order, newest first (older servers leave it out). */
+  refunds?: Array<{ amountPaise: number; status: 'IN_PROGRESS' | 'DONE' | 'NOT_DONE'; updatedAt: string }>;
   items: Array<{
     id: string;
     productId: string;

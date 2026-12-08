@@ -7,8 +7,8 @@
  * data-only messages { title, body, url, tag }; the worker shows them when no Tazgo tab is in
  * front, and an open tab gets them through `onForegroundPush` (shown as a toast).
  *
- * localStorage keeps only two non-secret flags: the user turned push off, and when the
- * "turn on" card was last dismissed. The token itself stays in Firebase's own storage.
+ * localStorage keeps only non-secret settings: the user turned push off, when the "turn on" card
+ * was last dismissed, and the notification language (en / hi). The token itself stays in Firebase's own storage.
  */
 import { apiSend } from './api';
 
@@ -36,6 +36,18 @@ export const pushConfigured = Boolean(
 const OFF_KEY = 'tazgo.pushOff';
 const DISMISSED_KEY = 'tazgo.pushPromptDismissedAt';
 const DISMISS_DAYS = 30;
+const LANGUAGE_KEY = 'tazgo.pushLanguage';
+
+export type PushLanguage = 'en' | 'hi';
+
+/** This device's notification language: the saved choice, else Hindi for a Hindi browser. */
+export function pushLanguage(): PushLanguage {
+  try {
+    const saved = localStorage.getItem(LANGUAGE_KEY);
+    if (saved === 'en' || saved === 'hi') return saved;
+  } catch { /* private mode: fall back to the browser language */ }
+  return typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('hi') ? 'hi' : 'en';
+}
 
 /** The browser can do web push at all (secure page, service worker, Push API, notifications). */
 export function browserSupportsPush(): boolean {
@@ -123,19 +135,21 @@ export async function enablePush(): Promise<NotificationPermission> {
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') return permission;
   const token = await currentToken();
-  await apiSend('/api/push/tokens', 'POST', { token }, 'Unable to turn on notifications right now.');
+  await apiSend('/api/push/tokens', 'POST', { token, language: pushLanguage() }, 'Unable to turn on notifications right now.');
   setTurnedOff(false);
   return permission;
 }
 
 /** Turns push off for this browser (Profile switch): the server forgets the token, Firebase deletes it. */
 export async function disablePush(): Promise<void> {
+  if (notificationPermission() === 'granted') {
+    const { fm, messaging } = await loadMessaging();
+    const token = await currentToken();
+    // Marked off only once the server forgot the token, so a failed call can be tried again.
+    await apiSend('/api/push/tokens', 'DELETE', { token }, 'Unable to turn off notifications right now.');
+    await fm.deleteToken(messaging).catch(() => undefined);
+  }
   setTurnedOff(true);
-  if (notificationPermission() !== 'granted') return;
-  const { fm, messaging } = await loadMessaging();
-  const token = await currentToken();
-  await apiSend('/api/push/tokens', 'DELETE', { token }, 'Unable to turn off notifications right now.');
-  await fm.deleteToken(messaging).catch(() => undefined);
 }
 
 /**
@@ -146,19 +160,34 @@ export async function syncPushToken(): Promise<void> {
   if (!pushConfigured || pushTurnedOffByUser() || notificationPermission() !== 'granted') return;
   try {
     const token = await currentToken();
-    await apiSend('/api/push/tokens', 'POST', { token });
+    await apiSend('/api/push/tokens', 'POST', { token, language: pushLanguage() });
   } catch { /* the next sign-in tries again */ }
+}
+
+/**
+ * Profile: the language this device's notifications come in. Saved here, and sent with the token
+ * when notifications are on (an error leaves the old choice in place).
+ */
+export async function setPushLanguage(language: PushLanguage): Promise<void> {
+  if (pushConfigured && !pushTurnedOffByUser() && notificationPermission() === 'granted') {
+    const token = await currentToken();
+    await apiSend('/api/push/tokens', 'POST', { token, language }, 'Unable to change the language right now.');
+  }
+  try { localStorage.setItem(LANGUAGE_KEY, language); } catch { /* private mode: this visit only */ }
 }
 
 /** Before sign-out: this browser stops getting the account's pushes. Best effort, at most 2 s. */
 export async function forgetPushTokenOnSignOut(): Promise<void> {
-  if (!pushConfigured || notificationPermission() !== 'granted' || !ready) return;
+  if (!pushConfigured || pushTurnedOffByUser() || notificationPermission() !== 'granted' || !ready) return;
   const work = (async () => {
     const token = await currentToken();
     await apiSend('/api/push/tokens', 'DELETE', { token });
   })().catch(() => undefined);
   await Promise.race([work, new Promise((resolve) => setTimeout(resolve, 2000))]);
 }
+
+/** A page path of this site, else '/'. '//other.site' and '/\other.site' are other origins. */
+export const sameSitePath = (url: string | undefined) => (url && /^\/(?![/\\])/.test(url) ? url : '/');
 
 /** Messages that arrive while a Tazgo tab is in front. Returns an unsubscribe function. */
 export function onForegroundPush(handler: (payload: PushPayload) => void): () => void {
@@ -170,7 +199,7 @@ export function onForegroundPush(handler: (payload: PushPayload) => void): () =>
       unsubscribe = fm.onMessage(messaging, (message) => {
         const data = message.data ?? {};
         if (!data.title) return;
-        handler({ title: data.title, body: data.body ?? '', url: data.url?.startsWith('/') ? data.url : '/', tag: data.tag ?? '' });
+        handler({ title: data.title, body: data.body ?? '', url: sameSitePath(data.url), tag: data.tag ?? '' });
       });
     })
     .catch(() => undefined);
