@@ -53,6 +53,7 @@ export function usePauseStore() {
       onConfirm={() => void run(true)}
       title="Pause your store?"
       message="Customers can't order from your store until you resume it. Orders you already have stay in Live Orders."
+      cancelText="Keep open"
       confirmText="Pause store"
       isDestructive
       isLoading={pausing}

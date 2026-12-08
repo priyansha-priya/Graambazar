@@ -186,7 +186,7 @@ export const SellerAnalyticsView: React.FC = () => {
   if (storesLoading && !store) {
     return (
       <div className="flex justify-center py-16">
-        <TazgoLoader messages={['Loading your store…']} />
+        <TazgoLoader inline size={96} messages={['Loading your store…']} />
       </div>
     );
   }

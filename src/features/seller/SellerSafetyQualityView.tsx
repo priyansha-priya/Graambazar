@@ -62,7 +62,7 @@ export const SellerSafetyQualityView: React.FC = () => {
   if (!store || !currentSeller || currentSeller.id !== store.id) {
     return (
       <div className="flex justify-center py-16">
-        <TazgoLoader messages={['Loading your store…']} />
+        <TazgoLoader inline size={96} messages={['Loading your store…']} />
       </div>
     );
   }

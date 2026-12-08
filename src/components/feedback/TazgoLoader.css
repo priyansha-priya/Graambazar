@@ -129,6 +129,24 @@
   .tazgo-loader__progress-fill { width: 100%; }
 }
 
+/* Inline use (inside a page): no indigo panel; the icon and bar stay saffron, the message takes the
+   page's muted text colour. Fades in after 300 ms so a quick load shows no flash. */
+.tazgo-loader--inline {
+  min-height: min(50vh, 360px);
+  background: transparent;
+  opacity: 0;
+  animation: tz-screen-in 200ms ease-out 300ms forwards;
+}
+
+.tazgo-loader--inline .tazgo-loader__message {
+  color: var(--color-ink-muted);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tazgo-loader--inline { animation: none; opacity: 1; }
+}
+
 /* Full-screen use (app-wide waits). Fades in after 300 ms so a quick load shows no flash. */
 .tazgo-loader-screen {
   position: fixed;

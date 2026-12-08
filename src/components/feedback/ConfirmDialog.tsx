@@ -10,6 +10,7 @@ export interface ConfirmDialogProps {
   title: string;
   message: string;
   confirmText?: string;
+  cancelText?: string;
   isDestructive?: boolean;
   isLoading?: boolean;
   /** A failed confirm, shown inside the dialog (it stays open so the person can retry). */
@@ -23,6 +24,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   title,
   message,
   confirmText = 'Confirm',
+  cancelText = 'Cancel',
   isDestructive = false,
   isLoading = false,
   error,
@@ -33,8 +35,12 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       onClose={onClose}
       title={title}
       size="sm"
+      hideClose
       footer={
         <>
+          <Button variant="secondary" size="md" onClick={onClose} disabled={isLoading}>
+            {cancelText}
+          </Button>
           <Button
             variant={isDestructive ? 'destructive' : 'primary'}
             size="md"
