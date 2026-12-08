@@ -75,4 +75,5 @@ export const BrandGlyph = {
   Clothing: makeBrandGlyph(BRAND_ASSETS.sections.clothing, 'Clothing'),
   Furniture: makeBrandGlyph(BRAND_ASSETS.sections.furniture, 'Furniture'),
   AllSections: makeBrandGlyph(BRAND_ASSETS.sections.allSections, 'AllSections'),
+  Storefront: makeBrandGlyph(BRAND_ASSETS.sections.storefront, 'Storefront'),
 };
