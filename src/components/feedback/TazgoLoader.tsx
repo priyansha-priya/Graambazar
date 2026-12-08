@@ -3,8 +3,9 @@ import type { CSSProperties } from 'react';
 import './TazgoLoader.css';
 
 /**
- * The Tazgo animated loader (from the Tazgo loader kit). Only for app-wide blocking waits: the first
- * code load and the sign-in check. Screens and sections keep their skeletons (`Skeletons.tsx`).
+ * The Tazgo animated loader (from the Tazgo loader kit). On its indigo panel for app-wide blocking
+ * waits (the first code load and the sign-in check). Inside a page use `inline`: no panel, theme
+ * colours, so it sits on the page background at any width.
  */
 
 const DEFAULT_MESSAGES = [
@@ -20,6 +21,8 @@ export interface TazgoLoaderProps {
   messages?: string[];
   className?: string;
   showLabel?: boolean;
+  /** Inside a page: transparent background and theme text colour instead of the indigo panel. */
+  inline?: boolean;
 }
 
 export const TazgoLoader: React.FC<TazgoLoaderProps> = ({
@@ -28,6 +31,7 @@ export const TazgoLoader: React.FC<TazgoLoaderProps> = ({
   messages,
   className = '',
   showLabel = true,
+  inline = false,
 }) => {
   const statusMessages = useMemo(() => (messages?.length ? messages : DEFAULT_MESSAGES), [messages]);
   const [messageIndex, setMessageIndex] = useState(0);
@@ -47,7 +51,7 @@ export const TazgoLoader: React.FC<TazgoLoaderProps> = ({
 
   return (
     <div
-      className={`tazgo-loader ${className}`.trim()}
+      className={`tazgo-loader ${inline ? 'tazgo-loader--inline' : ''} ${className}`.replace(/\s+/g, ' ').trim()}
       style={style}
       role="status"
       aria-label={showLabel ? statusMessages[messageIndex] : 'Loading'}

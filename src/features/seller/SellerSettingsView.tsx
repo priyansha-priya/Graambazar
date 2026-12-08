@@ -184,7 +184,7 @@ export const SellerSettingsView: React.FC = () => {
   if (storesLoading && !store) {
     return (
       <div className="flex justify-center py-16">
-        <TazgoLoader messages={['Loading your store…']} />
+        <TazgoLoader inline size={96} messages={['Loading your store…']} />
       </div>
     );
   }
@@ -240,7 +240,7 @@ export const SellerSettingsView: React.FC = () => {
 
       {loading && !form && (
         <div className="flex justify-center py-16">
-          <TazgoLoader messages={['Loading store settings…']} />
+          <TazgoLoader inline size={96} messages={['Loading store settings…']} />
         </div>
       )}
 
