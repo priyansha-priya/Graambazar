@@ -285,6 +285,11 @@ town or village. This repo is the React app; the API lives in the separate `back
       account has no email), a "Receipt" link on delivered rows in My orders (the card is a stretched
       button, so the link is not nested in it) and "Download receipt" next to Print in the admin order
       drawer. The backend also emails it once on delivery when the account has an email
+- [x] **Brand assets v1.1**: files in `public/assets/brand/` (paths in `src/config/brandAssets.ts`, always
+      starting with `/`). `components/ui/BrandLogo.tsx`: `<BrandLogo />` wordmark (indigo in light, white in
+      dark; `tone="onDark"` for photo panels), `variant="mark"` app-icon tile, `BrandGlyph.*` section icons
+      via CSS mask (take the text colour). App icons swapped at the same `/icons/` paths, manifest "any" (not
+      maskable). Push badge and receipt PDF unchanged. Audit: `../plans/brand-assets-audit.md`.
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt

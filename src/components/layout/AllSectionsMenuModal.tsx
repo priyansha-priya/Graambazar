@@ -9,7 +9,6 @@ import { lockBodyScroll } from '../../utils/scrollLock';
 import {
   X,
   Search,
-  LayoutGrid,
   ShoppingCart,
   ClipboardList,
   Navigation,
@@ -64,6 +63,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import type { PublicVertical } from '../../types/verticals';
 import { fetchVerticals, isAbort } from '../../features/verticals/verticalApi';
 import { verticalIcon } from '../../features/verticals/VerticalTabs';
+import { BrandGlyph } from '../ui/BrandLogo';
 
 export type PortalRole = 'CUSTOMER' | 'SELLER' | 'ADMIN';
 export type CustomerViewType =
@@ -805,7 +805,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
         <div className="px-4 sm:px-6 py-4 border-b border-line bg-card flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-brand-soft text-brand-ink border border-brand/20 flex items-center justify-center shrink-0">
-              <LayoutGrid className="w-5 h-5" />
+              <BrandGlyph.AllSections className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <h2 className="text-base sm:text-lg font-bold text-ink leading-tight truncate">
