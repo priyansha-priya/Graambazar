@@ -722,7 +722,7 @@ const NotificationsSection: React.FC = () => {
           </Button>
         )}
       </div>
-      {(state === 'on' || state === 'ask') && (
+      {(state === 'on' || state === 'ask' || state === 'paused') && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-sm text-ink" id="push-language-label">Notification language</span>
           <div className="flex gap-2" role="group" aria-labelledby="push-language-label">
