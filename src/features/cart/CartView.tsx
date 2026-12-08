@@ -105,10 +105,9 @@ export const CartView: React.FC<CartViewProps> = ({
                       type="button"
                       onClick={() => removeLine(verticalId, line.key)}
                       aria-label={`Remove ${line.name}`}
-                      title="Remove"
-                      className="-ml-2.5 mt-0.5 flex h-11 w-11 items-center justify-center rounded-xl text-error cursor-pointer transition-[background-color,scale] duration-[var(--tz-dur-fast)] hover:bg-error-soft active:scale-90"
+                      className="-ml-2 mt-0.5 flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-xs font-semibold text-error cursor-pointer transition-[background-color,scale] duration-[var(--tz-dur-fast)] hover:bg-error-soft active:scale-95"
                     >
-                      <Trash2 className="h-[18px] w-[18px]" aria-hidden="true" />
+                      <Trash2 className="h-4 w-4" aria-hidden="true" /> Remove
                     </button>
                   </div>
                   <div className="flex w-32 shrink-0 flex-col items-end gap-2">
