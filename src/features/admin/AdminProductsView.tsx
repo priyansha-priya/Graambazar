@@ -43,6 +43,7 @@ import { Select } from '../../components/ui/Select';
 import { Pagination } from '../../components/data-display/Pagination';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { VerticalBadge } from './components/VerticalBadge';
+import { AdminProductPhotos } from './components/AdminProductPhotos';
 import { PageHeader } from '../../components/layout/PageHeader';
 
 type ProductTab = 'CATALOG' | 'MODERATION' | 'INVENTORY';
@@ -701,6 +702,10 @@ export const AdminProductsView: React.FC = () => {
             <div className="p-3 rounded-xl bg-error-soft text-error text-xs font-semibold">{formError}</div>
           )}
 
+          {editingProduct && (
+            <AdminProductPhotos key={editingProduct.id} productId={editingProduct.id} productName={editingProduct.name} images={editingProduct.images ?? []} />
+          )}
+
           {/* Core Identity */}
           <div className="space-y-4">
             <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted border-b border-line pb-1.5">
@@ -1068,6 +1073,8 @@ export const AdminProductsView: React.FC = () => {
               </p>
               <p className="text-ink-muted">Mode: {INVENTORY_MODE_LABELS[modModalProduct.inventoryMode]}</p>
             </div>
+
+            <AdminProductPhotos key={modModalProduct.id} productId={modModalProduct.id} productName={modModalProduct.name} images={modModalProduct.images ?? []} />
 
             <div>
               <label className="text-xs font-semibold uppercase tracking-wider text-ink block mb-1.5">

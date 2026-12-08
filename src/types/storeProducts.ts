@@ -1,3 +1,18 @@
+/** One of a shop product's own photos (up to 5, position 0 = cover). */
+export interface ProductImage {
+  id: string;
+  url: string;
+  position: number;
+  width?: number;
+  height?: number;
+  /** Who uploaded it; null for photos from before photo upload existed. */
+  uploadedBy: { name: string; role: 'PARTNER' | 'ADMIN' } | null;
+  createdAt: string;
+}
+
+/** Most photos a product can have (the server enforces it too). */
+export const MAX_PRODUCT_IMAGES = 5;
+
 /**
  * A store's own product, from `GET /api/seller/:sellerCode/products` (every approval state),
  * merged with the quick-commerce listing fields from `GET /api/seller/:sellerCode/catalog-listings`.
@@ -26,14 +41,21 @@ export interface StoreProduct {
   isActive: boolean;
   isAvailable: boolean;
   updatedAt: string;
+  /** The shop's own photos, cover first (empty when it has none). */
+  images: ProductImage[];
   /** Quick-commerce listing extras (present for catalog listings only). */
   listing?: {
     catalogItemId: string;
     packSizeLabel?: string;
+    /** The catalog's first photo: what customers see while the shop has no photos of its own. */
     imageUrl?: string;
     maxQtyPerOrder: number | null;
   };
 }
+
+/** The photo customers see first: the shop's cover, else the catalog photo, else none. */
+export const coverImageUrl = (p: Pick<StoreProduct, 'images' | 'listing'>): string | undefined =>
+  p.images?.[0]?.url ?? p.listing?.imageUrl;
 
 /** `GET /api/seller/:sellerCode/catalog-listings` item. */
 export interface CatalogListingRecord {

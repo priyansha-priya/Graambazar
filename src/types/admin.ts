@@ -1,3 +1,5 @@
+import type { ProductImage } from './storeProducts';
+
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -458,6 +460,8 @@ export interface UniversalProductRecord {
   isAvailable: boolean;
   createdAt: string;
   updatedAt: string;
+  /** The shop's own photos (first = cover), with who uploaded each. */
+  images?: ProductImage[];
 }
 
 export interface ServiceAreaRecord {
