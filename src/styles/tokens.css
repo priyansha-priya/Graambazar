@@ -66,6 +66,10 @@
   --color-saffron-500: #FFB703;
   --color-saffron-800: #8A5A00;
 
+  /* Brand pack v1.1 extras: Soft Cream and the brand Surface (bg-cream, bg-brand-surface). */
+  --color-cream: #FFF6E0;
+  --color-brand-surface: #F3F4FF;
+
   /* Turmeric Gold (promo, ratings). Text on it is charcoal; as text on white use accent-ink. */
   --color-turmeric-50: #FFF8E1;
   --color-turmeric-100: #FFEDB3;
@@ -207,6 +211,15 @@
 }
 
 /* ---------- Semantic Tailwind colours (bg-brand, text-ink, border-line, ...) ---------- */
+/* Brand names from the Tazgo brand pack, as aliases of the scales above (no new colours). */
+:root {
+  --tazgo-primary: var(--color-indigo-950);
+  --tazgo-secondary: var(--color-saffron-500);
+  --tazgo-cream: var(--color-cream);
+  --tazgo-surface: var(--color-brand-surface);
+  --tazgo-white: #FFFFFF;
+}
+
 @theme inline {
   --color-background: var(--tz-background);
   --color-page: var(--tz-background);

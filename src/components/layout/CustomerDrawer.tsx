@@ -23,6 +23,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Tz } from '../ui/TzIcon';
+import { BrandLogo } from '../ui/BrandLogo';
 import { PortalViewSwitch } from './PortalViewSwitch';
 import type { UserPortalRole } from '../../routing/routes';
 import { useTheme, type ColorSchemePreference } from '../../contexts/ThemeContext';
@@ -192,9 +193,7 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
         {/* Header */}
         <div className="p-4 bg-brand text-on-brand flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-on-brand/15 backdrop-blur-xs flex items-center justify-center font-black text-lg">
-              TZ
-            </div>
+            <BrandLogo variant="mark" size={40} alt="" />
             <div>
               <h3 className="font-extrabold text-base tracking-tight leading-none">
                 Tazgo

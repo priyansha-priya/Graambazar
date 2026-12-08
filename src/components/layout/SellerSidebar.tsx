@@ -7,13 +7,13 @@ import React, { useState } from 'react';
 import {
   UtensilsCrossed,
   SlidersHorizontal,
-  Store,
   Power,
   Volume2,
   VolumeX,
   BarChart3,
 } from 'lucide-react';
 import { Tz } from '../ui/TzIcon';
+import { BrandLogo } from '../ui/BrandLogo';
 import { PortalViewSwitch } from './PortalViewSwitch';
 import { PortalSidebarFrame, SidebarGroupLabel, SidebarItem } from './PortalSidebarFrame';
 import type { UserPortalRole } from '../../routing/routes';
@@ -165,9 +165,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
         onMobileClose={onMobileClose}
         header={({ collapsed }) => (
           <>
-            <div className="w-9 h-9 rounded-xl bg-brand text-on-brand flex items-center justify-center shrink-0">
-              <Store className="w-5 h-5" />
-            </div>
+            <BrandLogo variant="mark" size={36} alt="" />
             {!collapsed && (
               <div className="min-w-0 text-left">
                 <h2 className="font-bold text-ink text-sm truncate">{store ? store.name : 'No store yet'}</h2>

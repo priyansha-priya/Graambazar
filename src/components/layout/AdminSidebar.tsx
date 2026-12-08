@@ -10,7 +10,6 @@ import {
   Percent,
   Grid3X3,
   ChevronDown,
-  Building2,
   Sliders,
   Users,
   Database,
@@ -26,6 +25,7 @@ import {
   Receipt,
 } from 'lucide-react';
 import { Tz } from '../ui/TzIcon';
+import { BrandLogo } from '../ui/BrandLogo';
 import { PortalViewSwitch } from './PortalViewSwitch';
 import { PortalSidebarFrame, SidebarGroupLabel, SidebarItem } from './PortalSidebarFrame';
 import type { UserPortalRole } from '../../routing/routes';
@@ -376,9 +376,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       onMobileClose={onMobileClose}
       header={({ collapsed }) => (
         <>
-          <div className="w-9 h-9 rounded-xl bg-brand text-on-brand flex items-center justify-center shrink-0">
-            <Building2 className="w-5 h-5" />
-          </div>
+          <BrandLogo variant="mark" size={36} alt="" />
           {!collapsed && (
             <div className="min-w-0 text-left">
               <h2 className="font-bold text-ink text-sm truncate">Tazgo Admin</h2>
