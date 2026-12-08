@@ -8,6 +8,7 @@ import { cartLineKey, type CartVertical, type NewCartLine } from '../cart/cartTy
 import { ItemOptionsSheet, type ItemChoice } from './ItemOptionsSheet';
 import { isAbort } from './verticalApi';
 import { TickNumber } from '../../components/ui/TickNumber';
+import { TopNotice } from '../../components/feedback/TopNotice';
 
 const DIET_STYLES: Record<string, { label: string; color: string }> = {
   VEG: { label: 'Veg', color: '#16A34A' },
@@ -75,12 +76,6 @@ export const ShopMenuView: React.FC<{
       });
     return () => controller.abort();
   }, [shop.id, vertical.id, reloadKey]);
-
-  useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(''), 2500);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
 
   const cartVertical: CartVertical = useMemo(() => ({ id: vertical.id, name: vertical.name, kind: 'STORES' }), [vertical]);
   const cart = getCart(vertical.id);
@@ -208,8 +203,12 @@ export const ShopMenuView: React.FC<{
                 {section.items.map((item) => {
                   const simpleKey = cartLineKey({ productId: item.productId, optionItemIds: [] });
                   const simpleLine = cartFromThisShop?.lines.find((l) => l.key === simpleKey);
-                  const inCart = cartFromThisShop?.lines.filter((l) => l.productId === item.productId).reduce((s, l) => s + l.quantity, 0) ?? 0;
+                  const itemLines = cartFromThisShop?.lines.filter((l) => l.productId === item.productId) ?? [];
+                  const inCart = itemLines.reduce((s, l) => s + l.quantity, 0);
+                  // The stepper's minus takes one off the line added last; plus asks for options again.
+                  const lastLine = itemLines[itemLines.length - 1];
                   const choices = hasChoices(item);
+                  const stepperLine = choices ? lastLine : simpleLine;
                   const canBuy = item.inStock && !paused;
                   return (
                     <li key={item.productId} className={`flex items-start justify-between gap-3 p-4 ${item.inStock ? '' : 'opacity-70'}`}>
@@ -240,22 +239,24 @@ export const ShopMenuView: React.FC<{
                         <MenuItemImage src={item.imageUrl} />
                         {!item.inStock ? (
                           <span className="flex h-11 items-center justify-center rounded-xl border border-line text-xs font-bold text-ink-subtle">Out of stock</span>
-                        ) : !choices && simpleLine ? (
+                        ) : stepperLine ? (
                           <div className="flex h-11 items-center justify-between rounded-xl bg-brand text-on-brand">
                             <button
                               type="button"
                               aria-label={`Decrease ${item.name}`}
-                              onClick={() => setQuantity(vertical.id, simpleLine.key, simpleLine.quantity - simpleLine.rules.step)}
+                              onClick={() => setQuantity(vertical.id, stepperLine.key, stepperLine.quantity - stepperLine.rules.step)}
                               className="flex h-full w-10 items-center justify-center rounded-xl hover:bg-black/10 cursor-pointer"
                             >
                               <Minus className="h-4 w-4" />
                             </button>
-                            <span aria-live="polite" className="min-w-0 flex-1 text-center text-sm font-bold tabular-nums"><TickNumber value={simpleLine.quantity} /></span>
+                            <span aria-live="polite" className="min-w-0 flex-1 text-center text-sm font-bold tabular-nums"><TickNumber value={choices ? inCart : stepperLine.quantity} /></span>
                             <button
                               type="button"
-                              aria-label={`Increase ${item.name}`}
-                              disabled={simpleLine.rules.max !== undefined && simpleLine.quantity >= simpleLine.rules.max - 1e-9}
-                              onClick={() => setQuantity(vertical.id, simpleLine.key, simpleLine.quantity + simpleLine.rules.step)}
+                              aria-label={choices ? `Add another ${item.name}, choose options` : `Increase ${item.name}`}
+                              disabled={!choices && stepperLine.rules.max !== undefined && stepperLine.quantity >= stepperLine.rules.max - 1e-9}
+                              onClick={() =>
+                                choices ? setPicking(item) : setQuantity(vertical.id, stepperLine.key, stepperLine.quantity + stepperLine.rules.step)
+                              }
                               className="flex h-full w-10 items-center justify-center rounded-xl hover:bg-black/10 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               <Plus className="h-4 w-4" />
@@ -276,7 +277,7 @@ export const ShopMenuView: React.FC<{
                         )}
                         {choices && item.inStock && (
                           <span className="text-center text-xs font-medium text-ink-muted">
-                            {inCart > 0 ? <span className="font-semibold text-brand-ink">{inCart} in cart</span> : 'Customisable'}
+                            {inCart > 0 ? 'Customised' : 'Customisable'}
                           </span>
                         )}
                       </div>
@@ -291,9 +292,7 @@ export const ShopMenuView: React.FC<{
 
       {picking && <ItemOptionsSheet item={picking} disabled={paused} onClose={() => setPicking(null)} onAdd={(choice) => add(picking, choice)} />}
       {notice && (
-        <p role="status" className="animate-fade-in fixed bottom-[calc(10.5rem+env(safe-area-inset-bottom))] md:bottom-24 left-4 right-4 z-40 mx-auto max-w-md rounded-xl bg-inverse p-3 text-center text-sm text-on-inverse shadow-lg">
-          {notice}
-        </p>
+        <TopNotice message={notice} onDone={() => setNotice('')} />
       )}
     </section>
   );

@@ -1,6 +1,26 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation as useRouterLocation, useNavigate } from 'react-router-dom';
-import { Bike, Clock, Search, SlidersHorizontal, Star, Store, X } from 'lucide-react';
+import {
+  Bike,
+  Clock,
+  Cookie,
+  CookingPot,
+  Croissant,
+  Hotel,
+  Plug,
+  Search,
+  Shirt,
+  ShoppingBasket,
+  SlidersHorizontal,
+  Sofa,
+  Sprout,
+  Star,
+  Store,
+  UtensilsCrossed,
+  Wrench,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import { ShopListSkeleton } from '../../components/feedback/Skeletons';
 import { formatLocation, type LocationContextValue } from '../../contexts/LocationContext';
 import type { PublicShop, PublicVertical } from '../../types/verticals';
@@ -35,6 +55,22 @@ const BUSINESS_TYPE_LABELS: Record<string, string> = {
 };
 
 const businessTypeLabel = (type: string) => BUSINESS_TYPE_LABELS[type] ?? type;
+
+/** The shop tile shows what kind of shop it is (shops have no photo yet), else a plain store. */
+const BUSINESS_TYPE_ICONS: Record<string, LucideIcon> = {
+  RESTAURANT: UtensilsCrossed,
+  HOTEL: Hotel,
+  DHABA: CookingPot,
+  BAKERY: Croissant,
+  SNACKS: Cookie,
+  KIRANA: ShoppingBasket,
+  HARDWARE_STORE: Wrench,
+  ELECTRONICS_DEALER: Plug,
+  CLOTHING_STORE: Shirt,
+  FURNITURE_SHOP: Sofa,
+  AGRI_KENDRA: Sprout,
+};
+const businessTypeIcon = (type: string): LucideIcon => BUSINESS_TYPE_ICONS[type] ?? Store;
 const distanceLabel = (km: number | null | undefined) =>
   typeof km === 'number' ? `${km < 10 ? km.toFixed(1) : Math.round(km)} km` : null;
 
@@ -263,6 +299,7 @@ export const VerticalShopList: React.FC<VerticalShopListProps> = ({ vertical, sh
 
 const ShopCard: React.FC<{ shop: PublicShop; onOpen: () => void }> = ({ shop, onOpen }) => {
   const distance = distanceLabel(shop.delivery?.distanceKm);
+  const ShopIcon = businessTypeIcon(shop.businessType);
   return (
     <button
       type="button"
@@ -273,9 +310,9 @@ const ShopCard: React.FC<{ shop: PublicShop; onOpen: () => void }> = ({ shop, on
     >
       <span
         aria-hidden="true"
-        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-base font-bold text-brand-ink"
+        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-ink"
       >
-        {shop.logoInitials}
+        <ShopIcon className="h-7 w-7" strokeWidth={1.75} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-start justify-between gap-2">

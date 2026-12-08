@@ -65,6 +65,7 @@ import {
   TransactionDetailDrawer,
 } from './components/finance/FinanceDetailDrawers';
 import { FinanceRevenueSummaryTab } from './components/finance/FinanceRevenueSummaryTab';
+import { TopNotice } from '../../components/feedback/TopNotice';
 
 type FinanceTabKey = 'PAYOUTS' | 'TRANSACTIONS' | 'FAILED_PAYMENTS' | 'REFUNDS' | 'REVENUE';
 
@@ -156,7 +157,6 @@ export const AdminPayoutsView: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3500);
   };
 
   // ── Overview KPI Metrics (double-count-free & GMV-separated) ───────────
@@ -570,12 +570,7 @@ export const AdminPayoutsView: React.FC = () => {
       />
 
       {/* Feedback Toast */}
-      {toastMsg && (
-        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{toastMsg}</span>
-        </div>
-      )}
+      {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} />}
 
       {/* Finance Dashboard Overview — 10 Metrics clearly split between Payment Flows & Platform Earnings */}
       <section className="space-y-3.5" aria-label="Finance Dashboard Overview">

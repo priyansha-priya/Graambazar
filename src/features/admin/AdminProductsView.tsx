@@ -46,6 +46,7 @@ import { EmptyState } from '../../components/feedback/EmptyState';
 import { VerticalBadge } from './components/VerticalBadge';
 import { AdminProductPhotos } from './components/AdminProductPhotos';
 import { PageHeader } from '../../components/layout/PageHeader';
+import { TopNotice } from '../../components/feedback/TopNotice';
 
 type ProductTab = 'CATALOG' | 'MODERATION' | 'INVENTORY';
 
@@ -124,7 +125,6 @@ export const AdminProductsView: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
   };
 
   const pendingProducts = useMemo(
@@ -501,12 +501,7 @@ export const AdminProductsView: React.FC = () => {
         }
       />
 
-      {toastMsg && (
-        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{toastMsg}</span>
-        </div>
-      )}
+      {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} />}
 
       {/* Tabs & Filters */}
       <div className="bg-card rounded-2xl border border-line p-4 space-y-4 shadow-xs">

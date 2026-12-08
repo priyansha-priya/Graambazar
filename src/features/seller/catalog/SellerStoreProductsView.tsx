@@ -209,7 +209,7 @@ const ProductThumb: React.FC<{ product: StoreProduct }> = ({ product }) => {
       alt=""
       loading="lazy"
       onError={() => setFailedUrl(url)}
-      className="h-12 w-12 shrink-0 rounded-xl border border-line bg-surface-muted object-contain"
+      className="h-12 w-12 shrink-0 rounded-xl border border-line bg-surface-muted object-cover"
     />
   ) : (
     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-ink-subtle" aria-hidden="true">

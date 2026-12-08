@@ -56,7 +56,7 @@ export const ProductPhotos: React.FC<{
       </div>
       {images.length === 0 && catalogImageUrl && (
         <p className="flex items-center gap-2 rounded-xl bg-surface-muted p-2 text-xs text-ink-muted">
-          <img src={catalogImageUrl} alt="" className="h-8 w-8 rounded-lg object-contain" />
+          <img src={catalogImageUrl} alt="" className="h-8 w-8 rounded-lg object-cover" />
           Using catalog photos. Add your own to show them in your shop instead.
         </p>
       )}

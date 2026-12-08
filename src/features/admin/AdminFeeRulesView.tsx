@@ -27,6 +27,7 @@ import { VerticalBadge } from './components/VerticalBadge';
 import { formatINR, rupeesToPaise } from '../../utils/currency';
 import { exportToCsv } from '../../utils/exportCsv';
 import { PageHeader } from '../../components/layout/PageHeader';
+import { TopNotice } from '../../components/feedback/TopNotice';
 
 export const AdminFeeRulesView: React.FC = () => {
   const {
@@ -63,7 +64,6 @@ export const AdminFeeRulesView: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
   };
 
   const openModal = (rule?: FeeRuleRecord) => {
@@ -172,12 +172,7 @@ export const AdminFeeRulesView: React.FC = () => {
         }
       />
 
-      {toastMsg && (
-        <div className="bg-success-soft border border-success-line text-success-ink px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{toastMsg}</span>
-        </div>
-      )}
+      {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} />}
 
       {/* Shadow Mode Info */}
       <div className="p-4 bg-info-soft border border-info-line rounded-2xl flex items-start gap-3">
