@@ -10,6 +10,8 @@ export const BRAND_ASSETS = {
   wordmark: {
     indigo: `${BASE}/logos/tazgo-wordmark-indigo.svg`,
     white: `${BASE}/logos/tazgo-wordmark-white.svg`,
+    /** PNG of the white wordmark (480 x 117) for emails, which can't show SVG. Loaded by the backend's email header. */
+    whitePng: `${BASE}/logos/tazgo-wordmark-white-480.png`,
     ratio: 720 / 175,
     /** Saffron with outlined text (v1.2). For dark or indigo surfaces; not used on a screen yet. */
     saffron: `${BASE}/logos/tazgo-wordmark-saffron-outlined.svg`,
