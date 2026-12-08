@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check, Download, Phone, Store, X } from 'lucide-react';
 import { Tz } from '../../components/ui/TzIcon';
 import { useAuth } from '../../contexts/AuthContext';
@@ -10,8 +10,36 @@ import { OrderTrackingSkeleton } from '../../components/feedback/Skeletons';
 import { formatINR } from '../../utils/currency';
 import { isActiveOrder, type CustomerOrder } from '../../types/customerOrders';
 import { PushPromptCard } from '../push/PushPromptCard';
+import { CelebrationScreen } from '../../components/feedback/CelebrationScreen';
 import { formatOrderTime, orderStatusTone, paymentMethodLabel } from './orderDisplay';
 import { downloadReceipt, receiptReady } from './receiptDownload';
+
+const DELIVERED_SEEN_KEY = 'tazgo_delivered_seen';
+
+/**
+ * True once, when an order the customer is watching turns delivered on this page (not when an
+ * already delivered order is opened). Remembered per order on this device, so a reload or a later
+ * visit does not celebrate again.
+ */
+function useDeliveredMoment(order: CustomerOrder | undefined): boolean {
+  const firstStatus = useRef<string | null>(null);
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (!order) return;
+    if (firstStatus.current === null) firstStatus.current = order.status;
+    if (order.status !== 'completed' || firstStatus.current === 'completed') return;
+    let seen: string[] = [];
+    try {
+      seen = JSON.parse(localStorage.getItem(DELIVERED_SEEN_KEY) ?? '[]');
+    } catch {
+      seen = [];
+    }
+    if (seen.includes(order.orderNumber)) return;
+    localStorage.setItem(DELIVERED_SEEN_KEY, JSON.stringify([...seen, order.orderNumber].slice(-50)));
+    setShow(true);
+  }, [order]);
+  return show;
+}
 
 export interface OrderTrackingViewProps {
   /** Order id or order number. */
@@ -27,6 +55,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({ orderKey, 
   // An active order refreshes every 20 s while this page is open.
   const { findOrder, loading, error, refresh } = useCustomerOrders({ trackOrderKey: orderKey });
   const order = findOrder(orderKey);
+  const celebrating = useDeliveredMoment(order);
 
   const back = <BackLink onClick={onBackToOrders}>My orders</BackLink>;
 
@@ -68,6 +97,19 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({ orderKey, 
 
   return (
     <div className="mx-auto max-w-2xl text-left">
+      {celebrating && (
+        <CelebrationScreen
+          title="Order delivered!"
+          detail={
+            <>
+              Your order from <span className="font-semibold text-ink">{order.sellerName}</span> is here. Enjoy!
+            </>
+          }
+          countdownLabel="Opening your orders…"
+          actionLabel="My orders"
+          onDone={onBackToOrders}
+        />
+      )}
       {back}
       <OrderHeader order={order} />
       {isActiveOrder(order) && (
