@@ -493,15 +493,11 @@ function MainMarketplaceApp() {
   // The order just placed: its success screen shows, then the order page opens.
   const [placedOrderNumber, setPlacedOrderNumber] = useState<string | null>(null);
 
-  // One timer: a new toast restarts it, so an older one can't hide the new message early.
-  const toastTimer = useRef<number | undefined>(undefined);
-  const showToast = (msg: string, durationMs = 3000, link: string | null = null) => {
+  // TopNotice hides the toast itself (time by length, paused while touched); a new one restarts it.
+  const showToast = (msg: string, link: string | null = null) => {
     setToastMessage(msg);
     setToastLink(link);
-    window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToastMessage(null), durationMs);
   };
-  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   // Push notifications that arrive while Tazgo is open: a toast instead of a system
   // notification, and the order lists it is about refresh at once.
@@ -511,7 +507,7 @@ function MainMarketplaceApp() {
   useEffect(() => {
     if (!pushConfigured || !pushUserId) return undefined;
     return onForegroundPush((push) => {
-      showToastRef.current(push.body ? `${push.title}: ${push.body}` : push.title, 6000, push.url);
+      showToastRef.current(push.body ? `${push.title}: ${push.body}` : push.title, push.url);
       if (push.url.startsWith('/partner')) void queryClient.invalidateQueries({ queryKey: ['seller'] });
       if (push.url.startsWith('/orders')) void queryClient.invalidateQueries({ queryKey: queryKeys.customerOrders(pushUserId) });
     });
@@ -689,7 +685,7 @@ function MainMarketplaceApp() {
         checkingStore={sellerStoresLoading}
         onSubmitted={() => {
           navigate('/', { replace: true });
-          showToast("Registration sent. We'll let you know once our team has checked it.", 5000);
+          showToast("Registration sent. We'll let you know once our team has checked it.");
         }}
       />
     );
@@ -1229,6 +1225,7 @@ function MainMarketplaceApp() {
       {toastMessage && (
         <TopNotice
           message={toastMessage}
+          onDone={() => setToastMessage(null)}
           action={toastLink ? { label: 'View', onClick: () => { setToastMessage(null); navigate(toastLink); } } : undefined}
         />
       )}

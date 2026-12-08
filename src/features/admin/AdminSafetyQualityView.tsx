@@ -52,7 +52,6 @@ export const AdminSafetyQualityView: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    window.setTimeout(() => setToastMsg(null), 3500);
   };
 
   const sellerRows = useMemo(() => {
@@ -171,7 +170,7 @@ export const AdminSafetyQualityView: React.FC = () => {
         </div>
       </div>
 
-      {toastMsg && <TopNotice message={toastMsg} action={{ label: 'Dismiss', onClick: () => setToastMsg(null) }} />}
+      {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} action={{ label: 'Dismiss', onClick: () => setToastMsg(null) }} />}
 
       {/* 4 Enterprise KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

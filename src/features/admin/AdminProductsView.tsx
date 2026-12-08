@@ -125,7 +125,6 @@ export const AdminProductsView: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
   };
 
   const pendingProducts = useMemo(
@@ -502,7 +501,7 @@ export const AdminProductsView: React.FC = () => {
         }
       />
 
-      {toastMsg && <TopNotice message={toastMsg} />}
+      {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} />}
 
       {/* Tabs & Filters */}
       <div className="bg-card rounded-2xl border border-line p-4 space-y-4 shadow-xs">

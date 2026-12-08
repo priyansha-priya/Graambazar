@@ -79,7 +79,6 @@ export const AdminSellerCoverageView: React.FC = () => {
 
   const showToast = (message: string) => {
     setToast(message);
-    setTimeout(() => setToast(null), 3500);
   };
 
   const refresh = async () => {
@@ -172,7 +171,7 @@ export const AdminSellerCoverageView: React.FC = () => {
         }
       />
 
-      {toast && <TopNotice message={toast} />}
+      {toast && <TopNotice message={toast} onDone={() => setToast(null)} />}
 
       {/* Pincode check */}
       <form

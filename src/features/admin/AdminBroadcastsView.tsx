@@ -69,7 +69,6 @@ export const AdminBroadcastsView: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3200);
   };
 
   const save = async () => {
@@ -143,7 +142,7 @@ export const AdminBroadcastsView: React.FC = () => {
         )}
       </div>
 
-      {toastMsg && <TopNotice message={toastMsg} />}
+      {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} />}
 
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

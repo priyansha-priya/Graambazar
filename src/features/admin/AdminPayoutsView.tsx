@@ -157,7 +157,6 @@ export const AdminPayoutsView: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3500);
   };
 
   // ── Overview KPI Metrics (double-count-free & GMV-separated) ───────────
@@ -571,7 +570,7 @@ export const AdminPayoutsView: React.FC = () => {
       />
 
       {/* Feedback Toast */}
-      {toastMsg && <TopNotice message={toastMsg} />}
+      {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} />}
 
       {/* Finance Dashboard Overview — 10 Metrics clearly split between Payment Flows & Platform Earnings */}
       <section className="space-y-3.5" aria-label="Finance Dashboard Overview">

@@ -60,7 +60,6 @@ export const AdminCustomersView: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3200);
   };
 
   const selectedCustomer = useMemo(
@@ -205,7 +204,7 @@ export const AdminCustomersView: React.FC = () => {
         }
       />
 
-      {toastMsg && <TopNotice message={toastMsg} />}
+      {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} />}
 
       {/* Figure tiles double as filters (laptop; phones search first) */}
       <div className="hidden md:grid grid-cols-3 gap-4">

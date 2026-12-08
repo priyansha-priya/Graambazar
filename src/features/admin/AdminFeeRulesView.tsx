@@ -64,7 +64,6 @@ export const AdminFeeRulesView: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
   };
 
   const openModal = (rule?: FeeRuleRecord) => {
@@ -173,7 +172,7 @@ export const AdminFeeRulesView: React.FC = () => {
         }
       />
 
-      {toastMsg && <TopNotice message={toastMsg} />}
+      {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} />}
 
       {/* Shadow Mode Info */}
       <div className="p-4 bg-info-soft border border-info-line rounded-2xl flex items-start gap-3">

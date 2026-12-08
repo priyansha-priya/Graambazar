@@ -129,7 +129,6 @@ export const AdminOrdersView: React.FC = () => {
   const [toast, setToast] = useState<{ type: 'success' | 'info'; message: string } | null>(null);
   const showToast = (message: string, type: 'success' | 'info' = 'success') => {
     setToast({ type, message });
-    setTimeout(() => setToast(null), 4000);
   };
 
   const isFoodPrepSlaBreached = (order: Order): boolean => {
@@ -391,7 +390,7 @@ export const AdminOrdersView: React.FC = () => {
       />
 
       {/* Feedback Toast */}
-      {toast && <TopNotice message={toast.message} action={{ label: 'Dismiss', onClick: () => setToast(null) }} />}
+      {toast && <TopNotice message={toast.message} onDone={() => setToast(null)} action={{ label: 'Dismiss', onClick: () => setToast(null) }} />}
 
       <div className="bg-card rounded-2xl border border-line shadow-xs">
         {/* Search + status inline, the rest behind "Filters" */}

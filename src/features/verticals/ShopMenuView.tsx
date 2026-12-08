@@ -77,12 +77,6 @@ export const ShopMenuView: React.FC<{
     return () => controller.abort();
   }, [shop.id, vertical.id, reloadKey]);
 
-  useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(''), 2500);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
-
   const cartVertical: CartVertical = useMemo(() => ({ id: vertical.id, name: vertical.name, kind: 'STORES' }), [vertical]);
   const cart = getCart(vertical.id);
   const cartFromThisShop = cart?.shop.id === shop.id ? cart : undefined;
@@ -298,7 +292,7 @@ export const ShopMenuView: React.FC<{
 
       {picking && <ItemOptionsSheet item={picking} disabled={paused} onClose={() => setPicking(null)} onAdd={(choice) => add(picking, choice)} />}
       {notice && (
-        <TopNotice message={notice} />
+        <TopNotice message={notice} onDone={() => setNotice('')} />
       )}
     </section>
   );

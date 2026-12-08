@@ -45,7 +45,6 @@ export const AdminSettingsView: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3500);
   };
 
   const handleSave = () => {
@@ -79,7 +78,7 @@ export const AdminSettingsView: React.FC = () => {
         }
       />
 
-      {toastMsg && <TopNotice message={toastMsg} />}
+      {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} />}
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         {/* Marketplace Identity & Helplines */}

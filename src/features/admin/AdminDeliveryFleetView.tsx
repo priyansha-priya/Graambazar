@@ -53,7 +53,6 @@ export const AdminDeliveryFleetView: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
   };
 
   const openModal = (partner?: DeliveryPartnerRecord) => {
@@ -145,7 +144,7 @@ export const AdminDeliveryFleetView: React.FC = () => {
         }
       />
 
-      {toastMsg && <TopNotice message={toastMsg} />}
+      {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} />}
 
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

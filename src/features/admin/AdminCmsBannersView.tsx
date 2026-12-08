@@ -67,7 +67,6 @@ export const AdminCmsBannersView: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
   };
 
   const openBannerModal = (banner?: CmsBannerRecord) => {
@@ -169,7 +168,7 @@ export const AdminCmsBannersView: React.FC = () => {
         }
       />
 
-      {toastMsg && <TopNotice message={toastMsg} />}
+      {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} />}
 
       <Tabs
         activeTab={activeTab}

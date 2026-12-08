@@ -70,7 +70,6 @@ export const AdminOffersView: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
   };
 
   const filteredOffers = useMemo(() => {
@@ -199,7 +198,7 @@ export const AdminOffersView: React.FC = () => {
         }
       />
 
-      {toastMsg && <TopNotice message={toastMsg} />}
+      {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} />}
 
       {/* Search & Filter */}
       <div className="bg-card rounded-2xl border border-line p-4 flex flex-col sm:flex-row gap-3 shadow-xs">

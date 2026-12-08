@@ -113,7 +113,6 @@ export const AdminRolesView: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
   };
 
   const openModal = (user?: AdminUser) => {
@@ -211,7 +210,7 @@ export const AdminRolesView: React.FC = () => {
         }
       />
 
-      {toastMsg && <TopNotice message={toastMsg} />}
+      {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} />}
 
       {/* Active Operator Banner */}
       <div className="bg-card rounded-2xl border border-line p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">

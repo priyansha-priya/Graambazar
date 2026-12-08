@@ -72,7 +72,6 @@ export const AdminTaxPoliciesView: React.FC = () => {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
   };
 
   const openTaxModal = (slab?: TaxSlabRecord) => {
@@ -196,7 +195,7 @@ export const AdminTaxPoliciesView: React.FC = () => {
         }
       />
 
-      {toastMsg && <TopNotice message={toastMsg} />}
+      {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} />}
 
       <Tabs
         activeTab={activeTab}
