@@ -38,6 +38,8 @@ export interface StoreProduct {
   quantityRules: { unitSymbol: string; quantityPrecision: number };
   moderationStatus: 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | string;
   moderationNotes?: string;
+  /** Linked to a Tazgo catalog item (shared name and details). */
+  catalogItemId?: string;
   isActive: boolean;
   isAvailable: boolean;
   updatedAt: string;

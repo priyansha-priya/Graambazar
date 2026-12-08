@@ -10,6 +10,7 @@ import { optimisticWrite } from './optimisticWrite';
 const NO_PRODUCTS: UniversalProductRecord[] = [];
 const SAVE_FAILED = 'Changes save nahi ho paaye. Please try again.';
 type NewProduct = Omit<UniversalProductRecord, 'id' | 'createdAt' | 'updatedAt'>;
+export interface CatalogChoice { action: 'ADD' | 'LINK' | 'NONE'; catalogItemId?: string }
 
 /**
  * Admin products and their writes (`/api/admin/products…`). Each write shows its change at once,
@@ -56,7 +57,8 @@ export function useAdminProducts() {
   const updateProduct = (productId: string, patch: Partial<UniversalProductRecord>) =>
     write(patchOne(productId, (p) => ({ ...p, ...patch, updatedAt: now() })), productUrl(productId), 'PATCH', patch, productId);
 
-  const moderateProduct = (productId: string, status: ProductModerationStatus, notes: string) => {
+  /** `catalog`: on approval, add the product to the Tazgo catalog (default), link it, or leave it out. */
+  const moderateProduct = (productId: string, status: ProductModerationStatus, notes: string, catalog?: CatalogChoice) => {
     void write(
       patchOne(productId, (p) => ({
         ...p,
@@ -67,7 +69,7 @@ export function useAdminProducts() {
       })),
       productUrl(productId, '/moderate'),
       'PATCH',
-      { status, notes },
+      { status, notes, ...(status === 'APPROVED' && catalog ? { catalogAction: catalog.action, catalogItemId: catalog.catalogItemId } : {}) },
       productId
     );
   };

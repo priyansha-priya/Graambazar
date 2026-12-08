@@ -22,6 +22,7 @@ import {
   MasterTableFilterConfig,
 } from '../../../components/data-display/MasterDataTable';
 import { formatINR } from '../../../utils/currency';
+import { PartnerProductGroups } from './PartnerProductGroups';
 
 export const ProductVariantSizeMasterView: React.FC = () => {
   const {
@@ -242,6 +243,7 @@ export const ProductVariantSizeMasterView: React.FC = () => {
         canManage={canManage}
         feedback={feedback}
       >
+        {canManage && <PartnerProductGroups onDone={showFeedback} />}
         <MasterDataTable<VariantSizeMasterRecord>
           data={variantMasters}
           columns={columns}

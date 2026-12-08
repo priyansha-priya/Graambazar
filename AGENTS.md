@@ -321,6 +321,7 @@ town or village. This repo is the React app; the API lives in the separate `back
   picker's "Use my current location" and the address form fill empty pincode / city / state.
 
 - **Adopted:** `GET /api/catalog/masters` returns `packagingMasters: []`; the admin packaging master is retired. `variantMasters` represents `catalog_items` (UUID `id`, schema `categoryId`/`unitId`, `family_key` in `productId`, shared catalog MRP), with per-store selling price and stock read from store products. Consumers: `src/features/admin/queries/useCatalogMasters.ts` and `src/features/admin/masters/ProductVariantSizeMasterView.tsx`.
+- **Adopted (shared catalog):** `GET /api/seller/:code/catalog-suggest?q=&vertical=` feeds `CatalogNameField` in Add product (items with `alreadyListed` show "In your menu" and can't be picked); create sends `catalogItemId`. Admin approve sends `catalogAction` + `catalogItemId` (`CatalogChoice`, matches from `GET /api/admin/products/:id/catalog-matches`). `GET|POST /api/admin/catalog-groups` drives `PartnerProductGroups` on the catalog master page.
 
 ### Phase 6 backend shape changes to adopt
 

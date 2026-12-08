@@ -45,6 +45,8 @@ import { Pagination } from '../../components/data-display/Pagination';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { VerticalBadge } from './components/VerticalBadge';
 import { AdminProductPhotos } from './components/AdminProductPhotos';
+import { CatalogChoice } from './components/CatalogChoice';
+import type { CatalogChoice as CatalogChoiceValue } from './queries/useAdminProducts';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { TopNotice } from '../../components/feedback/TopNotice';
 
@@ -116,6 +118,7 @@ export const AdminProductsView: React.FC = () => {
 
   // Moderation Modal
   const [modModalProduct, setModModalProduct] = useState<UniversalProductRecord | null>(null);
+  const [catalogChoice, setCatalogChoice] = useState<CatalogChoiceValue>({ action: 'ADD' });
   const [modNotes, setModNotes] = useState('');
 
   // Quick Inventory Stock Modal
@@ -467,6 +470,7 @@ export const AdminProductsView: React.FC = () => {
           onClick={() => {
             setModModalProduct(prod);
             setModNotes(prod.moderationNotes || '');
+            setCatalogChoice({ action: 'ADD' });
           }}
         >
           Review
@@ -1046,7 +1050,7 @@ export const AdminProductsView: React.FC = () => {
               className="order-first col-span-2 sm:order-none"
               onClick={() => {
                 if (!modModalProduct) return;
-                moderateProduct(modModalProduct.id, 'APPROVED', modNotes || 'Verified pricing, specs & unit accuracy');
+                moderateProduct(modModalProduct.id, 'APPROVED', modNotes || 'Verified pricing, specs & unit accuracy', modModalProduct.catalogItemId ? undefined : catalogChoice);
                 showToast(`Approved "${modModalProduct.name}"`);
                 setModModalProduct(null);
               }}
@@ -1082,6 +1086,8 @@ export const AdminProductsView: React.FC = () => {
             </div>
 
             <AdminProductPhotos key={modModalProduct.id} productId={modModalProduct.id} productName={modModalProduct.name} images={modModalProduct.images ?? []} />
+
+            <CatalogChoice productId={modModalProduct.id} linked={Boolean(modModalProduct.catalogItemId)} value={catalogChoice} onChange={setCatalogChoice} />
 
             <div>
               <label className="text-xs font-semibold uppercase tracking-wider text-ink block mb-1.5">
