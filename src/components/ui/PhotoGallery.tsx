@@ -31,7 +31,7 @@ export const PhotoGallery: React.FC<{ urls: string[]; alt: string; className?: s
             alt={urls.length > 1 ? `${alt}, photo ${i + 1} of ${urls.length}` : alt}
             loading={i === 0 ? 'eager' : 'lazy'}
             draggable={false}
-            className="aspect-square w-full shrink-0 snap-center object-contain p-3"
+            className="aspect-square w-full shrink-0 snap-center object-cover"
           />
         ))}
       </div>

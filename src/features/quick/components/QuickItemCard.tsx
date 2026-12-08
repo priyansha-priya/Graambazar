@@ -83,7 +83,7 @@ export const QuickItemImage: React.FC<{ item: QuickItem }> = ({ item }) => (
         src={item.imageUrls[0]}
         alt=""
         loading="lazy"
-        className="h-full w-full object-contain p-2 transition-[scale] duration-[var(--tz-dur-base)] ease-[var(--tz-ease-out)] motion-safe:group-hover:scale-[1.03]"
+        className="h-full w-full object-cover transition-[scale] duration-[var(--tz-dur-base)] ease-[var(--tz-ease-out)] motion-safe:group-hover:scale-[1.03]"
       />
     ) : (
       <span className="flex h-full w-full items-center justify-center text-ink-subtle">
