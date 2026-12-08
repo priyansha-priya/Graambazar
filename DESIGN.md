@@ -26,7 +26,7 @@ Three layers (see the comment at the top of `tokens.css`):
 - Icons: the Tazgo two-colour set (`Tz.*` from `components/ui/TzIcon.tsx`), Lucide where it has none.
 
 ## Type
-- Inter for body and UI, Plus Jakarta Sans (600–800) for h1–h3. Tabular digits app-wide.
+- Inter for body and UI, Montserrat (700–900) for page headings (h1, `.font-display`, `.auth-display`); card/modal/sidebar titles (h2, h3) use Inter. Tabular digits app-wide.
 - Scale: 12 / 14 / 16 / 18 / 20 / 24 px (`text-xs` … `text-2xl`). Nothing under 12 px on customer
   screens (the header's count dots are the only exception).
 - Prices: `formatPrice()` hides `.00` on whole rupees in browse screens (₹26, ₹26.50); bills and
