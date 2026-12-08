@@ -691,7 +691,6 @@ export const AdminProductsView: React.FC = () => {
         width="max-w-2xl"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setDrawerOpen(false)}>Cancel</Button>
             <Button variant="primary" onClick={handleSaveProduct}>
               {editingProduct ? 'Save Changes' : 'Create Product'}
             </Button>
@@ -1023,7 +1022,6 @@ export const AdminProductsView: React.FC = () => {
         footer={
           // Phones: Approve full width, then Request changes + Reject (the header × closes). From 640 px: one row, Cancel apart on the left.
           <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:items-center">
-            <Button variant="ghost" className="max-sm:hidden! sm:mr-auto" onClick={() => setModModalProduct(null)}>Cancel</Button>
             <Button
               variant="secondary"
               className="text-error-ink! hover:bg-error-soft hover:border-error"
@@ -1115,7 +1113,6 @@ export const AdminProductsView: React.FC = () => {
         size="md"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setStockModalProduct(null)}>Cancel</Button>
             <Button variant="primary" onClick={handleSaveStock}>Update Stock</Button>
           </>
         }

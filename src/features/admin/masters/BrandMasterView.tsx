@@ -356,9 +356,6 @@ export const BrandMasterView: React.FC = () => {
         size="md"
         footer={
           <div className="flex items-center justify-end gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setIsModalOpen(false)}>
-              Cancel
-            </Button>
             <Button variant="primary" size="sm" onClick={handleSave}>
               {editingBrand ? 'Save Changes' : 'Create Brand'}
             </Button>

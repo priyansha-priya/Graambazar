@@ -453,9 +453,6 @@ export const AdminCmsBannersView: React.FC = () => {
             />
           </div>
           <div className="flex justify-end gap-2 pt-3 border-t border-line">
-            <Button variant="secondary" size="sm" type="button" onClick={() => setBannerModalOpen(false)}>
-              Cancel
-            </Button>
             <Button variant="primary" size="sm" type="submit" leftIcon={<ImageIcon className="w-3.5 h-3.5" />}>
               {editingBanner ? 'Save Changes' : 'Publish Banner'}
             </Button>
@@ -500,9 +497,6 @@ export const AdminCmsBannersView: React.FC = () => {
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="secondary" size="sm" type="button" onClick={() => setEditingPolicy(null)}>
-              Cancel
-            </Button>
             <Button variant="primary" size="sm" type="submit">
               Publish Revision
             </Button>

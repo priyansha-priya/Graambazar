@@ -310,7 +310,6 @@ export const AdminAuditLogsView: React.FC = () => {
         title="Archive Current Audit Trail?"
         message="This will clear historical entries from the active view and write a new append-only AUDIT_LOG_ARCHIVED checkpoint event."
         confirmText="Archive Trail"
-        cancelText="Cancel"
         isDestructive={true}
       />
 

@@ -54,7 +54,6 @@ export function usePauseStore() {
       title="Pause your store?"
       message="Customers can't order from your store until you resume it. Orders you already have stay in Live Orders."
       confirmText="Pause store"
-      cancelText="Keep open"
       isDestructive
       isLoading={pausing}
       error={message || undefined}

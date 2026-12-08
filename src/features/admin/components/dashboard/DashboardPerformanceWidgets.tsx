@@ -485,9 +485,6 @@ export const TopSellingProductsWidget: React.FC<TopSellingProductsWidgetProps> =
             )}
 
             <div className="pt-3 border-t border-line flex items-center justify-end gap-2">
-              <Button variant="secondary" size="sm" onClick={() => setInspectingProduct(null)}>
-                Close
-              </Button>
               <Button
                 variant="primary"
                 size="sm"

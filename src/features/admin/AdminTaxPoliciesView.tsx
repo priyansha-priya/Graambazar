@@ -393,9 +393,6 @@ export const AdminTaxPoliciesView: React.FC = () => {
             />
           </label>
           <div className="flex justify-end gap-2 pt-2 border-t border-line">
-            <Button variant="secondary" size="sm" type="button" onClick={() => setTaxModalOpen(false)}>
-              Cancel
-            </Button>
             <Button variant="primary" size="sm" type="submit" isLoading={saving} leftIcon={<Receipt className="w-3.5 h-3.5" />}>
               {editingTax ? 'Save Slab' : 'Create Slab'}
             </Button>
@@ -467,9 +464,6 @@ export const AdminTaxPoliciesView: React.FC = () => {
             />
           </label>
           <div className="flex justify-end gap-2 pt-2 border-t border-line">
-            <Button variant="secondary" size="sm" type="button" onClick={() => setRuleModalOpen(false)}>
-              Cancel
-            </Button>
             <Button variant="primary" size="sm" type="submit" isLoading={saving} leftIcon={<ShieldAlert className="w-3.5 h-3.5" />}>
               {editingRule ? 'Save Rule' : 'Create Rule'}
             </Button>

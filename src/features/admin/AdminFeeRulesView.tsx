@@ -327,9 +327,6 @@ export const AdminFeeRulesView: React.FC = () => {
             />
           </div>
           <div className="pt-3 border-t border-line flex items-center justify-end gap-2.5">
-            <Button variant="secondary" size="sm" type="button" onClick={() => setIsModalOpen(false)}>
-              Cancel
-            </Button>
             <Button variant="primary" size="sm" type="submit" isLoading={saving}>
               {editingRule ? 'Update Rule' : 'Save Rule Version'}
             </Button>

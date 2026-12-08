@@ -425,9 +425,6 @@ export const ProductAttributeMasterView: React.FC = () => {
         size="lg"
         footer={
           <div className="flex items-center justify-end gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setIsModalOpen(false)}>
-              Cancel
-            </Button>
             <Button variant="primary" size="sm" onClick={handleSave}>
               {editingAttr ? 'Save Changes' : 'Create Attribute'}
             </Button>

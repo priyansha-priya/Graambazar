@@ -171,9 +171,6 @@ export const ProcessRefundModal: React.FC<ProcessRefundModalProps> = ({
           </>
         ) : (
           <>
-            <Button variant="secondary" size="sm" onClick={onClose}>
-              Cancel
-            </Button>
             <Button
               variant="primary"
               size="sm"
@@ -591,9 +588,6 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
       size="lg"
       footer={
         <>
-          <Button variant="secondary" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
           <Button
             variant="primary"
             size="sm"

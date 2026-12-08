@@ -44,17 +44,13 @@ function useSubmit(onDone: () => void) {
   return { busy, error, submit };
 }
 
-const Footer: React.FC<{ busy: boolean; label: string; onCancel: () => void; onSubmit: () => void; disabled?: boolean }> = ({
+const Footer: React.FC<{ busy: boolean; label: string; onSubmit: () => void; disabled?: boolean }> = ({
   busy,
   label,
-  onCancel,
   onSubmit,
   disabled,
 }) => (
   <div className="flex justify-end gap-2">
-    <Button variant="secondary" size="sm" disabled={busy} onClick={onCancel}>
-      Cancel
-    </Button>
     <Button variant="primary" size="sm" isLoading={busy} disabled={disabled} onClick={onSubmit}>
       {label}
     </Button>
@@ -102,7 +98,7 @@ export const EditProductDialog: React.FC<{
       onClose={() => !busy && onClose()}
       title={`Edit ${product.name}`}
       size="md"
-      footer={<Footer busy={busy} label="Save changes" onCancel={onClose} onSubmit={() => void save()} />}
+      footer={<Footer busy={busy} label="Save changes" onSubmit={() => void save()} />}
     >
       <div className="space-y-3">
         <ProductPhotos
@@ -246,7 +242,7 @@ export const AddProductDialog: React.FC<{
       title="Add a product"
       description="New products go to an admin for review before customers can see them."
       size="md"
-      footer={<Footer busy={busy} label="Submit for review" onCancel={onClose} onSubmit={() => void save()} disabled={!ready} />}
+      footer={<Footer busy={busy} label="Submit for review" onSubmit={() => void save()} disabled={!ready} />}
     >
       <div className="space-y-3">
         {verticals.length > 1 && (
@@ -380,7 +376,7 @@ export const AddFromCatalogDialog: React.FC<{
       onClose={() => !busy && onClose()}
       title="Add from the Tazgo catalog"
       size="md"
-      footer={<Footer busy={busy} label="List in my store" onCancel={onClose} onSubmit={() => void save()} disabled={!chosen || !form.price} />}
+      footer={<Footer busy={busy} label="List in my store" onSubmit={() => void save()} disabled={!chosen || !form.price} />}
     >
       {!chosen ? (
         <div className="space-y-3">
