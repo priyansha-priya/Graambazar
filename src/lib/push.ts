@@ -130,12 +130,14 @@ export async function enablePush(): Promise<NotificationPermission> {
 
 /** Turns push off for this browser (Profile switch): the server forgets the token, Firebase deletes it. */
 export async function disablePush(): Promise<void> {
+  if (notificationPermission() === 'granted') {
+    const { fm, messaging } = await loadMessaging();
+    const token = await currentToken();
+    // Marked off only once the server forgot the token, so a failed call can be tried again.
+    await apiSend('/api/push/tokens', 'DELETE', { token }, 'Unable to turn off notifications right now.');
+    await fm.deleteToken(messaging).catch(() => undefined);
+  }
   setTurnedOff(true);
-  if (notificationPermission() !== 'granted') return;
-  const { fm, messaging } = await loadMessaging();
-  const token = await currentToken();
-  await apiSend('/api/push/tokens', 'DELETE', { token }, 'Unable to turn off notifications right now.');
-  await fm.deleteToken(messaging).catch(() => undefined);
 }
 
 /**
@@ -152,13 +154,16 @@ export async function syncPushToken(): Promise<void> {
 
 /** Before sign-out: this browser stops getting the account's pushes. Best effort, at most 2 s. */
 export async function forgetPushTokenOnSignOut(): Promise<void> {
-  if (!pushConfigured || notificationPermission() !== 'granted' || !ready) return;
+  if (!pushConfigured || pushTurnedOffByUser() || notificationPermission() !== 'granted' || !ready) return;
   const work = (async () => {
     const token = await currentToken();
     await apiSend('/api/push/tokens', 'DELETE', { token });
   })().catch(() => undefined);
   await Promise.race([work, new Promise((resolve) => setTimeout(resolve, 2000))]);
 }
+
+/** A page path of this site, else '/'. '//other.site' and '/\other.site' are other origins. */
+export const sameSitePath = (url: string | undefined) => (url && /^\/(?![/\\])/.test(url) ? url : '/');
 
 /** Messages that arrive while a Tazgo tab is in front. Returns an unsubscribe function. */
 export function onForegroundPush(handler: (payload: PushPayload) => void): () => void {
@@ -170,7 +175,7 @@ export function onForegroundPush(handler: (payload: PushPayload) => void): () =>
       unsubscribe = fm.onMessage(messaging, (message) => {
         const data = message.data ?? {};
         if (!data.title) return;
-        handler({ title: data.title, body: data.body ?? '', url: data.url?.startsWith('/') ? data.url : '/', tag: data.tag ?? '' });
+        handler({ title: data.title, body: data.body ?? '', url: sameSitePath(data.url), tag: data.tag ?? '' });
       });
     })
     .catch(() => undefined);

@@ -13,7 +13,8 @@ export const PushPromptCard: React.FC<{ title: string; body: string; className?:
   const { state, busy, error, turnOn } = usePush();
   const [hidden, setHidden] = useState(promptRecentlyDismissed);
 
-  if (hidden || state !== 'ask') return null;
+  // Kept open on an error: permission may already be granted while saving the token failed.
+  if (hidden || (state !== 'ask' && !error)) return null;
 
   return (
     <section
