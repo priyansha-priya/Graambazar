@@ -1020,8 +1020,8 @@ export const AdminProductsView: React.FC = () => {
         description={modModalProduct ? `${modModalProduct.name} • ${modModalProduct.sellerName}` : undefined}
         size="lg"
         footer={
-          // Phones: Approve full width, then Request changes + Reject (the header × closes). From 640 px: one row, Cancel apart on the left.
-          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:items-center">
+          // Phones: Approve full width, then Reject + Request changes. From 640 px: one row on the right. The header × closes.
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end">
             <Button
               variant="secondary"
               className="text-error-ink! hover:bg-error-soft hover:border-error"
