@@ -8,6 +8,8 @@ import { formatINR } from '../../../utils/currency';
 import type { StoreProduct } from '../../../types/storeProducts';
 import type { NewProduct, ProductEdit } from './useStoreProducts';
 import { ProductPhotos, type ProductPhotoActions } from './ProductPhotos';
+import { CatalogNameField } from './CatalogNameField';
+import type { CatalogSuggestion } from './useCatalogSuggest';
 
 /** "199.50" → 19950 paise; empty → undefined. The server checks the values (price ≤ MRP, …). */
 const toPaise = (rupees: string) => (rupees.trim() === '' ? undefined : Math.round(Number(rupees) * 100));
@@ -111,7 +113,10 @@ export const EditProductDialog: React.FC<{
         <p className="text-xs text-ink-muted">Photos save as soon as they upload. Use Save changes for the details below.</p>
         {!listing && (
           <>
-            <Field label="Name">
+            <Field
+              label="Name"
+              hint={product.catalogItemId ? 'From the Tazgo catalog. Changing the name makes it your own dish.' : undefined}
+            >
               <input className={inputClass} value={form.name} onChange={set('name')} maxLength={180} />
             </Field>
             <Field label="Hindi name (optional)">
@@ -160,11 +165,12 @@ export const EditProductDialog: React.FC<{
 };
 
 export const AddProductDialog: React.FC<{
+  storeId: string;
   verticals: string[];
   onClose: () => void;
   onCreate: (product: NewProduct) => Promise<StoreProduct>;
   photoActions: ProductPhotoActions;
-}> = ({ verticals, onClose, onCreate, photoActions }) => {
+}> = ({ storeId, verticals, onClose, onCreate, photoActions }) => {
   // After the product is created, the dialog moves on to its photos (the upload needs its id).
   const [created, setCreated] = useState<StoreProduct | null>(null);
   const { categories, units } = useCatalogMasters();
@@ -183,6 +189,8 @@ export const AddProductDialog: React.FC<{
     dietType: 'VEG' as 'VEG' | 'NON_VEG' | 'EGG',
     prep: '',
   });
+  // A Tazgo catalog item the partner picked: its name, category, type and text are used as they are.
+  const [linked, setLinked] = useState<CatalogSuggestion | null>(null);
   const food = form.vertical === 'FOOD';
   const verticalCategories = useMemo(
     () => categories.filter((c) => c.isActive && c.vertical === form.vertical).sort((a, b) => a.name.localeCompare(b.name)),
@@ -192,14 +200,27 @@ export const AddProductDialog: React.FC<{
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [key]: event.target.value }));
   const { busy, error, submit } = useSubmit(() => undefined);
-  const ready = form.name.trim() && form.categoryId && form.unitId && form.price && form.mrp && (!form.trackStock || form.stock !== '');
+  const ready = (linked || (form.name.trim() && form.categoryId)) && form.unitId && form.price && form.mrp && (!form.trackStock || form.stock !== '');
+
+  const pickCatalogItem = (item: CatalogSuggestion | null) => {
+    setLinked(item);
+    if (!item) return;
+    setForm((f) => ({
+      ...f,
+      name: item.name,
+      categoryId: item.categorySlug,
+      unitId: verticalUnits.some((u) => u.id === item.unitId) ? item.unitId : f.unitId,
+      dietType: item.dietType ?? f.dietType,
+    }));
+  };
 
   const save = () =>
     submit(async () => {
       const product = await onCreate({
+        catalogItemId: linked?.id,
         name: form.name.trim(),
-        hindiName: form.hindiName.trim() || undefined,
-        description: form.description.trim() || undefined,
+        hindiName: linked ? undefined : form.hindiName.trim() || undefined,
+        description: linked ? undefined : form.description.trim() || undefined,
         vertical: form.vertical,
         categoryId: form.categoryId,
         unitId: form.unitId,
@@ -220,7 +241,11 @@ export const AddProductDialog: React.FC<{
         isOpen
         onClose={onClose}
         title="Add photos"
-        description={`${created.name} is sent for review. Add up to 5 photos now, or later from Edit.`}
+        description={
+          created.moderationStatus === 'APPROVED'
+            ? `${created.name} is live on your menu. Add up to 5 of your own photos, or keep the Tazgo photo.`
+            : `${created.name} is sent for review. Add up to 5 photos now, or later from Edit.`
+        }
         size="md"
         footer={
           <div className="flex justify-end">
@@ -240,9 +265,9 @@ export const AddProductDialog: React.FC<{
       isOpen
       onClose={() => !busy && onClose()}
       title="Add a product"
-      description="New products go to an admin for review before customers can see them."
+      description={linked ? 'This dish comes from the Tazgo catalog, so customers see it as soon as you add it.' : 'New products go to an admin for review before customers can see them.'}
       size="md"
-      footer={<Footer busy={busy} label="Submit for review" onSubmit={() => void save()} disabled={!ready} />}
+      footer={<Footer busy={busy} label={linked ? 'Add to menu' : 'Submit for review'} onSubmit={() => void save()} disabled={!ready} />}
     >
       <div className="space-y-3">
         {verticals.length > 1 && (
@@ -250,7 +275,10 @@ export const AddProductDialog: React.FC<{
             <select
               className={inputClass}
               value={form.vertical}
-              onChange={(event) => setForm((f) => ({ ...f, vertical: event.target.value, categoryId: '', unitId: '', trackStock: event.target.value !== 'FOOD' }))}
+              onChange={(event) => {
+                setLinked(null);
+                setForm((f) => ({ ...f, vertical: event.target.value, categoryId: '', unitId: '', trackStock: event.target.value !== 'FOOD' }));
+              }}
             >
               {verticals.map((v) => (
                 <option key={v} value={v}>
@@ -260,23 +288,33 @@ export const AddProductDialog: React.FC<{
             </select>
           </Field>
         )}
-        <Field label="Product name">
-          <input className={inputClass} value={form.name} onChange={set('name')} maxLength={180} placeholder="e.g. Paneer Butter Masala" />
-        </Field>
-        <Field label="Hindi name (optional)">
-          <input className={inputClass} value={form.hindiName} onChange={set('hindiName')} maxLength={180} />
-        </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Category">
-            <select className={inputClass} value={form.categoryId} onChange={set('categoryId')}>
-              <option value="">Choose…</option>
-              {verticalCategories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+        <CatalogNameField
+          storeId={storeId}
+          vertical={form.vertical}
+          value={form.name}
+          onChange={(name) => setForm((f) => ({ ...f, name }))}
+          linked={linked}
+          onPick={pickCatalogItem}
+          inputClass={inputClass}
+        />
+        {!linked && (
+          <Field label="Hindi name (optional)">
+            <input className={inputClass} value={form.hindiName} onChange={set('hindiName')} maxLength={180} />
           </Field>
+        )}
+        <div className="grid grid-cols-2 gap-3">
+          {!linked && (
+            <Field label="Category">
+              <select className={inputClass} value={form.categoryId} onChange={set('categoryId')}>
+                <option value="">Choose…</option>
+                {verticalCategories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
           <Field label="Sold per">
             <select className={inputClass} value={form.unitId} onChange={set('unitId')}>
               <option value="">Choose…</option>
@@ -298,13 +336,15 @@ export const AddProductDialog: React.FC<{
         </div>
         {food && (
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Type">
-              <select className={inputClass} value={form.dietType} onChange={set('dietType')}>
-                <option value="VEG">Veg</option>
-                <option value="NON_VEG">Non-veg</option>
-                <option value="EGG">Contains egg</option>
-              </select>
-            </Field>
+            {!linked && (
+              <Field label="Type">
+                <select className={inputClass} value={form.dietType} onChange={set('dietType')}>
+                  <option value="VEG">Veg</option>
+                  <option value="NON_VEG">Non-veg</option>
+                  <option value="EGG">Contains egg</option>
+                </select>
+              </Field>
+            )}
             <Field label="Prep time (min)">
               <input className={inputClass} type="number" inputMode="numeric" min={0} step={1} value={form.prep} onChange={set('prep')} />
             </Field>
@@ -324,9 +364,11 @@ export const AddProductDialog: React.FC<{
             </Field>
           </div>
         )}
-        <Field label="Description (optional)">
-          <textarea className={inputClass} rows={2} maxLength={1000} value={form.description} onChange={set('description')} />
-        </Field>
+        {!linked && (
+          <Field label="Description (optional)">
+            <textarea className={inputClass} rows={2} maxLength={1000} value={form.description} onChange={set('description')} />
+          </Field>
+        )}
         {error && (
           <p role="alert" className="text-sm text-error-ink">
             {error}

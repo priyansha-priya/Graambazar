@@ -431,6 +431,8 @@ export interface ProductVariantRecord {
 }
 
 export interface UniversalProductRecord {
+  /** Linked to a Tazgo catalog item (shared name, photo and details). */
+  catalogItemId?: string;
   id: string;
   sku: string;
   name: string;

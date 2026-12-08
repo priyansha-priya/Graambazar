@@ -57,6 +57,8 @@ export interface ProductEdit {
 }
 
 export interface NewProduct {
+  /** Picked from the Tazgo catalog: the server uses the item's shared details and approves it. */
+  catalogItemId?: string;
   name: string;
   hindiName?: string;
   description?: string;
