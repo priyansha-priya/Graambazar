@@ -84,7 +84,6 @@ export const CartView: React.FC<CartViewProps> = ({
             {cart.lines.map((line) => {
               const priced = quote?.lines[line.key];
               const atMax = line.rules.max !== undefined && line.quantity >= line.rules.max - 1e-9;
-              const hasProblem = Boolean(priced?.problems.length);
               return (
                 <li key={line.key} className="flex items-start gap-3 py-4">
                   <div className="min-w-0 flex-1 break-words">
@@ -106,11 +105,10 @@ export const CartView: React.FC<CartViewProps> = ({
                       type="button"
                       onClick={() => removeLine(verticalId, line.key)}
                       aria-label={`Remove ${line.name}`}
-                      className={`-ml-2 mt-0.5 flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-semibold cursor-pointer transition-colors duration-[var(--tz-dur-fast)] hover:bg-surface-muted ${
-                        hasProblem ? 'text-error-ink' : 'text-ink-muted'
-                      }`}
+                      title="Remove"
+                      className="-ml-2.5 mt-0.5 flex h-11 w-11 items-center justify-center rounded-xl text-error cursor-pointer transition-[background-color,scale] duration-[var(--tz-dur-fast)] hover:bg-error-soft active:scale-90"
                     >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Remove
+                      <Trash2 className="h-[18px] w-[18px]" aria-hidden="true" />
                     </button>
                   </div>
                   <div className="flex w-32 shrink-0 flex-col items-end gap-2">
