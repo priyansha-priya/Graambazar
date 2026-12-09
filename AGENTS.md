@@ -324,6 +324,34 @@ town or village. This repo is the React app; the API lives in the separate `back
 
 ## Backend shape changes to adopt
 
+- **Security fixes (backend Phase 0):** `DELETE /api/admin/audit-logs` was removed (404): drop the "Clear audit
+  logs" button (`AdminAuditLogsView.tsx`, `clearAuditLogs` in `useAdminOps.ts`). A customer an admin blocked
+  gets 403 `{ error, code: 'ACCOUNT_BLOCKED' }` from `POST /api/orders` and address writes: show the `error`
+  text at checkout and in the address form.
+- **Admin permissions (backend Phase 1a):** every `/api/admin/*` call now also needs the role's permission from
+  the matrix (403 `{ error, code: 'PERMISSION_REQUIRED' }`; Super Admin always passes). `refreshAdminData` still
+  loads every admin query for any admin role, so an Ops / Finance / Support admin will see 403s for lists their
+  role lacks: load each admin query only when `hasPermission(module, 'view')` allows it, and treat
+  `PERMISSION_REQUIRED` as "no access" rather than an error banner. Also gate the Safety & Quality inspection
+  / retraining / suspension buttons (`AdminSafetyQualityView`) on `hasPermission('SAFETY_QUALITY', 'manage')`.
+- **Rate limits (backend Phase 1b):** search, quick search, checkout quotes and placing an order can answer 429
+  `{ code: 'RATE_LIMITED' }`. Show a calm "Too many tries, please wait a minute" message (no retry loop).
+- **Errors + request ids (backend Phase 1c):** every response has an `X-Request-Id` header, and a 500 now answers
+  `{ error, code: 'INTERNAL_ERROR', requestId }`. Show the first 8 characters of the id in error toasts ("Ref: 1a2b3c4d")
+  so a user's report can be matched to the server log. Broken request bodies now get JSON 400 `INVALID_JSON`.
+- **Finished orders (backend Phase 3.1):** `completed`, `cancelled`, `rejected`, `delivery_failed`, `returned`,
+  `refunded` never change again (409). In `AdminOrdersView.tsx` / `AdminOrderDetailDrawer.tsx`: offer Cancel only
+  on unfinished orders, and Return / Refund only on `completed` orders (a return on anything else is 409
+  `RETURN_ORDER_NOT_COMPLETED`). `POST /api/admin/orders/:orderNumber/return` now answers the order's real status
+  (stays `completed`, was `returned`); a full refund leaves `status: completed` with `paymentStatus: refunded`, so
+  show "Refunded" from `paymentStatus` / `refundInfo`. The admin cancel modal (`AdminOrderActionModals.tsx`) should
+  require a reason of 3+ characters (the server answers 400 below that). `useCustomerOrders.ts` should send
+  `actorRole: 'CUSTOMER'` when cancelling, so an admin cancelling their own order is recorded as the customer.
+- **Order expiry (backend Phase 3.2):** when `ORDER_EXPIRY_ENABLED` is on, an order the shop does not accept by
+  `acceptDeadlineAt` is cancelled with `cancellation.cancelledBy: 'SYSTEM'` (add it to `CancelledByActor`). Show the
+  customer "The shop didn't respond in time, so your order was cancelled" and the Partner "Missed: not accepted in
+  time". The deadline now follows Admin → Settings "auto-cancel unaccepted orders after N minutes".
+
 - **Admin write fixes (backend):** `POST/PATCH /api/admin/offers` accept `maxDiscountPaise: null` to clear
   the cap (send `null`, not `undefined`, when the field is emptied: `AdminOffersView.tsx` handleSave).
   Finance creates and updates now return 409 for duplicate coupon / cancellation rule codes and 400 with
