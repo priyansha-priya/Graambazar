@@ -124,6 +124,7 @@ import { LogoutConfirmModal } from './features/auth/components/LogoutConfirmModa
 import { AuthAccountSummary, AuthScreenType } from './features/auth/types';
 
 import { SellerOrderBell } from './features/seller/components/SellerOrderBell';
+import { OrderAlertBanner } from './features/seller/components/OrderAlertBanner';
 import { PartnerPhoneBar } from './features/seller/components/PartnerPhoneBar';
 import { onForegroundPush, pushConfigured } from './lib/push';
 import { queryKeys } from './lib/queryKeys';
@@ -1019,6 +1020,7 @@ function MainMarketplaceApp() {
           ) : activePortalRole === 'SELLER' ? (
             /* SELLER MANAGEMENT PORTAL VIEWS */
             <div className="space-y-4">
+              <OrderAlertBanner onOpenOrders={() => setSellerView('TERMINAL')} onOrdersPage={sellerView === 'TERMINAL'} />
               <Breadcrumbs
                 items={[
                   { label: 'Partner portal', onClick: () => setSellerView('DASHBOARD') },
