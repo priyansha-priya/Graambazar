@@ -22,15 +22,14 @@ export type AdminSummary = {
 };
 
 /**
- * One small request instead of the full lists. Always stale, so every visit to the dashboard
- * refreshes it in the background (it is one cheap query) while the last figures stay on screen.
+ * One small request instead of the full lists. Admin writes invalidate it (adminWrite,
+ * optimisticWrite, order actions); otherwise it refreshes like the lists (30 s stale time).
  */
 export const adminSummaryQuery = (enabled: boolean) =>
   queryOptions({
     queryKey: queryKeys.adminSummary,
     queryFn: () => apiGet<{ summary: AdminSummary }>('/api/admin/summary', 'Unable to load the dashboard.').then((d) => d.summary),
     enabled,
-    staleTime: 0,
   });
 
 /** The summary once loaded (AdminViewGate holds the dashboard until then). */

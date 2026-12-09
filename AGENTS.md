@@ -45,7 +45,7 @@ town or village. This repo is the React app; the API lives in the separate `back
   `useCustomerOrders`, `useStoreProducts`, and the admin ones in `src/features/admin/queries/`
   (`useAdminOrders`, `useAdminProducts`, `useAdminSellers`, `useAdminApplications`,
   `useAdminCustomers`, `useAdminFinance`, `useCatalogMasters`, `useEngagement`,
-  `useAdminCoverage`, `useAdminFleet`, `useAdminAuditLogs`). Admin writes go through
+  `useAdminCoverage`, `useAdminFleet`, `useAdminAuditLogs`, `useAdminSummary`). Admin writes go through
   `optimisticWrite` (show at once, undo on a refusal) or `adminWrite` (server first) and update the
   cache; the server writes the audit log, so never add a browser audit call. New server data gets a
   key and a hook, not context state.
@@ -77,6 +77,11 @@ town or village. This repo is the React app; the API lives in the separate `back
   `placeCartOrder`), `useCartQuote`, and the shared `CartView` / `CheckoutView` (each tab's header has the Cart button), all given
   the active tab's `verticalId`. A new vertical needs no cart code. Payment is COD only; online is
   shown as "coming soon".
+- **Admin dashboard:** `AdminViewGate` holds it only for `GET /api/admin/summary` (`adminSummaryQuery` /
+  `useAdminSummary`, prefetched by `AdminContext` alongside the roles; admin writes invalidate it). Header, Needs
+  attention, the key tiles, revenue card and section overview read only the summary; search, trends, recent orders,
+  rankings, area sales, activity and the drawers are `DashboardDetails`, behind `AdminListsGate` with
+  `DASHBOARD_DETAIL_LISTS` and a skeleton. Never put a full list back in front of the figures.
 - **Admin:** the admin query hooks load only for an admin role (`refreshAdminData` reloads every
   admin and catalog query). Orders: `useAdminOrders` (`adminOrders`, `adminCancelOrder` /
   `recordOrderReturn` / `processOrderRefund` → `POST /api/admin/orders/:orderNumber/cancel|return|refund`,
@@ -312,6 +317,9 @@ town or village. This repo is the React app; the API lives in the separate `back
       `{ name, role: PARTNER|ADMIN }`; admins see it in `admin/components/AdminProductPhotos.tsx` (moderation
       modal and edit drawer). Customers get the shop photos, else the catalog photos (`imageUrls` /
       `imageUrl` are already resolved by the server); the quick item sheet swipes them (`ui/PhotoGallery.tsx`)
+- [x] **Admin dashboard summary** (plan `../plans/admin-dashboard-summary.md`): the dashboard waits for one summary
+      request instead of 10 full lists; figures on screen in ~4.5 s instead of ~8.3 s locally (the rest of the wait is
+      the app start and the roles request); the row-based parts fill in below
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt
