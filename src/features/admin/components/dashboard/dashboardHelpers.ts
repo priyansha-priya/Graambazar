@@ -8,14 +8,11 @@ import {
   AdminModuleKey,
   AuditLogRecord,
   CategoryRecord,
-  CustomerReviewRecord,
   MasterSellerRecord,
   PaymentTransactionRecord,
   RefundLedgerRecord,
-  SellerApplication,
   SellerPayoutRecord,
   UniversalProductRecord,
-  VerticalConfigRecord,
   ServiceAreaRecord,
 } from '../../../../types/admin';
 import { Order, OrderStatus } from '../../../../types/order';
@@ -23,12 +20,10 @@ import { formatINR } from '../../../../utils/currency';
 import { partnerLabel } from '../../../../utils/partnerLabel';
 import {
   FinanceOverviewMetrics,
-  computeFinanceOverview,
 } from '../finance/financeHelpers';
 import {
   computeSellerFinancialSummary,
   computeSellerOrderMetrics,
-  getResolvedKycStatus,
   getSellerOrders,
   getSellerPayouts,
   getSellerProducts,
@@ -53,16 +48,6 @@ const PENDING_STATUSES: ReadonlySet<OrderStatus> = new Set([
   'ready_for_delivery',
   'out_for_delivery',
 ]);
-
-export function isSameLocalDay(isoDate: string, refDate: Date = new Date()): boolean {
-  const d = new Date(isoDate);
-  if (Number.isNaN(d.getTime())) return false;
-  return (
-    d.getFullYear() === refDate.getFullYear() &&
-    d.getMonth() === refDate.getMonth() &&
-    d.getDate() === refDate.getDate()
-  );
-}
 
 export function matchesDashboardDateFilter(
   isoDate: string | undefined,
@@ -93,114 +78,6 @@ export function matchesDashboardDateFilter(
     }
   }
   return true;
-}
-
-export interface DashboardKpiSummary {
-  // Orders & GMV
-  totalGmvPaise: number;
-  totalOrders: number;
-  todaysOrders: number;
-  completedOrders: number;
-  pendingOrders: number;
-  cancelledOrders: number;
-  returnedOrRefundedOrders: number;
-
-  // Customers & Sellers
-  totalCustomers: number;
-  activeCustomers: number;
-  totalSellers: number;
-  activeSellers: number;
-  pendingSellerKyc: number;
-  pendingApplicationsCount: number;
-
-  // Products & Service Areas
-  totalProducts: number;
-  activeProducts: number;
-  inactiveProducts: number;
-  totalServiceAreas: number;
-  activeServiceAreas: number;
-
-  // Finance (strictly delegated to computeFinanceOverview)
-  finance: FinanceOverviewMetrics;
-}
-
-export function computeDashboardKpis(params: {
-  sellers: MasterSellerRecord[];
-  orders: Order[];
-  customers: AdminCustomerRecord[];
-  products: UniversalProductRecord[];
-  serviceAreas: ServiceAreaRecord[];
-  payouts: SellerPayoutRecord[];
-  paymentTransactions: PaymentTransactionRecord[];
-  refundLedger: RefundLedgerRecord[];
-  applications: SellerApplication[];
-}): DashboardKpiSummary {
-  const {
-    sellers,
-    orders,
-    customers,
-    products,
-    serviceAreas,
-    payouts,
-    paymentTransactions,
-    refundLedger,
-    applications,
-  } = params;
-
-  const finance = computeFinanceOverview(payouts, paymentTransactions, refundLedger);
-
-  const now = new Date();
-  const todaysOrders = orders.filter((o) => isSameLocalDay(o.createdAt, now)).length;
-  const completedOrders = orders.filter((o) => COMPLETED_STATUSES.has(o.status)).length;
-  const pendingOrders = orders.filter((o) => PENDING_STATUSES.has(o.status)).length;
-  const cancelledOrders = orders.filter((o) => CANCELLED_STATUSES.has(o.status)).length;
-  const returnedOrRefundedOrders = orders.filter(
-    (o) => o.status === 'returned' || o.status === 'refunded'
-  ).length;
-
-  const activeCustomers = customers.filter((c) => c.status === 'ACTIVE').length;
-  const activeSellers = sellers.filter((s) => s.status === 'ACTIVE').length;
-  const pendingSellerKyc = sellers.filter((s) => {
-    const kyc = getResolvedKycStatus(s);
-    return kyc === 'PENDING' || kyc === 'UNDER_REVIEW' || kyc === 'CHANGES_REQUESTED';
-  }).length;
-  const pendingApplicationsCount = applications.filter(
-    (a) => a.status === 'DRAFT' || a.status === 'PENDING_REVIEW' || a.status === 'CHANGES_REQUESTED'
-  ).length;
-
-  const activeProducts = products.filter((p) => p.isActive).length;
-  const inactiveProducts = products.length - activeProducts;
-  const activeServiceAreas = serviceAreas.filter((v) => v.isActive).length;
-
-  // Use finance.gmvPaise as single source of truth for Total GMV so KPI & Platform Revenue match 1:1
-  const totalGmvPaise =
-    finance.gmvPaise > 0
-      ? finance.gmvPaise
-      : orders
-          .filter((o) => !CANCELLED_STATUSES.has(o.status))
-          .reduce((sum, o) => sum + o.totalPaise, 0);
-
-  return {
-    totalGmvPaise,
-    totalOrders: orders.length,
-    todaysOrders,
-    completedOrders,
-    pendingOrders,
-    cancelledOrders,
-    returnedOrRefundedOrders,
-    totalCustomers: customers.length,
-    activeCustomers,
-    totalSellers: sellers.length,
-    activeSellers,
-    pendingSellerKyc,
-    pendingApplicationsCount,
-    totalProducts: products.length,
-    activeProducts,
-    inactiveProducts,
-    totalServiceAreas: serviceAreas.length,
-    activeServiceAreas,
-    finance,
-  };
 }
 
 export interface DashboardTrendBucket {
@@ -577,59 +454,6 @@ export function computeServiceAreaSalesOverview(
     .sort((a, b) => b.totalSalesPaise - a.totalSalesPaise || b.totalOrders - a.totalOrders);
 }
 
-export interface VerticalOverviewRow {
-  id: string;
-  name: string;
-  isEnabled: boolean;
-  ordersCount: number;
-  gmvPaise: number;
-  productCount: number;
-  activeSellersCount: number;
-  totalSellersCount: number;
-  pct: number;
-}
-
-export function computeVerticalOverview(
-  verticalConfigs: VerticalConfigRecord[],
-  sellers: MasterSellerRecord[],
-  products: UniversalProductRecord[],
-  orders: Order[]
-): VerticalOverviewRow[] {
-  const baseRows = verticalConfigs.map((v) => {
-    const vSellers = sellers.filter(
-      (s) => s.vertical === v.id || s.supportedVerticals?.includes(v.id)
-    );
-    const primarySellers = sellers.filter((s) => s.vertical === v.id);
-    const sellerGmv = primarySellers.reduce((sum, s) => sum + s.gmvPaise, 0);
-    const sellerOrders = primarySellers.reduce((sum, s) => sum + s.totalOrders, 0);
-
-    // Count live orders that contain at least one item belonging to this vertical
-    const liveOrdersInVertical = orders.filter((o) =>
-      o.items.some((it) => (it.catalogueType || '').toUpperCase() === v.id.toUpperCase())
-    );
-    const liveValidGmv = liveOrdersInVertical
-      .filter((o) => !CANCELLED_STATUSES.has(o.status))
-      .reduce((sum, o) => sum + o.totalPaise, 0);
-
-    return {
-      id: v.id,
-      name: v.name,
-      isEnabled: v.isEnabled,
-      ordersCount: Math.max(sellerOrders, liveOrdersInVertical.length),
-      gmvPaise: Math.max(sellerGmv, liveValidGmv),
-      productCount: products.filter((p) => p.vertical === v.id).length,
-      activeSellersCount: vSellers.filter((s) => s.status === 'ACTIVE').length,
-      totalSellersCount: vSellers.length,
-      pct: 0,
-    };
-  });
-
-  const totalGmv = baseRows.reduce((s, r) => s + r.gmvPaise, 0) || 1;
-  return baseRows
-    .map((r) => ({ ...r, pct: Math.round((r.gmvPaise / totalGmv) * 100) }))
-    .sort((a, b) => b.gmvPaise - a.gmvPaise || Number(b.isEnabled) - Number(a.isEnabled));
-}
-
 /* ============================================================================
  * SECTION 9: PENDING ADMIN ACTIONS / ATTENTION ALERTS
  * (Strictly tied to existing modules and real live counts — zero fabricated alerts)
@@ -647,15 +471,16 @@ export interface PendingAdminAlertItem {
   actionLabel: string;
 }
 
+/** The Needs attention cards, from the server's dashboard summary (`GET /api/admin/summary`). */
 export function computePendingAdminAlerts(params: {
-  kpis: DashboardKpiSummary;
+  finance: FinanceOverviewMetrics;
+  pendingSellerKyc: number;
   pendingProductsCount: number;
   openSupportCasesCount: number;
   applicationsInReview: number;
-  reviews: CustomerReviewRecord[];
+  flaggedReviewsCount: number;
 }): PendingAdminAlertItem[] {
-  const { kpis, pendingProductsCount, openSupportCasesCount, applicationsInReview, reviews } = params;
-  const flaggedReviewsCount = reviews.filter((r) => r.status === 'FLAGGED').length;
+  const { finance, pendingSellerKyc, pendingProductsCount, openSupportCasesCount, applicationsInReview, flaggedReviewsCount } = params;
 
   const alerts: PendingAdminAlertItem[] = [
     {
@@ -671,7 +496,7 @@ export function computePendingAdminAlerts(params: {
       id: 'pending_seller_kyc',
       title: 'Partner KYC pending',
       description: 'Partners with KYC or documents still to check',
-      count: kpis.pendingSellerKyc,
+      count: pendingSellerKyc,
       severity: 'WARNING',
       targetView: 'SELLERS',
       actionLabel: 'Review KYC',
@@ -688,8 +513,8 @@ export function computePendingAdminAlerts(params: {
     {
       id: 'pending_refunds',
       title: 'Refunds to approve',
-      description: `${formatINR(kpis.finance.pendingRefundsPaise)} awaiting refund review/completion`,
-      count: kpis.finance.pendingRefundsCount,
+      description: `${formatINR(finance.pendingRefundsPaise)} awaiting refund review/completion`,
+      count: finance.pendingRefundsCount,
       severity: 'CRITICAL',
       targetView: 'PAYOUTS',
       actionLabel: 'Review Refunds',
@@ -697,8 +522,8 @@ export function computePendingAdminAlerts(params: {
     {
       id: 'failed_payments',
       title: 'Failed payments',
-      description: `${formatINR(kpis.finance.failedPaymentsPaise)} in failed payment attempts requiring check`,
-      count: kpis.finance.failedPaymentsCount,
+      description: `${formatINR(finance.failedPaymentsPaise)} in failed payment attempts requiring check`,
+      count: finance.failedPaymentsCount,
       severity: 'CRITICAL',
       targetView: 'PAYOUTS',
       actionLabel: 'Inspect Txns',
@@ -716,11 +541,11 @@ export function computePendingAdminAlerts(params: {
       id: 'pending_settlements',
       title: 'Partner settlements due',
       description:
-        kpis.finance.failedSettlementsCount > 0
-          ? `${formatINR(kpis.finance.pendingSellerSettlementsPaise)} pending (${kpis.finance.failedSettlementsCount} failed batch)`
-          : `${formatINR(kpis.finance.pendingSellerSettlementsPaise)} across pending settlement batches`,
-      count: kpis.finance.pendingSellerSettlementsCount,
-      severity: kpis.finance.failedSettlementsCount > 0 ? 'CRITICAL' : 'INFO',
+        finance.failedSettlementsCount > 0
+          ? `${formatINR(finance.pendingSellerSettlementsPaise)} pending (${finance.failedSettlementsCount} failed batch)`
+          : `${formatINR(finance.pendingSellerSettlementsPaise)} across pending settlement batches`,
+      count: finance.pendingSellerSettlementsCount,
+      severity: finance.failedSettlementsCount > 0 ? 'CRITICAL' : 'INFO',
       targetView: 'PAYOUTS',
       actionLabel: 'View Payouts',
     },

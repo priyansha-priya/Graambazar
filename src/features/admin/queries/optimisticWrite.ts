@@ -1,5 +1,6 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import { ApiError } from '../../../lib/api';
+import { queryKeys } from '../../../lib/queryKeys';
 import { adminErrorMessage } from './adminOrdersQuery';
 
 /**
@@ -25,6 +26,8 @@ export async function optimisticWrite<T extends { id: string }>(opts: {
     const saved = await send();
     if (!saved) throw new ApiError('Changes save nahi ho paaye. Please try again.', 500);
     queryClient.setQueryData<T[]>(key, (list) => (list ?? []).map((r) => (r.id === id ? saved : r)));
+    // The dashboard figures may have changed too.
+    void queryClient.invalidateQueries({ queryKey: queryKeys.adminSummary });
     reportApiError(null);
     return true;
   } catch (error) {

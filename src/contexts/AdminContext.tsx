@@ -13,6 +13,7 @@ import { adminProductsQuery } from '../features/admin/queries/adminProductsQuery
 import { adminApplicationsQuery } from '../features/admin/queries/adminPartnersQuery';
 import { adminFinanceQuery } from '../features/admin/queries/adminFinanceQuery';
 import { engagementQuery } from '../features/admin/queries/engagementQuery';
+import { adminSummaryQuery } from '../features/admin/queries/adminSummaryQuery';
 import type { AdminModuleKey, AdminRole, AdminUser, RolePermissionMatrix } from '../types/admin';
 
 /**
@@ -287,6 +288,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const signedInAsAdmin = ADMIN_ROLES.includes(dbProfile?.role as AdminRole);
 
   const rbac = useQuery(adminRbacQuery(signedInAsAdmin));
+  // The dashboard figures (one small request) load alongside the roles instead of after them.
+  useEffect(() => {
+    if (signedInAsAdmin) void queryClient.prefetchQuery(adminSummaryQuery(true));
+  }, [signedInAsAdmin, queryClient]);
   const adminUsers = useMemo(() => (signedInAsAdmin ? (rbac.data?.adminUsers ?? []) : []), [signedInAsAdmin, rbac.data]);
   const rolePermissions = rbac.data?.rolePermissions ?? INITIAL_ROLE_PERMISSIONS;
 
