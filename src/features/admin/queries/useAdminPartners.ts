@@ -286,6 +286,8 @@ export function useAdminApplications() {
     const data = await apiSend<T>(url, 'PATCH', body, SAVE_FAILED);
     if (data.application) await replaceApplication(data.application);
     else void queryClient.invalidateQueries({ queryKey: queryKeys.adminApplications });
+    // An approval opens a store; the dashboard counts change too.
+    void queryClient.invalidateQueries({ queryKey: queryKeys.adminSummary });
     return data;
   };
 

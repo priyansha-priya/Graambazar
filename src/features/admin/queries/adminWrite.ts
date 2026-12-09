@@ -1,5 +1,6 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import { ApiError, apiSend } from '../../../lib/api';
+import { queryKeys } from '../../../lib/queryKeys';
 import { adminErrorMessage } from './adminOrdersQuery';
 
 const SAVE_FAILED = 'Changes save nahi ho paaye. Please try again.';
@@ -30,6 +31,8 @@ export async function adminWrite<D, R>(opts: {
     // With no list loaded (its first load failed) there is nothing to apply to: load it again.
     if (queryClient.getQueryData<D>(key) === undefined) void queryClient.invalidateQueries({ queryKey: key });
     else queryClient.setQueryData<D>(key, (current) => (current === undefined ? current : apply(current, record)));
+    // The dashboard figures may have changed too.
+    void queryClient.invalidateQueries({ queryKey: queryKeys.adminSummary });
     reportApiError(null);
     return true;
   } catch (error) {

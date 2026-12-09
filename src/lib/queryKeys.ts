@@ -25,6 +25,8 @@ export const queryKeys = {
   adminFleet: ['admin', 'fleet'] as const,
   adminAuditLogs: ['admin', 'audit-logs'] as const,
   adminRbac: ['admin', 'rbac'] as const,
+  /** Dashboard counts and totals (`GET /api/admin/summary`). */
+  adminSummary: ['admin', 'summary'] as const,
   /** Catalog items a product under review could link to. */
   adminCatalogMatches: (productId: string) => ['admin', 'catalog-matches', productId] as const,
   /** Approved products several stores sell under one name (grouping tool). */

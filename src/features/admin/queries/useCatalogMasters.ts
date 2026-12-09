@@ -74,6 +74,8 @@ export function useCatalogMasters() {
       if (queryClient.getQueryData(key) === undefined) void queryClient.invalidateQueries({ queryKey: key });
       else if (field === 'deleted') update(change);
       else update((rows) => (rows.some((r) => r.id === id) ? rows.map((r) => (r.id === id ? (saved as Row) : r)) : [saved as Row, ...rows]));
+      // Live sections and the section overview on the dashboard.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.adminSummary });
       reportApiError(null);
     } catch (error) {
       reportApiError(adminErrorMessage(error));
