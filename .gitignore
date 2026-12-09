@@ -7,3 +7,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# graphify knowledge graph (local)
+graphify-out/
