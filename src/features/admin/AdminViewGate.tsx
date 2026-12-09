@@ -11,6 +11,7 @@ import { adminFinanceQuery } from './queries/adminFinanceQuery';
 import { catalogCategoriesQuery, catalogMastersQuery } from './queries/catalogMastersQuery';
 import { engagementQuery } from './queries/engagementQuery';
 import { adminAuditLogsQuery, adminCoverageQuery, adminFleetQuery } from './queries/adminOpsQuery';
+import { adminSummaryQuery } from './queries/adminSummaryQuery';
 
 /** Mixed data types in one list: the gate reads only loading and error, never the data. */
 const opts = (...options: unknown[]) => options as UseQueryOptions[];
@@ -28,15 +29,17 @@ const LISTS = {
   audit: () => opts(adminAuditLogsQuery(true)),
   masters: () => opts(catalogMastersQuery(), catalogCategoriesQuery()),
   engagement: () => opts(engagementQuery(true)),
+  summary: () => opts(adminSummaryQuery(true)),
 };
-type ListName = keyof typeof LISTS;
+export type ListName = keyof typeof LISTS;
 
 /**
  * The lists each screen reads, its child components included (the screens assume them loaded).
  * A screen that is not listed waits for nothing. Keep in step when a screen starts using a new hook.
  */
 const VIEW_LISTS: Partial<Record<AdminViewType, ListName[]>> = {
-  DASHBOARD: ['orders', 'products', 'sellers', 'applications', 'customers', 'finance', 'coverage', 'audit', 'masters', 'engagement'],
+  // The figures come from the summary; the row-based parts wait in DashboardDetails (DASHBOARD_DETAIL_LISTS).
+  DASHBOARD: ['summary'],
   ANALYTICS: ['products', 'sellers', 'customers', 'coverage'],
   VERTICALS: ['sellers', 'masters'],
   MASTER_CATEGORIES: ['products', 'masters'],
@@ -66,11 +69,11 @@ const VIEW_LISTS: Partial<Record<AdminViewType, ListName[]>> = {
   AUDIT_LOGS: ['audit'],
 };
 
-/** Shows the screen once its own lists are loaded (or failed: the banner says so), not every admin list. */
-export const AdminViewGate: React.FC<{ view: AdminViewType; children: React.ReactNode }> = ({ view, children }) => {
-  const { reportApiError, startBadges } = useAdmin();
+/** Loads the given lists; true while any is still pending. A list that could not load shows the banner. */
+function useListsPending(names: ListName[]) {
+  const { reportApiError } = useAdmin();
   const { pending, error } = useQueries({
-    queries: (VIEW_LISTS[view] ?? []).flatMap((name) => LISTS[name]()),
+    queries: names.flatMap((name) => LISTS[name]()),
     combine: (results) => ({
       pending: results.some((q) => q.isPending),
       error: results.find((q) => q.data === undefined && q.error)?.error ?? null,
@@ -81,6 +84,13 @@ export const AdminViewGate: React.FC<{ view: AdminViewType; children: React.Reac
     const message = adminLoadErrorMessage(error);
     if (message) reportApiError(message);
   }, [error, reportApiError]);
+  return pending;
+}
+
+/** Shows the screen once its own lists are loaded (or failed: the banner says so), not every admin list. */
+export const AdminViewGate: React.FC<{ view: AdminViewType; children: React.ReactNode }> = ({ view, children }) => {
+  const { startBadges } = useAdmin();
+  const pending = useListsPending(VIEW_LISTS[view] ?? []);
   useEffect(() => {
     if (!pending) startBadges();
   }, [pending, startBadges]);
@@ -88,3 +98,10 @@ export const AdminViewGate: React.FC<{ view: AdminViewType; children: React.Reac
   // A list that failed is no longer pending, so the screen opens with the banner above it.
   return pending ? <PortalPageSkeleton /> : <>{children}</>;
 };
+
+/** The same wait for one part of a screen: shows `fallback` until its lists are loaded (or failed). */
+export const AdminListsGate: React.FC<{ lists: ListName[]; fallback: React.ReactNode; children: React.ReactNode }> = ({
+  lists,
+  fallback,
+  children,
+}) => (useListsPending(lists) ? <>{fallback}</> : <>{children}</>);

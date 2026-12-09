@@ -37,6 +37,7 @@ export function useAdminOrders() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.adminOrders }),
         queryClient.invalidateQueries({ queryKey: queryKeys.adminFinance }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.adminSummary }),
       ]),
   });
 
