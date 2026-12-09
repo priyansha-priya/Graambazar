@@ -37,6 +37,7 @@ export function useAdminCustomers() {
       queryClient.setQueryData<AdminCustomerRecord[]>(queryKeys.adminCustomers, (list) =>
         list?.map((c) => (c.id === customerId ? saved : c))
       );
+      void queryClient.invalidateQueries({ queryKey: queryKeys.adminSummary });
       reportApiError(null);
       return true;
     } catch (error) {

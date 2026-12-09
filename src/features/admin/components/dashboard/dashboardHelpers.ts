@@ -49,16 +49,6 @@ const PENDING_STATUSES: ReadonlySet<OrderStatus> = new Set([
   'out_for_delivery',
 ]);
 
-export function isSameLocalDay(isoDate: string, refDate: Date = new Date()): boolean {
-  const d = new Date(isoDate);
-  if (Number.isNaN(d.getTime())) return false;
-  return (
-    d.getFullYear() === refDate.getFullYear() &&
-    d.getMonth() === refDate.getMonth() &&
-    d.getDate() === refDate.getDate()
-  );
-}
-
 export function matchesDashboardDateFilter(
   isoDate: string | undefined,
   preset: DashboardDatePreset,
