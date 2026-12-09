@@ -179,9 +179,15 @@ town or village. This repo is the React app; the API lives in the separate `back
       opens the new order
 - [x] **Seller orders**: Live Orders Queue
       on `GET /api/seller/my-stores` + `/api/seller/:sellerCode/orders` (`SellerOrdersContext`,
-      15 s refresh, new-order sound when the buzzer is on), buttons from `nextActions`, reason
-      prompt for reject / cancel. The header bell (`SellerOrderBell`) lists the same store's new
-      orders with the server's accept action; the demo notifications are no longer shown
+      refresh every 60 s with push on, 15 s without, and on tab focus; a push for a Partner page
+      refreshes at once), buttons from `nextActions`, reason prompt for reject / cancel. The header
+      bell (`SellerOrderBell`) lists the same store's new orders with the server's accept action;
+      the demo notifications are no longer shown
+- [x] **Order buzzer** (`features/seller/orderBuzzer.ts`, `OrderAlertBanner`): an order that arrives
+      while the portal is open rings every 3 s (sound, phone vibration, count in the tab title) until
+      it is accepted / rejected (stops at the tap) or muted; "Tap to turn on order sound" while the
+      browser blocks audio; the switch is saved per device (`tazgo.orderBuzzer`) with a Test button.
+      Ring logic is unit-tested (`npm test`, Node's runner, `tests/*.test.mjs`)
 - [x] **Seller real store**: dashboard (store header, pause / resume, figures from real orders,
       runners), sidebar store card and pause, and the seller account menu use the signed-in user's
       real store (`my-stores`); signed-out and no-store states. Every seller screen follows the one

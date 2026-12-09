@@ -69,7 +69,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const { isBuzzerEnabled, toggleBuzzer } = useSeller();
-  const { orders: storeOrders } = useSellerOrders();
+  const { orders: storeOrders, testSound } = useSellerOrders();
   const { store, pausing, toggle: togglePause, error: pauseError, dialog: pauseDialog } = usePauseStore();
   const { getSellerMetrics } = useSafety();
 
@@ -208,7 +208,16 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
                 </p>
               )}
               <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
-                <span>Order buzzer</span>
+                <span className="flex-1">Order buzzer</span>
+                {isBuzzerEnabled && (
+                  <button
+                    type="button"
+                    onClick={testSound}
+                    className="h-9 pointer-coarse:h-11 px-2 rounded-full font-semibold text-brand-ink hover:bg-surface-muted transition-colors cursor-pointer"
+                  >
+                    Test
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={toggleBuzzer}

@@ -1,18 +1,32 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './AuthContext';
 import { useSeller } from './SellerContext';
 import { sellerOrderGroup, type ManagedStore, type SellerOrder } from '../types/sellerOrders';
 import { apiGet, apiSend } from '../lib/api';
 import { queryKeys } from '../lib/queryKeys';
+import { usePush } from '../features/push/usePush';
+import {
+  EMPTY_RING,
+  audioLocked,
+  muteRing,
+  nextRingState,
+  onAudioStateChange,
+  playRing,
+  unlockAudio,
+  type RingState,
+} from '../features/seller/orderBuzzer';
 
 /**
  * The seller portal's real stores and orders: `GET /api/seller/my-stores` (owned stores, or every
- * store for an admin) and the chosen store's `GET /api/seller/:sellerCode/orders`, refreshed every
- * 15 s. Actions go to `PATCH /api/seller/:sellerCode/orders/:orderNumber/status`; the server
- * decides which actions exist (`nextActions`).
+ * store for an admin) and the chosen store's `GET /api/seller/:sellerCode/orders`. A push for a
+ * Partner page refreshes the orders at once (App.tsx); polling is the backup: every 60 s with push
+ * on, every 15 s without. Actions go to `PATCH /api/seller/:sellerCode/orders/:orderNumber/status`;
+ * the server decides which actions exist (`nextActions`).
  */
 const POLL_MS = 15_000;
+const POLL_WITH_PUSH_MS = 60_000;
+const RING_EVERY_MS = 3_000;
 const STORE_KEY = 'grambazaar_seller_store';
 const NO_STORES: ManagedStore[] = [];
 const NO_ORDERS: SellerOrder[] = [];
@@ -35,6 +49,14 @@ interface SellerOrdersContextType {
   newOrderCount: number;
   refresh: () => Promise<void>;
   act: (orderNumber: string, status: string, reason?: string) => Promise<void>;
+  /** New orders that came in while the portal was open and still wait for accept / reject. */
+  ringingCount: number;
+  /** Stops the ring for the orders ringing now. */
+  muteRinging: () => void;
+  /** True while the browser blocks sound (no tap yet) and the buzzer is on. */
+  soundLocked: boolean;
+  /** Plays one ring (also unlocks sound; call it from a tap). */
+  testSound: () => void;
   /** Pauses or resumes the chosen store (`PATCH /api/seller/:sellerCode/pause`). */
   setPaused: (paused: boolean) => Promise<void>;
   /** True while a pause / resume request is in flight (every pause control waits for it). */
@@ -43,32 +65,12 @@ interface SellerOrdersContextType {
 
 const SellerOrdersContext = createContext<SellerOrdersContextType | undefined>(undefined);
 
-/** A short two-tone beep for a new order (no audio file needed). */
-function playNewOrderSound() {
-  try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new AudioCtx();
-    [880, 1175].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.18);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.16);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(ctx.currentTime + i * 0.18);
-      osc.stop(ctx.currentTime + i * 0.18 + 0.17);
-    });
-    window.setTimeout(() => void ctx.close(), 600);
-  } catch {
-    // Sound is a convenience; browsers may block it until the page is interacted with.
-  }
-}
-
 export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { authUser, authLoading } = useAuth();
   const { isBuzzerEnabled, followStore, clearStore, currentSeller } = useSeller();
   const queryClient = useQueryClient();
   const userId = authUser?.uid ?? null;
+  const pushOn = usePush().state === 'on';
 
   // The user's stores. A failed load counts as no stores (as before).
   const storesKey = queryKeys.myStores(userId ?? '');
@@ -120,7 +122,7 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
   }, []);
 
-  // The chosen store's orders, refreshed every 15 s, also in a background tab (the new-order beep).
+  // The chosen store's orders, refreshed also in a background tab (the buzzer) and on focus.
   const ordersKey = queryKeys.sellerOrders(currentStoreId ?? '');
   const ordersQuery = useQuery({
     queryKey: ordersKey,
@@ -129,37 +131,74 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
         (d) => d.orders ?? []
       ),
     enabled: !!currentStoreId,
-    refetchInterval: POLL_MS,
+    // Coming back to the tab refetches unless the list is only seconds old.
+    staleTime: 5_000,
+    refetchInterval: pushOn ? POLL_WITH_PUSH_MS : POLL_MS,
     refetchIntervalInBackground: true,
   });
   const orders = currentStoreId ? (ordersQuery.data ?? NO_ORDERS) : NO_ORDERS;
   const hasOrders = !!currentStoreId && ordersQuery.data !== undefined;
   const { refetch: refetchOrders, dataUpdatedAt } = ordersQuery;
 
-  // Beep when a NEW order shows up that this store's list didn't have before. After a store is
-  // chosen, the first list fetched from then on only records what is there; a cached list from an
-  // earlier visit is skipped, so switching back to a store never beeps for orders that came in meanwhile.
-  const seenNew = useRef<{ storeId: string | null; since: number; numbers: Set<string> | null }>({
+  // Ring for a NEW order this store's list didn't have before, until it is accepted or rejected
+  // (or muted). After a store is chosen, the first list fetched from then on only records what is
+  // there; a cached list from an earlier visit is skipped, so switching back to a store never rings
+  // for orders that came in meanwhile.
+  const [ring, setRing] = useState<{ storeId: string | null; since: number; state: RingState }>({
     storeId: null,
     since: 0,
-    numbers: null,
+    state: EMPTY_RING,
   });
-  const buzzerRef = useRef(isBuzzerEnabled);
-  buzzerRef.current = isBuzzerEnabled;
   useEffect(() => {
     if (!currentStoreId) return;
-    let seen = seenNew.current;
-    if (seen.storeId !== currentStoreId) seen = seenNew.current = { storeId: currentStoreId, since: Date.now(), numbers: null };
-    if (!ordersQuery.data || dataUpdatedAt < seen.since) return;
-    const newNumbers = ordersQuery.data.filter((o) => sellerOrderGroup(o.status) === 'NEW').map((o) => o.orderNumber);
-    if (!seen.numbers) {
-      seen.numbers = new Set(newNumbers);
-      return;
-    }
-    const known = seen.numbers;
-    if (buzzerRef.current && newNumbers.some((n) => !known.has(n))) playNewOrderSound();
-    newNumbers.forEach((n) => known.add(n));
+    setRing((prev) => {
+      const current = prev.storeId === currentStoreId ? prev : { storeId: currentStoreId, since: Date.now(), state: EMPTY_RING };
+      if (!ordersQuery.data || dataUpdatedAt < current.since) return current;
+      const newNumbers = ordersQuery.data.filter((o) => sellerOrderGroup(o.status) === 'NEW').map((o) => o.orderNumber);
+      return { ...current, state: nextRingState(current.state, newNumbers) };
+    });
   }, [currentStoreId, ordersQuery.data, dataUpdatedAt]);
+  const ringingCount = ring.storeId === currentStoreId ? ring.state.ringing.size : 0;
+  const muteRinging = useCallback(() => setRing((prev) => ({ ...prev, state: muteRing(prev.state) })), []);
+
+  // Browsers block sound until the first tap or key press: unlock on the first one in the portal.
+  const [locked, setLocked] = useState(false);
+  useEffect(() => {
+    if (!currentStoreId) return;
+    setLocked(audioLocked());
+    const unsubscribe = onAudioStateChange(() => setLocked(audioLocked()));
+    const unlock = () => unlockAudio();
+    window.addEventListener('pointerdown', unlock, true);
+    window.addEventListener('keydown', unlock, true);
+    return () => {
+      unsubscribe();
+      window.removeEventListener('pointerdown', unlock, true);
+      window.removeEventListener('keydown', unlock, true);
+    };
+  }, [currentStoreId]);
+  const testSound = useCallback(() => {
+    unlockAudio();
+    // resume() is async: ring once it has run.
+    window.setTimeout(playRing, 50);
+  }, []);
+
+  // While orders ring: the sound and a phone buzz every 3 s (buzzer on), and the count in the tab title.
+  useEffect(() => {
+    if (!ringingCount) return;
+    const title = document.title;
+    document.title = `(${ringingCount}) New order${ringingCount > 1 ? 's' : ''} · ${title}`;
+    const alert = () => {
+      if (!isBuzzerEnabled) return;
+      playRing();
+      navigator.vibrate?.([300, 150, 300]);
+    };
+    alert();
+    const timer = window.setInterval(alert, RING_EVERY_MS);
+    return () => {
+      window.clearInterval(timer);
+      document.title = title;
+    };
+  }, [ringingCount, isBuzzerEnabled]);
 
   const refresh = useCallback(async () => {
     if (currentStoreId) await refetchOrders();
@@ -180,6 +219,13 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const act = useCallback(
     async (orderNumber: string, status: string, reason?: string) => {
       if (!currentStoreId) return;
+      // The Partner is handling it: stop its ring at the tap (the request waits for the refreshed list).
+      setRing((prev) => {
+        if (!prev.state.ringing.has(orderNumber)) return prev;
+        const ringing = new Set(prev.state.ringing);
+        ringing.delete(orderNumber);
+        return { ...prev, state: { ...prev.state, ringing } };
+      });
       await actAsync({ storeId: currentStoreId, orderNumber, status, reason });
     },
     [currentStoreId, actAsync]
@@ -230,10 +276,14 @@ export const SellerOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ 
       newOrderCount: orders.filter((o) => sellerOrderGroup(o.status) === 'NEW').length,
       refresh,
       act,
+      ringingCount,
+      muteRinging,
+      soundLocked: locked && isBuzzerEnabled,
+      testSound,
       setPaused,
       pausing,
     }),
-    [stores, storesLoading, reloadStores, store, selectStore, orders, currentStoreId, ordersLoading, hasOrders, error, dataUpdatedAt, refresh, act, setPaused, pausing]
+    [stores, storesLoading, reloadStores, store, selectStore, orders, currentStoreId, ordersLoading, hasOrders, error, dataUpdatedAt, refresh, act, ringingCount, muteRinging, locked, isBuzzerEnabled, testSound, setPaused, pausing]
   );
 
   return <SellerOrdersContext.Provider value={value}>{children}</SellerOrdersContext.Provider>;

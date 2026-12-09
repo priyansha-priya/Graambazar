@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { Seller } from '../types/merchant';
 import type { ManagedStore } from '../types/sellerOrders';
 import { useAuth } from './AuthContext';
+import { saveBuzzerEnabled, savedBuzzerEnabled, unlockAudio } from '../features/seller/orderBuzzer';
 
 export interface InHouseRunner {
   id: string;
@@ -90,7 +91,7 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   // no store. Only this store's private routes are ever called.
   const [currentSeller, setCurrentSeller] = useState<Seller | null>(null);
   const currentSellerId = currentSeller?.id ?? null;
-  const [isBuzzerEnabled, setIsBuzzerEnabled] = useState<boolean>(true);
+  const [isBuzzerEnabled, setIsBuzzerEnabled] = useState<boolean>(savedBuzzerEnabled);
   const [runners, setRunners] = useState<InHouseRunner[]>([]);
 
   // The store choice used to be remembered here (demo default included); SellerOrdersContext
@@ -359,7 +360,10 @@ export const SellerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   };
 
   const toggleBuzzer = () => {
-    setIsBuzzerEnabled((prev) => !prev);
+    const next = !isBuzzerEnabled;
+    setIsBuzzerEnabled(next);
+    saveBuzzerEnabled(next);
+    if (next) unlockAudio();
   };
 
   const assignRunnerToOrder = (orderNumberOrId: string, runnerId: string) => {
