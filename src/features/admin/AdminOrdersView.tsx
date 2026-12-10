@@ -804,7 +804,7 @@ export const AdminOrdersView: React.FC = () => {
                       {phone ? (
                         <a
                           href={`tel:${phone}`}
-                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-card text-sm font-semibold text-ink active:scale-[0.97] transition-[scale] duration-[var(--tz-dur-fast)]"
+                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-card text-sm font-semibold text-ink active:scale-[0.97] transition-[scale] duration-[var(--tz-dur-fast)]"
                         >
                           <Phone className="w-4 h-4" />
                           Call customer

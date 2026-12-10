@@ -769,7 +769,7 @@ function MainMarketplaceApp() {
             <button
               type="button"
               onClick={() => setIsAllSectionsOpen(true)}
-              className={`${phoneHiddenInCustomer} items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full bg-page hover:bg-brand-soft text-ink hover:text-brand-ink border border-line hover:border-brand/40 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0`}
+              className={`${phoneHiddenInCustomer} items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl bg-page hover:bg-brand-soft text-ink hover:text-brand-ink border border-line hover:border-brand/40 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0`}
               title="Open All Sections Menu"
             >
               <BrandGlyph.AllSections className="w-4 h-4 text-brand-ink" />
@@ -784,7 +784,7 @@ function MainMarketplaceApp() {
                 {/* Dynamic Location Badge */}
                 <button
                   onClick={() => setAddressPicker('location')}
-                  className="hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-surface-muted hover:bg-line border border-line rounded-full text-xs font-semibold text-ink transition-all cursor-pointer select-none"
+                  className="hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-surface-muted hover:bg-line border border-line rounded-lg text-xs font-semibold text-ink transition-all cursor-pointer select-none"
                 >
                   <Tz.Location className="w-4 h-4 text-brand-ink" />
                   <span className="font-bold truncate max-w-[120px]">{locationLabel}</span>
@@ -795,7 +795,7 @@ function MainMarketplaceApp() {
                 <button
                   onClick={() => setCustomerView('SEARCH')}
                   aria-current={customerView === 'SEARCH' ? 'page' : undefined}
-                  className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 pointer-coarse:min-h-11 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                  className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 pointer-coarse:min-h-11 rounded-lg pointer-coarse:rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                     customerView === 'SEARCH'
                       ? 'bg-brand text-on-brand border-brand'
                       : 'bg-card text-ink-muted border-line hover:bg-page'
@@ -812,7 +812,7 @@ function MainMarketplaceApp() {
                     setCustomerView('ORDER_HISTORY');
                   }}
                   aria-current={customerView === 'ORDER_HISTORY' ? 'page' : undefined}
-                  className={`hidden md:flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 pointer-coarse:min-h-11 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                  className={`hidden md:flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 pointer-coarse:min-h-11 rounded-lg pointer-coarse:rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                     customerView === 'ORDER_HISTORY'
                       ? 'bg-brand text-on-brand border-brand'
                       : 'bg-card text-ink-muted border-line hover:bg-page'
@@ -833,7 +833,7 @@ function MainMarketplaceApp() {
                   onClick={() => {
                     setCustomerView('CART');
                   }}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 pointer-coarse:min-h-11 rounded-full text-xs font-bold transition-colors cursor-pointer border ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 pointer-coarse:min-h-11 rounded-lg pointer-coarse:rounded-xl text-xs font-bold transition-colors cursor-pointer border ${
                     activeCartCount > 0
                       ? 'bg-brand-soft text-brand-ink border-brand-soft-line'
                       : 'bg-card text-ink-muted border-line'
@@ -854,7 +854,7 @@ function MainMarketplaceApp() {
                 <button
                   onClick={() => setSellerView('TERMINAL')}
                   aria-label={sellerPendingCount > 0 ? `Live orders, ${sellerPendingCount} open` : 'Live orders'}
-                  className={`hidden md:flex items-center gap-1.5 h-9 pointer-coarse:h-11 px-3 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                  className={`hidden md:flex items-center gap-1.5 h-9 pointer-coarse:h-11 px-3 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                     sellerView === 'TERMINAL'
                       ? 'bg-brand-soft text-brand-ink border-brand-soft-line'
                       : 'bg-card text-ink-muted border-line hover:bg-surface-muted'
@@ -960,7 +960,7 @@ function MainMarketplaceApp() {
                       clearApiError();
                       void refreshAdminData();
                     }}
-                    className="h-10 px-3 pointer-coarse:h-11 rounded-lg hover:bg-error-line/40 text-error-ink font-bold cursor-pointer"
+                    className="h-10 px-3 pointer-coarse:h-11 rounded-xl hover:bg-error-line/40 text-error-ink font-bold cursor-pointer"
                   >
                     Retry
                   </button>

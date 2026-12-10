@@ -53,7 +53,7 @@ export const CatalogNameField: React.FC<{
           <button
             type="button"
             onClick={() => onPick(null)}
-            className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink cursor-pointer"
+            className="flex min-h-11 shrink-0 items-center gap-1 rounded-xl px-2 text-xs font-semibold text-ink-muted hover:bg-surface-muted hover:text-ink cursor-pointer"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" /> Use my own name
           </button>
