@@ -950,7 +950,7 @@ function MainMarketplaceApp() {
               {lastApiError && (
                 <div
                   role="alert"
-                  className="bg-error-soft border border-error-line text-error-ink rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs font-medium"
+                  className="bg-error-soft border border-error-line text-error-ink rounded-xl pl-4 pr-1 py-1 flex items-center justify-between gap-3 text-xs font-medium"
                 >
                   <span>{lastApiError}</span>
                   <div className="flex items-center gap-1 shrink-0">
@@ -960,14 +960,14 @@ function MainMarketplaceApp() {
                       clearApiError();
                       void refreshAdminData();
                     }}
-                    className="px-2 py-1 rounded-lg hover:bg-error-line/40 text-error-ink font-bold cursor-pointer"
+                    className="h-10 px-3 pointer-coarse:h-11 rounded-lg hover:bg-error-line/40 text-error-ink font-bold cursor-pointer"
                   >
                     Retry
                   </button>
                   <button
                     type="button"
                     onClick={clearApiError}
-                    className="p-1 rounded-lg hover:bg-error-line/40 text-error-ink cursor-pointer"
+                    className="h-10 w-10 pointer-coarse:h-11 pointer-coarse:w-11 inline-flex items-center justify-center rounded-lg hover:bg-error-line/40 text-error-ink cursor-pointer"
                     aria-label="Dismiss error"
                   >
                     <X className="w-3.5 h-3.5" />

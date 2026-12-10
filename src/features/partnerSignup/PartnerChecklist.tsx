@@ -26,7 +26,7 @@ const DOC_STATUS: Record<string, string> = {
 
 /** What a finished (or read-only) step holds, in one or two short lines. */
 const StepSummary: React.FC<{ step: FormStep; application: MyPartnerApplication }> = ({ step, application }) => {
-  const line = (text: string) => <p className="text-[11px] text-ink-muted">{text}</p>;
+  const line = (text: string) => <p className="text-xs text-ink-muted">{text}</p>;
   if (step === 'SHOP_DETAILS') {
     const s = application.shop;
     const parts = [s.addressLine, s.locality, s.city, s.district, s.state].filter(Boolean);
@@ -178,7 +178,7 @@ export const PartnerChecklist: React.FC<PartnerChecklistProps> = ({ application,
                   {icon}
                   <span className="min-w-0 flex-1">
                     {title}
-                    {flagged && <span className="block text-[11px] text-error font-semibold">Please finish this step</span>}
+                    {flagged && <span className="block text-xs text-error font-semibold">Please finish this step</span>}
                     {!open && <StepSummary step={key} application={application} />}
                   </span>
                   <ChevronDown className={`w-4 h-4 text-ink-muted shrink-0 mt-0.5 transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -215,7 +215,7 @@ export const PartnerChecklist: React.FC<PartnerChecklistProps> = ({ application,
             {application.status === 'CHANGES_REQUESTED' ? 'Send for review again' : 'Send for review'}
           </Button>
           {!readyToSubmit && (
-            <p className="text-[11px] text-ink-muted text-center">Finish every step above to send your registration.</p>
+            <p className="text-xs text-ink-muted text-center">Finish every step above to send your registration.</p>
           )}
         </div>
       )}

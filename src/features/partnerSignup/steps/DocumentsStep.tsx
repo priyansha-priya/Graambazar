@@ -84,7 +84,7 @@ export const DocumentsStep: React.FC<StepProps & { uploadAvailable: boolean }> =
   return (
     <div className="space-y-2.5">
       <input ref={inputRef} type="file" accept={DOCUMENT_TYPES.join(',')} className="hidden" onChange={handleFile} />
-      <p className="text-[11px] text-ink-muted">A clear photo (JPEG, PNG, WebP) or a PDF, up to 5 MB each.</p>
+      <p className="text-xs text-ink-muted">A clear photo (JPEG, PNG, WebP) or a PDF, up to 5 MB each.</p>
       {application.requiredDocuments.map(({ docCode, label }) => {
         const doc = byCode.get(docCode);
         const status = doc ? STATUS[doc.status] : undefined;
@@ -104,14 +104,14 @@ export const DocumentsStep: React.FC<StepProps & { uploadAvailable: boolean }> =
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-ink">{label}</p>
                 {doc ? (
-                  <p className="text-[11px] text-ink-muted truncate">
+                  <p className="text-xs text-ink-muted truncate">
                     Uploaded {formatDate(doc.uploadedAt)}
                     {status && <span className={`font-semibold ${status.className}`}> · {status.label}</span>}
                   </p>
                 ) : (
-                  HINTS[docCode] && <p className="text-[11px] text-ink-muted">{HINTS[docCode]}</p>
+                  HINTS[docCode] && <p className="text-xs text-ink-muted">{HINTS[docCode]}</p>
                 )}
-                {doc?.rejectionReason && <p className="text-[11px] text-error">Reason: {doc.rejectionReason}</p>}
+                {doc?.rejectionReason && <p className="text-xs text-error">Reason: {doc.rejectionReason}</p>}
               </div>
             </div>
             {rowError?.docCode === docCode && (

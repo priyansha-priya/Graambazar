@@ -341,14 +341,16 @@ const ResultSection: React.FC<{ title: string; aside?: React.ReactNode; footer?:
 const rowClass =
   'flex min-h-16 w-full items-center gap-3 px-3 py-2.5 text-left cursor-pointer transition-colors duration-[var(--tz-dur-fast)] hover:bg-surface-muted active:bg-surface-muted';
 
-const Thumb: React.FC<{ src?: string }> = ({ src }) =>
-  src ? (
-    <img src={src} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-xl bg-surface-muted object-cover" />
+const Thumb: React.FC<{ src?: string }> = ({ src }) => {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  return src && failedSrc !== src ? (
+    <img src={src} alt="" loading="lazy" onError={() => setFailedSrc(src)} className="h-12 w-12 shrink-0 rounded-xl bg-surface-muted object-cover" />
   ) : (
     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-ink-subtle">
       <ImageOff className="h-5 w-5" aria-hidden="true" />
     </span>
   );
+};
 
 const ShopRow: React.FC<{ shop: SearchShop; onOpen: () => void }> = ({ shop, onOpen }) => (
   <li>

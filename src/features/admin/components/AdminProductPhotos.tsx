@@ -79,7 +79,7 @@ export const AdminProductPhotos: React.FC<{ productId: string; productName: stri
                     <img src={image.url} alt={`${productName} photo ${index + 1}`} loading="lazy" className="h-full w-full object-cover" />
                   </a>
                   {index === 0 && (
-                    <span className="pointer-events-none absolute left-1 top-1 rounded-full bg-inverse px-2 py-0.5 text-[11px] font-semibold text-white">
+                    <span className="pointer-events-none absolute left-1 top-1 rounded-full bg-inverse px-2 py-0.5 text-xs font-semibold text-white">
                       Cover
                     </span>
                   )}
@@ -115,7 +115,7 @@ export const AdminProductPhotos: React.FC<{ productId: string; productName: stri
                     </button>
                   </div>
                 ) : (
-                  <p className="mt-1.5 text-[11px] leading-tight text-ink-muted">
+                  <p className="mt-1.5 text-xs leading-tight text-ink-muted">
                     {image.uploadedBy ? (
                       <>
                         <span className="block truncate font-semibold text-ink" title={image.uploadedBy.name}>

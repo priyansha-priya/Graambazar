@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { useQueries, type UseQueryOptions } from '@tanstack/react-query';
+import { AlertTriangle } from 'lucide-react';
 import { PortalPageSkeleton } from '../../components/feedback/Skeletons';
+import { Button } from '../../components/ui/Button';
 import { adminLoadErrorMessage, useAdmin } from '../../contexts/AdminContext';
 import type { AdminViewType } from '../../components/layout/AdminSidebar';
 import { adminOrdersQuery } from './queries/adminOrdersQuery';
@@ -69,39 +71,65 @@ const VIEW_LISTS: Partial<Record<AdminViewType, ListName[]>> = {
   AUDIT_LOGS: ['audit'],
 };
 
-/** Loads the given lists; true while any is still pending. A list that could not load shows the banner. */
-function useListsPending(names: ListName[]) {
-  const { reportApiError } = useAdmin();
-  const { pending, error } = useQueries({
+/**
+ * Loads the given lists. `failed` is the message for a list that could not load (never for 401 / 403,
+ * which keep their own handling); `retry` reloads only the lists that failed.
+ */
+function useLists(names: ListName[]) {
+  return useQueries({
     queries: names.flatMap((name) => LISTS[name]()),
-    combine: (results) => ({
-      pending: results.some((q) => q.isPending),
-      error: results.find((q) => q.data === undefined && q.error)?.error ?? null,
-    }),
+    combine: (results) => {
+      const broken = results.filter((q) => q.data === undefined && q.error);
+      return {
+        pending: results.some((q) => q.isPending),
+        failed: adminLoadErrorMessage(broken[0]?.error),
+        retrying: broken.some((q) => q.isFetching),
+        retry: () => broken.forEach((q) => void q.refetch()),
+      };
+    },
   });
-
-  useEffect(() => {
-    const message = adminLoadErrorMessage(error);
-    if (message) reportApiError(message);
-  }, [error, reportApiError]);
-  return pending;
 }
 
-/** Shows the screen once its own lists are loaded (or failed: the banner says so), not every admin list. */
+/** In place of a screen (or part of one) whose lists could not load: says so, with a retry. */
+const ListsLoadError: React.FC<{ message: string; retrying: boolean; onRetry: () => void }> = ({
+  message,
+  retrying,
+  onRetry,
+}) => (
+  <div role="alert" className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-card p-8 text-center shadow-xs">
+    <AlertTriangle className="h-6 w-6 text-error-ink" aria-hidden="true" />
+    <div>
+      <p className="text-base font-bold text-ink">This page could not load</p>
+      <p className="mt-1 text-sm text-ink-muted">{message}</p>
+    </div>
+    <Button variant="secondary" onClick={onRetry} isLoading={retrying}>
+      Retry
+    </Button>
+  </div>
+);
+
+/** Shows the screen once its own lists are loaded, not every admin list; an error card if one failed. */
 export const AdminViewGate: React.FC<{ view: AdminViewType; children: React.ReactNode }> = ({ view, children }) => {
   const { startBadges } = useAdmin();
-  const pending = useListsPending(VIEW_LISTS[view] ?? []);
+  const { pending, failed, retrying, retry } = useLists(VIEW_LISTS[view] ?? []);
   useEffect(() => {
     if (!pending) startBadges();
   }, [pending, startBadges]);
 
-  // A list that failed is no longer pending, so the screen opens with the banner above it.
-  return pending ? <PortalPageSkeleton /> : <>{children}</>;
+  if (pending) return <PortalPageSkeleton />;
+  // Never open a screen on a list that failed: it would say "No orders yet" instead of the error.
+  if (failed) return <ListsLoadError message={failed} retrying={retrying} onRetry={retry} />;
+  return <>{children}</>;
 };
 
-/** The same wait for one part of a screen: shows `fallback` until its lists are loaded (or failed). */
+/** The same wait for one part of a screen: shows `fallback` until its lists are loaded, an error card if one failed. */
 export const AdminListsGate: React.FC<{ lists: ListName[]; fallback: React.ReactNode; children: React.ReactNode }> = ({
   lists,
   fallback,
   children,
-}) => (useListsPending(lists) ? <>{fallback}</> : <>{children}</>);
+}) => {
+  const { pending, failed, retrying, retry } = useLists(lists);
+  if (pending) return <>{fallback}</>;
+  if (failed) return <ListsLoadError message={failed} retrying={retrying} onRetry={retry} />;
+  return <>{children}</>;
+};

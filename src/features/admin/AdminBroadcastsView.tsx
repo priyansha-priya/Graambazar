@@ -188,7 +188,7 @@ export const AdminBroadcastsView: React.FC = () => {
                 <tr key={b.id} className="hover:bg-page/80">
                   <td className="py-3.5 px-4 max-w-md">
                     <p className="font-bold text-ink">{b.title}</p>
-                    <p className="text-[11px] text-ink-muted mt-0.5 line-clamp-2">{b.message}</p>
+                    <p className="text-xs text-ink-muted mt-0.5 line-clamp-2">{b.message}</p>
                   </td>
                   <td className="py-3.5 px-4">
                     <p className="font-semibold text-ink">{CHANNEL_LABELS[b.channel] ?? b.channel}</p>
