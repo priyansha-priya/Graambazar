@@ -351,6 +351,16 @@ town or village. This repo is the React app; the API lives in the separate `back
   `acceptDeadlineAt` is cancelled with `cancellation.cancelledBy: 'SYSTEM'` (add it to `CancelledByActor`). Show the
   customer "The shop didn't respond in time, so your order was cancelled" and the Partner "Missed: not accepted in
   time". The deadline now follows Admin → Settings "auto-cancel unaccepted orders after N minutes".
+- **No duplicate orders (backend Phase 3.3):** checkout should send `Idempotency-Key: crypto.randomUUID()` on
+  `POST /api/orders`, made once when the customer taps Place order and reused on any retry of that attempt (network
+  error, timeout, double tap) with the exact same body (do not re-read GPS on retry); make a new key only after the
+  customer changes the cart or address. A replay returns the order as it is now: read `order.status`. A replay returns
+  201 with the same order (`Idempotent-Replayed: true`). Handle 409 `IN_PROGRESS` ("Still placing your order…",
+  retry after a moment with the same key) and 409 `IDEMPOTENCY_KEY_REUSED` (should not happen; make a new key).
+- **Order reads (backend Phase 3.4):** `GET /api/orders/:orderNumber` returns one order (customer or admin), so the
+  tracking page can load just its order instead of the whole list. The customer, Partner and admin order lists can
+  page: `?limit=20`, then `&before=<nextCursor>` until `nextCursor` is null (TanStack `useInfiniteQuery`). Without
+  `limit` the lists are unchanged, so nothing breaks until a screen switches.
 
 - **Admin write fixes (backend):** `POST/PATCH /api/admin/offers` accept `maxDiscountPaise: null` to clear
   the cap (send `null`, not `undefined`, when the field is emptied: `AdminOffersView.tsx` handleSave).
@@ -363,7 +373,7 @@ town or village. This repo is the React app; the API lives in the separate `back
   picker's "Use my current location" and the address form fill empty pincode / city / state.
 
 - **Adopted:** `GET /api/catalog/masters` returns `packagingMasters: []`; the admin packaging master is retired. `variantMasters` represents `catalog_items` (UUID `id`, schema `categoryId`/`unitId`, `family_key` in `productId`, shared catalog MRP), with per-store selling price and stock read from store products. Consumers: `src/features/admin/queries/useCatalogMasters.ts` and `src/features/admin/masters/ProductVariantSizeMasterView.tsx`.
-- **Adopted (shared catalog):** `GET /api/seller/:code/catalog-suggest?q=&vertical=` feeds `CatalogNameField` in Add product (items with `alreadyListed` show "In your menu" and can't be picked); create sends `catalogItemId`. Admin approve sends `catalogAction` + `catalogItemId` (`CatalogChoice`, matches from `GET /api/admin/products/:id/catalog-matches`). `GET|POST /api/admin/catalog-groups` drives `PartnerProductGroups` on the catalog master page.
+- **Adopted (shared catalog):** `GET /api/seller/:code/catalog-suggest?q=&vertical=` feeds `CatalogNameField` in Add product (items with `alreadyListed` show "In your menu" and can't be picked); create sends `catalogItemId`. Admin approve sends `catalogAction` + `catalogItemId` (`CatalogChoice`, matches from `GET /api/admin/products/:id/catalog-matches`). `GET|POST /api/admin/catalog-groups` drives `PartnerProductGroups` on the catalog master page. `POST /api/admin/products/:id/add-to-catalog` drives the "Add to catalog" row button (approved, unlinked products; `canApprove`) in Admin → Products, behind a `ConfirmDialog`; not optimistic, the dialog shows the server's 409 message.
 
 ### Phase 6 backend shape changes to adopt
 
