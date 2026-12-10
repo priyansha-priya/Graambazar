@@ -1190,7 +1190,7 @@ export const AdminProductsView: React.FC = () => {
         onClose={() => !catalogSaving && setCatalogProduct(null)}
         onConfirm={() => void confirmAddToCatalog()}
         title="Add to Tazgo catalog?"
-        message={`"${catalogProduct?.name ?? ''}" becomes a catalog item. Other Partners will see it as a suggestion while adding a product, and pick it without review. Its name, photo, diet and description are shared; the price stays per shop.`}
+        message={`"${catalogProduct?.name ?? ''}" joins the Tazgo catalog (linked to the catalog item with the same name if there is one). Other Partners will see it as a suggestion while adding a product, and pick it without review. Its name, photo, diet and description are shared; each shop sets its own price${catalogProduct?.vertical === 'QUICK' ? ', and this MRP is copied' : ''}.`}
         confirmText="Add to catalog"
         isLoading={catalogSaving}
         error={catalogError}
