@@ -130,7 +130,7 @@ export const AdminHeaderTools: React.FC<AdminHeaderToolsProps> = ({ onSelectView
       <button
         type="button"
         onClick={() => setIsSearchOpen(true)}
-        className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium bg-page hover:bg-surface-muted text-ink-muted border border-line transition-colors cursor-pointer"
+        className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium bg-page hover:bg-surface-muted text-ink-muted border border-line transition-colors cursor-pointer"
         title="Global Admin Search (Ctrl+K)"
       >
         <Search className="w-3.5 h-3.5 text-brand-ink" />

@@ -194,7 +194,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
                     type="button"
                     onClick={togglePause}
                     disabled={pausing}
-                    className="inline-flex items-center gap-1.5 h-9 pointer-coarse:h-11 px-3 rounded-full border border-line-strong text-xs font-semibold text-ink hover:bg-surface-muted transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                    className="inline-flex items-center gap-1.5 h-9 pointer-coarse:h-11 px-3 rounded-xl border border-line-strong text-xs font-semibold text-ink hover:bg-surface-muted transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                     aria-label={isStoreOpen ? 'Pause store' : 'Resume store'}
                   >
                     <Power className="w-3.5 h-3.5" />
@@ -213,7 +213,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
                   <button
                     type="button"
                     onClick={testSound}
-                    className="h-9 pointer-coarse:h-11 px-2 rounded-full font-semibold text-brand-ink hover:bg-surface-muted transition-colors cursor-pointer"
+                    className="h-9 pointer-coarse:h-11 px-2 rounded-xl font-semibold text-brand-ink hover:bg-surface-muted transition-colors cursor-pointer"
                   >
                     Test
                   </button>
@@ -222,7 +222,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({
                   type="button"
                   onClick={toggleBuzzer}
                   aria-pressed={isBuzzerEnabled}
-                  className="inline-flex items-center gap-1 h-9 pointer-coarse:h-11 px-2 -mr-2 rounded-full font-semibold hover:bg-surface-muted transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 h-9 pointer-coarse:h-11 px-2 -mr-2 rounded-xl font-semibold hover:bg-surface-muted transition-colors cursor-pointer"
                 >
                   {isBuzzerEnabled ? (
                     <>

@@ -29,13 +29,14 @@ export const Button: React.FC<ButtonProps> = ({
   // Press: a quick scale-down on enabled buttons (Tailwind 4 writes it as the `scale` property).
   // Only scale / transform, colours and shadow transition.
   const baseStyles =
-    'relative inline-flex items-center justify-center font-medium rounded-full transition-[scale,transform,background-color,border-color,color,box-shadow,filter] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] enabled:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none';
+    'relative inline-flex items-center justify-center font-medium transition-[scale,transform,background-color,border-color,color,box-shadow,filter] duration-[var(--tz-dur-fast)] ease-[var(--tz-ease-out)] enabled:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none';
 
   const sizeStyles: Record<ButtonSize, string> = {
     // 32 px tall to look compact; the invisible ::before stretches the tap area to 44 px.
-    sm: "h-8 px-3.5 text-xs gap-1.5 before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-['']",
-    md: 'h-11 px-5 text-sm gap-2',
-    lg: 'h-[50px] px-8 text-base gap-2.5 shadow-sm',
+    // Corners: 12 px (8 px on the small size, where 12 px would read as a pill).
+    sm: "h-8 px-3.5 text-xs gap-1.5 rounded-lg before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-['']",
+    md: 'h-11 px-5 text-sm gap-2 rounded-xl',
+    lg: 'h-[50px] px-8 text-base gap-2.5 shadow-sm rounded-xl',
   };
 
   const variantStyles: Record<ButtonVariant, string> = {

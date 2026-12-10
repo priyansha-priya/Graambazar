@@ -405,7 +405,7 @@ const DispatchCard: React.FC<{ order: SellerOrder; runners: InHouseRunner[]; onA
       <div className="flex flex-wrap items-center gap-2 shrink-0">
         <a
           href={`tel:+91${order.customerPhone}`}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-card border border-line text-ink hover:bg-surface-muted font-semibold text-xs"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-card border border-line text-ink hover:bg-surface-muted font-semibold text-xs"
         >
           <Phone className="w-3.5 h-3.5 text-brand-ink" />
           <span>Call customer</span>
