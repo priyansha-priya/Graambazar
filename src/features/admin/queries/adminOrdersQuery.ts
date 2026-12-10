@@ -97,6 +97,7 @@ export function mapDbAdminOrder(raw: Record<string, unknown>): Order {
         ? (raw.refundInfo as Order['refundInfo'])
         : undefined,
     refundedPaise: Number(raw.refundedPaise) || 0,
+    deliverer: raw.deliverer && typeof raw.deliverer === 'object' ? (raw.deliverer as Order['deliverer']) : null,
     createdAt: String(raw.createdAt || new Date().toISOString()),
     updatedAt: String(raw.updatedAt || raw.createdAt || new Date().toISOString()),
   };

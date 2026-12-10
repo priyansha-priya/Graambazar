@@ -72,7 +72,7 @@ export const AdminOrdersView: React.FC = () => {
   } = useAdmin();
   const { platformSettings } = useEngagement();
   const { verticalConfigs } = useCatalogMasters();
-  const { adminOrders, adminCancelOrder, recordOrderReturn, processOrderRefund } = useAdminOrders();
+  const { adminOrders, adminCancelOrder, recordOrderReturn, processOrderRefund, assignRider } = useAdminOrders();
 
   // Every platform order from GET /api/admin/orders, newest first.
   const orders = useMemo(
@@ -856,6 +856,8 @@ export const AdminOrdersView: React.FC = () => {
         onCancelOrder={canManage ? handleAdminCancelOrder : undefined}
         onRecordReturn={canManage ? handleRecordReturn : undefined}
         onProcessRefund={canManage ? handleProcessRefund : undefined}
+        // The rider list needs the fleet view permission too.
+        onAssignRider={canManage && hasPermission('DELIVERY_FLEET', 'view') ? assignRider : undefined}
       />
 
       {/* Inline Workflow Confirmation Modals (Triggered when selecting Cancelled / Returned / Refunded) */}

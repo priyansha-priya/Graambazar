@@ -400,6 +400,23 @@ town or village. This repo is the React app; the API lives in the separate `back
   the session cookie (`apiGet` / `apiSend` do). The demo `OrderContext.refreshSellerOrders` still checks
   for `Authorization` and so never runs; the real seller screens use `SellerOrdersContext`.
 
+- **New (B1, mobile; not adopted):** `DELETE /api/profile` deletes the signed-in account (`{ deleted: true }`;
+  403 `REAUTH_REQUIRED` when the sign-in is older than 24 h, 403 `ADMIN_ACCOUNT` / `ACCOUNT_BLOCKED`,
+  409 `OWNS_STORE` / `PENDING_APPLICATION` / `OPEN_SUPPORT_CASE` / `OUTSTANDING_CREDIT`,
+  409 `ACTIVE_ORDER`). The Play Store also wants it reachable on the web: a "Delete account" item in
+  Profile is a pending frontend step. `GET /api/app/config` and bearer sessions are for the mobile apps
+  only; the web keeps the session cookie.
+- **New (B2, mobile; nothing to adopt on the web):** `POST /api/push/tokens` takes optional `app` (customer |
+  partner | rider) and `platform` (android | ios), both or neither (400 `INVALID_APP`). The website keeps sending
+  neither: browser tokens get every push for the account as before. The apps must create the Android channels
+  `orders_buzzer`, `order_updates`, `delivery_offers` and `general`.
+- **New (B3a, riders; admin fleet screen is frontend step 8):** `GET /api/admin/delivery-partners` records add
+  `appAccountLinked`; `PATCH /api/admin/delivery-partners/:id` takes `email` (link the rider's app account, null
+  unlinks; sent alone, else 400 `EMAIL_ALONE`; 404 `ACCOUNT_NOT_FOUND`, 409 `ADMIN_ACCOUNT` / `OWNS_STORE` / `ALREADY_LINKED`). New
+  `POST /api/admin/orders/:orderNumber/assign-rider` `{ deliveryPartnerId | null }` (409 `NOT_DELIVERY`,
+  `ORDER_FINISHED`, `RIDER_NOT_AVAILABLE`, `NO_RIDER`). Fleet status now moves to ON_DELIVERY / AVAILABLE by itself. A shop assigning its own runner now clears a platform rider. Status history
+  can show `actorRole: 'RIDER'`.
+
 When a backend shape change has been adopted in the frontend, remove it from these lists in the same commit.
 When a phase is finished and approved, tick it in the roadmap in the same commit.
 
