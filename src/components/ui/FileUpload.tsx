@@ -147,7 +147,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
         <button
           type="button"
           onClick={() => abortRef.current?.abort()}
-          className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold text-ink-muted hover:bg-surface-muted cursor-pointer"
+          className="inline-flex min-h-8 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-ink-muted hover:bg-surface-muted cursor-pointer"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" /> Cancel
         </button>
@@ -156,7 +156,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
         <button
           type="button"
           onClick={() => lastFile.current && void run(lastFile.current)}
-          className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold text-brand-ink hover:bg-surface-muted cursor-pointer"
+          className="inline-flex min-h-8 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-brand-ink hover:bg-surface-muted cursor-pointer"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Retry
         </button>

@@ -72,7 +72,7 @@ export const AdminOrdersView: React.FC = () => {
   } = useAdmin();
   const { platformSettings } = useEngagement();
   const { verticalConfigs } = useCatalogMasters();
-  const { adminOrders, adminCancelOrder, recordOrderReturn, processOrderRefund } = useAdminOrders();
+  const { adminOrders, adminCancelOrder, recordOrderReturn, processOrderRefund, assignRider } = useAdminOrders();
 
   // Every platform order from GET /api/admin/orders, newest first.
   const orders = useMemo(
@@ -804,7 +804,7 @@ export const AdminOrdersView: React.FC = () => {
                       {phone ? (
                         <a
                           href={`tel:${phone}`}
-                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-card text-sm font-semibold text-ink active:scale-[0.97] transition-[scale] duration-[var(--tz-dur-fast)]"
+                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-card text-sm font-semibold text-ink active:scale-[0.97] transition-[scale] duration-[var(--tz-dur-fast)]"
                         >
                           <Phone className="w-4 h-4" />
                           Call customer
@@ -856,6 +856,8 @@ export const AdminOrdersView: React.FC = () => {
         onCancelOrder={canManage ? handleAdminCancelOrder : undefined}
         onRecordReturn={canManage ? handleRecordReturn : undefined}
         onProcessRefund={canManage ? handleProcessRefund : undefined}
+        // The rider list needs the fleet view permission too.
+        onAssignRider={canManage && hasPermission('DELIVERY_FLEET', 'view') ? assignRider : undefined}
       />
 
       {/* Inline Workflow Confirmation Modals (Triggered when selecting Cancelled / Returned / Refunded) */}

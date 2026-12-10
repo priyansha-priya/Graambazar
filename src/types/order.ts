@@ -157,6 +157,8 @@ export interface Order {
   assignedRunnerId?: string;
   assignedRunnerName?: string;
   assignedRunnerPhone?: string;
+  /** Who brings the order (server `deliverer`): a platform rider or the shop's own runner. */
+  deliverer?: OrderDeliverer | null;
   cancellation?: OrderCancellationInfo;
   returnInfo?: OrderReturnInfo;
   refundInfo?: OrderRefundInfo;
@@ -180,4 +182,11 @@ export interface SellerOrderNotification {
   createdAt: string;
   acceptDeadlineAt: string;
   read: boolean;
+}
+
+export interface OrderDeliverer {
+  kind: 'RIDER' | 'SHOP_RUNNER';
+  name: string;
+  phone: string | null;
+  riderId?: string;
 }

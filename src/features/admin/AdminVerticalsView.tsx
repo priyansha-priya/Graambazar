@@ -281,7 +281,7 @@ export const AdminVerticalsView: React.FC = () => {
                     </Button>
                     <button
                       onClick={() => toggleVerticalEnabled(vertical.id)}
-                      className={`min-h-8 pointer-coarse:min-h-11 px-3 rounded-full text-xs font-bold cursor-pointer flex items-center gap-1.5 ${
+                      className={`min-h-8 pointer-coarse:min-h-11 px-3 rounded-lg text-xs font-bold cursor-pointer flex items-center gap-1.5 ${
                         vertical.isEnabled
                           ? 'bg-error-soft text-error-ink hover:bg-error-line/40'
                           : 'bg-brand-soft text-brand-ink hover:bg-brand-soft-line/40'

@@ -142,7 +142,7 @@ const OrderHeader: React.FC<{ order: CustomerOrder }> = ({ order }) => (
       {order.sellerPhone && (
         <a
           href={`tel:${order.sellerPhone}`}
-          className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] border-brand px-4 text-sm font-semibold text-brand-ink transition-colors duration-[var(--tz-dur-fast)] hover:bg-brand-soft"
+          className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-xl border-[1.5px] border-brand px-4 text-sm font-semibold text-brand-ink transition-colors duration-[var(--tz-dur-fast)] hover:bg-brand-soft"
         >
           <Phone className="h-4 w-4" aria-hidden="true" /> Call shop
         </a>
@@ -398,7 +398,7 @@ const CancelOrder: React.FC<{ order: CustomerOrder }> = ({ order }) => {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mt-4 flex min-h-11 w-full items-center justify-center rounded-full border-[1.5px] border-error-line text-sm font-semibold text-error-ink cursor-pointer transition-colors duration-[var(--tz-dur-fast)] hover:bg-error-soft"
+        className="mt-4 flex min-h-11 w-full items-center justify-center rounded-xl border-[1.5px] border-error-line text-sm font-semibold text-error-ink cursor-pointer transition-colors duration-[var(--tz-dur-fast)] hover:bg-error-soft"
       >
         Cancel order
       </button>

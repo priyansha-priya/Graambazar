@@ -64,7 +64,7 @@ export const TopNotice: React.FC<{
           <button
             type="button"
             onClick={action.onClick}
-            className="-my-2 -mr-2 min-h-10 rounded-full px-3 font-bold text-accent underline-offset-2 hover:underline cursor-pointer"
+            className="-my-2 -mr-2 min-h-10 rounded-xl px-3 font-bold text-accent underline-offset-2 hover:underline cursor-pointer"
           >
             {action.label}
           </button>

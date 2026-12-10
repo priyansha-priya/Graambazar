@@ -87,7 +87,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
         <button
           type="button"
           onClick={onReturnToMarketplace}
-          className="-mr-2 inline-flex items-center gap-1.5 min-h-11 px-2 rounded-full text-sm font-semibold text-ink-muted hover:text-ink cursor-pointer"
+          className="-mr-2 inline-flex items-center gap-1.5 min-h-11 px-2 rounded-xl text-sm font-semibold text-ink-muted hover:text-ink cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           Back

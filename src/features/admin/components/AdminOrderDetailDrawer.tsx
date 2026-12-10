@@ -4,6 +4,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
+import { AssignRiderPanel } from './AssignRiderPanel';
 import {
   Copy,
   Check,
@@ -72,7 +73,12 @@ export interface AdminOrderDetailDrawerProps {
   onCancelOrder?: (orderId: string, payload: AdminCancelOrderPayload) => void;
   onRecordReturn?: (orderId: string, payload: RecordOrderReturnPayload) => void;
   onProcessRefund?: (orderId: string, payload: ProcessOrderRefundPayload) => Promise<boolean>;
+  /** Assign or take back a platform rider; omitted without the Orders manage permission. */
+  onAssignRider?: (orderNumber: string, deliveryPartnerId: string | null) => Promise<boolean>;
 }
+
+/** Orders that never change again (the server answers 409 to an assignment). */
+const FINISHED = new Set(['completed', 'cancelled', 'rejected', 'delivery_failed', 'returned', 'refunded']);
 
 export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
   order,
@@ -81,6 +87,7 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
   adminName = 'Super Admin',
   onStatusChange,
   onCancelOrder,
+  onAssignRider,
   onRecordReturn,
   onProcessRefund,
 }) => {
@@ -642,19 +649,19 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                       </div>
                     )}
 
-                    {order.assignedRunnerName ? (
+                    {order.deliverer ? (
                       <div className="bg-info-soft border border-info-line rounded-xl p-2.5 text-xs text-info-ink">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold">Assigned Runner</span>
-                          <span className="text-xs font-semibold">{order.assignedRunnerName}</span>
+                          <span className="font-bold">{order.deliverer.kind === 'RIDER' ? 'Tazgo rider' : "Shop's runner"}</span>
+                          <span className="text-xs font-semibold">{order.deliverer.name}</span>
                         </div>
-                        {order.assignedRunnerPhone && (
+                        {order.deliverer.phone && (
                           <a
-                            href={`tel:${order.assignedRunnerPhone}`}
+                            href={`tel:${order.deliverer.phone}`}
                             className="text-xs text-info underline inline-flex items-center gap-1 mt-1"
                           >
                             <Phone className="w-3 h-3" />
-                            {order.assignedRunnerPhone}
+                            {order.deliverer.phone}
                           </a>
                         )}
                       </div>
@@ -662,8 +669,11 @@ export const AdminOrderDetailDrawer: React.FC<AdminOrderDetailDrawerProps> = ({
                       <p className="text-xs text-ink-muted">
                         {order.fulfilmentMode === 'PICKUP'
                           ? 'No delivery runner required for self-pickup.'
-                          : 'Fulfillment handled directly by merchant or unassigned runner.'}
+                          : 'No rider or shop runner assigned yet.'}
                       </p>
+                    )}
+                    {onAssignRider && order.fulfilmentMode === 'DELIVERY' && !FINISHED.has(order.status) && (
+                      <AssignRiderPanel order={order} onAssignRider={onAssignRider} />
                     )}
 
                     {order.deliveryNote && (

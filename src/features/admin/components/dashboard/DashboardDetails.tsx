@@ -589,7 +589,7 @@ export const DashboardDetails: React.FC<DashboardDetailsProps> = ({ summary, onN
               <button
                 type="button"
                 onClick={() => onNavigate('SUPPORT')}
-                className="text-warning font-semibold bg-warning-soft px-2.5 py-1 rounded-full border border-warning-line cursor-pointer hover:bg-warning-line/40"
+                className="text-warning font-semibold bg-warning-soft px-2.5 py-1 rounded-lg border border-warning-line cursor-pointer hover:bg-warning-line/40"
               >
                 {openSupportCasesCount} Open Support Dispute(s)
               </button>

@@ -318,7 +318,7 @@ export const BecomePartnerScreen: React.FC<BecomePartnerScreenProps> = ({
           </button>
           <div className="leading-tight">
             <h1 className="text-base font-bold">Become a Tazgo partner</h1>
-            <p className="text-[11px] text-ink-muted">Tazgo पार्टनर बनें</p>
+            <p className="text-xs text-ink-muted">Tazgo पार्टनर बनें</p>
           </div>
         </div>
       </header>

@@ -904,7 +904,7 @@ export const AllSectionsMenuModal: React.FC<AllSectionsMenuModalProps> = ({
                   setSearchQuery('');
                   setActiveFilter('ALL');
                 }}
-                className="inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-semibold bg-brand text-on-brand hover:bg-brand-hover transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-semibold bg-brand text-on-brand hover:bg-brand-hover transition-colors cursor-pointer"
               >
                 Reset Search &amp; Filters
               </button>

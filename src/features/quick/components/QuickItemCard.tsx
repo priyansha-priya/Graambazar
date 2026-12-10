@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Minus, Package, Plus } from 'lucide-react';
 import { QuickItem } from '../../../types/quick';
 import { formatPrice } from '../../../utils/currency';
@@ -75,28 +75,33 @@ export const QuickQuantityControl: React.FC<{
   );
 };
 
-/** Product photo in a square frame; a calm neutral tile when there is none. */
-export const QuickItemImage: React.FC<{ item: QuickItem }> = ({ item }) => (
-  <span className="relative block aspect-square overflow-hidden rounded-xl bg-surface-muted">
-    {item.imageUrls[0] ? (
-      <img
-        src={item.imageUrls[0]}
-        alt=""
-        loading="lazy"
-        className="h-full w-full object-cover transition-[scale] duration-[var(--tz-dur-base)] ease-[var(--tz-ease-out)] motion-safe:group-hover:scale-[1.03]"
-      />
-    ) : (
-      <span className="flex h-full w-full items-center justify-center text-ink-subtle">
-        <Package aria-hidden="true" className="h-9 w-9" strokeWidth={1.5} />
-      </span>
-    )}
-    {item.inStock && item.mrpPaise > item.pricePaise && item.discountPercent > 0 && (
-      <span className="absolute left-1.5 top-1.5 rounded-md bg-success-fill px-1.5 py-0.5 text-xs font-bold text-white">
-        {item.discountPercent}% off
-      </span>
-    )}
-  </span>
-);
+/** Product photo in a square frame; a calm neutral tile when there is none (or it fails to load). */
+export const QuickItemImage: React.FC<{ item: QuickItem }> = ({ item }) => {
+  const src = item.imageUrls[0];
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  return (
+    <span className="relative block aspect-square overflow-hidden rounded-xl bg-surface-muted">
+      {src && failedSrc !== src ? (
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          onError={() => setFailedSrc(src)}
+          className="h-full w-full object-cover transition-[scale] duration-[var(--tz-dur-base)] ease-[var(--tz-ease-out)] motion-safe:group-hover:scale-[1.03]"
+        />
+      ) : (
+        <span className="flex h-full w-full items-center justify-center text-ink-subtle">
+          <Package aria-hidden="true" className="h-9 w-9" strokeWidth={1.5} />
+        </span>
+      )}
+      {item.inStock && item.mrpPaise > item.pricePaise && item.discountPercent > 0 && (
+        <span className="absolute left-1.5 top-1.5 rounded-md bg-success-fill px-1.5 py-0.5 text-xs font-bold text-white">
+          {item.discountPercent}% off
+        </span>
+      )}
+    </span>
+  );
+};
 
 export const QuickItemCard: React.FC<{
   item: QuickItem;

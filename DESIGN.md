@@ -37,8 +37,10 @@ Three layers (see the comment at the top of `tokens.css`):
   which override its `display`).
 
 ## Shape and depth
-- Radius: `rounded-2xl` (16) for cards, sheets and banners; `rounded-xl` (12) for inputs, rows and
-  steppers; `rounded-full` for buttons, pills and chips.
+- Radius: `rounded-2xl` (16) for cards, sheets and banners; `rounded-xl` (12) for buttons, inputs,
+  rows and steppers (`rounded-lg`, 8, on buttons 32 px tall or less, such as `Button size="sm"`);
+  `rounded-full` only for filter chips, segmented switches, badges, avatars and round icon buttons.
+  Links styled as buttons (Call, Retry) take the button shape.
 - Shadows: `shadow-xs` on resting cards, `shadow-lg` on sheets and popovers.
 
 ## Touch
@@ -65,7 +67,8 @@ Three layers (see the comment at the top of `tokens.css`):
   scrolling. State still changes, it just doesn't move.
 
 ## Shared parts (use these, don't rebuild them)
-- `components/ui/Button`: primary, secondary, outline, ghost, destructive. Pill shape.
+- `components/ui/Button`: primary, secondary, outline, ghost, destructive. 12 px corners
+  (8 px on `sm`), like the shop menu's Add button.
 - `components/ui/BackLink`: the "← Back to …" link above a page title.
 - `components/ui/Sheet`: bottom sheet / dialog with focus trap, Escape and focus return.
 - `components/ui/Modal` with `mobileSheet`: a dialog that is a bottom sheet on phones.

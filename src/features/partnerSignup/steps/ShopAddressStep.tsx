@@ -100,7 +100,7 @@ export const ShopAddressStep: React.FC<StepProps> = ({ application, onSaved, onA
         </p>
       )}
       {point && (
-        <p className="text-[11px] text-ink-muted flex items-center gap-1.5">
+        <p className="text-xs text-ink-muted flex items-center gap-1.5">
           <MapPin className="w-3.5 h-3.5 text-success" /> Shop location saved on the map
           <button type="button" className="underline cursor-pointer ml-1" onClick={() => setPoint(null)}>
             Remove

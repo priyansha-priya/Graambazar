@@ -3,6 +3,7 @@ import {
   Bike,
   CheckCircle2,
   Edit3,
+  Link2,
   MapPin,
   Plus,
   ShieldCheck,
@@ -22,12 +23,25 @@ import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { TopNotice } from '../../components/feedback/TopNotice';
 
+/** "4 min ago" style age of the rider's last location. */
+function lastSeen(iso: string): string {
+  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  return hours < 48 ? `${hours} h ago` : `${Math.round(hours / 24)} days ago`;
+}
+
 export const AdminDeliveryFleetView: React.FC = () => {
   const {
     hasPermission,
     lastApiError,
   } = useAdmin();
-  const { deliveryPartners, addDeliveryPartner, updateDeliveryPartner, deleteDeliveryPartner } = useAdminFleet();
+  const { deliveryPartners, addDeliveryPartner, updateDeliveryPartner, deleteDeliveryPartner, linkRiderAccount } = useAdminFleet();
+  const [linking, setLinking] = useState<DeliveryPartnerRecord | null>(null);
+  const [linkEmail, setLinkEmail] = useState('');
+  const [linkFailed, setLinkFailed] = useState(false);
+  const [linkSaving, setLinkSaving] = useState(false);
 
   const canManage = hasPermission('DELIVERY_FLEET', 'manage');
   const [modalOpen, setModalOpen] = useState(false);
@@ -119,6 +133,27 @@ export const AdminDeliveryFleetView: React.FC = () => {
     setModalOpen(false);
   };
 
+  const openLink = (partner: DeliveryPartnerRecord) => {
+    setLinking(partner);
+    setLinkEmail('');
+    setLinkFailed(false);
+  };
+
+  /** Links with the typed email, or unlinks with null. */
+  const saveLink = async (email: string | null) => {
+    if (!linking) return;
+    setLinkFailed(false);
+    setLinkSaving(true);
+    const ok = await linkRiderAccount(linking.id, email);
+    setLinkSaving(false);
+    if (!ok) {
+      setLinkFailed(true);
+      return;
+    }
+    showToast(email ? `${linking.name} can now sign in to the Rider app.` : `${linking.name} is unlinked from the Rider app.`);
+    setLinking(null);
+  };
+
   const availableCount = deliveryPartners.filter((d) => d.status === 'AVAILABLE').length;
   const onDeliveryCount = deliveryPartners.filter((d) => d.status === 'ON_DELIVERY').length;
   const totalTrips = deliveryPartners.reduce((sum, d) => sum + d.completedDeliveries, 0);
@@ -188,12 +223,20 @@ export const AdminDeliveryFleetView: React.FC = () => {
                 <th className="py-3.5 px-4">Base City / Pincode</th>
                 <th className="py-3.5 px-4">Vehicle</th>
                 <th className="py-3.5 px-4">KYC</th>
+                <th className="py-3.5 px-4">Rider app</th>
                 <th className="py-3.5 px-4">Trips &amp; Rating</th>
                 <th className="py-3.5 px-4">Status</th>
                 {canManage && <th className="py-3.5 px-4 text-right">Actions</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
+              {deliveryPartners.length === 0 && (
+                <tr>
+                  <td colSpan={canManage ? 8 : 7} className="py-10 px-4 text-center text-ink-muted">
+                    No riders yet.{canManage ? ' Add one, then link the account they use in the Rider app.' : ''}
+                  </td>
+                </tr>
+              )}
               {deliveryPartners.map((d) => (
                 <tr key={d.id} className="hover:bg-page/80">
                   <td className="py-3.5 px-4">
@@ -214,6 +257,22 @@ export const AdminDeliveryFleetView: React.FC = () => {
                     <Badge variant={d.kycVerified ? 'success' : 'warning'} size="sm">
                       {d.kycVerified ? 'Aadhaar Verified' : 'Pending KYC'}
                     </Badge>
+                  </td>
+                  <td className="py-3.5 px-4">
+                    <Badge variant={d.appAccountLinked ? 'success' : 'neutral'} size="sm">
+                      {d.appAccountLinked ? 'Linked' : 'Not linked'}
+                    </Badge>
+                    {d.locationUpdatedAt && d.latitude != null && d.longitude != null && (
+                      <a
+                        href={`https://www.google.com/maps?q=${d.latitude},${d.longitude}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-1 flex items-center gap-1 text-xs text-info underline"
+                      >
+                        <MapPin className="w-3 h-3 shrink-0" />
+                        Seen {lastSeen(d.locationUpdatedAt)}
+                      </a>
+                    )}
                   </td>
                   <td className="py-3.5 px-4">
                     <span className="font-bold text-ink">{d.completedDeliveries}</span> trips &middot; ★ {d.rating}
@@ -238,10 +297,13 @@ export const AdminDeliveryFleetView: React.FC = () => {
                   {canManage && (
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <div className="inline-flex gap-1">
-                        <Button variant="ghost" size="sm" onClick={() => openModal(d)}>
+                        <Button variant="ghost" size="sm" onClick={() => openLink(d)} aria-label={`Rider app account for ${d.name}`}>
+                          <Link2 className="w-3.5 h-3.5" />
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => openModal(d)} aria-label={`Edit ${d.name}`}>
                           <Edit3 className="w-3.5 h-3.5" />
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => setDeleteId(d.id)}>
+                        <Button variant="ghost" size="sm" onClick={() => setDeleteId(d.id)} aria-label={`Remove ${d.name}`}>
                           <Trash2 className="w-3.5 h-3.5 text-error" />
                         </Button>
                       </div>
@@ -354,6 +416,48 @@ export const AdminDeliveryFleetView: React.FC = () => {
             </Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal isOpen={Boolean(linking)} onClose={() => setLinking(null)} title="Rider app account" size="sm">
+        {linking && (
+          <form
+            className="space-y-4 text-left"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (linkEmail.trim()) void saveLink(linkEmail.trim());
+            }}
+          >
+            <p className="text-xs text-ink-muted">
+              {linking.appAccountLinked
+                ? `${linking.name} signs in to the Rider app with a linked account. Link another email to switch it, or unlink.`
+                : `${linking.name} signs up in the Rider app first. Then enter the email they used.`}
+            </p>
+            <Input
+              label="Account email"
+              type="email"
+              autoComplete="off"
+              value={linkEmail}
+              onChange={(e) => setLinkEmail(e.target.value)}
+              placeholder="rider@example.com"
+              required
+            />
+            {linkFailed && (
+              <p role="alert" className="text-xs text-error-ink bg-error-soft border border-error-line rounded-xl px-3 py-2">
+                {lastApiError || 'Could not save. Please try again.'}
+              </p>
+            )}
+            <div className="flex justify-end gap-2 pt-2 border-t border-line">
+              {linking.appAccountLinked && (
+                <Button variant="ghost" size="sm" type="button" disabled={linkSaving} onClick={() => void saveLink(null)}>
+                  Unlink
+                </Button>
+              )}
+              <Button variant="primary" size="sm" type="submit" isLoading={linkSaving}>
+                Link account
+              </Button>
+            </div>
+          </form>
+        )}
       </Modal>
 
       <ConfirmDialog

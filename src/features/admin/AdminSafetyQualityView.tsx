@@ -182,7 +182,7 @@ export const AdminSafetyQualityView: React.FC = () => {
           <p className="text-2xl font-extrabold text-ink tabular-nums">
             {kpiStats.certified} / {kpiStats.total}
           </p>
-          <p className="text-[11px] text-success font-medium tabular-nums">
+          <p className="text-xs text-success font-medium tabular-nums">
             {Math.round((kpiStats.certified / Math.max(1, kpiStats.total)) * 100)}% platform coverage
           </p>
         </div>
@@ -195,7 +195,7 @@ export const AdminSafetyQualityView: React.FC = () => {
           <p className="text-2xl font-extrabold text-ink tabular-nums">
             {kpiStats.avgCompliance}%
           </p>
-          <p className="text-[11px] text-ink-muted">
+          <p className="text-xs text-ink-muted">
             Weighted across training, checklist &amp; exam
           </p>
         </div>
@@ -208,7 +208,7 @@ export const AdminSafetyQualityView: React.FC = () => {
           <p className="text-2xl font-extrabold text-ink tabular-nums">
             {kpiStats.todayChecklists} / {kpiStats.total}
           </p>
-          <p className="text-[11px] text-ink-muted">Daily pre-opening hygiene self-audits</p>
+          <p className="text-xs text-ink-muted">Daily pre-opening hygiene self-audits</p>
         </div>
 
         <div className="bg-card rounded-2xl border border-line p-4 space-y-1.5">
@@ -219,7 +219,7 @@ export const AdminSafetyQualityView: React.FC = () => {
           <p className="text-2xl font-extrabold text-error tabular-nums">
             {kpiStats.actionRequired}
           </p>
-          <p className="text-[11px] text-ink-muted">Requires follow-up inspection or re-exam</p>
+          <p className="text-xs text-ink-muted">Requires follow-up inspection or re-exam</p>
         </div>
       </div>
 
@@ -282,7 +282,7 @@ export const AdminSafetyQualityView: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-page border-b border-line text-[11px] font-bold text-ink-muted uppercase tracking-wider">
+              <tr className="bg-page border-b border-line text-xs font-bold text-ink-muted uppercase tracking-wider">
                 <th className="py-3 px-4">Partner &amp; City</th>
                 <th className="py-3 px-4">Track</th>
                 <th className="py-3 px-4">Training</th>
@@ -305,7 +305,7 @@ export const AdminSafetyQualityView: React.FC = () => {
                   <tr key={seller.id} className="hover:bg-page transition-colors">
                     <td className="py-3 px-4">
                       <p className="font-bold text-ink">{seller.publicName}</p>
-                      <p className="text-[11px] text-ink-muted">
+                      <p className="text-xs text-ink-muted">
                         {seller.villageName} · {seller.sellerType}
                         {profile.certificateNumber ? ` · ${profile.certificateNumber}` : ''}
                       </p>
@@ -362,7 +362,7 @@ export const AdminSafetyQualityView: React.FC = () => {
 
                     <td className="py-3 px-4">
                       <span
-                        className={`inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold ${badgeTone(
+                        className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold ${badgeTone(
                           metrics.badgeLevel
                         )}`}
                       >
@@ -578,7 +578,7 @@ export const AdminSafetyQualityView: React.FC = () => {
                         </span>
                       </div>
                       <p className="text-ink-muted">{insp.remarks}</p>
-                      <p className="text-[11px] text-ink-subtle">{formatDateTime(insp.inspectedAt)}</p>
+                      <p className="text-xs text-ink-subtle">{formatDateTime(insp.inspectedAt)}</p>
                     </div>
                   ))}
                 </div>
