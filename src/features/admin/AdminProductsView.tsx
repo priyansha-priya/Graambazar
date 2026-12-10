@@ -21,6 +21,7 @@ import {
   Boxes,
   Sparkles,
   Trash2,
+  BookPlus,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
 import { useCatalogMasters } from './queries/useCatalogMasters';
@@ -49,6 +50,7 @@ import { CatalogChoice } from './components/CatalogChoice';
 import type { CatalogChoice as CatalogChoiceValue } from './queries/useAdminProducts';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { TopNotice } from '../../components/feedback/TopNotice';
+import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 
 type ProductTab = 'CATALOG' | 'MODERATION' | 'INVENTORY';
 
@@ -69,7 +71,7 @@ export const AdminProductsView: React.FC = () => {
   } = useAdmin();
   const { verticalConfigs, categories, attributes, units, optionGroups, brands } = useCatalogMasters();
   const { sellers } = useAdminSellers();
-  const { products, addProduct, updateProduct, moderateProduct, updateProductInventory } = useAdminProducts();
+  const { products, addProduct, updateProduct, moderateProduct, updateProductInventory, addToCatalog } = useAdminProducts();
 
   const canManage = hasPermission('PRODUCTS', 'manage');
   const canApprove = hasPermission('PRODUCTS', 'approve');
@@ -118,6 +120,23 @@ export const AdminProductsView: React.FC = () => {
 
   // Moderation Modal
   const [modModalProduct, setModModalProduct] = useState<UniversalProductRecord | null>(null);
+  // "Add to catalog" confirm: an approved product other Partners should be able to pick.
+  const [catalogProduct, setCatalogProduct] = useState<UniversalProductRecord | null>(null);
+  const [catalogSaving, setCatalogSaving] = useState(false);
+  const [catalogError, setCatalogError] = useState<string | undefined>();
+  const confirmAddToCatalog = async () => {
+    if (!catalogProduct) return;
+    setCatalogSaving(true);
+    setCatalogError(undefined);
+    try {
+      await addToCatalog(catalogProduct.id);
+      setCatalogProduct(null);
+    } catch (error) {
+      setCatalogError(error instanceof Error ? error.message : 'Could not add this product to the catalog.');
+    } finally {
+      setCatalogSaving(false);
+    }
+  };
   const [catalogChoice, setCatalogChoice] = useState<CatalogChoiceValue>({ action: 'ADD' });
   const [modNotes, setModNotes] = useState('');
 
@@ -474,6 +493,20 @@ export const AdminProductsView: React.FC = () => {
           }}
         >
           Review
+        </Button>
+      )}
+      {canApprove && prod.moderationStatus === 'APPROVED' && !prod.catalogItemId && (
+        <Button
+          variant="secondary"
+          size={size}
+          onClick={() => {
+            setCatalogError(undefined);
+            setCatalogProduct(prod);
+          }}
+          aria-label={`Add ${prod.name} to the Tazgo catalog`}
+          leftIcon={<BookPlus className="w-3.5 h-3.5" />}
+        >
+          Add to catalog
         </Button>
       )}
       {canManage && (
@@ -1152,6 +1185,16 @@ export const AdminProductsView: React.FC = () => {
           </div>
         )}
       </Modal>
+      <ConfirmDialog
+        isOpen={catalogProduct !== null}
+        onClose={() => !catalogSaving && setCatalogProduct(null)}
+        onConfirm={() => void confirmAddToCatalog()}
+        title="Add to Tazgo catalog?"
+        message={`"${catalogProduct?.name ?? ''}" becomes a catalog item. Other Partners will see it as a suggestion while adding a product, and pick it without review. Its name, photo, diet and description are shared; the price stays per shop.`}
+        confirmText="Add to catalog"
+        isLoading={catalogSaving}
+        error={catalogError}
+      />
     </div>
   );
 };

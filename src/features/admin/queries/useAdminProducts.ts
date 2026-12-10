@@ -113,5 +113,21 @@ export function useAdminProducts() {
     );
   };
 
-  return { products, addProduct, updateProduct, moderateProduct, updateProductInventory, toggleProductAvailability };
+  /**
+   * Adds an approved product the Tazgo catalog does not have yet, so other Partners get it as a suggestion.
+   * Not optimistic: the confirm dialog waits and shows the server's message (rejects with it) on failure.
+   */
+  const addToCatalog = async (productId: string) => {
+    const { product } = await apiSend<{ product: UniversalProductRecord }>(
+      productUrl(productId, '/add-to-catalog'),
+      'POST',
+      undefined,
+      'Could not add this product to the catalog.'
+    );
+    queryClient.setQueryData<UniversalProductRecord[]>(queryKeys.adminProducts, (list) =>
+      list?.map((p) => (p.id === productId ? product : p))
+    );
+  };
+
+  return { products, addProduct, updateProduct, moderateProduct, updateProductInventory, toggleProductAvailability, addToCatalog };
 }
