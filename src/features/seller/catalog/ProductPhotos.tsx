@@ -66,7 +66,7 @@ export const ProductPhotos: React.FC<{
             <div className={`relative aspect-square overflow-hidden rounded-xl border border-line bg-surface-muted ${busyId === image.id ? 'opacity-50' : ''}`}>
               <img src={image.url} alt={`${productName} photo ${index + 1}`} loading="lazy" className="h-full w-full object-cover" />
               {index === 0 && (
-                <span className="absolute left-1 top-1 rounded-full bg-inverse px-2 py-0.5 text-[11px] font-semibold text-white">Cover</span>
+                <span className="absolute left-1 top-1 rounded-full bg-inverse px-2 py-0.5 text-xs font-semibold text-white">Cover</span>
               )}
               <button
                 type="button"

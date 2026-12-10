@@ -149,7 +149,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ notice, onPhoneSav
           </button>
           <div className="leading-tight">
             <h1 className="text-base font-bold">Profile &amp; settings</h1>
-            <p className="text-[11px] text-ink-muted">प्रोफ़ाइल और खाता</p>
+            <p className="text-xs text-ink-muted">प्रोफ़ाइल और खाता</p>
           </div>
         </div>
       </header>
@@ -515,7 +515,7 @@ const EmailSection: React.FC<{ profile: ProfileSummary; features: ProfileFeature
           <>
             <span className="text-sm font-semibold break-all">{profile.email}</span>
             <span
-              className={`text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full ${
+              className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                 profile.emailVerified ? 'bg-success-soft text-success' : 'bg-surface-muted text-ink-muted'
               }`}
             >

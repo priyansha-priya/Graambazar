@@ -2,11 +2,14 @@ import React, { useRef, useState } from 'react';
 
 /**
  * Swipeable product photos (native scroll-snap, so it follows the finger and keeps momentum),
- * with dots showing which photo is in view. Renders nothing when there are no photos.
+ * with dots showing which photo is in view. A photo that fails to load is left out; renders nothing
+ * when there are no photos left.
  */
-export const PhotoGallery: React.FC<{ urls: string[]; alt: string; className?: string }> = ({ urls, alt, className = '' }) => {
+export const PhotoGallery: React.FC<{ urls: string[]; alt: string; className?: string }> = ({ urls: allUrls, alt, className = '' }) => {
   const scroller = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
+  const [failed, setFailed] = useState<string[]>([]);
+  const urls = allUrls.filter((url) => !failed.includes(url));
   if (urls.length === 0) return null;
 
   const onScroll = () => {
@@ -31,6 +34,7 @@ export const PhotoGallery: React.FC<{ urls: string[]; alt: string; className?: s
             alt={urls.length > 1 ? `${alt}, photo ${i + 1} of ${urls.length}` : alt}
             loading={i === 0 ? 'eager' : 'lazy'}
             draggable={false}
+            onError={() => setFailed((list) => [...list, url])}
             className="aspect-square w-full shrink-0 snap-center object-cover"
           />
         ))}
