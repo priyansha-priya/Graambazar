@@ -150,8 +150,8 @@ export const AdminOrderTimeline: React.FC<AdminOrderTimelineProps> = ({ order })
     nodes.push({
       id: 'out_for_delivery',
       label: 'Out for Delivery',
-      description: order.assignedRunnerName
-        ? `Dispatched with ${order.assignedRunnerName}`
+      description: order.deliverer?.name
+        ? `Dispatched with ${order.deliverer.name}`
         : 'Dispatched to the delivery address',
       state: resolveStepState(5, Boolean(outEv)),
       timestamp: outEv?.timestamp,

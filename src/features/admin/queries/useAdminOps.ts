@@ -119,7 +119,18 @@ export function useAdminFleet() {
       apply: (list) => removeFrom(list, partnerId),
     });
 
-  return { deliveryPartners, addDeliveryPartner, updateDeliveryPartner, deleteDeliveryPartner };
+  /** Links the rider to the app account with this email (`null` unlinks); the server checks the account. */
+  const linkRiderAccount = (partnerId: string, email: string | null) =>
+    adminWrite<DeliveryPartnerRecord[], DeliveryPartnerRecord>({
+      ...base,
+      url: `/api/admin/delivery-partners/${enc(partnerId)}`,
+      method: 'PATCH',
+      body: { email },
+      field: 'deliveryPartner',
+      apply: replaceIn,
+    });
+
+  return { deliveryPartners, addDeliveryPartner, updateDeliveryPartner, deleteDeliveryPartner, linkRiderAccount };
 }
 
 /** The audit trail and the Super Admin purge (the server keeps one row recording the purge). */

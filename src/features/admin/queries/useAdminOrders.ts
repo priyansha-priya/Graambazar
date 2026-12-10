@@ -14,7 +14,7 @@ import { queryKeys } from '../../../lib/queryKeys';
 import { adminErrorMessage, adminOrdersQuery } from './adminOrdersQuery';
 
 const NO_ORDERS: Order[] = [];
-type OrderAction = 'cancel' | 'return' | 'refund';
+type OrderAction = 'cancel' | 'return' | 'refund' | 'assign-rider';
 
 /**
  * Admin orders and the admin order actions (`POST /api/admin/orders/:orderNumber/cancel | return |
@@ -38,6 +38,8 @@ export function useAdminOrders() {
         queryClient.invalidateQueries({ queryKey: queryKeys.adminOrders }),
         queryClient.invalidateQueries({ queryKey: queryKeys.adminFinance }),
         queryClient.invalidateQueries({ queryKey: queryKeys.adminSummary }),
+        // Assigning a rider moves the rider's fleet status (ON_DELIVERY / AVAILABLE).
+        queryClient.invalidateQueries({ queryKey: queryKeys.adminFleet }),
       ]),
   });
 
@@ -78,8 +80,15 @@ export function useAdminOrders() {
     [run]
   );
 
+  /** Gives a delivery order to a platform rider (`null` takes it back). */
+  const assignRider = useCallback(
+    (orderNumber: string, deliveryPartnerId: string | null) => run(orderNumber, 'assign-rider', { deliveryPartnerId }),
+    [run]
+  );
+
   return {
     adminOrders: enabled ? (query.data ?? NO_ORDERS) : NO_ORDERS,
+    assignRider,
     adminCancelOrder,
     recordOrderReturn,
     processOrderRefund,

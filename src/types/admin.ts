@@ -785,6 +785,12 @@ export interface DeliveryPartnerRecord {
   completedDeliveries: number;
   rating: number;
   joinedAt: string;
+  /** Linked to an app account, so the rider can use the Rider app. */
+  appAccountLinked: boolean;
+  /** The last point the Rider app sent, and when. */
+  latitude?: number | null;
+  longitude?: number | null;
+  locationUpdatedAt?: string;
 }
 
 /** Body of POST /api/admin/delivery-partners (PATCH takes any subset). */
