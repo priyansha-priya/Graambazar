@@ -337,6 +337,9 @@ export interface OptionGroupItem {
   dietType?: 'VEG' | 'NON_VEG' | 'EGG';
   isDefault: boolean;
   isAvailable: boolean;
+  /** Optional photo shown in the customer app's add-on picker (POST /api/admin/masters/option-images). */
+  imageUrl?: string;
+  imagePublicId?: string;
 }
 
 export interface OptionGroupMasterRecord {

@@ -22,6 +22,13 @@ import {
   MasterTableFilterConfig,
 } from '../../../components/data-display/MasterDataTable';
 import { formatINR } from '../../../utils/currency';
+import { FileUpload } from '../../../components/ui/FileUpload';
+import { shrinkImage } from '../../../lib/shrinkImage';
+import { uploadWithProgress } from '../../../lib/uploadWithProgress';
+
+/** Add-on photos show as small thumbnails: shrink to 600 px in the browser; the server allows 2 MB. */
+const ADDON_PHOTO_SIDE = 600;
+const ADDON_PHOTO_MAX_BYTES = 2 * 1024 * 1024;
 
 interface OptionDraft {
   id: string;
@@ -29,6 +36,8 @@ interface OptionDraft {
   priceDeltaInr: string;
   isDefault: boolean;
   isAvailable: boolean;
+  imageUrl?: string;
+  imagePublicId?: string;
 }
 
 export const AddonsCustomizationMasterView: React.FC = () => {
@@ -204,6 +213,8 @@ export const AddonsCustomizationMasterView: React.FC = () => {
         priceDeltaInr: (o.priceDeltaPaise / 100).toFixed(0),
         isDefault: o.isDefault,
         isAvailable: o.isAvailable,
+        imageUrl: o.imageUrl,
+        imagePublicId: o.imagePublicId,
       })),
     });
     setIsModalOpen(true);
@@ -260,6 +271,7 @@ export const AddonsCustomizationMasterView: React.FC = () => {
         priceDeltaPaise: Math.max(0, Math.round((Number(o.priceDeltaInr) || 0) * 100)),
         isDefault: o.isDefault,
         isAvailable: o.isAvailable,
+        ...(o.imageUrl && o.imagePublicId ? { imageUrl: o.imageUrl, imagePublicId: o.imagePublicId } : {}),
       }));
 
     if (cleanedOptions.length === 0) {
@@ -390,7 +402,8 @@ export const AddonsCustomizationMasterView: React.FC = () => {
               <div className="divide-y divide-line border border-line rounded-xl overflow-hidden bg-card">
                 {viewingGroup.options.map((o) => (
                   <div key={o.id} className="p-3 flex items-center justify-between gap-2">
-                    <div>
+                    <div className="flex items-center gap-2">
+                      {o.imageUrl && <img src={o.imageUrl} alt="" className="h-8 w-8 rounded-md object-cover border border-line" />}
                       <span className="font-bold text-ink">{o.label}</span>
                       {o.isDefault && (
                         <span className="ml-2 text-xs font-bold px-1.5 py-0.5 rounded bg-brand-soft text-brand-ink">
@@ -610,6 +623,35 @@ export const AddonsCustomizationMasterView: React.FC = () => {
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
+                  <div className="col-span-12 flex items-center gap-3">
+                    {row.imageUrl ? (
+                      <>
+                        <img src={row.imageUrl} alt="" className="h-12 w-12 rounded-lg object-cover border border-line bg-card" />
+                        <button
+                          type="button"
+                          onClick={() => updateOptionRow(row.id, { imageUrl: undefined, imagePublicId: undefined })}
+                          className="min-h-8 px-2 rounded-lg text-xs font-semibold text-ink-muted hover:text-error hover:bg-error-soft cursor-pointer"
+                        >
+                          Remove photo
+                        </button>
+                      </>
+                    ) : (
+                      <FileUpload
+                        label="Add photo"
+                        accept="image/jpeg,image/png,image/webp"
+                        maxBytes={ADDON_PHOTO_MAX_BYTES}
+                        transform={(file) => shrinkImage(file, ADDON_PHOTO_SIDE, 0.8)}
+                        upload={async (photo, onProgress, signal) => {
+                          const stored = await uploadWithProgress<{ imageUrl: string; imagePublicId: string }>('/api/admin/masters/option-images', photo, {
+                            onProgress,
+                            signal,
+                            fallback: 'Could not upload the photo. Please try again.',
+                          });
+                          updateOptionRow(row.id, stored);
+                        }}
+                      />
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
