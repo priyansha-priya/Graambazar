@@ -577,6 +577,17 @@ export interface PlatformSettingsRecord {
   foodPrepSlaMins: number;
   maintenanceMode: boolean;
   maintenanceMessage: string;
+  /** Shown on the Privacy Policy and Terms pages ('' = not filled in yet). */
+  legalEntityName: string;
+  registeredAddress: string;
+  corporateId: string;
+  grievanceOfficerName: string;
+  grievanceOfficerDesignation: string;
+  grievanceOfficerEmail: string;
+  grievanceOfficerPhone: string;
+  jurisdictionCity: string;
+  /** Read-only: when a legal detail (or the support email / phone) last changed; null if never. */
+  legalUpdatedAt: string | null;
 }
 
 export interface AuditLogRecord {

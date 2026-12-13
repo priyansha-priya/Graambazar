@@ -3,6 +3,7 @@ import { ArrowLeft, Banknote, UtensilsCrossed, Zap } from 'lucide-react';
 import heroImg from '../../../assets/images/auth_thali_grocery_stilllife_1795426742404.jpg';
 import { AuthScreenType } from '../types';
 import { BrandLogo } from '../../../components/ui/BrandLogo';
+import { LegalLinks } from '../../legal/LegalLinks';
 
 export interface AuthLayoutProps {
   activeScreen: AuthScreenType;
@@ -112,8 +113,9 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
           </div>
         </div>
 
-        <footer className="w-full max-w-[440px] mx-auto py-4 lg:py-3 text-center text-xs text-ink-muted">
-          &copy; {new Date().getFullYear()} Tazgo
+        <footer className="w-full max-w-[440px] mx-auto py-3 lg:py-2 flex flex-col items-center text-xs text-ink-muted">
+          <LegalLinks className="justify-center" newTab />
+          <span>&copy; {new Date().getFullYear()} Tazgo</span>
         </footer>
       </main>
     </div>

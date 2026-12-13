@@ -320,6 +320,13 @@ town or village. This repo is the React app; the API lives in the separate `back
 - [x] **Admin dashboard summary** (plan `../plans/admin-dashboard-summary.md`): the dashboard waits for one summary
       request instead of 10 full lists; figures on screen in ~4.5 s instead of ~8.3 s locally (the rest of the wait is
       the app start and the roles request); the row-based parts fill in below
+- [x] **Privacy Policy and Terms & Conditions** (`src/features/legal/`): public `/privacy-policy` and
+      `/terms-and-conditions` for every account (rendered before the sign-in check), contents list, section anchors,
+      page title / description; links in the home footer, customer drawer, sign-in footer and sign-up checkbox (new tab).
+      Business and grievance details come from `GET /api/legal/info` (`legalInfoQuery` in `legalInfo.ts`), edited in
+      Admin → Settings → Legal & grievance details (saved with `updatePlatformSettings`, which refreshes the pages);
+      an empty detail shows its marked placeholder. "Last updated" = the later of `LEGAL_TEXT_UPDATED` and the server's
+      `legalUpdatedAt`. Keep the text true to the product: update it and `LEGAL_TEXT_UPDATED` when data use or integrations change
 - [ ] Udhari screens — **skipped until the owner decides**
 
 ## Backend shape changes to adopt

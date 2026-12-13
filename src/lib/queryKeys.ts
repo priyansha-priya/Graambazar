@@ -35,6 +35,8 @@ export const queryKeys = {
   catalogMasters: ['catalog', 'masters'] as const,
   catalogCategories: ['catalog', 'categories'] as const,
   storefrontContent: ['catalog', 'storefront-content'] as const,
+  /** `GET /api/legal/info`: business and grievance details on the legal pages. */
+  legalInfo: ['legal', 'info'] as const,
   publicSafetyProfiles: ['catalog', 'safety-profiles'] as const,
   /** `GET /api/push/config`: whether the server can send push notifications. */
   pushConfig: ['push', 'config'] as const,

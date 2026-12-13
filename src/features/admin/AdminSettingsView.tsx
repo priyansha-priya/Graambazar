@@ -13,6 +13,7 @@ import {
   Truck,
   Store,
   AlertTriangle,
+  Scale,
 } from 'lucide-react';
 import { useAdmin } from '../../contexts/AdminContext';
 import { useEngagement } from './queries/useEngagement';
@@ -24,6 +25,7 @@ import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { VerticalBadge } from './components/VerticalBadge';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { TopNotice } from '../../components/feedback/TopNotice';
+import { PRIVACY_POLICY_PATH, TERMS_PATH } from '../../routing/routes';
 
 export const AdminSettingsView: React.FC = () => {
   const {
@@ -122,6 +124,95 @@ export const AdminSettingsView: React.FC = () => {
             value={form.supportEmail}
             placeholder="support@tazgo.in"
             onChange={(e) => setForm({ ...form, supportEmail: e.target.value })}
+          />
+        </div>
+
+        {/* Legal & grievance details: shown on the public Privacy Policy and Terms pages */}
+        <div className="bg-card rounded-2xl border border-line p-6 space-y-4 shadow-xs">
+          <div className="border-b border-line pb-3">
+            <h3 className="text-base font-bold text-ink flex items-center gap-2">
+              <Scale className="w-4 h-4 text-brand-ink" />
+              Legal &amp; grievance details
+            </h3>
+            <p className="mt-1 text-xs text-ink-muted">
+              Shown on the{' '}
+              <a href={PRIVACY_POLICY_PATH} target="_blank" rel="noopener" className="font-semibold text-brand-ink underline underline-offset-2">
+                Privacy Policy
+              </a>{' '}
+              and{' '}
+              <a href={TERMS_PATH} target="_blank" rel="noopener" className="font-semibold text-brand-ink underline underline-offset-2">
+                Terms &amp; Conditions
+              </a>
+              , with the support email and phone above. Empty fields show a placeholder there.
+              {platformSettings.legalUpdatedAt && (
+                <> Last changed {new Date(platformSettings.legalUpdatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}.</>
+              )}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label="Legal entity name"
+              disabled={!canManage}
+              value={form.legalEntityName}
+              maxLength={200}
+              placeholder="e.g. Tazgo Technologies Pvt Ltd"
+              onChange={(e) => setForm({ ...form, legalEntityName: e.target.value })}
+            />
+            <Input
+              label="CIN / GSTIN"
+              disabled={!canManage}
+              value={form.corporateId}
+              maxLength={120}
+              onChange={(e) => setForm({ ...form, corporateId: e.target.value })}
+            />
+          </div>
+          <Input
+            label="Registered office address"
+            disabled={!canManage}
+            value={form.registeredAddress}
+            maxLength={500}
+            onChange={(e) => setForm({ ...form, registeredAddress: e.target.value })}
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label="Grievance Officer name"
+              disabled={!canManage}
+              value={form.grievanceOfficerName}
+              maxLength={120}
+              onChange={(e) => setForm({ ...form, grievanceOfficerName: e.target.value })}
+            />
+            <Input
+              label="Grievance Officer designation"
+              disabled={!canManage}
+              value={form.grievanceOfficerDesignation}
+              maxLength={120}
+              placeholder="e.g. Grievance Officer"
+              onChange={(e) => setForm({ ...form, grievanceOfficerDesignation: e.target.value })}
+            />
+            <Input
+              label="Grievance Officer email"
+              type="email"
+              disabled={!canManage}
+              value={form.grievanceOfficerEmail}
+              maxLength={254}
+              onChange={(e) => setForm({ ...form, grievanceOfficerEmail: e.target.value })}
+            />
+            <Input
+              label="Grievance Officer phone"
+              type="tel"
+              disabled={!canManage}
+              value={form.grievanceOfficerPhone}
+              maxLength={40}
+              onChange={(e) => setForm({ ...form, grievanceOfficerPhone: e.target.value })}
+            />
+          </div>
+          <Input
+            label="Courts and arbitration city"
+            disabled={!canManage}
+            value={form.jurisdictionCity}
+            maxLength={80}
+            helperText="Where disputes under the Terms are heard."
+            onChange={(e) => setForm({ ...form, jurisdictionCity: e.target.value })}
           />
         </div>
 
