@@ -21,6 +21,7 @@ import {
 import { Tz } from '../ui/TzIcon';
 import { BrandLogo } from '../ui/BrandLogo';
 import { PortalViewSwitch } from './PortalViewSwitch';
+import { LegalLinks } from '../../features/legal/LegalLinks';
 import type { UserPortalRole } from '../../routing/routes';
 import { AppearanceSwitch } from '../ui/AppearanceSwitch';
 import { formatLocation, useLocation } from '../../contexts/LocationContext';
@@ -609,12 +610,17 @@ export const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
         )}
 
         {/* Footer */}
-        <div className="px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-line bg-page text-xs text-ink-muted flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-1.5">
-            <Globe className="w-3.5 h-3.5 text-brand-ink" />
-            <span className="font-semibold text-ink">हिन्दी / English</span>
+        <div className="px-4 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-line bg-page text-xs text-ink-muted shrink-0">
+          <div onClick={onClose}>
+            <LegalLinks />
           </div>
-          <span className="font-mono">Tazgo</span>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <Globe className="w-3.5 h-3.5 text-brand-ink" />
+              <span className="font-semibold text-ink">हिन्दी / English</span>
+            </div>
+            <span className="font-mono">Tazgo</span>
+          </div>
         </div>
       </div>
     </div>

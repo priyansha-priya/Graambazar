@@ -23,6 +23,15 @@ export const DEFAULT_PLATFORM_SETTINGS: PlatformSettingsRecord = {
   foodPrepSlaMins: 35,
   maintenanceMode: false,
   maintenanceMessage: '',
+  legalEntityName: '',
+  registeredAddress: '',
+  corporateId: '',
+  grievanceOfficerName: '',
+  grievanceOfficerDesignation: '',
+  grievanceOfficerEmail: '',
+  grievanceOfficerPhone: '',
+  jurisdictionCity: '',
+  legalUpdatedAt: null,
 };
 
 export type Engagement = {

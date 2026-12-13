@@ -82,6 +82,8 @@ export const QUICK_VERTICAL_ID = 'QUICK';
 export const PROFILE_PATH = '/profile';
 /** Partner self-registration (a customer-side page, outside the partner portal). */
 export const BECOME_PARTNER_PATH = '/become-a-partner';
+export const PRIVACY_POLICY_PATH = '/privacy-policy';
+export const TERMS_PATH = '/terms-and-conditions';
 
 const join = (base: string, segment: string) => (segment ? `${base}/${segment}` : base);
 
@@ -157,6 +159,8 @@ export type ParsedRoute =
   | { kind: 'auth'; screen: AuthScreenType }
   | { kind: 'profile' }
   | { kind: 'becomePartner' }
+  /** Privacy Policy and Terms & Conditions: public, for every account. */
+  | { kind: 'legal'; page: 'privacy' | 'terms' }
   | { kind: 'notFound'; portal: UserPortalRole };
 
 const findKey = <K extends string>(segments: Record<K, string>, segment: string): K | undefined =>
@@ -185,6 +189,8 @@ export function parseRoute(pathname: string): ParsedRoute {
   if (auth) return { kind: 'auth', screen: auth };
   if (path === PROFILE_PATH) return { kind: 'profile' };
   if (path === BECOME_PARTNER_PATH) return { kind: 'becomePartner' };
+  if (path === PRIVACY_POLICY_PATH) return { kind: 'legal', page: 'privacy' };
+  if (path === TERMS_PATH) return { kind: 'legal', page: 'terms' };
 
   const customer = findKey(CUSTOMER_PATHS, path);
   if (customer) return { kind: 'customer', view: customer, orderNumber: null, vertical: null, home: TAB };
