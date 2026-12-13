@@ -375,6 +375,12 @@ town or village. This repo is the React app; the API lives in the separate `back
 - **Adopted:** `GET /api/catalog/masters` returns `packagingMasters: []`; the admin packaging master is retired. `variantMasters` represents `catalog_items` (UUID `id`, schema `categoryId`/`unitId`, `family_key` in `productId`, shared catalog MRP), with per-store selling price and stock read from store products. Consumers: `src/features/admin/queries/useCatalogMasters.ts` and `src/features/admin/masters/ProductVariantSizeMasterView.tsx`.
 - **Adopted (shared catalog):** `GET /api/seller/:code/catalog-suggest?q=&vertical=` feeds `CatalogNameField` in Add product (items with `alreadyListed` show "In your menu" and can't be picked); create sends `catalogItemId`. Admin approve sends `catalogAction` + `catalogItemId` (`CatalogChoice`, matches from `GET /api/admin/products/:id/catalog-matches`). `GET|POST /api/admin/catalog-groups` drives `PartnerProductGroups` on the catalog master page. `POST /api/admin/products/:id/add-to-catalog` drives the "Add to catalog" row button (approved, unlinked products; `canApprove`) in Admin → Products, behind a `ConfirmDialog`; not optimistic, the dialog shows the server's 409 message.
 
+- **Adopted (vertical display order, backend `feat/vertical-order`):** admin vertical records carry `sortOrder`
+  and every vertical list arrives in the admin's order. Admin → Verticals has "Order customers see"
+  (`admin/components/VerticalOrderCard.tsx`: up / down, Save order → `reorderVerticals` in `useCatalogMasters`,
+  server first, `PUT /api/admin/masters/verticals/order` `{ ids }`). Home tabs and partner signup need no change:
+  they show the API's order (never re-sort them in the browser).
+
 ### Phase 6 backend shape changes to adopt
 
 - **Adopted for engagement:** `GET /api/admin/customers` keeps `villageId` / `villageName` but returns pincode / city; banners and broadcasts keep `targetVillage` but return pincode, city, or state. Engagement record UUIDs and server-confirmed writes are consumed by `useAdminCustomers` / `useEngagement` and the customer, banner, broadcast, support and review views. Broadcast audiences are ALL_CUSTOMERS / ALL_SELLERS / AREA_CUSTOMERS / AREA_SELLERS; an AREA_* audience sends `targetPincode` (6 digits).

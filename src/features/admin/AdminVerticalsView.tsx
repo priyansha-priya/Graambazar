@@ -31,6 +31,7 @@ import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { TopNotice } from '../../components/feedback/TopNotice';
+import { VerticalOrderCard } from './components/VerticalOrderCard';
 
 const WORKFLOW_OPTIONS: { label: string; value: VerticalWorkflowType }[] = [
   { label: 'Food Kitchen Prep (Prep Timers)', value: 'FOOD_KITCHEN' },
@@ -61,7 +62,7 @@ const ICON_OPTIONS = [
 
 export const AdminVerticalsView: React.FC = () => {
   const { hasPermission } = useAdmin();
-  const { verticalConfigs, toggleVerticalEnabled, addVertical, updateVertical } = useCatalogMasters();
+  const { verticalConfigs, toggleVerticalEnabled, addVertical, updateVertical, reorderVerticals } = useCatalogMasters();
   const { sellers } = useAdminSellers();
   const canManage = hasPermission('VERTICALS', 'manage');
 
@@ -202,6 +203,8 @@ export const AdminVerticalsView: React.FC = () => {
       />
 
       {toastMsg && <TopNotice message={toastMsg} onDone={() => setToastMsg(null)} />}
+
+      <VerticalOrderCard verticals={verticalConfigs} canManage={canManage} onSave={reorderVerticals} onSaved={showToast} />
 
       {/* Grid of Vertical Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
