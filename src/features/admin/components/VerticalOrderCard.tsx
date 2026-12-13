@@ -67,9 +67,9 @@ export const VerticalOrderCard: React.FC<Props> = ({ verticals, canManage, onSav
 
       <ol className="divide-y divide-line border border-line rounded-xl overflow-hidden">
         {rows.map((v, index) => (
-          <li key={v.id} className="flex items-center gap-3 px-3 min-h-11 bg-card">
-            <span className="w-6 text-center text-xs font-bold text-ink-subtle tabular-nums">{index + 1}</span>
-            <span className={`flex-1 min-w-0 truncate text-sm font-semibold ${v.isEnabled ? 'text-ink' : 'text-ink-muted'}`}>
+          <li key={v.id} className="flex items-center gap-2 sm:gap-3 px-3 py-1.5 min-h-11 bg-card">
+            <span className="w-5 shrink-0 text-center text-xs font-bold text-ink-subtle tabular-nums">{index + 1}</span>
+            <span className={`flex-1 min-w-0 break-words text-sm font-semibold leading-snug ${v.isEnabled ? 'text-ink' : 'text-ink-muted'}`}>
               {v.name}
             </span>
             {!v.isEnabled && (
