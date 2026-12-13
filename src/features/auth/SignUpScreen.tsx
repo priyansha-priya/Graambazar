@@ -8,6 +8,8 @@ import { PhoneOtpForm } from './components/PhoneOtpForm';
 import { useAuth } from '../../contexts/AuthContext';
 import { toIndianE164 } from '../../lib/authClient';
 import { AuthScreenType } from './types';
+import { Link } from 'react-router-dom';
+import { PRIVACY_POLICY_PATH, TERMS_PATH } from '../../routing/routes';
 
 export interface SignUpScreenProps {
   onChangeScreen: (screen: AuthScreenType) => void;
@@ -331,13 +333,13 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                 />
                 <span>
                   I agree to the Tazgo{' '}
-                  <span className="font-semibold text-brand-ink">
+                  <Link to={TERMS_PATH} target="_blank" rel="noopener" className="font-semibold text-brand-ink underline underline-offset-2">
                     Terms &amp; Conditions
-                  </span>{' '}
+                  </Link>{' '}
                   and{' '}
-                  <span className="font-semibold text-brand-ink">
+                  <Link to={PRIVACY_POLICY_PATH} target="_blank" rel="noopener" className="font-semibold text-brand-ink underline underline-offset-2">
                     Privacy Policy
-                  </span>
+                  </Link>
                   .
                 </span>
               </label>

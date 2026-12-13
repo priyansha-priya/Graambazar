@@ -62,6 +62,8 @@ import { LiveOrdersSkeleton, PortalPageSkeleton } from './components/feedback/Sk
 import { AdminViewGate } from './features/admin/AdminViewGate';
 import { FullScreenLoader } from './components/feedback/TazgoLoader';
 import { BrandGlyph, BrandLogo } from './components/ui/BrandLogo';
+import { LegalLinks } from './features/legal/LegalLinks';
+const LegalScreen = lazy(() => import('./features/legal/LegalScreen').then((module) => ({ default: module.LegalScreen })));
 const CartView = lazy(() => import('./features/cart/CartView').then((module) => ({ default: module.CartView })));
 const CheckoutView = lazy(() => import('./features/checkout/CheckoutView').then((module) => ({ default: module.CheckoutView })));
 const OrderTrackingView = lazy(() => import('./features/orders/OrderTrackingView').then((module) => ({ default: module.OrderTrackingView })));
@@ -633,6 +635,15 @@ function MainMarketplaceApp() {
           portal: 'CUSTOMER',
         };
 
+  // Public pages for every account (and the Google consent screen): never wait for the sign-in check.
+  if (route.kind === 'legal') {
+    return (
+      <Suspense fallback={<FullScreenLoader />}>
+        <LegalScreen page={route.page} />
+      </Suspense>
+    );
+  }
+
   if (route.kind === 'notFound') {
     const home = route.portal === 'SELLER' ? sellerPath('DASHBOARD') : route.portal === 'ADMIN' ? adminPath('DASHBOARD') : '/';
     return (
@@ -1121,14 +1132,21 @@ function MainMarketplaceApp() {
                 }}
               />
             ) : (
-              <CustomerHome
-                activeVerticalId={activeVerticalId}
-                page={route.kind === 'customer' ? route.home : { kind: 'tab' }}
-                onSelectVertical={handleSelectVertical}
-                onFallbackVertical={handleFallbackVertical}
-                onChooseLocation={() => setAddressPicker('location')}
-                onOpenCart={() => setCustomerView('CART')}
-              />
+              <>
+                <CustomerHome
+                  activeVerticalId={activeVerticalId}
+                  page={route.kind === 'customer' ? route.home : { kind: 'tab' }}
+                  onSelectVertical={handleSelectVertical}
+                  onFallbackVertical={handleFallbackVertical}
+                  onChooseLocation={() => setAddressPicker('location')}
+                  onOpenCart={() => setCustomerView('CART')}
+                />
+                {/* Legal links at the foot of the home (Google's OAuth review looks for them here). */}
+                <footer className="mx-auto mt-8 flex max-w-7xl flex-wrap items-center justify-between gap-x-4 border-t border-line px-4 pt-2 pb-6 text-xs text-ink-subtle">
+                  <LegalLinks />
+                  <span>&copy; {new Date().getFullYear()} Tazgo</span>
+                </footer>
+              </>
             )
           )}
         </main>

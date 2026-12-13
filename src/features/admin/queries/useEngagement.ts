@@ -73,6 +73,7 @@ export function useEngagement() {
       if (!reply.platformSettings) throw new ApiError('Changes save nahi ho paaye. Please try again.', 500);
       if (queryClient.getQueryData(key) === undefined) void queryClient.invalidateQueries({ queryKey: key });
       else setSettings(reply.platformSettings);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.legalInfo });
       reportApiError(null);
     } catch (error) {
       reportApiError(adminErrorMessage(error));
