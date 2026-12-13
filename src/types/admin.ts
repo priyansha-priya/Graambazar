@@ -91,6 +91,8 @@ export interface VerticalConfigRecord {
   specialRules: string[];
   fulfillmentWorkflow: VerticalWorkflowType;
   requiredKycDocs: KycDocCode[];
+  /** Display position for customers and partner signup; lists arrive sorted by it (1 = first). */
+  sortOrder: number;
 }
 
 export type SellerBusinessType =

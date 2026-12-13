@@ -94,16 +94,33 @@ export function useCatalogMasters() {
   // Verticals
   const toggleVerticalEnabled = (verticalId: string) =>
     void write('verticals', verticalId, patchRow<VerticalConfigRecord>(verticalId, (v) => ({ ...v, isEnabled: !v.isEnabled })), `/api/admin/masters/verticals/${enc(verticalId)}/toggle`, 'PATCH', 'vertical');
-  const addVertical = (vertical: Omit<VerticalConfigRecord, 'sellerCount'>) => {
+  const addVertical = (vertical: Omit<VerticalConfigRecord, 'sellerCount' | 'sortOrder'>) => {
     const cleanId = vertical.id.trim().toUpperCase().replace(/[^A-Z0-9_]/g, '_');
     if (!cleanId) return { success: false, message: 'Vertical ID is required.' };
     if (masters.verticals.some((v) => v.id === cleanId)) return { success: false, message: `Vertical ${cleanId} already exists.` };
-    const created: VerticalConfigRecord = { ...vertical, id: cleanId, sellerCount: 0 };
+    // The server puts a new section last; the reply replaces this row.
+    const created: VerticalConfigRecord = { ...vertical, id: cleanId, sellerCount: 0, sortOrder: masters.verticals.length + 1 };
     void write('verticals', cleanId, (rows) => [...rows, created], '/api/admin/masters/verticals', 'POST', 'vertical', { ...vertical, id: cleanId });
     return { success: true, message: `Vertical "${vertical.name}" created.` };
   };
   const updateVertical = (verticalId: string, patch: Partial<VerticalConfigRecord>) =>
     void write('verticals', verticalId, patchRow<VerticalConfigRecord>(verticalId, (v) => ({ ...v, ...patch })), `/api/admin/masters/verticals/${enc(verticalId)}`, 'PATCH', 'vertical', patch);
+  /** Server first: saves the display order (every id once, first = shown first); true when saved. */
+  const reorderVerticals = async (ids: string[]): Promise<boolean> => {
+    try {
+      const { verticals } = await apiSend<{ verticals: VerticalConfigRecord[] }>('/api/admin/masters/verticals/order', 'PUT', { ids }, SAVE_FAILED);
+      await queryClient.cancelQueries({ queryKey: queryKeys.catalogMasters });
+      queryClient.setQueryData(queryKeys.catalogMasters, (data: CatalogMasters | undefined) => (data ? { ...data, verticals } : data));
+      // Home tabs follow the new order.
+      void queryClient.invalidateQueries({ queryKey: ['catalog', 'verticals'] });
+      reportApiError(null);
+      return true;
+    } catch (error) {
+      reportApiError(adminErrorMessage(error));
+      void queryClient.invalidateQueries({ queryKey: queryKeys.catalogMasters });
+      return false;
+    }
+  };
 
   // Categories
   const toggleCategoryStatus = (categoryId: string) =>
@@ -157,6 +174,7 @@ export function useCatalogMasters() {
     toggleVerticalEnabled,
     addVertical,
     updateVertical,
+    reorderVerticals,
     categories,
     toggleCategoryStatus,
     addCategory,
