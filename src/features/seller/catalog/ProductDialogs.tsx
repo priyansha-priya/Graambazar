@@ -71,6 +71,7 @@ export const EditProductDialog: React.FC<{
   const [form, setForm] = useState({
     name: product.name,
     hindiName: product.hindiName ?? '',
+    description: product.description ?? '',
     price: rupees(product.pricePaise),
     mrp: rupees(product.mrpPaise),
     stock: tracked ? String(product.stockQuantity) : '',
@@ -78,13 +79,14 @@ export const EditProductDialog: React.FC<{
     prep: product.prepTimeMinutes !== undefined ? String(product.prepTimeMinutes) : '',
     maxQty: product.listing?.maxQtyPerOrder ? String(product.listing.maxQtyPerOrder) : '',
   });
-  const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [key]: event.target.value }));
+  const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm((f) => ({ ...f, [key]: event.target.value }));
   const { busy, error, submit } = useSubmit(onClose);
 
   const save = () =>
     submit(() =>
       onSave({
-        ...(listing ? {} : { name: form.name, hindiName: form.hindiName }),
+        ...(listing ? {} : { name: form.name, hindiName: form.hindiName, description: form.description }),
         pricePaise: toPaise(form.price),
         mrpPaise: toPaise(form.mrp),
         stockQuantity: tracked ? toNumber(form.stock) : undefined,
@@ -121,6 +123,9 @@ export const EditProductDialog: React.FC<{
             </Field>
             <Field label="Hindi name (optional)">
               <input className={inputClass} value={form.hindiName} onChange={set('hindiName')} maxLength={180} />
+            </Field>
+            <Field label="Description (optional)">
+              <textarea className={inputClass} rows={3} maxLength={1000} value={form.description} onChange={set('description')} />
             </Field>
           </>
         )}
@@ -209,6 +214,8 @@ export const AddProductDialog: React.FC<{
       ...f,
       name: item.name,
       categoryId: item.categorySlug,
+      // Starts as the catalog's text; the partner may change it for their shop.
+      description: item.description ?? '',
       unitId: verticalUnits.some((u) => u.id === item.unitId) ? item.unitId : f.unitId,
       dietType: item.dietType ?? f.dietType,
     }));
@@ -220,7 +227,7 @@ export const AddProductDialog: React.FC<{
         catalogItemId: linked?.id,
         name: form.name.trim(),
         hindiName: linked ? undefined : form.hindiName.trim() || undefined,
-        description: linked ? undefined : form.description.trim() || undefined,
+        description: linked ? form.description.trim() : form.description.trim() || undefined,
         vertical: form.vertical,
         categoryId: form.categoryId,
         unitId: form.unitId,
@@ -364,11 +371,9 @@ export const AddProductDialog: React.FC<{
             </Field>
           </div>
         )}
-        {!linked && (
-          <Field label="Description (optional)">
-            <textarea className={inputClass} rows={2} maxLength={1000} value={form.description} onChange={set('description')} />
-          </Field>
-        )}
+        <Field label="Description (optional)" hint={linked ? 'From the Tazgo catalog. Edit it for your shop if you like.' : undefined}>
+          <textarea className={inputClass} rows={3} maxLength={1000} value={form.description} onChange={set('description')} />
+        </Field>
         {error && (
           <p role="alert" className="text-sm text-error-ink">
             {error}
